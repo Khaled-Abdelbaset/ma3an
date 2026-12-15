@@ -20,3 +20,6 @@ export type SpaceSummary = {
 
 /** One row of a space's member list. */
 export type SpaceMember = { userId: string; role: string; joinedAt: string };
+
+/** F17: what a space looks like; `path` is a Storage path in the private bucket. */
+export type SpaceAppearance = { title: string; color: string | null; path: string | null };
