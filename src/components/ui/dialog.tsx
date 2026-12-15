@@ -1,0 +1,76 @@
+import type { ReactNode } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+
+import { Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+import { Button, type ButtonVariant } from './button';
+import { AppText } from './text';
+
+export type DialogAction = {
+  label: string;
+  onPress: () => void;
+  /** `danger` is the red, destructive style. Defaults to `primary`. */
+  variant?: ButtonVariant;
+  loading?: boolean;
+};
+
+export type DialogProps = {
+  visible: boolean;
+  title: string;
+  message?: string;
+  /** Extra content between the message and the actions. */
+  children?: ReactNode;
+  /** Stacked full-width buttons, in the order given. */
+  actions: readonly DialogAction[];
+  /** Back button or a tap outside. */
+  onDismiss: () => void;
+};
+
+/** A confirmation sheet in the app's style (the system Alert cannot be themed). */
+export function Dialog({ visible, title, message, children, actions, onDismiss }: DialogProps) {
+  const theme = useTheme();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
+      <View style={[styles.overlay, { backgroundColor: theme.overlay }]}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onDismiss}
+          accessibilityLabel={title}
+          accessible={false}
+        />
+        <View
+          accessibilityViewIsModal
+          style={[styles.box, { backgroundColor: theme.surface, borderColor: theme.border }]}
+        >
+          <ScrollView contentContainerStyle={styles.content}>
+            <AppText variant="heading" accessibilityRole="header">
+              {title}
+            </AppText>
+            {message ? <AppText color="textSecondary">{message}</AppText> : null}
+            {children}
+            <View style={styles.actions}>
+              {actions.map((action) => (
+                <Button
+                  key={action.label}
+                  title={action.label}
+                  variant={action.variant ?? 'primary'}
+                  loading={action.loading}
+                  onPress={action.onPress}
+                  fullWidth
+                />
+              ))}
+            </View>
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: { flex: 1, justifyContent: 'center', padding: Spacing.four },
+  box: { maxHeight: '85%', borderRadius: Radius.xl, borderWidth: 1 },
+  content: { padding: Spacing.four, gap: Spacing.three },
+  actions: { gap: Spacing.two, marginTop: Spacing.one },
+});
