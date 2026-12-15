@@ -1,0 +1,39 @@
+#!/bin/sh
+# pre-commit: keep secrets out of git and keep main clean (see docs/GIT_WORKFLOW.md).
+
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+case "$branch" in
+  main|master)
+    if [ "$ALLOW_MAIN_COMMIT" != "1" ]; then
+      echo "" >&2
+      echo "Direct commits to '$branch' are not allowed." >&2
+      echo "Create a branch first:  git switch -c MA3-<n>-short-description" >&2
+      echo "" >&2
+      exit 1
+    fi
+    ;;
+esac
+
+# 1. Files that must never be committed.
+blocked=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)(\.env|\.env\.[^/]*|google-services\.json|GoogleService-Info\.plist|[^/]*\.(jks|keystore|p8|p12|pem|key)|[^/]*service[-_]account[^/]*\.json)$' | grep -v '\.env\.example$')
+if [ -n "$blocked" ]; then
+  echo "" >&2
+  echo "Commit rejected: these files must never be committed:" >&2
+  echo "$blocked" | sed 's/^/  - /' >&2
+  echo "" >&2
+  exit 1
+fi
+
+# 2. Secret patterns in the lines being added.
+added=$(git diff --cached -U0 --diff-filter=ACMR -- . ':(exclude)package-lock.json' | grep -E '^\+' | grep -vE '^\+\+\+')
+hits=$(printf '%s\n' "$added" | grep -E 'GOCSPX-[A-Za-z0-9_-]{10,}|sb_secret_[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}' | cut -c1-80)
+if [ -n "$hits" ]; then
+  echo "" >&2
+  echo "Commit rejected: possible secret in the staged changes (first 80 chars shown):" >&2
+  echo "$hits" | sed 's/^/  /' >&2
+  echo "Keep secrets in .env (git-ignored) or EAS/Supabase environment variables." >&2
+  echo "" >&2
+  exit 1
+fi
+
+exit 0
