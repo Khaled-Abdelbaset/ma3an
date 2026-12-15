@@ -1,0 +1,105 @@
+import {
+  computeProgress,
+  formatInviteCode,
+  hasMissingMembers,
+  isInvitable,
+  memberCountLabel,
+  normalizeInviteCode,
+  shareMessage,
+  spaceErrorMessage,
+  validateInviteCode,
+  validateSpaceName,
+} from './logic';
+
+describe('validateSpaceName', () => {
+  it('rejects empty and blank names', () => {
+    expect(validateSpaceName('')).toBeDefined();
+    expect(validateSpaceName('   ')).toBeDefined();
+  });
+  it('rejects names over 60 characters', () => {
+    expect(validateSpaceName('ا'.repeat(61))).toBeDefined();
+    expect(validateSpaceName('ا'.repeat(60))).toBeUndefined();
+  });
+  it('accepts a normal name', () => {
+    expect(validateSpaceName('  معًا  ')).toBeUndefined();
+  });
+});
+
+describe('invite codes', () => {
+  it('normalizes case, spaces and dashes', () => {
+    expect(normalizeInviteCode(' ab3-k9z ')).toBe('AB3K9Z');
+    expect(normalizeInviteCode('ab3 k9z')).toBe('AB3K9Z');
+  });
+  it('validates length and characters', () => {
+    expect(validateInviteCode('')).toBeDefined();
+    expect(validateInviteCode('ABC12')).toBeDefined();
+    expect(validateInviteCode('ABC12!')).toBeDefined();
+    expect(validateInviteCode('abc 123')).toBeUndefined();
+  });
+  it('formats and shares the code', () => {
+    expect(formatInviteCode('ABC123')).toBe('ABC 123');
+    expect(shareMessage('ABC123', 'العيلة')).toContain('ABC123');
+    expect(shareMessage('ABC123', 'العيلة')).toContain('العيلة');
+  });
+});
+
+describe('space rules for display', () => {
+  it('only couple and group can be invited to', () => {
+    expect(isInvitable('personal')).toBe(false);
+    expect(isInvitable('couple')).toBe(true);
+    expect(isInvitable('group')).toBe(true);
+  });
+  it('detects missing members', () => {
+    expect(hasMissingMembers(1, 2)).toBe(true);
+    expect(hasMissingMembers(10, 10)).toBe(false);
+  });
+  it('writes member counts in Arabic digits', () => {
+    expect(memberCountLabel(2, 10)).toBe('٢ من ١٠ أعضاء');
+    expect(memberCountLabel(1, 1)).toBe('عضو واحد');
+  });
+});
+
+describe('computeProgress', () => {
+  const done = (habit_id: string, user_id: string) => ({
+    habit_id,
+    user_id,
+    completed_at: '2026-12-15T07:40:00Z',
+  });
+
+  it('counts a habit only when every member finished it', () => {
+    const result = computeProgress(
+      ['h1', 'h2'],
+      ['a', 'b'],
+      [done('h1', 'a'), done('h1', 'b'), done('h2', 'a')],
+    );
+    expect(result).toEqual({ done: 1, total: 2 });
+  });
+  it('ignores rows that are not completed', () => {
+    const result = computeProgress(
+      ['h1'],
+      ['a'],
+      [{ habit_id: 'h1', user_id: 'a', completed_at: null }],
+    );
+    expect(result).toEqual({ done: 0, total: 1 });
+  });
+  it('works for a personal space and for no habits', () => {
+    expect(computeProgress(['h1'], ['a'], [done('h1', 'a')])).toEqual({ done: 1, total: 1 });
+    expect(computeProgress([], ['a'], [])).toEqual({ done: 0, total: 0 });
+  });
+});
+
+describe('spaceErrorMessage', () => {
+  it('gives each join error its own message', () => {
+    const messages = ['invalid_code', 'already_member', 'space_full'].map((message) =>
+      spaceErrorMessage({ message }),
+    );
+    expect(new Set(messages).size).toBe(3);
+  });
+  it('falls back to a generic message', () => {
+    expect(spaceErrorMessage({ message: 'boom' })).toContain('غير متوقع');
+    expect(spaceErrorMessage(null)).toContain('غير متوقع');
+  });
+  it('detects network failures', () => {
+    expect(spaceErrorMessage({ message: 'Network request failed' })).toContain('الإنترنت');
+  });
+});
