@@ -16,7 +16,10 @@ function fail(e: unknown): { data: null; error: string } {
 /** F5: all writes go through the `create_space` function, never an insert from the client. */
 export async function createSpace(name: string, type: SpaceType): Promise<Result<SpaceRow>> {
   try {
-    const { data, error } = await supabase.rpc('create_space', { p_name: name.trim(), p_type: type });
+    const { data, error } = await supabase.rpc('create_space', {
+      p_name: name.trim(),
+      p_type: type,
+    });
     return error ? fail(error) : { data, error: null };
   } catch (e) {
     return fail(e);
