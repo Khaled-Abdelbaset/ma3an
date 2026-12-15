@@ -1,0 +1,28 @@
+#!/bin/sh
+# pre-push: main only changes through reviewed pull requests (see docs/GIT_WORKFLOW.md).
+# Set ALLOW_MAIN_PUSH=1 only for the very first push of a new repository.
+
+zero=0000000000000000000000000000000000000000
+while read local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      if [ "$ALLOW_MAIN_PUSH" != "1" ]; then
+        echo "" >&2
+        echo "Push rejected: do not push directly to '${remote_ref#refs/heads/}'." >&2
+        echo "Push your branch and open a pull request instead." >&2
+        echo "" >&2
+        exit 1
+      fi
+      ;;
+  esac
+  if [ "$local_sha" = "$zero" ]; then
+    case "$remote_ref" in
+      refs/heads/main|refs/heads/master)
+        echo "Push rejected: refusing to delete '${remote_ref#refs/heads/}'." >&2
+        exit 1
+        ;;
+    esac
+  fi
+done
+
+exit 0

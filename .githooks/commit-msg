@@ -1,0 +1,31 @@
+#!/bin/sh
+# commit-msg: enforce "MA3-<n>: <imperative summary>" (see docs/GIT_WORKFLOW.md).
+msg_file="$1"
+subject=$(head -n 1 "$msg_file")
+
+# Allow git-generated messages.
+case "$subject" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+
+fail() {
+  echo "" >&2
+  echo "Commit rejected: $1" >&2
+  echo "" >&2
+  echo "Format:   MA3-<issue number>: <what changed, imperative, max 72 chars>" >&2
+  echo "Example:  MA3-14: add vibration at every 33 taps" >&2
+  echo "Rules:    see docs/GIT_WORKFLOW.md" >&2
+  echo "" >&2
+  exit 1
+}
+
+printf '%s' "$subject" | grep -Eq '^MA3-[0-9]+: [^ ]' || fail "subject must start with the Jira key, e.g. 'MA3-14: ...'"
+
+[ "${#subject}" -le 72 ] || fail "subject is ${#subject} characters; the limit is 72"
+
+printf '%s' "$subject" | grep -Eq '\.$' && fail "subject must not end with a period"
+
+second=$(sed -n '2p' "$msg_file")
+[ -z "$second" ] || fail "leave a blank line between the subject and the body"
+
+exit 0
