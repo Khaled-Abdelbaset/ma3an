@@ -40,7 +40,14 @@ export const ProgressRing = memo(function ProgressRing({
   const bars = [];
   for (let i = 0; i < SEGMENTS; i++) {
     bars.push(
-      <View key={i} style={[StyleSheet.absoluteFill, styles.arm, { transform: [{ rotate: `${(360 / SEGMENTS) * i}deg` }] }]}>
+      <View
+        key={i}
+        style={[
+          StyleSheet.absoluteFill,
+          styles.arm,
+          { transform: [{ rotate: `${(360 / SEGMENTS) * i}deg` }] },
+        ]}
+      >
         <View
           style={{
             width: strokeWidth,
@@ -58,7 +65,8 @@ export const ProgressRing = memo(function ProgressRing({
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}>
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
+    >
       {bars}
       <View style={[StyleSheet.absoluteFill, styles.center]}>{children}</View>
     </View>

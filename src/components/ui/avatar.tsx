@@ -42,13 +42,22 @@ export function Avatar({ name, uri, size = 44 }: AvatarProps) {
       accessible
       accessibilityRole="image"
       accessibilityLabel={name}
-      style={[styles.base, { width: size, height: size, borderRadius: size / 2, backgroundColor: bg }]}>
+      style={[
+        styles.base,
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: bg },
+      ]}
+    >
       {uri ? (
         <Image source={{ uri }} style={{ width: size, height: size }} />
       ) : (
         <AppText
           variant="label"
-          style={{ color: dark ? theme.onPrimary : '#FFFFFF', fontSize: size * 0.38, lineHeight: size * 0.5 }}>
+          style={{
+            color: dark ? theme.onPrimary : '#FFFFFF',
+            fontSize: size * 0.38,
+            lineHeight: size * 0.5,
+          }}
+        >
           {initials(name)}
         </AppText>
       )}

@@ -36,13 +36,19 @@ export function Banner({ tone = 'info', message, onDismiss }: BannerProps) {
     <View
       accessibilityRole={tone === 'error' || tone === 'warning' ? 'alert' : undefined}
       accessibilityLiveRegion="polite"
-      style={[styles.row, { backgroundColor: c.bg }]}>
+      style={[styles.row, { backgroundColor: c.bg }]}
+    >
       <Icon name={ICONS[tone]} size={22} color={c.fg} />
       <AppText variant="bodyStrong" style={[styles.text, { color: c.fg }]}>
         {message}
       </AppText>
       {onDismiss ? (
-        <Pressable onPress={onDismiss} accessibilityRole="button" accessibilityLabel="إغلاق" style={styles.close}>
+        <Pressable
+          onPress={onDismiss}
+          accessibilityRole="button"
+          accessibilityLabel="إغلاق"
+          style={styles.close}
+        >
           <Icon name="close" size={20} color={c.fg} />
         </Pressable>
       ) : null}
@@ -59,5 +65,11 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
   },
   text: { flex: 1 },
-  close: { width: MinTarget, height: MinTarget, alignItems: 'center', justifyContent: 'center', margin: -Spacing.three },
+  close: {
+    width: MinTarget,
+    height: MinTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    margin: -Spacing.three,
+  },
 });

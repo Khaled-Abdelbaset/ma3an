@@ -14,7 +14,15 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   error?: string;
 };
 
-export function TextField({ label, helper, error, secureTextEntry, onFocus, onBlur, ...rest }: TextFieldProps) {
+export function TextField({
+  label,
+  helper,
+  error,
+  secureTextEntry,
+  onFocus,
+  onBlur,
+  ...rest
+}: TextFieldProps) {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
@@ -30,7 +38,8 @@ export function TextField({ label, helper, error, secureTextEntry, onFocus, onBl
         style={[
           styles.box,
           { backgroundColor: theme.surface, borderColor, borderWidth: focused || error ? 2 : 1 },
-        ]}>
+        ]}
+      >
         <TextInput
           {...rest}
           secureTextEntry={isSecret && hidden}
@@ -52,8 +61,13 @@ export function TextField({ label, helper, error, secureTextEntry, onFocus, onBl
             onPress={() => setHidden((h) => !h)}
             accessibilityRole="button"
             accessibilityLabel={hidden ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور'}
-            style={styles.toggle}>
-            <Icon name={hidden ? 'eye-outline' : 'eye-off-outline'} size={22} color="textSecondary" />
+            style={styles.toggle}
+          >
+            <Icon
+              name={hidden ? 'eye-outline' : 'eye-off-outline'}
+              size={22}
+              color="textSecondary"
+            />
           </Pressable>
         ) : null}
       </View>
@@ -61,7 +75,8 @@ export function TextField({ label, helper, error, secureTextEntry, onFocus, onBl
         <AppText
           variant="caption"
           color={error ? 'error' : 'textSecondary'}
-          accessibilityLiveRegion={error ? 'polite' : 'none'}>
+          accessibilityLiveRegion={error ? 'polite' : 'none'}
+        >
           {error ?? helper}
         </AppText>
       ) : null}

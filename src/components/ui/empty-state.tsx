@@ -38,6 +38,12 @@ export function EmptyState({ icon, title, message, actionLabel, onAction }: Empt
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: Spacing.three, padding: Spacing.five },
-  badge: { width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center' },
+  badge: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   centered: { textAlign: 'center' },
 });

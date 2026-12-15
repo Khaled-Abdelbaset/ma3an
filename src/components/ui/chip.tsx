@@ -31,7 +31,8 @@ export function Chip({ label, selected = false, onPress, icon }: ChipProps) {
           backgroundColor: selected ? theme.primary : theme.surface,
           borderColor: selected ? theme.primary : theme.border,
         },
-      ]}>
+      ]}
+    >
       {icon ? <Icon name={icon} size={18} color={fg} /> : null}
       <AppText variant="label" style={{ color: fg }}>
         {label}

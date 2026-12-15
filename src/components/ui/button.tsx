@@ -1,4 +1,11 @@
-import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { MinTarget, Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -63,14 +70,18 @@ export function Button({
         },
         fullWidth && styles.full,
         style,
-      ]}>
+      ]}
+    >
       <View style={styles.content}>
         {loading ? (
           <ActivityIndicator color={palette.fg} />
         ) : (
           <>
             {icon ? <Icon name={icon} size={20} color={palette.fg} /> : null}
-            <AppText variant="label" style={{ color: palette.fg, fontSize: Typography.bodyStrong.fontSize }}>
+            <AppText
+              variant="label"
+              style={{ color: palette.fg, fontSize: Typography.bodyStrong.fontSize }}
+            >
               {title}
             </AppText>
           </>
@@ -90,5 +101,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   full: { alignSelf: 'stretch' },
-  content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.two },
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.two,
+  },
 });

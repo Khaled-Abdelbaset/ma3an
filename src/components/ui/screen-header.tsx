@@ -23,7 +23,8 @@ export function ScreenHeader({ title, subtitle, onBack, trailing }: ScreenHeader
           onPress={onBack}
           accessibilityRole="button"
           accessibilityLabel="رجوع"
-          style={styles.back}>
+          style={styles.back}
+        >
           {/* The arrow points toward the start edge, which is right in RTL. */}
           <Icon name={I18nManager.isRTL ? 'arrow-right' : 'arrow-left'} size={24} />
         </Pressable>
@@ -45,6 +46,12 @@ export function ScreenHeader({ title, subtitle, onBack, trailing }: ScreenHeader
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: MinTarget },
-  back: { width: MinTarget, height: MinTarget, alignItems: 'center', justifyContent: 'center', marginStart: -Spacing.two },
+  back: {
+    width: MinTarget,
+    height: MinTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginStart: -Spacing.two,
+  },
   titles: { flex: 1 },
 });

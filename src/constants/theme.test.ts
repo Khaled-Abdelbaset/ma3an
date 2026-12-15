@@ -10,7 +10,13 @@ describe('theme tokens', () => {
   });
 
   it('keeps the original template keys so existing screens work', () => {
-    for (const k of ['text', 'background', 'backgroundElement', 'backgroundSelected', 'textSecondary']) {
+    for (const k of [
+      'text',
+      'background',
+      'backgroundElement',
+      'backgroundSelected',
+      'textSecondary',
+    ]) {
       expect(Colors.light).toHaveProperty(k);
       expect(Colors.dark).toHaveProperty(k);
     }

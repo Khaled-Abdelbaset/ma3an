@@ -112,13 +112,7 @@ export const FontFamily = {
 } as const;
 
 export type TextVariant =
-  | 'display'
-  | 'title'
-  | 'heading'
-  | 'body'
-  | 'bodyStrong'
-  | 'caption'
-  | 'label';
+  'display' | 'title' | 'heading' | 'body' | 'bodyStrong' | 'caption' | 'label';
 
 /** Arabic needs taller line boxes than Latin, so line heights are about 1.5x. */
 export const Typography: Record<

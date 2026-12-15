@@ -14,7 +14,13 @@ export type CardProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export function Card({ children, variant = 'elevated', onPress, accessibilityLabel, style }: CardProps) {
+export function Card({
+  children,
+  variant = 'elevated',
+  onPress,
+  accessibilityLabel,
+  style,
+}: CardProps) {
   const theme = useTheme();
   const dark = useColorScheme() === 'dark';
 
@@ -32,7 +38,8 @@ export function Card({ children, variant = 'elevated', onPress, accessibilityLab
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
-        style={({ pressed }) => [styles.card, base, pressed && { opacity: 0.9 }, style]}>
+        style={({ pressed }) => [styles.card, base, pressed && { opacity: 0.9 }, style]}
+      >
         {children}
       </Pressable>
     );
