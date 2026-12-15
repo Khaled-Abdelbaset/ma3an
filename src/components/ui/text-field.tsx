@@ -44,6 +44,7 @@ export function TextField({
         ]}
       >
         <TextInput
+          maxFontSizeMultiplier={1.5}
           {...rest}
           secureTextEntry={isSecret && hidden}
           accessibilityLabel={label}

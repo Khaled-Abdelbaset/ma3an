@@ -394,4 +394,10 @@ export const ar = {
   'forms.profile.account': 'الحساب',
   'forms.profile.language': 'اللغة',
   'forms.profile.nicknamesCount': 'الأشخاص في مساحاتك ({count})',
+  'polish.loadFailedTitle': 'تعذّر التحميل',
+  'polish.loadFailedHint': 'تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.',
+  'polish.spacesLoadFailed': 'تعذّر تحميل مساحاتك',
+  'polish.sectionsEmptyTitle': 'لا توجد أقسام بعد',
+  'polish.sectionsEmptyMessage': 'أضف قسمًا لتنظّم عاداتك.',
+  'polish.loading': 'جارٍ التحميل',
 } satisfies Record<string, MessageValue>;
