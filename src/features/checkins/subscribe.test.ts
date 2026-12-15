@@ -1,3 +1,5 @@
+import { subscribeToToday } from './api';
+
 // Mimics supabase-js: channel(topic) returns the SAME object for a topic that is still mockOpen,
 // and .on() after .subscribe() throws. Two live subscriptions must not share a topic.
 const mockOpen = new Map<string, { subscribed: boolean }>();
@@ -25,8 +27,6 @@ jest.mock('@/lib/supabase', () => ({
     removeChannel: () => undefined,
   },
 }));
-
-import { subscribeToToday } from './api';
 
 test('two simultaneous today subscriptions for one space do not collide', () => {
   mockOpen.clear();
