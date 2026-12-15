@@ -65,9 +65,7 @@ export function groupBySection(sections: SectionRow[], habits: HabitRow[]): Sect
     .sort(compareSections)
     .map((section) => ({
       section,
-      habits: habits
-        .filter((h) => h.section_id === section.id)
-        .sort(compareHabits),
+      habits: habits.filter((h) => h.section_id === section.id).sort(compareHabits),
     }))
     .filter((group) => group.habits.length > 0);
 }
