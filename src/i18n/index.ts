@@ -8,7 +8,7 @@ export {
   translate,
   type MessageKey,
 } from './core';
+// Storage (AsyncStorage) is imported from './storage' directly so this index stays pure for tests.
 export { detectDeviceLanguage } from './device-language';
-export { loadLanguage, saveLanguage } from './storage';
 export { DEFAULT_LANGUAGE, LANGUAGES, type Language, type Params } from './types';
 export { useTranslation } from './use-translation';

@@ -4,7 +4,8 @@ import { Alert, DevSettings, Pressable, StyleSheet } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { getLanguage, saveLanguage, t, LANGUAGES, type Language } from '@/i18n';
+import { getLanguage, t, LANGUAGES, type Language } from '@/i18n';
+import { saveLanguage } from '@/i18n/storage';
 import { restartMessage, restartTitle } from '@/i18n/restart';
 import { useTheme } from '@/hooks/use-theme';
 import { applyDirection } from '@/lib/rtl';
@@ -35,7 +36,9 @@ function useLanguageChoice() {
       restartTitle(),
       restartMessage(),
       // A dev build can reload its JavaScript; a release build can only be reopened by hand.
-      __DEV__ ? [{ text: 'Reload (dev)', onPress: () => DevSettings.reload() }, { text: 'OK' }] : [{ text: 'OK' }],
+      __DEV__
+        ? [{ text: 'Reload (dev)', onPress: () => DevSettings.reload() }, { text: 'OK' }]
+        : [{ text: 'OK' }],
     );
   }
 

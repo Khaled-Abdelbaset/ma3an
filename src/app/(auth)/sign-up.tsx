@@ -10,6 +10,7 @@ import {
   GoogleButton,
   PrimaryButton,
 } from '@/features/auth/components/auth-form';
+import { t } from '@/i18n';
 import { hasErrors, validateSignUp, type AuthFieldErrors } from '@/features/auth/validation';
 
 export default function SignUpScreen() {
@@ -44,9 +45,9 @@ export default function SignUpScreen() {
   }
 
   return (
-    <AuthLayout title="إنشاء حساب">
+    <AuthLayout title={t('auth.signUp.title')} showLanguage>
       <Field
-        label="الاسم"
+        label={t('auth.field.name')}
         value={name}
         onChangeText={setName}
         error={errors.name}
@@ -54,7 +55,7 @@ export default function SignUpScreen() {
         textContentType="name"
       />
       <Field
-        label="البريد الإلكتروني"
+        label={t('auth.field.email')}
         value={email}
         onChangeText={setEmail}
         error={errors.email}
@@ -64,7 +65,7 @@ export default function SignUpScreen() {
         textContentType="emailAddress"
       />
       <Field
-        label="كلمة المرور"
+        label={t('auth.field.password')}
         value={password}
         onChangeText={setPassword}
         error={errors.password}
@@ -76,14 +77,14 @@ export default function SignUpScreen() {
       />
       <FormError message={formError} />
       <PrimaryButton
-        title="إنشاء حساب"
+        title={t('auth.signUp.title')}
         onPress={submit}
         loading={loading}
         disabled={googleLoading}
       />
       <GoogleButton onPress={google} loading={googleLoading} disabled={loading} />
       <Link href="/sign-in" style={{ textAlign: 'center' }}>
-        <ThemedText type="linkPrimary">لديك حساب؟ سجّل الدخول</ThemedText>
+        <ThemedText type="linkPrimary">{t('auth.signUp.hasAccount')}</ThemedText>
       </Link>
     </AuthLayout>
   );

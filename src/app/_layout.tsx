@@ -5,7 +5,8 @@ import { useColorScheme } from 'react-native';
 
 import { SessionProvider, useSession } from '@/features/auth/session-provider';
 import { useBrandFonts } from '@/hooks/use-brand-fonts';
-import { loadLanguage, setActiveLanguage } from '@/i18n';
+import { setActiveLanguage } from '@/i18n';
+import { loadLanguage } from '@/i18n/storage';
 import { applyDirection } from '@/lib/rtl';
 
 SplashScreen.preventAutoHideAsync();

@@ -10,6 +10,7 @@ import {
   GoogleButton,
   PrimaryButton,
 } from '@/features/auth/components/auth-form';
+import { t } from '@/i18n';
 import { hasErrors, validateSignIn, type AuthFieldErrors } from '@/features/auth/validation';
 
 export default function SignInScreen() {
@@ -43,9 +44,9 @@ export default function SignInScreen() {
   }
 
   return (
-    <AuthLayout title="تسجيل الدخول">
+    <AuthLayout title={t('auth.signIn.title')} showLanguage>
       <Field
-        label="البريد الإلكتروني"
+        label={t('auth.field.email')}
         value={email}
         onChangeText={setEmail}
         error={errors.email}
@@ -55,7 +56,7 @@ export default function SignInScreen() {
         textContentType="emailAddress"
       />
       <Field
-        label="كلمة المرور"
+        label={t('auth.field.password')}
         value={password}
         onChangeText={setPassword}
         error={errors.password}
@@ -66,10 +67,15 @@ export default function SignInScreen() {
         onSubmitEditing={submit}
       />
       <FormError message={formError} />
-      <PrimaryButton title="دخول" onPress={submit} loading={loading} disabled={googleLoading} />
+      <PrimaryButton
+        title={t('auth.signIn.submit')}
+        onPress={submit}
+        loading={loading}
+        disabled={googleLoading}
+      />
       <GoogleButton onPress={google} loading={googleLoading} disabled={loading} />
       <Link href="/sign-up" style={{ textAlign: 'center' }}>
-        <ThemedText type="linkPrimary">ليس لديك حساب؟ أنشئ حسابًا</ThemedText>
+        <ThemedText type="linkPrimary">{t('auth.signIn.noAccount')}</ThemedText>
       </Link>
     </AuthLayout>
   );

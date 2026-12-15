@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { authErrorMessage, googleErrorMessage } from './errors';
 import { normalizeEmail } from './validation';
 
-/** Every call returns an Arabic `error` string instead of throwing, so screens just show it. */
+/** Every call returns a translated `error` string instead of throwing, so screens just show it. */
 export type AuthResult = { error: string | null };
 
 export async function signUpWithEmail(input: {
