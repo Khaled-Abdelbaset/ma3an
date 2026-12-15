@@ -17,3 +17,6 @@ export type SpaceSummary = {
   /** Habits finished by every member today, out of all habits in the space. */
   progress: { done: number; total: number };
 };
+
+/** One row of a space's member list. */
+export type SpaceMember = { userId: string; role: string; joinedAt: string };
