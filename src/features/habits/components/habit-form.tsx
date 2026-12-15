@@ -1,31 +1,41 @@
 import { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
+  View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import {
+  AppText,
+  Banner,
+  Button,
+  Chip,
+  Dialog,
+  FormSection,
+  ScreenHeader,
+  SegmentedControl,
+  Stepper,
+  TextField,
+} from '@/components/ui';
+import { FontFamily, Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/i18n';
-import { formatNumber } from '@/lib/format';
+import { useTranslation } from '@/i18n/use-translation';
 import { START_ALIGN } from '@/lib/rtl';
 import { sectionLabel } from '@/features/sections/logic';
 
 import { addHabit, deleteHabit, listSections, updateHabit, type Habit } from '../api';
 import { HABIT_PRESETS, presetTitle } from '../presets';
+import { canStep, QUICK_TARGETS, stepFromText } from '../target';
 import {
   COUNTER_MAX,
   COUNTER_MIN,
   hasErrors,
   normalizeDigits,
+  parseTarget,
   validateHabit,
   type HabitErrors,
   type HabitKind,
@@ -38,17 +48,21 @@ type Props = {
   /** Section for a new habit; defaults to the space's first section. */
   sectionId?: string;
   onDone: () => void;
+  /** Back arrow in the header. */
+  onBack?: () => void;
 };
 
-/** Shown while typing: digits as Arabic-Indic (٣٣), accepted back as either kind. */
-function displayTarget(text: string): string {
-  const clean = normalizeDigits(text);
-  return /^\d+$/.test(clean) ? formatNumber(Number(clean)) : text;
-}
-
-export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
+export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) {
   const theme = useTheme();
+  const { t, formatNumber } = useTranslation();
   const editing = !!habit;
+
+  /** Shown while typing: digits as Arabic-Indic (٣٣), accepted back as either kind. */
+  function displayTarget(text: string): string {
+    const clean = normalizeDigits(text);
+    return /^\d+$/.test(clean) ? formatNumber(Number(clean)) : text;
+  }
+
   const [title, setTitle] = useState(habit?.title ?? '');
   const [kind, setKind] = useState<HabitKind>((habit?.kind as HabitKind) ?? 'check');
   const [targetText, setTargetText] = useState(
@@ -57,6 +71,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
   const [errors, setErrors] = useState<HabitErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [sections, setSections] = useState<{ id: string; title: string }[]>([]);
   const [pickedSection, setPickedSection] = useState<string | undefined>(
     habit?.section_id ?? sectionId,
@@ -92,216 +107,236 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
     else onDone();
   }
 
-  function confirmDelete() {
+  async function runDelete() {
     if (!habit) return;
-    Alert.alert(t('habit.delete'), t('habit.deleteConfirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.delete'),
-        style: 'destructive',
-        onPress: async () => {
-          setBusy(true);
-          const { error } = await deleteHabit(habit.id);
-          setBusy(false);
-          if (error) setFormError(error);
-          else onDone();
-        },
-      },
-    ]);
+    setBusy(true);
+    const { error } = await deleteHabit(habit.id);
+    setBusy(false);
+    setConfirmingDelete(false);
+    if (error) setFormError(error);
+    else onDone();
   }
 
-  const inputStyle = [
-    styles.input,
-    { color: theme.text, backgroundColor: theme.backgroundElement },
-  ];
+  const currentTarget = parseTarget(targetText);
 
   return (
-    <ThemedView style={styles.flex}>
+    <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ThemedText type="subtitle">
-            {editing ? t('habit.editTitle') : t('habit.newTitle')}
-          </ThemedText>
+          <ScreenHeader
+            title={editing ? t('habit.editTitle') : t('habit.newTitle')}
+            onBack={onBack}
+          />
 
           {!editing ? (
-            <ThemedView style={styles.group}>
-              <ThemedText type="small">{t('habit.pickPreset')}</ThemedText>
-              <ThemedView style={styles.chips}>
+            <View style={styles.group}>
+              <AppText variant="label" color="textSecondary">
+                {t('habit.pickPreset')}
+              </AppText>
+              <View style={styles.chips}>
                 {HABIT_PRESETS.map((preset) => (
-                  <Pressable
+                  <Chip
                     key={preset.id}
-                    accessibilityRole="button"
+                    label={`${presetTitle(preset.id)} · ${formatNumber(preset.target)}`}
+                    selected={
+                      kind === 'counter' &&
+                      title === presetTitle(preset.id) &&
+                      currentTarget === preset.target
+                    }
                     onPress={() => {
                       setTitle(presetTitle(preset.id));
                       setKind('counter');
                       setTargetText(formatNumber(preset.target));
                       setErrors({});
                     }}
-                    style={[styles.chip, { backgroundColor: theme.backgroundElement }]}
-                  >
-                    <ThemedText type="small">
-                      {presetTitle(preset.id)} · {formatNumber(preset.target)}
-                    </ThemedText>
-                  </Pressable>
+                  />
                 ))}
-              </ThemedView>
-            </ThemedView>
+              </View>
+            </View>
           ) : null}
 
-          <ThemedView style={styles.group}>
-            <ThemedText type="small">{t('habit.name')}</ThemedText>
-            <TextInput
-              accessibilityLabel={t('habit.name')}
+          <FormSection>
+            <TextField
+              label={t('habit.name')}
               value={title}
               onChangeText={setTitle}
               placeholder={t('habit.namePlaceholder')}
-              placeholderTextColor={theme.textSecondary}
               maxLength={100}
-              style={[inputStyle, errors.title ? styles.inputError : null]}
+              error={errors.title}
             />
-            {errors.title ? <ThemedText style={styles.error}>{errors.title}</ThemedText> : null}
-          </ThemedView>
 
-          <ThemedView style={styles.group}>
-            <ThemedText type="small">{t('habit.kind')}</ThemedText>
-            <ThemedView style={styles.row}>
-              {(
-                [
-                  ['check', t('habit.kind.check')],
-                  ['counter', t('habit.kind.counter')],
-                ] as const
-              ).map(([value, label]) => (
-                <Pressable
-                  key={value}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: kind === value }}
-                  onPress={() => setKind(value)}
-                  style={[
-                    styles.kindOption,
-                    { backgroundColor: kind === value ? '#3c87f7' : theme.backgroundElement },
-                  ]}
-                >
-                  <ThemedText
-                    type="smallBold"
-                    style={kind === value ? styles.selectedText : undefined}
-                  >
-                    {label}
-                  </ThemedText>
-                </Pressable>
-              ))}
-            </ThemedView>
-          </ThemedView>
+            <View style={styles.group}>
+              <AppText variant="label" color="textSecondary">
+                {t('habit.kind')}
+              </AppText>
+              <SegmentedControl
+                accessibilityLabel={t('habit.kind')}
+                value={kind}
+                onChange={setKind}
+                options={[
+                  { value: 'check', label: t('forms.habit.kind.check'), icon: 'check' },
+                  { value: 'counter', label: t('forms.habit.kind.counter'), icon: 'counter' },
+                ]}
+              />
+              <AppText variant="caption" color="textSecondary">
+                {kind === 'check'
+                  ? t('forms.habit.kindHint.check')
+                  : t('forms.habit.kindHint.counter')}
+              </AppText>
+            </View>
+          </FormSection>
 
           {kind === 'counter' ? (
-            <ThemedView style={styles.group}>
-              <ThemedText type="small">
-                {t('habit.target', { min: COUNTER_MIN, max: COUNTER_MAX })}
-              </ThemedText>
-              <TextInput
-                accessibilityLabel={t('habit.targetLabel')}
-                value={targetText}
-                onChangeText={(text) => setTargetText(displayTarget(text))}
-                keyboardType="number-pad"
-                placeholder={formatNumber(33)}
-                placeholderTextColor={theme.textSecondary}
-                style={[inputStyle, errors.target ? styles.inputError : null]}
-              />
-              {errors.target ? <ThemedText style={styles.error}>{errors.target}</ThemedText> : null}
+            <FormSection title={t('habit.targetLabel')}>
+              <Stepper
+                incrementLabel={t('forms.stepper.increase')}
+                decrementLabel={t('forms.stepper.decrease')}
+                canIncrement={canStep(targetText, 1)}
+                canDecrement={canStep(targetText, -1)}
+                onIncrement={() => setTargetText(formatNumber(stepFromText(targetText, 1)))}
+                onDecrement={() => setTargetText(formatNumber(stepFromText(targetText, -1)))}
+              >
+                <TextInput
+                  accessibilityLabel={t('habit.targetLabel')}
+                  value={targetText}
+                  onChangeText={(text) => setTargetText(displayTarget(text))}
+                  keyboardType="number-pad"
+                  placeholder={formatNumber(33)}
+                  placeholderTextColor={theme.textSecondary}
+                  selectionColor={theme.primary}
+                  maxLength={9}
+                  style={[
+                    styles.bigNumber,
+                    {
+                      color: theme.text,
+                      backgroundColor: theme.backgroundElement,
+                      borderColor: errors.target ? theme.error : 'transparent',
+                    },
+                  ]}
+                />
+              </Stepper>
+              <AppText
+                variant="caption"
+                color={errors.target ? 'error' : 'textSecondary'}
+                accessibilityLiveRegion={errors.target ? 'polite' : 'none'}
+                style={styles.center}
+              >
+                {errors.target ??
+                  t('forms.habit.goalRange', {
+                    min: COUNTER_MIN,
+                    max: COUNTER_MAX,
+                  })}
+              </AppText>
+              <View style={styles.group}>
+                <AppText variant="label" color="textSecondary">
+                  {t('forms.habit.quickGoals')}
+                </AppText>
+                <View style={styles.quick}>
+                  {QUICK_TARGETS.map((value) => (
+                    <Button
+                      key={value}
+                      title={formatNumber(value)}
+                      variant={currentTarget === value ? 'primary' : 'secondary'}
+                      onPress={() => setTargetText(formatNumber(value))}
+                      style={styles.quickButton}
+                    />
+                  ))}
+                </View>
+              </View>
               {editing ? (
-                <ThemedText type="small" themeColor="textSecondary">
+                <AppText variant="caption" color="textSecondary">
                   {t('habit.targetLowered')}
-                </ThemedText>
+                </AppText>
               ) : null}
-            </ThemedView>
+            </FormSection>
           ) : null}
 
           {sections.length > 1 ? (
-            <ThemedView style={styles.group}>
-              <ThemedText type="small">{t('habit.section')}</ThemedText>
-              <ThemedView style={styles.chips}>
-                {sections.map((s) => {
-                  const selected = (pickedSection ?? sections[0].id) === s.id;
-                  return (
-                    <Pressable
-                      key={s.id}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected }}
-                      onPress={() => setPickedSection(s.id)}
-                      style={[
-                        styles.chip,
-                        { backgroundColor: selected ? '#3c87f7' : theme.backgroundElement },
-                      ]}
-                    >
-                      <ThemedText type="small" style={selected ? styles.selectedText : undefined}>
-                        {sectionLabel(s.title)}
-                      </ThemedText>
-                    </Pressable>
-                  );
-                })}
-              </ThemedView>
-            </ThemedView>
+            <FormSection title={t('habit.section')}>
+              <View style={styles.chips}>
+                {sections.map((s) => (
+                  <Chip
+                    key={s.id}
+                    label={sectionLabel(s.title)}
+                    selected={(pickedSection ?? sections[0].id) === s.id}
+                    onPress={() => setPickedSection(s.id)}
+                  />
+                ))}
+              </View>
+            </FormSection>
           ) : null}
 
-          {formError ? <ThemedText style={styles.error}>{formError}</ThemedText> : null}
+          {formError ? <Banner tone="error" message={formError} /> : null}
 
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            title={editing ? t('common.save') : t('common.add')}
+            icon="check"
+            size="lg"
+            fullWidth
+            loading={busy && !confirmingDelete}
             disabled={busy}
             onPress={save}
-            style={[styles.button, busy ? styles.disabled : null]}
-          >
-            {busy ? (
-              <ActivityIndicator color="#ffffff" />
-            ) : (
-              <ThemedText style={styles.selectedText}>
-                {editing ? t('common.save') : t('common.add')}
-              </ThemedText>
-            )}
-          </Pressable>
+          />
 
           {editing ? (
-            <Pressable accessibilityRole="button" disabled={busy} onPress={confirmDelete}>
-              <ThemedText style={[styles.error, styles.deleteText]}>{t('habit.delete')}</ThemedText>
-            </Pressable>
+            <FormSection
+              tone="danger"
+              title={t('forms.dangerZone')}
+              description={t('forms.habit.deleteHint')}
+            >
+              <Button
+                title={t('habit.delete')}
+                icon="trash-can-outline"
+                variant="danger"
+                fullWidth
+                disabled={busy}
+                onPress={() => setConfirmingDelete(true)}
+              />
+            </FormSection>
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
-    </ThemedView>
+
+      <Dialog
+        visible={confirmingDelete}
+        title={t('habit.delete')}
+        message={t('habit.deleteConfirm')}
+        onDismiss={() => setConfirmingDelete(false)}
+        actions={[
+          { label: t('common.delete'), variant: 'danger', loading: busy, onPress: runDelete },
+          {
+            label: t('common.cancel'),
+            variant: 'ghost',
+            onPress: () => setConfirmingDelete(false),
+          },
+        ]}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: Spacing.four, gap: Spacing.three },
-  group: { gap: Spacing.one },
-  row: { flexDirection: 'row', gap: Spacing.two },
+  content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
+  group: { gap: Spacing.two },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: { borderRadius: 20, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
-  kindOption: {
-    flex: 1,
-    borderRadius: 12,
-    paddingVertical: Spacing.three,
-    alignItems: 'center',
+  center: { textAlign: 'center' },
+  bigNumber: {
+    alignSelf: 'stretch',
+    textAlign: 'center',
+    fontFamily: FontFamily.bold,
+    fontSize: Typography.display.fontSize,
+    lineHeight: Typography.display.lineHeight,
+    minHeight: 64,
+    paddingVertical: 0,
+    borderRadius: Radius.md,
+    borderWidth: 2,
+    // Keeps the caret on the start edge consistent with the rest of the form.
+    writingDirection: START_ALIGN === 'right' ? 'rtl' : 'ltr',
   },
-  input: {
-    borderRadius: 12,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
-    fontSize: 16,
-    textAlign: START_ALIGN,
-  },
-  inputError: { borderWidth: 1, borderColor: '#d93025' },
-  error: { color: '#d93025', fontSize: 14 },
-  deleteText: { textAlign: 'center', fontWeight: 700 },
-  button: {
-    backgroundColor: '#3c87f7',
-    borderRadius: 12,
-    paddingVertical: Spacing.three,
-    alignItems: 'center',
-  },
-  disabled: { opacity: 0.6 },
-  selectedText: { color: '#ffffff', fontWeight: 700 },
+  quick: { flexDirection: 'row', gap: Spacing.two },
+  quickButton: { flex: 1, alignSelf: 'stretch' },
 });

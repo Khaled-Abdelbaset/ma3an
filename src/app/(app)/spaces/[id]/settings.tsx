@@ -1,10 +1,20 @@
-import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import {
+  AppText,
+  Avatar,
+  Banner,
+  Button,
+  Dialog,
+  FormSection,
+  IconButton,
+  ScreenHeader,
+  Skeleton,
+} from '@/components/ui';
+import { Radius, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { usePeople } from '@/features/checkins/use-people';
 import { displayName } from '@/features/checkins/people';
@@ -14,15 +24,15 @@ import { AppearanceEditor } from '@/features/spaces/components/appearance-editor
 import { useSpaceAppearance } from '@/features/spaces/use-appearance';
 import { useSpaceMembers } from '@/features/spaces/use-members';
 import { useSpaces } from '@/features/spaces/use-spaces';
-import { SpaceBackground } from '@/features/spaces/components/space-background';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/i18n';
+import { useTranslation } from '@/i18n/use-translation';
 
 /** F16: members of a space, leave it, and (owner only) remove a member. */
 export default function SpaceSettingsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const theme = useTheme();
+  const { t } = useTranslation();
   const { session } = useSession();
   const myId = session?.user.id;
   const { spaces } = useSpaces();
@@ -31,8 +41,16 @@ export default function SpaceSettingsScreen() {
     members.map((m) => m.userId),
     myId,
   );
-  const { appearance, background, photoUrl, reload: reloadAppearance } = useSpaceAppearance(id);
+  const {
+    appearance,
+    photoUrl,
+    error: appearanceError,
+    reload: reloadAppearance,
+  } = useSpaceAppearance(id);
   const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [confirmLeaving, setConfirmLeaving] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
 
   const space = spaces.find((s) => s.id === id);
   const isOwner = members.some((m) => m.userId === myId && m.role === 'owner');
@@ -43,135 +61,185 @@ export default function SpaceSettingsScreen() {
     if (loaded && myId && !isMember) router.replace('/' as Href);
   }, [loaded, myId, isMember, router]);
 
-  function confirmLeave() {
-    Alert.alert(t('settings.leave'), leaveWarning(isOwner, members.length), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.leave'),
-        style: 'destructive',
-        onPress: async () => {
-          setBusy(true);
-          const result = await leaveSpace(id);
-          setBusy(false);
-          if (result.error !== null) {
-            Alert.alert(t('settings.leaveFailed'), result.error);
-            reload();
-            return;
-          }
-          // The spaces list reloads itself from the realtime event; just go back to it.
-          router.replace('/' as Href);
-        },
-      },
-    ]);
+  async function leave() {
+    setBusy(true);
+    setActionError(null);
+    const result = await leaveSpace(id);
+    setBusy(false);
+    setConfirmLeaving(false);
+    if (result.error !== null) {
+      setActionError(`${t('settings.leaveFailed')}: ${result.error}`);
+      reload();
+      return;
+    }
+    // The spaces list reloads itself from the realtime event; just go back to it.
+    router.replace('/' as Href);
   }
 
-  function confirmRemove(userId: string) {
-    const name = displayName(userId, names);
-    Alert.alert(t('settings.removeTitle'), t('settings.removeConfirm', { name }), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.remove'),
-        style: 'destructive',
-        onPress: async () => {
-          setBusy(true);
-          const result = await removeMember(id, userId);
-          setBusy(false);
-          if (result.error !== null) Alert.alert(t('settings.removeFailed'), result.error);
-          reload();
-        },
-      },
-    ]);
+  async function remove(userId: string) {
+    setBusy(true);
+    setActionError(null);
+    const result = await removeMember(id, userId);
+    setBusy(false);
+    setRemoving(null);
+    if (result.error !== null) setActionError(`${t('settings.removeFailed')}: ${result.error}`);
+    reload();
   }
+
+  const removingName = removing ? displayName(removing, names) : '';
+  const loadError = error ?? appearanceError;
+  const loading = !loaded && !loadError;
 
   return (
-    <ThemedView style={styles.container}>
-      <Stack.Screen options={{ headerShown: true, title: t('settings.title') }} />
-      <ScrollView contentContainerStyle={styles.content}>
-        {appearance ? (
-          <SpaceBackground background={background} photoUrl={photoUrl} style={styles.preview}>
-            <ThemedText
-              type="subtitle"
-              style={{ color: background.kind === 'none' ? undefined : background.text }}
-            >
-              {appearance.title}
-            </ThemedText>
-          </SpaceBackground>
-        ) : null}
-        {appearance ? (
-          <AppearanceEditor spaceId={id} appearance={appearance} onChanged={reloadAppearance} />
-        ) : null}
-        {error ? (
-          <ThemedText accessibilityRole="alert" style={styles.error}>
-            {error}
-          </ThemedText>
-        ) : null}
-        <ThemedText type="smallBold" themeColor="textSecondary">
-          {space
-            ? t('settings.membersWithCount', {
-                count: memberCountLabel(members.length, space.maxMembers),
-              })
-            : t('settings.members')}
-        </ThemedText>
-        {members.map((member) => (
-          <ThemedView
-            key={member.userId}
-            style={[styles.row, { backgroundColor: theme.backgroundElement }]}
-          >
-            <ThemedView style={styles.rowText}>
-              <ThemedText>
-                {member.userId === myId ? t('common.you') : displayName(member.userId, names)}
-              </ThemedText>
-              {member.role === 'owner' ? (
-                <ThemedText type="small" themeColor="textSecondary">
-                  {t('settings.owner')}
-                </ThemedText>
-              ) : null}
-            </ThemedView>
-            {canRemoveMember(isOwner, myId, member.userId) ? (
-              <ThemedText
-                type="linkPrimary"
-                accessibilityRole="button"
-                onPress={busy ? undefined : () => confirmRemove(member.userId)}
-              >
-                {t('common.remove')}
-              </ThemedText>
+    <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScreenHeader
+          title={t('settings.title')}
+          subtitle={appearance?.title}
+          onBack={() => router.back()}
+        />
+
+        {loadError ? (
+          <>
+            <Banner tone="error" message={loadError} />
+            {!loaded ? (
+              <Button
+                title={t('common.retry')}
+                icon="refresh"
+                variant="secondary"
+                onPress={() => {
+                  reload();
+                  reloadAppearance();
+                }}
+              />
             ) : null}
-          </ThemedView>
-        ))}
-        {isMember ? (
-          <ThemedText
-            accessibilityRole="button"
-            onPress={busy ? undefined : confirmLeave}
-            style={styles.leave}
+          </>
+        ) : null}
+        {actionError ? (
+          <Banner tone="error" message={actionError} onDismiss={() => setActionError(null)} />
+        ) : null}
+
+        {loading ? (
+          <View style={styles.group}>
+            <Skeleton height={96} radius={16} />
+            <Skeleton height={160} radius={16} />
+            <Skeleton height={120} radius={16} />
+          </View>
+        ) : null}
+
+        {appearance ? (
+          <FormSection title={t('forms.settings.appearance')}>
+            <AppearanceEditor
+              spaceId={id}
+              appearance={appearance}
+              photoUrl={photoUrl}
+              showPreview
+              onChanged={reloadAppearance}
+            />
+          </FormSection>
+        ) : null}
+
+        {loaded ? (
+          <FormSection
+            title={
+              space
+                ? t('settings.membersWithCount', {
+                    count: memberCountLabel(members.length, space.maxMembers),
+                  })
+                : t('settings.members')
+            }
           >
-            {t('settings.leave')}
-          </ThemedText>
+            <View style={styles.group}>
+              {members.map((member) => {
+                const mine = member.userId === myId;
+                const name = mine ? t('common.you') : displayName(member.userId, names);
+                return (
+                  <View key={member.userId} style={styles.member}>
+                    <Avatar name={name} size={44} />
+                    <View style={styles.memberText}>
+                      <AppText variant="bodyStrong" numberOfLines={1}>
+                        {name}
+                      </AppText>
+                    </View>
+                    {member.role === 'owner' ? (
+                      <View style={[styles.badge, { backgroundColor: theme.accentSoft }]}>
+                        <AppText variant="label" color="accent">
+                          {t('forms.settings.ownerBadge')}
+                        </AppText>
+                      </View>
+                    ) : null}
+                    {canRemoveMember(isOwner, myId, member.userId) ? (
+                      <IconButton
+                        icon="account-remove-outline"
+                        tone="danger"
+                        accessibilityLabel={t('forms.settings.removeLabel', { name })}
+                        disabled={busy}
+                        onPress={() => setRemoving(member.userId)}
+                      />
+                    ) : null}
+                  </View>
+                );
+              })}
+            </View>
+          </FormSection>
+        ) : null}
+
+        {isMember ? (
+          <FormSection
+            tone="danger"
+            title={t('forms.dangerZone')}
+            description={t('forms.settings.leaveHint')}
+          >
+            <Button
+              title={t('settings.leave')}
+              icon="logout"
+              variant="danger"
+              fullWidth
+              disabled={busy}
+              onPress={() => setConfirmLeaving(true)}
+            />
+          </FormSection>
         ) : null}
       </ScrollView>
-    </ThemedView>
+
+      <Dialog
+        visible={confirmLeaving}
+        title={t('settings.leave')}
+        message={leaveWarning(isOwner, members.length)}
+        onDismiss={() => setConfirmLeaving(false)}
+        actions={[
+          { label: t('common.leave'), variant: 'danger', loading: busy, onPress: leave },
+          { label: t('common.cancel'), variant: 'ghost', onPress: () => setConfirmLeaving(false) },
+        ]}
+      />
+      <Dialog
+        visible={removing !== null}
+        title={t('settings.removeTitle')}
+        message={t('settings.removeConfirm', { name: removingName })}
+        onDismiss={() => setRemoving(null)}
+        actions={[
+          {
+            label: t('common.remove'),
+            variant: 'danger',
+            loading: busy,
+            onPress: () => (removing ? remove(removing) : undefined),
+          },
+          { label: t('common.cancel'), variant: 'ghost', onPress: () => setRemoving(null) },
+        ]}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  preview: {
-    flex: 0,
-    minHeight: 96,
-    borderRadius: 16,
-    overflow: 'hidden',
-    padding: Spacing.three,
-    justifyContent: 'center',
-    backgroundColor: 'transparent',
+  flex: { flex: 1 },
+  content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
+  group: { gap: Spacing.two },
+  member: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 56 },
+  memberText: { flex: 1 },
+  badge: {
+    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
   },
-  content: { padding: Spacing.three, gap: Spacing.two },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderRadius: 12,
-    padding: Spacing.three,
-  },
-  rowText: { backgroundColor: 'transparent', gap: Spacing.half },
-  leave: { color: '#C0392B', marginTop: Spacing.four, textAlign: 'center' },
-  error: { color: '#C0392B' },
 });

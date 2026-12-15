@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { Alert, DevSettings, Pressable, StyleSheet } from 'react-native';
+import { Alert, DevSettings, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { AppText, SegmentedControl } from '@/components/ui';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { getLanguage, t, LANGUAGES, type Language } from '@/i18n';
 import { saveLanguage } from '@/i18n/storage';
 import { restartMessage, restartTitle } from '@/i18n/restart';
-import { useTheme } from '@/hooks/use-theme';
 import { applyDirection } from '@/lib/rtl';
 
 /** Each language is always written in itself, so it can be found whichever one is showing. */
@@ -45,41 +45,22 @@ function useLanguageChoice() {
   return { chosen, pending, choose };
 }
 
-/** Full control for the profile screen: both languages as options, with a hint underneath. */
+/** Full control for the profile screen: both languages as a segmented control, with a hint. */
 export function LanguageSwitch() {
-  const theme = useTheme();
   const { chosen, pending, choose } = useLanguageChoice();
 
   return (
-    <ThemedView style={styles.box}>
-      <ThemedText type="subtitle" style={styles.title}>
-        {t('language.title')}
-      </ThemedText>
-      <ThemedView style={styles.row}>
-        {LANGUAGES.map((language) => {
-          const selected = language === chosen;
-          return (
-            <Pressable
-              key={language}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              onPress={() => choose(language)}
-              style={[
-                styles.option,
-                { backgroundColor: selected ? '#3c87f7' : theme.backgroundElement },
-              ]}
-            >
-              <ThemedText type="smallBold" style={selected ? styles.selectedText : undefined}>
-                {NAMES[language]}
-              </ThemedText>
-            </Pressable>
-          );
-        })}
-      </ThemedView>
-      <ThemedText type="small" themeColor="textSecondary">
+    <View style={styles.box}>
+      <SegmentedControl
+        accessibilityLabel={t('language.title')}
+        value={chosen}
+        onChange={choose}
+        options={LANGUAGES.map((language) => ({ value: language, label: NAMES[language] }))}
+      />
+      <AppText variant="caption" color="textSecondary">
         {pending ? restartMessage() : t('language.hint')}
-      </ThemedText>
-    </ThemedView>
+      </AppText>
+    </View>
   );
 }
 
@@ -104,10 +85,6 @@ export function LanguageLink() {
 
 const styles = StyleSheet.create({
   box: { gap: Spacing.two },
-  title: { fontSize: 18, lineHeight: 28 },
-  row: { flexDirection: 'row', gap: Spacing.two },
-  option: { flex: 1, borderRadius: 12, paddingVertical: Spacing.three, alignItems: 'center' },
-  selectedText: { color: '#ffffff' },
   linkBox: { alignItems: 'flex-end', gap: Spacing.one },
   center: { textAlign: 'center' },
 });
