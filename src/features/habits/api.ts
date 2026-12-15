@@ -1,3 +1,4 @@
+import { compareSections } from '@/features/sections/logic';
 import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/types/database';
 
@@ -25,7 +26,9 @@ export async function listSections(spaceId: string): Promise<Result<Tables<'sect
     .select('*')
     .eq('space_id', spaceId)
     .order('position');
-  return error ? { data: null, error: habitErrorMessage(error) } : { data, error: null };
+  return error
+    ? { data: null, error: habitErrorMessage(error) }
+    : { data: [...data].sort(compareSections), error: null };
 }
 
 export async function getHabit(habitId: string): Promise<Result<Habit>> {
@@ -86,12 +89,28 @@ export async function addHabit(
  * Edits title, type and target (F10). Past check-ins stay; the database trigger
  * `on_habit_target_changed` caps today's counts when the target gets lower.
  */
-export async function updateHabit(habitId: string, draft: HabitDraft): Promise<Result<Habit>> {
+export async function updateHabit(
+  habitId: string,
+  draft: HabitDraft,
+  /** Set to move the habit to another section; it goes to the end of that section (F18). */
+  moveToSectionId?: string,
+): Promise<Result<Habit>> {
   const row = toRow(draft);
   if (!row) return { data: null, error: INVALID };
+  let move: { section_id: string; position: number } | undefined;
+  if (moveToSectionId) {
+    const { data: last } = await supabase
+      .from('habits')
+      .select('position')
+      .eq('section_id', moveToSectionId)
+      .order('position', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    move = { section_id: moveToSectionId, position: (last?.position ?? -1) + 1 };
+  }
   const { data, error } = await supabase
     .from('habits')
-    .update(row)
+    .update({ ...row, ...move })
     .eq('id', habitId)
     .select()
     .maybeSingle();

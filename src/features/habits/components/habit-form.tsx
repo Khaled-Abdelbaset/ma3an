@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -16,7 +16,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatNumber } from '@/lib/format';
 
-import { addHabit, deleteHabit, updateHabit, type Habit } from '../api';
+import { addHabit, deleteHabit, listSections, updateHabit, type Habit } from '../api';
 import { HABIT_PRESETS } from '../presets';
 import {
   hasErrors,
@@ -52,6 +52,20 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
   const [errors, setErrors] = useState<HabitErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sections, setSections] = useState<{ id: string; title: string }[]>([]);
+  const [pickedSection, setPickedSection] = useState<string | undefined>(
+    habit?.section_id ?? sectionId,
+  );
+
+  useEffect(() => {
+    let active = true;
+    listSections(spaceId).then((result) => {
+      if (active && result.error === null) setSections(result.data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [spaceId]);
 
   async function save() {
     const draft = { title, kind, targetText };
@@ -62,8 +76,12 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
 
     setBusy(true);
     const result = habit
-      ? await updateHabit(habit.id, draft)
-      : await addHabit(spaceId, draft, sectionId);
+      ? await updateHabit(
+          habit.id,
+          draft,
+          pickedSection !== habit.section_id ? pickedSection : undefined,
+        )
+      : await addHabit(spaceId, draft, pickedSection);
     setBusy(false);
     if (result.error) setFormError(result.error);
     else onDone();
@@ -192,6 +210,33 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
                   إذا خفّضت الهدف، يُقصّ عدّ اليوم ليصبح ضمن الهدف الجديد.
                 </ThemedText>
               ) : null}
+            </ThemedView>
+          ) : null}
+
+          {sections.length > 1 ? (
+            <ThemedView style={styles.group}>
+              <ThemedText type="small">القسم</ThemedText>
+              <ThemedView style={styles.chips}>
+                {sections.map((s) => {
+                  const selected = (pickedSection ?? sections[0].id) === s.id;
+                  return (
+                    <Pressable
+                      key={s.id}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected }}
+                      onPress={() => setPickedSection(s.id)}
+                      style={[
+                        styles.chip,
+                        { backgroundColor: selected ? '#3c87f7' : theme.backgroundElement },
+                      ]}
+                    >
+                      <ThemedText type="small" style={selected ? styles.selectedText : undefined}>
+                        {s.title}
+                      </ThemedText>
+                    </Pressable>
+                  );
+                })}
+              </ThemedView>
             </ThemedView>
           ) : null}
 

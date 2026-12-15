@@ -1,3 +1,5 @@
+import { compareHabits, compareSections } from '@/features/sections/logic';
+
 import type { CheckinRow, HabitRow, MemberRow, SectionRow } from './types';
 
 /** Mirrors the clamp inside `bump_checkin()`; the server stays the authority. */
@@ -60,12 +62,10 @@ export type SectionGroup = { section: SectionRow; habits: HabitRow[] };
 /** Sections in order, each with its habits in order. Empty sections are dropped. */
 export function groupBySection(sections: SectionRow[], habits: HabitRow[]): SectionGroup[] {
   return [...sections]
-    .sort((a, b) => a.position - b.position)
+    .sort(compareSections)
     .map((section) => ({
       section,
-      habits: habits
-        .filter((h) => h.section_id === section.id)
-        .sort((a, b) => a.position - b.position),
+      habits: habits.filter((h) => h.section_id === section.id).sort(compareHabits),
     }))
     .filter((group) => group.habits.length > 0);
 }
