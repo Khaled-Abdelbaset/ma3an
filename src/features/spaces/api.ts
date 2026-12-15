@@ -1,5 +1,13 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
+import { loadFinishHistory } from '@/features/checkins/api';
+import {
+  STREAK_WINDOW_DAYS,
+  addDays,
+  computeStreak,
+  lastDays,
+  summarizeDay,
+} from '@/features/checkins/together';
 import { toLocalDateString } from '@/lib/date';
 import { supabase } from '@/lib/supabase';
 
@@ -90,7 +98,7 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
   try {
     const { data: rows, error } = await supabase
       .from('spaces')
-      .select('id, title, type, max_members, invite_code, owner_id, created_at')
+      .select('id, title, type, max_members, invite_code, owner_id, created_at, background_color')
       .order('created_at', { ascending: true });
     if (error) return fail(error);
 
@@ -103,6 +111,24 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
     if (members.error) return fail(members.error);
     if (habits.error) return fail(habits.error);
     if (checkins.error) return fail(checkins.error);
+
+    // Streak: past days come from one history query, today from the rows already loaded.
+    const history = await loadFinishHistory(
+      habits.data.map((h) => h.id),
+      addDays(today, -(STREAK_WINDOW_DAYS - 1)),
+      today,
+    );
+    const past = history.error === null ? history.data : [];
+    const finishes = [...past, ...checkins.data.map((c) => ({ ...c, day: today }))];
+    const days = lastDays(today, STREAK_WINDOW_DAYS);
+
+    // Names for the member avatars (profiles are readable for people I share a space with).
+    const ids = [...new Set(members.data.map((m) => m.user_id))];
+    const names: Record<string, string> = {};
+    if (ids.length > 0) {
+      const profiles = await supabase.from('profiles').select('id, name').in('id', ids);
+      if (profiles.error === null) for (const p of profiles.data) names[p.id] = p.name;
+    }
 
     const summaries: SpaceSummary[] = (rows ?? [])
       .filter((row) => isSpaceType(row.type))
@@ -118,6 +144,13 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
           inviteCode: row.invite_code,
           isOwner: row.owner_id === userId,
           progress: computeProgress(spaceHabits, spaceMembers, checkins.data, today),
+          color: row.background_color,
+          streak: computeStreak(
+            days.map((d) => summarizeDay(d, spaceHabits, spaceMembers, finishes)),
+          ).streak,
+          members: sortMembers(
+            spaceMembers.map((m) => ({ userId: m.user_id, role: '', joinedAt: m.joined_at })),
+          ).map((m) => ({ userId: m.userId, name: names[m.userId]?.trim() ?? '' })),
         };
       });
     return { data: summaries, error: null };
