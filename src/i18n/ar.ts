@@ -320,4 +320,16 @@ export const ar = {
   // UI components
   'ui.showPassword': 'إظهار كلمة المرور',
   'ui.hidePassword': 'إخفاء كلمة المرور',
+
+  // Redesigned sign-in and sign-up (MA3-144)
+  'authUi.tagline': 'روتينك اليومي، معًا.',
+  'authUi.signIn.heading': 'أهلًا بعودتك',
+  'authUi.signIn.sub': 'أكمل روتينك من حيث توقفت.',
+  'authUi.signUp.heading': 'أنشئ حسابك',
+  'authUi.signUp.sub': 'ابدأ روتينًا مشتركًا مع من تحب.',
+  'authUi.or': 'أو استخدم بريدك الإلكتروني',
+  'authUi.noAccount': 'جديد في معًا؟',
+  'authUi.hasAccount': 'لديك حساب بالفعل؟',
+  'authUi.emailPlaceholder': 'name@example.com',
+  'authUi.passwordHint': '{min} أحرف على الأقل',
 } satisfies Record<string, MessageValue>;
