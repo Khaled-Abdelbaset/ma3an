@@ -270,4 +270,16 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   // UI components
   'ui.showPassword': 'Show password',
   'ui.hidePassword': 'Hide password',
+
+  // Redesigned sign-in and sign-up (MA3-144)
+  'authUi.tagline': 'Your daily routine, together.',
+  'authUi.signIn.heading': 'Welcome back',
+  'authUi.signIn.sub': 'Pick up your routine where you left off.',
+  'authUi.signUp.heading': 'Create your account',
+  'authUi.signUp.sub': 'Start a shared routine with the people you love.',
+  'authUi.or': 'or use your email',
+  'authUi.noAccount': 'New to Ma3an?',
+  'authUi.hasAccount': 'Already have an account?',
+  'authUi.emailPlaceholder': 'name@example.com',
+  'authUi.passwordHint': 'At least {min} characters',
 };
