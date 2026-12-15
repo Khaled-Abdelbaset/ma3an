@@ -11,7 +11,7 @@ export type SpaceSummary = {
   type: SpaceType;
   maxMembers: number;
   memberCount: number;
-  /** Only the owner can read or renew it; null for a personal space. */
+  /** Null for a personal space. Only the owner can renew it. */
   inviteCode: string | null;
   isOwner: boolean;
   /** Habits finished by every member today, out of all habits in the space. */
