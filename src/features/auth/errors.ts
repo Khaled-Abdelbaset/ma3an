@@ -1,5 +1,25 @@
 const GENERIC = 'حدث خطأ غير متوقع، حاول مرة أخرى';
 
+/** Turns an error from the native Google picker or Supabase's token exchange into Arabic. */
+export function googleErrorMessage(error: {
+  code?: string | number;
+  message?: string;
+  status?: number;
+}) {
+  const code = String(error.code ?? '');
+  if (code === 'SIGN_IN_CANCELLED' || code === '12501') {
+    return 'تم إلغاء تسجيل الدخول باستخدام Google';
+  }
+  if (code === 'IN_PROGRESS') return 'جارٍ تسجيل الدخول، انتظر قليلًا';
+  if (code === 'PLAY_SERVICES_NOT_AVAILABLE') {
+    return 'خدمات Google Play غير متوفرة أو تحتاج إلى تحديث على هذا الجهاز';
+  }
+  if (code === 'MISSING_CLIENT_ID' || code === 'NO_ID_TOKEN') {
+    return 'تعذّر تسجيل الدخول باستخدام Google، حاول مرة أخرى';
+  }
+  return authErrorMessage({ code, message: error.message, status: error.status });
+}
+
 /** Turns a Supabase auth error into a clear Arabic message. Matches on `code`, then on text. */
 export function authErrorMessage(error: { code?: string; message?: string; status?: number }) {
   const code = error.code ?? '';
