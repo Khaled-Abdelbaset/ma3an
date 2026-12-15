@@ -1,0 +1,110 @@
+import { supabase } from '@/lib/supabase';
+import type { Tables } from '@/types/database';
+
+import { habitErrorMessage } from './errors';
+import { targetFor, validateHabit, hasErrors, type HabitKind } from './validation';
+
+export type Habit = Tables<'habits'>;
+export type HabitDraft = { title: string; kind: HabitKind; targetText: string };
+export type Result<T> = { data: T; error: null } | { data: null; error: string };
+
+const INVALID = 'بيانات العادة غير صحيحة';
+
+/** Validates again before sending, so a UI bug can never reach the database constraints. */
+function toRow(draft: HabitDraft) {
+  if (hasErrors(validateHabit(draft))) return null;
+  const target = targetFor(draft.kind, draft.targetText);
+  if (target === null) return null;
+  return { title: draft.title.trim(), kind: draft.kind, target };
+}
+
+/** The sections of a space in order; the first one is the default «عام». */
+export async function listSections(spaceId: string): Promise<Result<Tables<'sections'>[]>> {
+  const { data, error } = await supabase
+    .from('sections')
+    .select('*')
+    .eq('space_id', spaceId)
+    .order('position');
+  return error ? { data: null, error: habitErrorMessage(error) } : { data, error: null };
+}
+
+export async function getHabit(habitId: string): Promise<Result<Habit>> {
+  const { data, error } = await supabase.from('habits').select('*').eq('id', habitId).maybeSingle();
+  if (error) return { data: null, error: habitErrorMessage(error) };
+  if (!data) return { data: null, error: habitErrorMessage({ code: 'not_found' }) };
+  return { data, error: null };
+}
+
+/**
+ * Adds a habit at the end of its section. RLS requires a member and `created_by = auth.uid()`.
+ * When no section is given, the space's first section (the default «عام») is used.
+ * Mid-day rule: nothing special to do here; "done together" counts a habit from the day after
+ * `created_at` (see habitCountsFrom in schedule.ts).
+ */
+export async function addHabit(
+  spaceId: string,
+  draft: HabitDraft,
+  sectionId?: string,
+): Promise<Result<Habit>> {
+  const row = toRow(draft);
+  if (!row) return { data: null, error: INVALID };
+
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError || !userData.user) return { data: null, error: habitErrorMessage(userError ?? {}) };
+
+  let section = sectionId;
+  if (!section) {
+    const sections = await listSections(spaceId);
+    if (sections.error !== null) return { data: null, error: sections.error };
+    section = sections.data[0]?.id;
+    if (!section) return { data: null, error: habitErrorMessage({ code: '23503' }) };
+  }
+
+  const { data: last } = await supabase
+    .from('habits')
+    .select('position')
+    .eq('section_id', section)
+    .order('position', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const { data, error } = await supabase
+    .from('habits')
+    .insert({
+      ...row,
+      space_id: spaceId,
+      section_id: section,
+      created_by: userData.user.id,
+      position: (last?.position ?? -1) + 1,
+    })
+    .select()
+    .single();
+  return error ? { data: null, error: habitErrorMessage(error) } : { data, error: null };
+}
+
+/**
+ * Edits title, type and target (F10). Past check-ins stay; the database trigger
+ * `on_habit_target_changed` caps today's counts when the target gets lower.
+ */
+export async function updateHabit(habitId: string, draft: HabitDraft): Promise<Result<Habit>> {
+  const row = toRow(draft);
+  if (!row) return { data: null, error: INVALID };
+  const { data, error } = await supabase
+    .from('habits')
+    .update(row)
+    .eq('id', habitId)
+    .select()
+    .maybeSingle();
+  if (error) return { data: null, error: habitErrorMessage(error) };
+  // RLS hides rows the caller can't see, so zero rows means gone (or not a member).
+  if (!data) return { data: null, error: habitErrorMessage({ code: 'not_found' }) };
+  return { data, error: null };
+}
+
+/** Deletes the habit and, through cascade, every member's check-ins for it (F11). */
+export async function deleteHabit(habitId: string): Promise<{ error: string | null }> {
+  const { data, error } = await supabase.from('habits').delete().eq('id', habitId).select('id');
+  if (error) return { error: habitErrorMessage(error) };
+  if (!data || data.length === 0) return { error: habitErrorMessage({ code: 'not_found' }) };
+  return { error: null };
+}
