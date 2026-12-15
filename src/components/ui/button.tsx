@@ -1,0 +1,94 @@
+import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+
+import { MinTarget, Radius, Spacing, Typography } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+import { AppText } from './text';
+import { Icon, type IconName } from './icon';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+
+export type ButtonProps = {
+  title: string;
+  onPress: () => void;
+  variant?: ButtonVariant;
+  size?: 'md' | 'lg';
+  icon?: IconName;
+  loading?: boolean;
+  disabled?: boolean;
+  fullWidth?: boolean;
+  /** Overrides the spoken label; defaults to the title. */
+  accessibilityLabel?: string;
+  style?: StyleProp<ViewStyle>;
+};
+
+export function Button({
+  title,
+  onPress,
+  variant = 'primary',
+  size = 'md',
+  icon,
+  loading = false,
+  disabled = false,
+  fullWidth = false,
+  accessibilityLabel,
+  style,
+}: ButtonProps) {
+  const theme = useTheme();
+  const inactive = disabled || loading;
+
+  const palette = {
+    primary: { bg: theme.primary, fg: theme.onPrimary, border: theme.primary },
+    secondary: { bg: theme.primarySoft, fg: theme.primaryText, border: theme.primarySoft },
+    outline: { bg: 'transparent', fg: theme.primaryText, border: theme.border },
+    ghost: { bg: 'transparent', fg: theme.primaryText, border: 'transparent' },
+    danger: { bg: theme.errorSoft, fg: theme.error, border: theme.errorSoft },
+  }[variant];
+
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={inactive}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityState={{ disabled: inactive, busy: loading }}
+      android_ripple={{ color: theme.backgroundSelected }}
+      style={({ pressed }) => [
+        styles.base,
+        {
+          minHeight: size === 'lg' ? 56 : MinTarget,
+          backgroundColor: palette.bg,
+          borderColor: palette.border,
+          opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
+        },
+        fullWidth && styles.full,
+        style,
+      ]}>
+      <View style={styles.content}>
+        {loading ? (
+          <ActivityIndicator color={palette.fg} />
+        ) : (
+          <>
+            {icon ? <Icon name={icon} size={20} color={palette.fg} /> : null}
+            <AppText variant="label" style={{ color: palette.fg, fontSize: Typography.bodyStrong.fontSize }}>
+              {title}
+            </AppText>
+          </>
+        )}
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  base: {
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    paddingHorizontal: Spacing.four,
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+    overflow: 'hidden',
+  },
+  full: { alignSelf: 'stretch' },
+  content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.two },
+});
