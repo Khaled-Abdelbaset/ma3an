@@ -1,0 +1,131 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- optional native module, see below */
+import { Linking, Platform } from 'react-native';
+
+import { t } from '@/i18n';
+
+import type { PlannedReminder } from './plan';
+
+/**
+ * Thin wrapper over `expo-notifications`. The module is native, so a development build made
+ * before it was added does not have it: it is loaded lazily and optionally, every call is
+ * guarded, and the app simply has no reminders there instead of crashing.
+ */
+type Notifications = typeof import('expo-notifications');
+
+export const REMINDER_CHANNEL_ID = 'reminders';
+
+let cached: Notifications | null | undefined;
+
+export function loadNotifications(): Notifications | null {
+  if (cached !== undefined) return cached;
+  try {
+    // Metro treats a require inside try/catch as optional, so a missing package is not a build error.
+    cached = require('expo-notifications') as Notifications;
+  } catch {
+    cached = null;
+  }
+  return cached;
+}
+
+export type PermissionState = 'granted' | 'denied' | 'undetermined' | 'unavailable';
+
+let handlerReady = false;
+
+/** Shows notifications as banners while the app is open, and creates the Android channel. */
+export async function setupNotifications(): Promise<void> {
+  const N = loadNotifications();
+  if (!N || Platform.OS !== 'android') return;
+  try {
+    if (!handlerReady) {
+      N.setNotificationHandler({
+        handleNotification: async () => ({
+          shouldShowBanner: true,
+          shouldShowList: true,
+          shouldPlaySound: true,
+          shouldSetBadge: false,
+        }),
+      });
+      handlerReady = true;
+    }
+    // The channel name is shown in the phone's settings, so it follows the app language.
+    await N.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
+      name: t('reminders.channelName'),
+      importance: N.AndroidImportance.HIGH,
+      vibrationPattern: [0, 250, 250, 250],
+    });
+  } catch {
+    // Not fatal: reminders still schedule on the default channel.
+  }
+}
+
+export async function getPermissionState(): Promise<PermissionState> {
+  const N = loadNotifications();
+  if (!N) return 'unavailable';
+  try {
+    const { status, canAskAgain } = await N.getPermissionsAsync();
+    if (status === 'granted') return 'granted';
+    return status === 'undetermined' || canAskAgain ? 'undetermined' : 'denied';
+  } catch {
+    return 'unavailable';
+  }
+}
+
+/** Shows the system permission dialog. Resolves to whether notifications are now allowed. */
+export async function requestPermission(): Promise<boolean> {
+  const N = loadNotifications();
+  if (!N) return false;
+  try {
+    const { status } = await N.requestPermissionsAsync();
+    return status === 'granted';
+  } catch {
+    return false;
+  }
+}
+
+export function openPhoneSettings(): void {
+  Linking.openSettings().catch(() => undefined);
+}
+
+/**
+ * Makes the phone's scheduled reminders equal to `plan`. This app schedules nothing else
+ * locally, so everything is cancelled first; that also removes reminders of habits that were
+ * deleted, changed or left behind.
+ */
+export async function replaceScheduledReminders(plan: PlannedReminder[]): Promise<void> {
+  const N = loadNotifications();
+  if (!N) return;
+  await N.cancelAllScheduledNotificationsAsync();
+  for (const item of plan) {
+    await N.scheduleNotificationAsync({
+      identifier: item.identifier,
+      content: {
+        title: item.title,
+        body: item.body,
+        data: { spaceId: item.spaceId, habitId: item.habitId },
+      },
+      trigger:
+        item.trigger.type === 'daily'
+          ? {
+              type: N.SchedulableTriggerInputTypes.DAILY,
+              hour: item.trigger.hour,
+              minute: item.trigger.minute,
+              channelId: REMINDER_CHANNEL_ID,
+            }
+          : {
+              type: N.SchedulableTriggerInputTypes.DATE,
+              date: item.trigger.at,
+              channelId: REMINDER_CHANNEL_ID,
+            },
+    });
+  }
+}
+
+export async function cancelAllReminders(): Promise<void> {
+  const N = loadNotifications();
+  if (!N) return;
+  try {
+    await N.cancelAllScheduledNotificationsAsync();
+  } catch {
+    // Nothing to cancel is fine.
+  }
+}

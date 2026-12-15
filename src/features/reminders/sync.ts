@@ -1,0 +1,90 @@
+import { toLocalDateString } from '@/lib/date';
+
+import { loadReminderSource } from './api';
+import {
+  cancelAllReminders,
+  getPermissionState,
+  replaceScheduledReminders,
+  setupNotifications,
+  type PermissionState,
+} from './notifications';
+import { buildReminderPlan } from './plan';
+
+export type SyncOutcome = {
+  /** How many habits with a reminder the user has. */
+  habitsWithReminder: number;
+  permission: PermissionState;
+};
+
+let running: Promise<SyncOutcome | null> | null = null;
+let again = false;
+
+/**
+ * Reads my habits and re-schedules this phone's reminders from them. Runs one at a time: a call
+ * that arrives while another is running makes it go once more afterwards, so the last change
+ * always wins and two runs never schedule twice. Returns null when it could not load (offline);
+ * the old reminders then stay as they are.
+ */
+export function syncReminders(userId: string): Promise<SyncOutcome | null> {
+  if (running) {
+    again = true;
+    return running;
+  }
+  running = (async () => {
+    try {
+      let outcome: SyncOutcome | null = null;
+      do {
+        again = false;
+        outcome = await runOnce(userId);
+      } while (again);
+      return outcome;
+    } finally {
+      running = null;
+    }
+  })();
+  return running;
+}
+
+async function runOnce(userId: string): Promise<SyncOutcome | null> {
+  await setupNotifications();
+  const now = new Date();
+  const source = await loadReminderSource(userId, toLocalDateString(now));
+  if (source.error !== null) return null;
+
+  const permission = await getPermissionState();
+  const plan =
+    permission === 'granted'
+      ? buildReminderPlan({
+          habits: source.data.habits,
+          spaceTitles: source.data.spaceTitles,
+          finishedToday: source.data.finishedToday,
+          now,
+        })
+      : [];
+  try {
+    await replaceScheduledReminders(plan);
+  } catch {
+    // Scheduling can fail on unusual devices; the next sync tries again.
+  }
+  return { habitsWithReminder: source.data.habits.length, permission };
+}
+
+/** Sign-out: nothing of this account may fire on this phone any more. */
+export async function clearReminders(): Promise<void> {
+  await cancelAllReminders();
+}
+
+// --- "please sync now" from anywhere (habit form, leaving a space) -----------------------
+
+type Listener = (options: { askAgain: boolean }) => void;
+const listeners = new Set<Listener>();
+
+export function onSyncRequested(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** Asks the running app to sync. `askAgain` lets the permission explanation show once more. */
+export function requestReminderSync(options: { askAgain?: boolean } = {}): void {
+  for (const listener of listeners) listener({ askAgain: options.askAgain ?? false });
+}
