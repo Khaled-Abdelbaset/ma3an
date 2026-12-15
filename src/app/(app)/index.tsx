@@ -1,15 +1,21 @@
-import { Alert, Pressable, StyleSheet } from 'react-native';
+import { Stack, useRouter, type Href } from 'expo-router';
+import { Alert, FlatList, Pressable, RefreshControl, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { Spacing } from '@/constants/theme';
 import { signOut } from '@/features/auth/api';
 import { useSession } from '@/features/auth/session-provider';
+import { SpaceCard } from '@/features/spaces/components/space-card';
+import { useSpaces } from '@/features/spaces/use-spaces';
 import { formatNumber } from '@/lib/format';
 
-// Placeholder for "My spaces". Sign-out moves to the Profile screen (F21) later.
+/** My spaces (F8): every space with today's progress; tap to open, buttons to create or join. */
 export default function SpacesScreen() {
+  const router = useRouter();
   const { session } = useSession();
   const name = session?.user.user_metadata?.name as string | undefined;
+  const { spaces, loading, error, reload } = useSpaces();
 
   function confirmSignOut() {
     Alert.alert('تسجيل الخروج', 'هل تريد تسجيل الخروج؟', [
@@ -18,8 +24,8 @@ export default function SpacesScreen() {
         text: 'خروج',
         style: 'destructive',
         onPress: async () => {
-          const { error } = await signOut();
-          if (error) Alert.alert('تعذّر تسجيل الخروج', error);
+          const { error: signOutError } = await signOut();
+          if (signOutError) Alert.alert('تعذّر تسجيل الخروج', signOutError);
         },
       },
     ]);
@@ -27,9 +33,50 @@ export default function SpacesScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <ThemedText type="title">معًا</ThemedText>
-      {name ? <ThemedText>أهلًا {name}</ThemedText> : null}
-      <ThemedText>مساحاتي ({formatNumber(0)})</ThemedText>
+      <Stack.Screen options={{ headerShown: false }} />
+      <ThemedText type="subtitle">مساحاتي ({formatNumber(spaces.length)})</ThemedText>
+      {name ? <ThemedText themeColor="textSecondary">أهلًا {name}</ThemedText> : null}
+
+      <ThemedView style={styles.actions}>
+        <Pressable
+          accessibilityRole="button"
+          style={styles.primary}
+          onPress={() => router.push('/spaces/new' as Href)}
+        >
+          <ThemedText style={styles.primaryText}>مساحة جديدة</ThemedText>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          style={styles.secondary}
+          onPress={() => router.push('/spaces/join' as Href)}
+        >
+          <ThemedText type="linkPrimary">انضم بكود</ThemedText>
+        </Pressable>
+      </ThemedView>
+
+      {error ? <ThemedText style={styles.error}>{error}</ThemedText> : null}
+
+      <FlatList
+        data={spaces}
+        keyExtractor={(space) => space.id}
+        contentContainerStyle={styles.list}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={reload} />}
+        ListEmptyComponent={
+          loading ? undefined : (
+            <ThemedText themeColor="textSecondary" style={styles.empty}>
+              لا توجد مساحات بعد. أنشئ مساحة أو انضم بكود دعوة.
+            </ThemedText>
+          )
+        }
+        renderItem={({ item }) => (
+          <SpaceCard
+            space={item}
+            onOpen={() => router.push(`/spaces/${item.id}` as Href)}
+            onInvite={() => router.push(`/spaces/${item.id}/invite` as Href)}
+          />
+        )}
+      />
+
       <Pressable accessibilityRole="button" onPress={confirmSignOut}>
         <ThemedText type="linkPrimary">تسجيل الخروج</ThemedText>
       </Pressable>
@@ -38,5 +85,17 @@ export default function SpacesScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  container: { flex: 1, padding: Spacing.three, paddingTop: Spacing.six, gap: Spacing.two },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  primary: {
+    backgroundColor: '#3c87f7',
+    borderRadius: 12,
+    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.four,
+  },
+  primaryText: { color: '#ffffff', fontWeight: 700 },
+  secondary: { paddingVertical: Spacing.two },
+  list: { gap: Spacing.two, paddingVertical: Spacing.two },
+  empty: { textAlign: 'center', marginTop: Spacing.five },
+  error: { color: '#d93025' },
 });
