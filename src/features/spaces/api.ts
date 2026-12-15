@@ -58,13 +58,11 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
       .order('created_at', { ascending: true });
     if (error) return fail(error);
 
+    const today = toLocalDateString();
     const [members, habits, checkins] = await Promise.all([
-      supabase.from('space_members').select('space_id, user_id'),
-      supabase.from('habits').select('id, space_id'),
-      supabase
-        .from('checkins')
-        .select('habit_id, user_id, completed_at')
-        .eq('day', toLocalDateString()),
+      supabase.from('space_members').select('space_id, user_id, joined_at'),
+      supabase.from('habits').select('id, space_id, created_at'),
+      supabase.from('checkins').select('habit_id, user_id, completed_at').eq('day', today),
     ]);
     if (members.error) return fail(members.error);
     if (habits.error) return fail(habits.error);
@@ -73,17 +71,17 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
     const summaries: SpaceSummary[] = (rows ?? [])
       .filter((row) => isSpaceType(row.type))
       .map((row) => {
-        const memberIds = members.data.filter((m) => m.space_id === row.id).map((m) => m.user_id);
-        const habitIds = habits.data.filter((h) => h.space_id === row.id).map((h) => h.id);
+        const spaceMembers = members.data.filter((m) => m.space_id === row.id);
+        const spaceHabits = habits.data.filter((h) => h.space_id === row.id);
         return {
           id: row.id,
           title: row.title,
           type: row.type as SpaceType,
           maxMembers: row.max_members,
-          memberCount: memberIds.length,
+          memberCount: spaceMembers.length,
           inviteCode: row.invite_code,
           isOwner: row.owner_id === userId,
-          progress: computeProgress(habitIds, memberIds, checkins.data),
+          progress: computeProgress(spaceHabits, spaceMembers, checkins.data, today),
         };
       });
     return { data: summaries, error: null };

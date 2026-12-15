@@ -1,3 +1,5 @@
+import { habitCountsOn } from '@/features/habits/schedule';
+
 import type { SpaceType } from './types';
 
 export const SPACE_TYPES: SpaceType[] = ['personal', 'couple', 'group'];
@@ -68,24 +70,33 @@ export function memberCountLabel(memberCount: number, maxMembers: number): strin
 }
 
 type CheckinLike = { habit_id: string; user_id: string; completed_at: string | null };
+type HabitLike = { id: string; created_at: string };
+type MemberLike = { user_id: string; joined_at: string };
 
 /**
- * "Done together" is derived, never stored: a habit counts as done today only when every
- * current member has finished it (their own row has `completed_at`).
+ * "Done together" is derived, never stored: a habit counts as done on `day` only when every
+ * member has finished it (their own row has `completed_at`).
+ *
+ * Mid-day rule (F8, REQUIREMENTS): a habit added today, or a member who joined today, counts
+ * only from the next day. Such habits are left out of the total and such members out of the
+ * "everyone" set, so adding a habit or a member never breaks a day that was already done.
  */
 export function computeProgress(
-  habitIds: string[],
-  memberIds: string[],
+  habits: HabitLike[],
+  members: MemberLike[],
   todaysCheckins: CheckinLike[],
+  day: string,
 ): { done: number; total: number } {
-  if (memberIds.length === 0) return { done: 0, total: habitIds.length };
+  const counted = habits.filter((h) => habitCountsOn(h.created_at, day));
+  const memberIds = members.filter((m) => habitCountsOn(m.joined_at, day)).map((m) => m.user_id);
+  if (memberIds.length === 0) return { done: 0, total: counted.length };
   const finished = new Set(
     todaysCheckins.filter((c) => c.completed_at !== null).map((c) => `${c.habit_id}:${c.user_id}`),
   );
-  const done = habitIds.filter((habit) =>
-    memberIds.every((member) => finished.has(`${habit}:${member}`)),
+  const done = counted.filter((habit) =>
+    memberIds.every((member) => finished.has(`${habit.id}:${member}`)),
   ).length;
-  return { done, total: habitIds.length };
+  return { done, total: counted.length };
 }
 
 /** Maps a database error message from the space functions to Arabic text. */

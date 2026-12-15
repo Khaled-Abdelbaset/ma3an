@@ -60,6 +60,10 @@ describe('space rules for display', () => {
 });
 
 describe('computeProgress', () => {
+  const DAY = '2026-12-15';
+  const old = '2026-12-01T09:00:00';
+  const habit = (id: string, created_at = old) => ({ id, created_at });
+  const member = (user_id: string, joined_at = old) => ({ user_id, joined_at });
   const done = (habit_id: string, user_id: string) => ({
     habit_id,
     user_id,
@@ -68,23 +72,46 @@ describe('computeProgress', () => {
 
   it('counts a habit only when every member finished it', () => {
     const result = computeProgress(
-      ['h1', 'h2'],
-      ['a', 'b'],
+      [habit('h1'), habit('h2')],
+      [member('a'), member('b')],
       [done('h1', 'a'), done('h1', 'b'), done('h2', 'a')],
+      DAY,
     );
     expect(result).toEqual({ done: 1, total: 2 });
   });
   it('ignores rows that are not completed', () => {
     const result = computeProgress(
-      ['h1'],
-      ['a'],
+      [habit('h1')],
+      [member('a')],
       [{ habit_id: 'h1', user_id: 'a', completed_at: null }],
+      DAY,
     );
     expect(result).toEqual({ done: 0, total: 1 });
   });
   it('works for a personal space and for no habits', () => {
-    expect(computeProgress(['h1'], ['a'], [done('h1', 'a')])).toEqual({ done: 1, total: 1 });
-    expect(computeProgress([], ['a'], [])).toEqual({ done: 0, total: 0 });
+    expect(computeProgress([habit('h1')], [member('a')], [done('h1', 'a')], DAY)).toEqual({
+      done: 1,
+      total: 1,
+    });
+    expect(computeProgress([], [member('a')], [], DAY)).toEqual({ done: 0, total: 0 });
+  });
+  it('leaves a habit added today out until tomorrow', () => {
+    const habits = [habit('h1'), habit('h2', '2026-12-15T10:00:00')];
+    const checkins = [done('h1', 'a')];
+    expect(computeProgress(habits, [member('a')], checkins, DAY)).toEqual({ done: 1, total: 1 });
+    expect(computeProgress(habits, [member('a')], checkins, '2026-12-16')).toEqual({
+      done: 1,
+      total: 2,
+    });
+  });
+  it('does not wait for a member who joined today until tomorrow', () => {
+    const members = [member('a'), member('b', '2026-12-15T10:00:00')];
+    const checkins = [done('h1', 'a')];
+    expect(computeProgress([habit('h1')], members, checkins, DAY)).toEqual({ done: 1, total: 1 });
+    expect(computeProgress([habit('h1')], members, checkins, '2026-12-16')).toEqual({
+      done: 0,
+      total: 1,
+    });
   });
 });
 
