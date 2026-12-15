@@ -8,6 +8,7 @@ import {
   lastDays,
   summarizeDay,
 } from '@/features/checkins/together';
+import { requestReminderSync } from '@/features/reminders/sync';
 import { toLocalDateString } from '@/lib/date';
 import { supabase } from '@/lib/supabase';
 
@@ -59,7 +60,9 @@ export async function renewInviteCode(spaceId: string): Promise<Result<string>> 
 export async function leaveSpace(spaceId: string): Promise<Result<null>> {
   try {
     const { error } = await supabase.rpc('leave_space', { p_space: spaceId });
-    return error ? fail(error) : { data: null, error: null };
+    if (error) return fail(error);
+    requestReminderSync(); // drop the reminders of the space I just left
+    return { data: null, error: null };
   } catch (e) {
     return fail(e);
   }
