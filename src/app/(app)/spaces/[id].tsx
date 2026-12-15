@@ -102,6 +102,13 @@ export default function TodayScreen() {
           >
             + إضافة عادة
           </ThemedText>
+          <ThemedText
+            type="linkPrimary"
+            accessibilityRole="link"
+            onPress={() => router.push(`/spaces/${id}/settings`)}
+          >
+            إعدادات المساحة
+          </ThemedText>
         </ScrollView>
       )}
     </ThemedView>
