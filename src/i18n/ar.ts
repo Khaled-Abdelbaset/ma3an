@@ -394,4 +394,26 @@ export const ar = {
   'forms.profile.account': 'الحساب',
   'forms.profile.language': 'اللغة',
   'forms.profile.nicknamesCount': 'الأشخاص في مساحاتك ({count})',
+  // Reminders (MA3-33)
+  'reminders.section': 'التذكير',
+  'reminders.sectionHint':
+    'تذكير يومي يصل كل أعضاء المساحة في هذا الوقت. لا يصلك إن كنت أنهيت العادة قبله.',
+  'reminders.off': 'بدون',
+  'reminders.on': 'في وقت محدد',
+  'reminders.hour': 'الساعة',
+  'reminders.minute': 'الدقيقة',
+  'reminders.hourUp': 'زيادة الساعة',
+  'reminders.hourDown': 'إنقاص الساعة',
+  'reminders.minuteUp': 'زيادة الدقائق',
+  'reminders.minuteDown': 'إنقاص الدقائق',
+  'reminders.quickTimes': 'أوقات سريعة',
+  'reminders.notificationBody': 'حان وقت عادتك في «{space}»',
+  'reminders.channelName': 'تذكير العادات',
+  'reminders.permissionTitle': 'نذكّرك في الوقت المناسب؟',
+  'reminders.permissionMessage':
+    'عندك عادات لها وقت تذكير. اسمح لمعًا بإرسال الإشعارات حتى يصلك التذكير ولو كان التطبيق مغلقًا.',
+  'reminders.permissionAllow': 'السماح بالإشعارات',
+  'reminders.permissionLater': 'ليس الآن',
+  'reminders.deniedHint': 'الإشعارات متوقفة لمعًا، فلن يصلك التذكير. فعّلها من إعدادات الهاتف.',
+  'reminders.openSettings': 'فتح الإعدادات',
 } satisfies Record<string, MessageValue>;

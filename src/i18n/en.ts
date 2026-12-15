@@ -379,4 +379,27 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'forms.profile.account': 'Account',
   'forms.profile.language': 'Language',
   'forms.profile.nicknamesCount': 'People in your spaces ({count})',
+  // Reminders (MA3-33)
+  'reminders.section': 'Reminder',
+  'reminders.sectionHint':
+    'A daily reminder for every member of the space at this time. You will not get it if you already finished the habit.',
+  'reminders.off': 'None',
+  'reminders.on': 'At a time',
+  'reminders.hour': 'Hour',
+  'reminders.minute': 'Minute',
+  'reminders.hourUp': 'Increase the hour',
+  'reminders.hourDown': 'Decrease the hour',
+  'reminders.minuteUp': 'Increase the minutes',
+  'reminders.minuteDown': 'Decrease the minutes',
+  'reminders.quickTimes': 'Quick times',
+  'reminders.notificationBody': 'Time for your habit in "{space}"',
+  'reminders.channelName': 'Habit reminders',
+  'reminders.permissionTitle': 'Remind you on time?',
+  'reminders.permissionMessage':
+    'Some of your habits have a reminder time. Allow Ma3an to send notifications so the reminder reaches you even when the app is closed.',
+  'reminders.permissionAllow': 'Allow notifications',
+  'reminders.permissionLater': 'Not now',
+  'reminders.deniedHint':
+    'Notifications are turned off for Ma3an, so reminders will not reach you. Turn them on in your phone settings.',
+  'reminders.openSettings': 'Open settings',
 };

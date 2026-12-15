@@ -25,6 +25,9 @@ import { FontFamily, Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
 import { START_ALIGN } from '@/lib/rtl';
+import { ReminderField } from '@/features/reminders/components/reminder-field';
+import { requestReminderSync } from '@/features/reminders/sync';
+import { parseRemindAt, sameTime, toRemindAt, type ReminderTime } from '@/features/reminders/time';
 import { sectionLabel } from '@/features/sections/logic';
 
 import { addHabit, deleteHabit, listSections, updateHabit, type Habit } from '../api';
@@ -68,6 +71,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
   const [targetText, setTargetText] = useState(
     habit && habit.kind === 'counter' ? displayTarget(String(habit.target)) : '',
   );
+  const [reminder, setReminder] = useState<ReminderTime | null>(parseRemindAt(habit?.remind_at));
   const [errors, setErrors] = useState<HabitErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -88,7 +92,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
   }, [spaceId]);
 
   async function save() {
-    const draft = { title, kind, targetText };
+    const draft = { title, kind, targetText, remindAt: toRemindAt(reminder) };
     const found = validateHabit(draft);
     setErrors(found);
     setFormError(null);
@@ -103,8 +107,15 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
         )
       : await addHabit(spaceId, draft, pickedSection);
     setBusy(false);
-    if (result.error) setFormError(result.error);
-    else onDone();
+    if (result.error) {
+      setFormError(result.error);
+      return;
+    }
+    // Re-plan this phone's reminders; a newly chosen time may need the permission explained again.
+    requestReminderSync({
+      askAgain: !!reminder && !sameTime(reminder, parseRemindAt(habit?.remind_at)),
+    });
+    onDone();
   }
 
   async function runDelete() {
@@ -114,7 +125,10 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
     setBusy(false);
     setConfirmingDelete(false);
     if (error) setFormError(error);
-    else onDone();
+    else {
+      requestReminderSync();
+      onDone();
+    }
   }
 
   const currentTarget = parseTarget(targetText);
@@ -253,6 +267,8 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
               ) : null}
             </FormSection>
           ) : null}
+
+          <ReminderField value={reminder} onChange={setReminder} />
 
           {sections.length > 1 ? (
             <FormSection title={t('habit.section')}>

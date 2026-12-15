@@ -8,7 +8,13 @@ import { habitErrorMessage } from './errors';
 import { targetFor, validateHabit, hasErrors, type HabitKind } from './validation';
 
 export type Habit = Tables<'habits'>;
-export type HabitDraft = { title: string; kind: HabitKind; targetText: string };
+export type HabitDraft = {
+  title: string;
+  kind: HabitKind;
+  targetText: string;
+  /** Daily reminder as a `time` value ("09:00:00"), or null for none (F19). */
+  remindAt?: string | null;
+};
 export type Result<T> = { data: T; error: null } | { data: null; error: string };
 
 /** Validates again before sending, so a UI bug can never reach the database constraints. */
@@ -16,7 +22,12 @@ function toRow(draft: HabitDraft) {
   if (hasErrors(validateHabit(draft))) return null;
   const target = targetFor(draft.kind, draft.targetText);
   if (target === null) return null;
-  return { title: draft.title.trim(), kind: draft.kind, target };
+  return {
+    title: draft.title.trim(),
+    kind: draft.kind,
+    target,
+    remind_at: draft.remindAt ?? null,
+  };
 }
 
 /** The sections of a space in order; the first one is the default «عام». */
