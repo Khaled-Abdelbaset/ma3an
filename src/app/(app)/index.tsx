@@ -6,6 +6,8 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { signOut } from '@/features/auth/api';
 import { useSession } from '@/features/auth/session-provider';
+import { greetingName } from '@/features/profile/logic';
+import { useMyProfileName } from '@/features/profile/use-my-profile';
 import { SpaceCard } from '@/features/spaces/components/space-card';
 import { useSpaces } from '@/features/spaces/use-spaces';
 import { formatNumber } from '@/lib/format';
@@ -14,7 +16,8 @@ import { formatNumber } from '@/lib/format';
 export default function SpacesScreen() {
   const router = useRouter();
   const { session } = useSession();
-  const name = session?.user.user_metadata?.name as string | undefined;
+  const profileName = useMyProfileName();
+  const name = greetingName(profileName, session?.user.user_metadata?.name as string | undefined);
   const { spaces, loading, error, reload } = useSpaces();
 
   function confirmSignOut() {
@@ -36,6 +39,9 @@ export default function SpacesScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <ThemedText type="subtitle">مساحاتي ({formatNumber(spaces.length)})</ThemedText>
       {name ? <ThemedText themeColor="textSecondary">أهلًا {name}</ThemedText> : null}
+      <Pressable accessibilityRole="button" onPress={() => router.push('/profile' as Href)}>
+        <ThemedText type="linkPrimary">الملف الشخصي</ThemedText>
+      </Pressable>
 
       <ThemedView style={styles.actions}>
         <Pressable
