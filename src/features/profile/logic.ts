@@ -60,3 +60,8 @@ export function profileErrorMessage(error: { message?: string } | null | undefin
   if (/network|fetch|timeout/i.test(message)) return t('profile.err.network');
   return t('profile.err.generic');
 }
+
+/** True when what is typed differs from what is saved, ignoring surrounding spaces. */
+export function isTextChanged(draft: string, saved: string | null | undefined): boolean {
+  return draft.trim() !== (saved ?? '').trim();
+}

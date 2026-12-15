@@ -1,6 +1,7 @@
 import {
   buildContacts,
   greetingName,
+  isTextChanged,
   profileErrorMessage,
   validateNickname,
   validateProfileName,
@@ -65,5 +66,19 @@ describe('profileErrorMessage', () => {
   });
   it('has a generic fallback', () => {
     expect(profileErrorMessage(null)).toBe('حدث خطأ، حاول مرة أخرى');
+  });
+});
+
+describe('isTextChanged', () => {
+  it('ignores surrounding spaces', () => {
+    expect(isTextChanged('  سارة ', 'سارة')).toBe(false);
+  });
+  it('treats null and empty as the same', () => {
+    expect(isTextChanged('', null)).toBe(false);
+    expect(isTextChanged(' ', undefined)).toBe(false);
+  });
+  it('detects a real change', () => {
+    expect(isTextChanged('سارة', null)).toBe(true);
+    expect(isTextChanged('', 'سارة')).toBe(true);
   });
 });
