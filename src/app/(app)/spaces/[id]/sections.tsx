@@ -1,21 +1,24 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import {
+  AppText,
+  Banner,
+  Button,
+  Card,
+  Dialog,
+  FormSection,
+  IconButton,
+  ScreenHeader,
+  Skeleton,
+  TextField,
+  type DialogAction,
+} from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/i18n';
-import { formatNumber } from '@/lib/format';
-import { START_ALIGN } from '@/lib/rtl';
+import { useTranslation } from '@/i18n/use-translation';
 import {
   addSection,
   countHabits,
@@ -27,16 +30,20 @@ import {
 } from '@/features/sections/api';
 import { canDeleteSection, moveTargets, sectionLabel } from '@/features/sections/logic';
 
+type DeleteDialog = { section: Section; habits: number; step: 'choose' | 'confirm-habits' };
+
 /** F18: manage a space's sections. Open with `router.push('/spaces/<id>/sections')`. */
 export default function SectionsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const theme = useTheme();
+  const { t, formatNumber } = useTranslation();
   const [sections, setSections] = useState<Section[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [editing, setEditing] = useState<{ id: string; title: string } | null>(null);
-  const [deleting, setDeleting] = useState<{ section: Section; habits: number } | null>(null);
+  const [deleting, setDeleting] = useState<DeleteDialog | null>(null);
 
   const reload = useCallback(async () => {
     const result = await listSections(id);
@@ -97,209 +104,240 @@ export default function SectionsScreen() {
       setError(counted.error);
       return;
     }
-    if (counted.data === 0) {
-      Alert.alert(
-        t('sections.deleteTitle'),
-        t('sections.deleteConfirm', { title: sectionLabel(section.title) }),
-        [
-          { text: t('common.cancel'), style: 'cancel' },
-          {
-            text: t('common.delete'),
-            style: 'destructive',
-            onPress: () =>
-              run(() => deleteSection(sections, section.id, { type: 'delete-habits' })),
-          },
-        ],
-      );
-    } else {
-      setDeleting({ section, habits: counted.data });
-    }
+    setDeleting({
+      section,
+      habits: counted.data,
+      step: counted.data === 0 ? 'confirm-habits' : 'choose',
+    });
   }
 
   async function confirmDelete(mode: Parameters<typeof deleteSection>[2]) {
     if (!sections || !deleting) return;
     const { section } = deleting;
-    if (await run(() => deleteSection(sections, section.id, mode))) setDeleting(null);
+    // Close either way: on failure the error banner behind the dialog explains what happened.
+    await run(() => deleteSection(sections, section.id, mode));
+    setDeleting(null);
   }
 
-  const inputStyle = [
-    styles.input,
-    { color: theme.text, backgroundColor: theme.backgroundElement },
-  ];
+  function deleteDialog(): {
+    title: string;
+    message?: string;
+    actions: DialogAction[];
+  } | null {
+    if (!deleting || !sections) return null;
+    const { section, habits, step } = deleting;
+    const label = sectionLabel(section.title);
+    const cancel: DialogAction = {
+      label: t('common.cancel'),
+      variant: 'ghost',
+      onPress: () => setDeleting(null),
+    };
+    if (habits === 0) {
+      return {
+        title: t('sections.deleteTitle'),
+        message: t('sections.deleteConfirm', { title: label }),
+        actions: [
+          {
+            label: t('common.delete'),
+            variant: 'danger',
+            loading: busy,
+            onPress: () => confirmDelete({ type: 'delete-habits' }),
+          },
+          cancel,
+        ],
+      };
+    }
+    if (step === 'confirm-habits') {
+      return {
+        title: t('sections.deleteHabitsTitle'),
+        message: t('sections.deleteHabitsConfirm'),
+        actions: [
+          {
+            label: t('common.delete'),
+            variant: 'danger',
+            loading: busy,
+            onPress: () => confirmDelete({ type: 'delete-habits' }),
+          },
+          { ...cancel, onPress: () => setDeleting({ ...deleting, step: 'choose' }) },
+        ],
+      };
+    }
+    return {
+      title: t('forms.sections.deleteChoice', { title: label }),
+      message: t('sections.habitsIn', { count: habits }),
+      actions: [
+        ...moveTargets(sections, section.id).map((target): DialogAction => ({
+          label: t('forms.sections.moveToTarget', { title: sectionLabel(target.title) }),
+          variant: 'secondary',
+          onPress: () => confirmDelete({ type: 'move', targetId: target.id }),
+        })),
+        {
+          label: t('sections.deleteWithHabits'),
+          variant: 'danger',
+          onPress: () => setDeleting({ ...deleting, step: 'confirm-habits' }),
+        },
+        cancel,
+      ],
+    };
+  }
+
+  const dialog = deleteDialog();
 
   return (
-    <ThemedView style={styles.flex}>
-      <Stack.Screen options={{ headerShown: true, title: t('sections.title') }} />
-      {!sections ? (
-        <ThemedView style={styles.center}>
-          {error ? <ThemedText>{error}</ThemedText> : <ActivityIndicator />}
-        </ThemedView>
-      ) : (
+    <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {error ? (
-            <ThemedText accessibilityRole="alert" style={styles.error}>
-              {error}
-            </ThemedText>
-          ) : null}
+          <ScreenHeader
+            title={t('sections.title')}
+            subtitle={t('forms.sections.hint')}
+            onBack={() => router.back()}
+          />
 
-          {sections.map((section, index) => (
-            <ThemedView
-              key={section.id}
-              style={[styles.card, { backgroundColor: theme.backgroundElement }]}
-            >
-              {editing?.id === section.id ? (
-                <ThemedView style={styles.row}>
-                  <TextInput
-                    accessibilityLabel={t('sections.name')}
-                    value={editing.title}
-                    onChangeText={(title) => setEditing({ id: section.id, title })}
-                    maxLength={60}
-                    autoFocus
-                    style={[inputStyle, styles.grow]}
-                  />
-                  <Pressable accessibilityRole="button" disabled={busy} onPress={saveRename}>
-                    <ThemedText type="linkPrimary">{t('common.save')}</ThemedText>
-                  </Pressable>
-                  <Pressable accessibilityRole="button" onPress={() => setEditing(null)}>
-                    <ThemedText themeColor="textSecondary">{t('common.cancel')}</ThemedText>
-                  </Pressable>
-                </ThemedView>
-              ) : (
-                <ThemedView style={styles.row}>
-                  <ThemedText type="smallBold" style={styles.grow}>
-                    {`${formatNumber(index + 1)}. ${sectionLabel(section.title)}`}
-                  </ThemedText>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('sections.moveUp')}
-                    disabled={busy || index === 0}
-                    onPress={() => move(section, -1)}
-                    style={index === 0 ? styles.disabled : undefined}
-                  >
-                    <ThemedText>▲</ThemedText>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('sections.moveDown')}
-                    disabled={busy || index === sections.length - 1}
-                    onPress={() => move(section, 1)}
-                    style={index === sections.length - 1 ? styles.disabled : undefined}
-                  >
-                    <ThemedText>▼</ThemedText>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => setEditing({ id: section.id, title: section.title })}
-                  >
-                    <ThemedText type="linkPrimary">{t('common.edit')}</ThemedText>
-                  </Pressable>
-                  <Pressable accessibilityRole="button" onPress={() => askDelete(section)}>
-                    <ThemedText style={styles.error}>{t('common.delete')}</ThemedText>
-                  </Pressable>
-                </ThemedView>
-              )}
+          {error ? <Banner tone="error" message={error} onDismiss={() => setError(null)} /> : null}
 
-              {deleting?.section.id === section.id ? (
-                <ThemedView style={styles.group}>
-                  <ThemedText type="small">
-                    {t('sections.habitsIn', { count: deleting.habits })}
-                  </ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {t('sections.moveTo')}
-                  </ThemedText>
-                  <ThemedView style={styles.chips}>
-                    {moveTargets(sections, section.id).map((target) => (
-                      <Pressable
-                        key={target.id}
-                        accessibilityRole="button"
-                        disabled={busy}
-                        onPress={() => confirmDelete({ type: 'move', targetId: target.id })}
-                        style={[styles.chip, { backgroundColor: theme.background }]}
-                      >
-                        <ThemedText type="small">{sectionLabel(target.title)}</ThemedText>
-                      </Pressable>
-                    ))}
-                  </ThemedView>
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={busy}
-                    onPress={() =>
-                      Alert.alert(
-                        t('sections.deleteHabitsTitle'),
-                        t('sections.deleteHabitsConfirm'),
-                        [
-                          { text: t('common.cancel'), style: 'cancel' },
-                          {
-                            text: t('common.delete'),
-                            style: 'destructive',
-                            onPress: () => confirmDelete({ type: 'delete-habits' }),
-                          },
-                        ],
-                      )
-                    }
-                  >
-                    <ThemedText style={styles.error}>{t('sections.deleteWithHabits')}</ThemedText>
-                  </Pressable>
-                  <Pressable accessibilityRole="button" onPress={() => setDeleting(null)}>
-                    <ThemedText themeColor="textSecondary">{t('common.cancel')}</ThemedText>
-                  </Pressable>
-                </ThemedView>
-              ) : null}
-            </ThemedView>
-          ))}
-
-          <ThemedView style={styles.group}>
-            <ThemedText type="small">{t('sections.newLabel')}</ThemedText>
-            <ThemedView style={styles.row}>
-              <TextInput
-                accessibilityLabel={t('sections.newName')}
-                value={newTitle}
-                onChangeText={setNewTitle}
-                placeholder={t('sections.placeholder')}
-                placeholderTextColor={theme.textSecondary}
-                maxLength={60}
-                style={[inputStyle, styles.grow]}
+          {!sections ? (
+            error ? (
+              <Button
+                title={t('common.retry')}
+                icon="refresh"
+                variant="secondary"
+                onPress={() => {
+                  setError(null);
+                  reload();
+                }}
               />
-              <Pressable
-                accessibilityRole="button"
-                disabled={busy}
-                onPress={add}
-                style={[styles.button, busy ? styles.disabled : null]}
-              >
-                <ThemedText style={styles.buttonText}>{t('common.add')}</ThemedText>
-              </Pressable>
-            </ThemedView>
-          </ThemedView>
+            ) : (
+              <View style={styles.list}>
+                <Skeleton height={72} radius={16} />
+                <Skeleton height={72} radius={16} />
+                <Skeleton height={72} radius={16} />
+              </View>
+            )
+          ) : (
+            <>
+              <View style={styles.list}>
+                {sections.map((section, index) => {
+                  const label = sectionLabel(section.title);
+                  const isEditing = editing?.id === section.id;
+                  return (
+                    <Card key={section.id} style={styles.card}>
+                      {isEditing ? (
+                        <View style={styles.edit}>
+                          <TextField
+                            label={t('sections.name')}
+                            value={editing.title}
+                            onChangeText={(title) => setEditing({ id: section.id, title })}
+                            maxLength={60}
+                            autoFocus
+                            onSubmitEditing={saveRename}
+                          />
+                          <View style={styles.row}>
+                            <Button
+                              title={t('common.save')}
+                              icon="check"
+                              loading={busy}
+                              onPress={saveRename}
+                            />
+                            <Button
+                              title={t('common.cancel')}
+                              variant="ghost"
+                              onPress={() => setEditing(null)}
+                            />
+                          </View>
+                        </View>
+                      ) : (
+                        <View style={styles.row}>
+                          <View style={[styles.number, { backgroundColor: theme.primarySoft }]}>
+                            <AppText variant="label" color="primaryText">
+                              {formatNumber(index + 1)}
+                            </AppText>
+                          </View>
+                          <AppText variant="bodyStrong" style={styles.grow} numberOfLines={2}>
+                            {label}
+                          </AppText>
+                          <IconButton
+                            icon="chevron-up"
+                            accessibilityLabel={t('forms.sections.moveUpLabel', { title: label })}
+                            disabled={busy || index === 0}
+                            onPress={() => move(section, -1)}
+                          />
+                          <IconButton
+                            icon="chevron-down"
+                            accessibilityLabel={t('forms.sections.moveDownLabel', { title: label })}
+                            disabled={busy || index === sections.length - 1}
+                            onPress={() => move(section, 1)}
+                          />
+                          <IconButton
+                            icon="pencil-outline"
+                            tone="primary"
+                            accessibilityLabel={t('forms.sections.renameLabel', { title: label })}
+                            disabled={busy}
+                            onPress={() => setEditing({ id: section.id, title: section.title })}
+                          />
+                          <IconButton
+                            icon="trash-can-outline"
+                            tone="danger"
+                            accessibilityLabel={t('forms.sections.deleteLabel', { title: label })}
+                            disabled={busy}
+                            onPress={() => askDelete(section)}
+                          />
+                        </View>
+                      )}
+                    </Card>
+                  );
+                })}
+              </View>
+
+              <FormSection title={t('forms.sections.add')}>
+                <TextField
+                  label={t('sections.newLabel')}
+                  accessibilityHint={t('sections.newName')}
+                  value={newTitle}
+                  onChangeText={setNewTitle}
+                  placeholder={t('sections.placeholder')}
+                  maxLength={60}
+                  onSubmitEditing={add}
+                />
+                <Button
+                  title={t('common.add')}
+                  icon="plus"
+                  loading={busy}
+                  disabled={newTitle.trim() === ''}
+                  onPress={add}
+                />
+              </FormSection>
+            </>
+          )}
         </ScrollView>
-      )}
-    </ThemedView>
+      </KeyboardAvoidingView>
+
+      <Dialog
+        visible={dialog !== null}
+        title={dialog?.title ?? ''}
+        message={dialog?.message}
+        actions={dialog?.actions ?? []}
+        onDismiss={() => setDeleting(null)}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.four },
-  content: { padding: Spacing.three, gap: Spacing.three },
-  card: { borderRadius: 12, padding: Spacing.three, gap: Spacing.two },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  grow: { flex: 1 },
-  group: { gap: Spacing.two },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: { borderRadius: 20, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
-  input: {
-    borderRadius: 12,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    fontSize: 16,
-    textAlign: START_ALIGN,
+  content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
+  list: { gap: Spacing.two },
+  card: { padding: Spacing.two, paddingStart: Spacing.three },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
+  edit: { gap: Spacing.three, padding: Spacing.one },
+  grow: { flex: 1, marginHorizontal: Spacing.one },
+  number: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  error: { color: '#d93025', fontSize: 14 },
-  button: {
-    backgroundColor: '#3c87f7',
-    borderRadius: 12,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-  },
-  buttonText: { color: '#ffffff', fontWeight: 700 },
-  disabled: { opacity: 0.4 },
 });
