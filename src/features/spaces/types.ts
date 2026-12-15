@@ -16,6 +16,12 @@ export type SpaceSummary = {
   isOwner: boolean;
   /** Habits finished by every member today, out of all habits in the space. */
   progress: { done: number; total: number };
+  /** Space background color (hex) or null. */
+  color: string | null;
+  /** Days in a row (ending today or yesterday) with everything done together. */
+  streak: number;
+  /** Members in join order; `name` is empty when the profile could not be read. */
+  members: { userId: string; name: string }[];
 };
 
 /** One row of a space's member list. */

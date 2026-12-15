@@ -1,22 +1,23 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Share, StyleSheet } from 'react-native';
+import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
-import { PrimaryButton } from '@/features/auth/components/auth-form';
+import { AppText, Button, Card, EmptyState, ScreenHeader, Skeleton } from '@/components/ui';
+import { Radius, Spacing } from '@/constants/theme';
 import { renewInviteCode } from '@/features/spaces/api';
 import { formatInviteCode, isInvitable, shareMessage } from '@/features/spaces/logic';
 import { useSpaces } from '@/features/spaces/use-spaces';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/i18n';
+import { useTranslation } from '@/i18n/use-translation';
 
 /** F6: show the code, share it through the Android share sheet, or replace it (owner only). */
 export default function InviteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const { spaces, loading, reload } = useSpaces();
   const space = spaces.find((s) => s.id === id);
   // The new code is shown at once; the list is reloaded in the background to confirm it.
@@ -58,43 +59,95 @@ export default function InviteScreen() {
   const invitable = space ? isInvitable(space.type) : false;
 
   return (
-    <ThemedView style={styles.container}>
-      <Stack.Screen options={{ headerShown: true, title: t('invite.title') }} />
-      {!space ? (
-        <ThemedText themeColor="textSecondary">{loading ? '' : t('invite.notFound')}</ThemedText>
-      ) : !invitable ? (
-        <ThemedText themeColor="textSecondary">{t('invite.personal')}</ThemedText>
-      ) : (
-        <>
-          <ThemedText type="subtitle">{space.title}</ThemedText>
-          <ThemedText themeColor="textSecondary">{t('invite.hint')}</ThemedText>
-          <ThemedView style={[styles.codeBox, { backgroundColor: theme.backgroundElement }]}>
-            <ThemedText
-              type="title"
-              selectable
-              style={styles.code}
-              accessibilityLabel={code ? t('invite.codeLabel', { code }) : undefined}
-            >
-              {code ? formatInviteCode(code) : '—'}
-            </ThemedText>
-          </ThemedView>
-          <PrimaryButton title={t('invite.share')} onPress={share} />
-          {space.isOwner ? (
-            <PrimaryButton title={t('invite.newCode')} onPress={confirmRenew} loading={renewing} />
-          ) : null}
-          <ThemedText type="linkPrimary" onPress={() => router.back()} style={styles.done}>
-            {t('common.done')}
-          </ThemedText>
-        </>
-      )}
-    </ThemedView>
+    <View style={[styles.flex, { backgroundColor: theme.background }]}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
+        ]}
+      >
+        <ScreenHeader
+          title={t('invite.title')}
+          subtitle={
+            space && invitable ? t('homeR4.inviteSubtitle', { title: space.title }) : undefined
+          }
+          onBack={() => router.back()}
+        />
+
+        {!space ? (
+          loading ? (
+            <Skeleton height={160} radius={Radius.lg} />
+          ) : (
+            <EmptyState icon="help-circle-outline" title={t('invite.notFound')} />
+          )
+        ) : !invitable ? (
+          <EmptyState icon="account-outline" title={t('invite.personal')} />
+        ) : (
+          <>
+            <Card variant="soft" style={styles.codeCard}>
+              <AppText variant="label" color="textSecondary">
+                {t('homeR4.inviteCodeCaption')}
+              </AppText>
+              <AppText
+                variant="display"
+                color="primaryText"
+                selectable
+                style={styles.code}
+                accessibilityLabel={code ? t('invite.codeLabel', { code }) : undefined}
+              >
+                {code ? formatInviteCode(code) : '—'}
+              </AppText>
+              <AppText variant="caption" color="textSecondary" style={styles.centered}>
+                {t('invite.hint')}
+              </AppText>
+            </Card>
+
+            <Button
+              title={t('invite.share')}
+              icon="share-variant-outline"
+              size="lg"
+              fullWidth
+              onPress={share}
+            />
+            {space.isOwner ? (
+              <Button
+                title={t('invite.newCode')}
+                icon="refresh"
+                variant="outline"
+                size="lg"
+                fullWidth
+                loading={renewing}
+                onPress={confirmRenew}
+              />
+            ) : (
+              <AppText variant="caption" color="textSecondary" style={styles.centered}>
+                {t('homeR4.inviteOwnerOnly')}
+              </AppText>
+            )}
+            <Button
+              title={t('common.done')}
+              variant="ghost"
+              fullWidth
+              onPress={() => router.back()}
+            />
+          </>
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: Spacing.four, gap: Spacing.three, justifyContent: 'center' },
-  codeBox: { borderRadius: 16, padding: Spacing.four, alignItems: 'center' },
+  flex: { flex: 1 },
+  content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
+  codeCard: {
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingVertical: Spacing.five,
+    borderRadius: Radius.xl,
+  },
   // The code is Latin letters and digits: keep it left-to-right and widely spaced.
-  code: { writingDirection: 'ltr', letterSpacing: 6 },
-  done: { textAlign: 'center' },
+  code: { writingDirection: 'ltr', letterSpacing: 8, textAlign: 'center' },
+  centered: { textAlign: 'center' },
 });

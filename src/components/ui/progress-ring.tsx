@@ -10,6 +10,8 @@ export type ProgressRingProps = {
   strokeWidth?: number;
   /** Color of the filled part. Defaults to the brand primary. */
   color?: string;
+  /** Color of the unfilled part. Defaults to the theme's selected-background tone. */
+  trackColor?: string;
   /** Shown in the middle, e.g. a count or a check icon. */
   children?: ReactNode;
   accessibilityLabel?: string;
@@ -27,6 +29,7 @@ export const ProgressRing = memo(function ProgressRing({
   size = 72,
   strokeWidth = 8,
   color,
+  trackColor,
   children,
   accessibilityLabel,
 }: ProgressRingProps) {
@@ -52,7 +55,7 @@ export const ProgressRing = memo(function ProgressRing({
           style={{
             width: strokeWidth,
             height: barLength,
-            backgroundColor: i < filled ? fill : theme.backgroundSelected,
+            backgroundColor: i < filled ? fill : (trackColor ?? theme.backgroundSelected),
           }}
         />
       </View>,
