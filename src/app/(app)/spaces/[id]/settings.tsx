@@ -10,8 +10,11 @@ import { usePeople } from '@/features/checkins/use-people';
 import { displayName } from '@/features/checkins/people';
 import { leaveSpace, removeMember } from '@/features/spaces/api';
 import { canRemoveMember, leaveWarning, memberCountLabel } from '@/features/spaces/logic';
+import { AppearanceEditor } from '@/features/spaces/components/appearance-editor';
+import { useSpaceAppearance } from '@/features/spaces/use-appearance';
 import { useSpaceMembers } from '@/features/spaces/use-members';
 import { useSpaces } from '@/features/spaces/use-spaces';
+import { SpaceBackground } from '@/features/spaces/components/space-background';
 import { useTheme } from '@/hooks/use-theme';
 
 /** F16: members of a space, leave it, and (owner only) remove a member. */
@@ -27,6 +30,7 @@ export default function SpaceSettingsScreen() {
     members.map((m) => m.userId),
     myId,
   );
+  const { appearance, background, photoUrl, reload: reloadAppearance } = useSpaceAppearance(id);
   const [busy, setBusy] = useState(false);
 
   const space = spaces.find((s) => s.id === id);
@@ -82,7 +86,19 @@ export default function SpaceSettingsScreen() {
     <ThemedView style={styles.container}>
       <Stack.Screen options={{ headerShown: true, title: 'إعدادات المساحة' }} />
       <ScrollView contentContainerStyle={styles.content}>
-        {space ? <ThemedText type="subtitle">{space.title}</ThemedText> : null}
+        {appearance ? (
+          <SpaceBackground background={background} photoUrl={photoUrl} style={styles.preview}>
+            <ThemedText
+              type="subtitle"
+              style={{ color: background.kind === 'none' ? undefined : background.text }}
+            >
+              {appearance.title}
+            </ThemedText>
+          </SpaceBackground>
+        ) : null}
+        {appearance ? (
+          <AppearanceEditor spaceId={id} appearance={appearance} onChanged={reloadAppearance} />
+        ) : null}
         {error ? (
           <ThemedText accessibilityRole="alert" style={styles.error}>
             {error}
@@ -133,6 +149,15 @@ export default function SpaceSettingsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  preview: {
+    flex: 0,
+    minHeight: 96,
+    borderRadius: 16,
+    overflow: 'hidden',
+    padding: Spacing.three,
+    justifyContent: 'center',
+    backgroundColor: 'transparent',
+  },
   content: { padding: Spacing.three, gap: Spacing.two },
   row: {
     flexDirection: 'row',
