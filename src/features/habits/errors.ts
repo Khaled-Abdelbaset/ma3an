@@ -1,7 +1,9 @@
-const GENERIC = 'حدث خطأ غير متوقع، حاول مرة أخرى';
+import { t } from '@/i18n';
+
+import { COUNTER_MAX, COUNTER_MIN } from './validation';
 
 /**
- * Turns a Supabase/Postgres error from the habits table into a clear Arabic message.
+ * Turns a Supabase/Postgres error from the habits table into a clear message.
  * Codes come from the policies and constraints in docs/DATABASE.md:
  *  - 42501: RLS denied the write, so the caller isn't a member of the space.
  *  - 23514: a check constraint failed (title length, or kind/target mismatch).
@@ -13,19 +15,19 @@ export function habitErrorMessage(error: { code?: string; message?: string }): s
   const message = (error.message ?? '').toLowerCase();
 
   if (code === '42501' || message.includes('row-level security')) {
-    return 'ليس لديك صلاحية تعديل عادات هذه المساحة';
+    return t('habit.err.forbidden');
   }
   if (code === '23514') {
-    return 'بيانات العادة غير صحيحة: تأكد من الاسم ومن أن الهدف بين ٢ و١٠٠٬٠٠٠';
+    return t('habit.err.constraint', { min: COUNTER_MIN, max: COUNTER_MAX });
   }
   if (code === '23503') {
-    return 'القسم المختار لم يعد موجودًا، اختر قسمًا آخر';
+    return t('habit.err.sectionGone');
   }
   if (code === 'PGRST116' || code === 'not_found') {
-    return 'هذه العادة لم تعد موجودة، ربما حذفها أحد الأعضاء';
+    return t('habit.err.notFound');
   }
   if (message.includes('network') || message.includes('fetch')) {
-    return 'تعذّر الاتصال بالإنترنت، تحقق من الشبكة وحاول مرة أخرى';
+    return t('error.network');
   }
-  return GENERIC;
+  return t('error.generic');
 }

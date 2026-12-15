@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/types/database';
 
@@ -51,7 +52,7 @@ export async function renameSection(sectionId: string, title: string): Promise<R
     .maybeSingle();
   if (error) return fail(error);
   // RLS hides rows the caller can't see, so zero rows means gone (or not a member).
-  if (!data) return { data: null, error: 'هذا القسم لم يعد موجودًا' };
+  if (!data) return { data: null, error: t('sections.err.gone') };
   return { data, error: null };
 }
 
@@ -83,11 +84,11 @@ export async function deleteSection(
   mode: DeleteMode,
 ): Promise<{ error: string | null }> {
   if (!canDeleteSection(sections.length)) {
-    return { error: 'لا يمكن حذف القسم الوحيد في المساحة' };
+    return { error: t('sections.err.onlyOne') };
   }
   if (mode.type === 'move') {
     if (mode.targetId === sectionId || !sections.some((s) => s.id === mode.targetId)) {
-      return { error: 'اختر قسمًا آخر لنقل العادات إليه' };
+      return { error: t('sections.err.pickTarget') };
     }
     const [incoming, existing] = await Promise.all([
       supabase.from('habits').select('id, position, created_at').eq('section_id', sectionId),
@@ -111,7 +112,7 @@ export async function deleteSection(
   }
   const { data, error } = await supabase.from('sections').delete().eq('id', sectionId).select('id');
   if (error) return { error: sectionErrorMessage(error) };
-  if (!data || data.length === 0) return { error: 'هذا القسم لم يعد موجودًا' };
+  if (!data || data.length === 0) return { error: t('sections.err.gone') };
   return { error: null };
 }
 

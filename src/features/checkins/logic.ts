@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { compareHabits, compareSections } from '@/features/sections/logic';
 
 import type { CheckinRow, HabitRow, MemberRow, SectionRow } from './types';
@@ -82,17 +83,17 @@ export function membersDone(
   return { done: members.filter((m) => finished.has(m.user_id)).length, total: members.length };
 }
 
-/** Arabic message for a failed check-in call (error text comes from `bump_checkin`). */
+/** Message (in the app language) for a failed check-in call (error text comes from `bump_checkin`). */
 export function checkinErrorMessage(error: { message?: string } | null | undefined): string {
   const message = error?.message ?? '';
-  if (message.includes('not_member')) return 'لست عضوًا في هذه المساحة';
+  if (message.includes('not_member')) return t('error.notMember');
   if (message.includes('invalid_day') || message.includes('invalid_input')) {
-    return 'تعذّر حفظ التقدم، أعد فتح الصفحة وحاول مرة أخرى';
+    return t('checkin.err.invalidInput');
   }
-  if (message.includes('not_authenticated')) return 'سجّل الدخول أولًا';
+  if (message.includes('not_authenticated')) return t('error.signInFirst');
   const lower = message.toLowerCase();
   if (lower.includes('network') || lower.includes('fetch')) {
-    return 'تعذّر الاتصال بالإنترنت، أعدنا آخر حالة محفوظة';
+    return t('checkin.err.network');
   }
-  return 'تعذّر حفظ التقدم، أعدنا آخر حالة محفوظة';
+  return t('checkin.err.generic');
 }

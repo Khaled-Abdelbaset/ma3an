@@ -4,6 +4,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 
 import { toggleDelta } from '../logic';
@@ -56,11 +57,11 @@ export function HabitCard({
         </ThemedText>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`تعديل ${habit.title}`}
+          accessibilityLabel={t('habitCard.editLabel', { title: habit.title })}
           onPress={onEdit}
           hitSlop={8}
         >
-          <ThemedText type="linkPrimary">تعديل</ThemedText>
+          <ThemedText type="linkPrimary">{t('habitCard.edit')}</ThemedText>
         </Pressable>
       </ThemedView>
 
@@ -68,7 +69,7 @@ export function HabitCard({
         <ThemedView style={styles.counter}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="إنقاص واحد"
+            accessibilityLabel={t('habitCard.decrease')}
             disabled={count <= 0}
             onPress={() => onBump(habit, -1)}
             style={[
@@ -81,13 +82,13 @@ export function HabitCard({
           <ThemedText
             type="subtitle"
             style={[styles.count, finished && { color: GREEN }]}
-            accessibilityLabel={`${formatNumber(count)} من ${formatNumber(habit.target)}`}
+            accessibilityLabel={t('habitCard.progress', { count, target: habit.target })}
           >
             {`${formatNumber(count)} / ${formatNumber(habit.target)}`}
           </ThemedText>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="زيادة واحد"
+            accessibilityLabel={t('habitCard.increase')}
             disabled={count >= habit.target}
             onPress={() => onBump(habit, 1)}
             style={[
@@ -112,24 +113,24 @@ export function HabitCard({
           ]}
         >
           <ThemedText style={finished ? styles.plus : undefined}>
-            {finished ? '✓ تم' : 'علّم كمنجز'}
+            {finished ? t('habitCard.finished') : t('habitCard.markDone')}
           </ThemedText>
         </Pressable>
       )}
 
       {together ? (
         <ThemedText type="smallBold" style={{ color: GREEN }}>
-          {members.length > 1 ? '✓ أنجزتموها معًا' : '✓ أنجزتها'}
+          {members.length > 1 ? t('habitCard.togetherMany') : t('habitCard.togetherSolo')}
         </ThemedText>
       ) : null}
 
       {habit.kind === 'counter' && onOpenMisbaha ? (
         <Pressable
           accessibilityRole="link"
-          accessibilityLabel="فتح المسبحة"
+          accessibilityLabel={t('habitCard.openMisbaha')}
           onPress={onOpenMisbaha}
         >
-          <ThemedText type="linkPrimary">فتح المسبحة</ThemedText>
+          <ThemedText type="linkPrimary">{t('habitCard.openMisbaha')}</ThemedText>
         </Pressable>
       ) : null}
 
@@ -138,7 +139,7 @@ export function HabitCard({
           {statuses.map((status) => (
             <ThemedView key={status.userId} style={styles.member}>
               <ThemedText type="small" style={styles.memberName}>
-                {status.userId === userId ? 'أنت' : displayName(status.userId, names)}
+                {status.userId === userId ? t('common.you') : displayName(status.userId, names)}
               </ThemedText>
               <ThemedText
                 type="small"

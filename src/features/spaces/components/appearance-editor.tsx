@@ -6,6 +6,8 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { PrimaryButton } from '@/features/auth/components/auth-form';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
+import { START_ALIGN } from '@/lib/rtl';
 
 import { setBackgroundColor, setBackgroundPhoto, updateTitle } from '../api';
 import { BACKGROUND_COLORS } from '../appearance';
@@ -41,7 +43,7 @@ export function AppearanceEditor({
     setBusy(true);
     const result = await updateTitle(spaceId, title);
     setBusy(false);
-    if (result.error !== null) Alert.alert('تعذّر حفظ الاسم', result.error);
+    if (result.error !== null) Alert.alert(t('appearance.nameFailed'), result.error);
     setDraft(null);
     onChanged();
   }
@@ -50,7 +52,7 @@ export function AppearanceEditor({
     setBusy(true);
     const result = await setBackgroundColor(spaceId, color, appearance.path);
     setBusy(false);
-    if (result.error !== null) Alert.alert('تعذّر تغيير الخلفية', result.error);
+    if (result.error !== null) Alert.alert(t('appearance.colorFailed'), result.error);
     onChanged();
   }
 
@@ -61,37 +63,37 @@ export function AppearanceEditor({
       setBusy(true);
       const result = await setBackgroundPhoto(spaceId, bytes, appearance.path);
       setBusy(false);
-      if (result.error !== null) Alert.alert('تعذّر رفع الصورة', result.error);
+      if (result.error !== null) Alert.alert(t('appearance.uploadFailed'), result.error);
       onChanged();
     } catch {
       setBusy(false);
-      Alert.alert('تعذّر اختيار الصورة', 'حاول مرة أخرى');
+      Alert.alert(t('appearance.pickFailed'), t('error.tryAgain'));
     }
   }
 
   return (
     <ThemedView style={styles.box}>
       <ThemedText type="smallBold" themeColor="textSecondary">
-        اسم المساحة
+        {t('appearance.name')}
       </ThemedText>
       <TextInput
         value={title}
         onChangeText={setDraft}
         onEndEditing={saveTitle}
         maxLength={60}
-        accessibilityLabel="اسم المساحة"
+        accessibilityLabel={t('appearance.name')}
         style={[styles.input, { backgroundColor: theme.backgroundElement, color: theme.text }]}
       />
       {titleError ? <ThemedText style={styles.error}>{titleError}</ThemedText> : null}
       <ThemedText type="smallBold" themeColor="textSecondary">
-        الخلفية
+        {t('appearance.background')}
       </ThemedText>
       <ThemedView style={styles.swatches}>
         {BACKGROUND_COLORS.map((color) => (
           <Pressable
             key={color}
             accessibilityRole="button"
-            accessibilityLabel={`لون ${color}`}
+            accessibilityLabel={t('appearance.colorLabel', { color })}
             accessibilityState={{ selected: appearance.color === color && !appearance.path }}
             disabled={busy}
             onPress={() => chooseColor(color)}
@@ -104,7 +106,7 @@ export function AppearanceEditor({
         ))}
       </ThemedView>
       {isPhotoPickerAvailable() ? (
-        <PrimaryButton title="صورة من المعرض" onPress={choosePhoto} loading={busy} />
+        <PrimaryButton title={t('appearance.photo')} onPress={choosePhoto} loading={busy} />
       ) : null}
       {appearance.color || appearance.path ? (
         <ThemedText
@@ -112,7 +114,7 @@ export function AppearanceEditor({
           accessibilityRole="button"
           onPress={busy ? undefined : () => chooseColor(null)}
         >
-          بدون خلفية
+          {t('appearance.none')}
         </ThemedText>
       ) : null}
     </ThemedView>
@@ -121,7 +123,7 @@ export function AppearanceEditor({
 
 const styles = StyleSheet.create({
   box: { gap: Spacing.two },
-  input: { borderRadius: 12, padding: Spacing.three, fontSize: 16, textAlign: 'right' },
+  input: { borderRadius: 12, padding: Spacing.three, fontSize: 16, textAlign: START_ALIGN },
   error: { color: '#C0392B' },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   swatch: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: '#9AA0A6' },

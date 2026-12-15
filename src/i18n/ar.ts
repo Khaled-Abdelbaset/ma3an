@@ -112,6 +112,7 @@ export const ar = {
     many: '{count} يومًا',
     other: '{count} يوم',
   },
+  'streak.daysCapped': '{count}+ يوم',
   'streak.label': {
     zero: 'سلسلة {count} يوم',
     one: 'سلسلة يوم واحد',

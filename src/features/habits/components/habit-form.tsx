@@ -14,11 +14,16 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { formatNumber } from '@/lib/format';
+import { START_ALIGN } from '@/lib/rtl';
+import { sectionLabel } from '@/features/sections/logic';
 
 import { addHabit, deleteHabit, listSections, updateHabit, type Habit } from '../api';
-import { HABIT_PRESETS } from '../presets';
+import { HABIT_PRESETS, presetTitle } from '../presets';
 import {
+  COUNTER_MAX,
+  COUNTER_MIN,
   hasErrors,
   normalizeDigits,
   validateHabit,
@@ -89,24 +94,20 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
 
   function confirmDelete() {
     if (!habit) return;
-    Alert.alert(
-      'حذف العادة',
-      'سيتم حذف العادة وكل سجلّها لدى جميع أعضاء المساحة، ولا يمكن التراجع. هل تريد المتابعة؟',
-      [
-        { text: 'إلغاء', style: 'cancel' },
-        {
-          text: 'حذف',
-          style: 'destructive',
-          onPress: async () => {
-            setBusy(true);
-            const { error } = await deleteHabit(habit.id);
-            setBusy(false);
-            if (error) setFormError(error);
-            else onDone();
-          },
+    Alert.alert(t('habit.delete'), t('habit.deleteConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('common.delete'),
+        style: 'destructive',
+        onPress: async () => {
+          setBusy(true);
+          const { error } = await deleteHabit(habit.id);
+          setBusy(false);
+          if (error) setFormError(error);
+          else onDone();
         },
-      ],
-    );
+      },
+    ]);
   }
 
   const inputStyle = [
@@ -121,18 +122,20 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ThemedText type="subtitle">{editing ? 'تعديل العادة' : 'عادة جديدة'}</ThemedText>
+          <ThemedText type="subtitle">
+            {editing ? t('habit.editTitle') : t('habit.newTitle')}
+          </ThemedText>
 
           {!editing ? (
             <ThemedView style={styles.group}>
-              <ThemedText type="small">اختر من القائمة</ThemedText>
+              <ThemedText type="small">{t('habit.pickPreset')}</ThemedText>
               <ThemedView style={styles.chips}>
                 {HABIT_PRESETS.map((preset) => (
                   <Pressable
                     key={preset.id}
                     accessibilityRole="button"
                     onPress={() => {
-                      setTitle(preset.title);
+                      setTitle(presetTitle(preset.id));
                       setKind('counter');
                       setTargetText(formatNumber(preset.target));
                       setErrors({});
@@ -140,7 +143,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
                     style={[styles.chip, { backgroundColor: theme.backgroundElement }]}
                   >
                     <ThemedText type="small">
-                      {preset.title} · {formatNumber(preset.target)}
+                      {presetTitle(preset.id)} · {formatNumber(preset.target)}
                     </ThemedText>
                   </Pressable>
                 ))}
@@ -149,12 +152,12 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
           ) : null}
 
           <ThemedView style={styles.group}>
-            <ThemedText type="small">اسم العادة</ThemedText>
+            <ThemedText type="small">{t('habit.name')}</ThemedText>
             <TextInput
-              accessibilityLabel="اسم العادة"
+              accessibilityLabel={t('habit.name')}
               value={title}
               onChangeText={setTitle}
-              placeholder="مثال: أذكار الصباح"
+              placeholder={t('habit.namePlaceholder')}
               placeholderTextColor={theme.textSecondary}
               maxLength={100}
               style={[inputStyle, errors.title ? styles.inputError : null]}
@@ -163,12 +166,12 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
           </ThemedView>
 
           <ThemedView style={styles.group}>
-            <ThemedText type="small">النوع</ThemedText>
+            <ThemedText type="small">{t('habit.kind')}</ThemedText>
             <ThemedView style={styles.row}>
               {(
                 [
-                  ['check', 'تأشير (مرة واحدة)'],
-                  ['counter', 'عدّاد (مسبحة)'],
+                  ['check', t('habit.kind.check')],
+                  ['counter', t('habit.kind.counter')],
                 ] as const
               ).map(([value, label]) => (
                 <Pressable
@@ -194,9 +197,11 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
 
           {kind === 'counter' ? (
             <ThemedView style={styles.group}>
-              <ThemedText type="small">الهدف اليومي (من ٢ إلى ١٠٠٬٠٠٠)</ThemedText>
+              <ThemedText type="small">
+                {t('habit.target', { min: COUNTER_MIN, max: COUNTER_MAX })}
+              </ThemedText>
               <TextInput
-                accessibilityLabel="الهدف اليومي"
+                accessibilityLabel={t('habit.targetLabel')}
                 value={targetText}
                 onChangeText={(text) => setTargetText(displayTarget(text))}
                 keyboardType="number-pad"
@@ -207,7 +212,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
               {errors.target ? <ThemedText style={styles.error}>{errors.target}</ThemedText> : null}
               {editing ? (
                 <ThemedText type="small" themeColor="textSecondary">
-                  إذا خفّضت الهدف، يُقصّ عدّ اليوم ليصبح ضمن الهدف الجديد.
+                  {t('habit.targetLowered')}
                 </ThemedText>
               ) : null}
             </ThemedView>
@@ -215,7 +220,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
 
           {sections.length > 1 ? (
             <ThemedView style={styles.group}>
-              <ThemedText type="small">القسم</ThemedText>
+              <ThemedText type="small">{t('habit.section')}</ThemedText>
               <ThemedView style={styles.chips}>
                 {sections.map((s) => {
                   const selected = (pickedSection ?? sections[0].id) === s.id;
@@ -231,7 +236,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
                       ]}
                     >
                       <ThemedText type="small" style={selected ? styles.selectedText : undefined}>
-                        {s.title}
+                        {sectionLabel(s.title)}
                       </ThemedText>
                     </Pressable>
                   );
@@ -251,13 +256,15 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
             {busy ? (
               <ActivityIndicator color="#ffffff" />
             ) : (
-              <ThemedText style={styles.selectedText}>{editing ? 'حفظ' : 'إضافة'}</ThemedText>
+              <ThemedText style={styles.selectedText}>
+                {editing ? t('common.save') : t('common.add')}
+              </ThemedText>
             )}
           </Pressable>
 
           {editing ? (
             <Pressable accessibilityRole="button" disabled={busy} onPress={confirmDelete}>
-              <ThemedText style={[styles.error, styles.deleteText]}>حذف العادة</ThemedText>
+              <ThemedText style={[styles.error, styles.deleteText]}>{t('habit.delete')}</ThemedText>
             </Pressable>
           ) : null}
         </ScrollView>
@@ -284,7 +291,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.three,
     fontSize: 16,
-    textAlign: 'right',
+    textAlign: START_ALIGN,
   },
   inputError: { borderWidth: 1, borderColor: '#d93025' },
   error: { color: '#d93025', fontSize: 14 },

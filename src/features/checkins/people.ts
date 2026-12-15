@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+import { formatClockTime } from '@/lib/date';
 import { formatNumber } from '@/lib/format';
 
 import type { CheckinRow, HabitRow, MemberRow } from './types';
@@ -14,17 +16,12 @@ export function displayName(userId: string, names: PersonNames): string {
   const nickname = names.nicknames[userId]?.trim();
   if (nickname) return nickname;
   const name = names.profiles[userId]?.trim();
-  return name || 'عضو';
+  return name || t('common.member');
 }
 
-/** "7:40 ص" in Arabic digits, from a timestamp, in the phone's local time. */
+/** "7:40 ص" or "7:40 AM", from a timestamp, in the phone's local time. */
 export function formatFinishTime(iso: string): string {
-  const date = new Date(iso);
-  const hours = date.getHours();
-  const minutes = date.getMinutes();
-  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
-  const mm = `${formatNumber(Math.floor(minutes / 10))}${formatNumber(minutes % 10)}`;
-  return `${formatNumber(hour12)}:${mm} ${hours < 12 ? 'ص' : 'م'}`;
+  return formatClockTime(iso);
 }
 
 export type MemberStatus = {
@@ -60,11 +57,12 @@ export function memberStatuses(
   });
 }
 
-/** One line for a member under a habit, e.g. "خلّصها 7:40 ص" or "٣٠ / ١٠٠". */
+/** One line for a member under a habit, e.g. "خلّصها ٧:٤٠ ص" or "٣٠ / ١٠٠". */
 export function statusText(status: MemberStatus, habit: Pick<HabitRow, 'kind' | 'target'>): string {
-  if (status.finished && status.completedAt) return `خلّصها ${formatFinishTime(status.completedAt)}`;
+  if (status.finished && status.completedAt)
+    return t('habitCard.finishedAt', { time: formatFinishTime(status.completedAt) });
   if (habit.kind === 'counter' && status.count > 0) {
     return `${formatNumber(status.count)} / ${formatNumber(habit.target)}`;
   }
-  return 'لم يبدأ بعد';
+  return t('habitCard.notStarted');
 }

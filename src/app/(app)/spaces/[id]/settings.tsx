@@ -16,6 +16,7 @@ import { useSpaceMembers } from '@/features/spaces/use-members';
 import { useSpaces } from '@/features/spaces/use-spaces';
 import { SpaceBackground } from '@/features/spaces/components/space-background';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 
 /** F16: members of a space, leave it, and (owner only) remove a member. */
 export default function SpaceSettingsScreen() {
@@ -43,17 +44,17 @@ export default function SpaceSettingsScreen() {
   }, [loaded, myId, isMember, router]);
 
   function confirmLeave() {
-    Alert.alert('الخروج من المساحة', leaveWarning(isOwner, members.length), [
-      { text: 'إلغاء', style: 'cancel' },
+    Alert.alert(t('settings.leave'), leaveWarning(isOwner, members.length), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'خروج',
+        text: t('common.leave'),
         style: 'destructive',
         onPress: async () => {
           setBusy(true);
           const result = await leaveSpace(id);
           setBusy(false);
           if (result.error !== null) {
-            Alert.alert('تعذّر الخروج', result.error);
+            Alert.alert(t('settings.leaveFailed'), result.error);
             reload();
             return;
           }
@@ -66,16 +67,16 @@ export default function SpaceSettingsScreen() {
 
   function confirmRemove(userId: string) {
     const name = displayName(userId, names);
-    Alert.alert('إزالة عضو', `هل تريد إزالة ${name} من المساحة؟ سيفقد الوصول إليها فورًا.`, [
-      { text: 'إلغاء', style: 'cancel' },
+    Alert.alert(t('settings.removeTitle'), t('settings.removeConfirm', { name }), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'إزالة',
+        text: t('common.remove'),
         style: 'destructive',
         onPress: async () => {
           setBusy(true);
           const result = await removeMember(id, userId);
           setBusy(false);
-          if (result.error !== null) Alert.alert('تعذّرت الإزالة', result.error);
+          if (result.error !== null) Alert.alert(t('settings.removeFailed'), result.error);
           reload();
         },
       },
@@ -84,7 +85,7 @@ export default function SpaceSettingsScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <Stack.Screen options={{ headerShown: true, title: 'إعدادات المساحة' }} />
+      <Stack.Screen options={{ headerShown: true, title: t('settings.title') }} />
       <ScrollView contentContainerStyle={styles.content}>
         {appearance ? (
           <SpaceBackground background={background} photoUrl={photoUrl} style={styles.preview}>
@@ -105,7 +106,11 @@ export default function SpaceSettingsScreen() {
           </ThemedText>
         ) : null}
         <ThemedText type="smallBold" themeColor="textSecondary">
-          {space ? `الأعضاء — ${memberCountLabel(members.length, space.maxMembers)}` : 'الأعضاء'}
+          {space
+            ? t('settings.membersWithCount', {
+                count: memberCountLabel(members.length, space.maxMembers),
+              })
+            : t('settings.members')}
         </ThemedText>
         {members.map((member) => (
           <ThemedView
@@ -114,11 +119,11 @@ export default function SpaceSettingsScreen() {
           >
             <ThemedView style={styles.rowText}>
               <ThemedText>
-                {member.userId === myId ? 'أنت' : displayName(member.userId, names)}
+                {member.userId === myId ? t('common.you') : displayName(member.userId, names)}
               </ThemedText>
               {member.role === 'owner' ? (
                 <ThemedText type="small" themeColor="textSecondary">
-                  صاحب المساحة
+                  {t('settings.owner')}
                 </ThemedText>
               ) : null}
             </ThemedView>
@@ -128,7 +133,7 @@ export default function SpaceSettingsScreen() {
                 accessibilityRole="button"
                 onPress={busy ? undefined : () => confirmRemove(member.userId)}
               >
-                إزالة
+                {t('common.remove')}
               </ThemedText>
             ) : null}
           </ThemedView>
@@ -139,7 +144,7 @@ export default function SpaceSettingsScreen() {
             onPress={busy ? undefined : confirmLeave}
             style={styles.leave}
           >
-            الخروج من المساحة
+            {t('settings.leave')}
           </ThemedText>
         ) : null}
       </ScrollView>

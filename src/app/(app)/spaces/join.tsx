@@ -2,6 +2,7 @@ import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { AuthLayout, Field, FormError, PrimaryButton } from '@/features/auth/components/auth-form';
+import { t } from '@/i18n';
 import { joinSpace } from '@/features/spaces/api';
 import { normalizeInviteCode, validateInviteCode } from '@/features/spaces/logic';
 
@@ -31,10 +32,10 @@ export default function JoinSpaceScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: 'انضم بكود' }} />
-      <AuthLayout title="انضم إلى مساحة">
+      <Stack.Screen options={{ headerShown: true, title: t('space.join.title') }} />
+      <AuthLayout title={t('space.join.heading')}>
         <Field
-          label="كود الدعوة"
+          label={t('space.join.code')}
           value={code}
           onChangeText={(text) => setCode(text.toUpperCase())}
           error={codeError}
@@ -43,7 +44,7 @@ export default function JoinSpaceScreen() {
           maxLength={12}
         />
         <FormError message={formError} />
-        <PrimaryButton title="انضمام" onPress={submit} loading={loading} />
+        <PrimaryButton title={t('space.join.submit')} onPress={submit} loading={loading} />
       </AuthLayout>
     </>
   );

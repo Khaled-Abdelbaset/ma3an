@@ -2,14 +2,14 @@ import { compareSections } from '@/features/sections/logic';
 import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/types/database';
 
+import { t } from '@/i18n';
+
 import { habitErrorMessage } from './errors';
 import { targetFor, validateHabit, hasErrors, type HabitKind } from './validation';
 
 export type Habit = Tables<'habits'>;
 export type HabitDraft = { title: string; kind: HabitKind; targetText: string };
 export type Result<T> = { data: T; error: null } | { data: null; error: string };
-
-const INVALID = 'بيانات العادة غير صحيحة';
 
 /** Validates again before sending, so a UI bug can never reach the database constraints. */
 function toRow(draft: HabitDraft) {
@@ -50,7 +50,7 @@ export async function addHabit(
   sectionId?: string,
 ): Promise<Result<Habit>> {
   const row = toRow(draft);
-  if (!row) return { data: null, error: INVALID };
+  if (!row) return { data: null, error: t('habit.err.invalid') };
 
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError || !userData.user) return { data: null, error: habitErrorMessage(userError ?? {}) };
@@ -96,7 +96,7 @@ export async function updateHabit(
   moveToSectionId?: string,
 ): Promise<Result<Habit>> {
   const row = toRow(draft);
-  if (!row) return { data: null, error: INVALID };
+  if (!row) return { data: null, error: t('habit.err.invalid') };
   let move: { section_id: string; position: number } | undefined;
   if (moveToSectionId) {
     const { data: last } = await supabase

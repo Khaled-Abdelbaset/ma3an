@@ -10,12 +10,14 @@ import { createSpace } from '@/features/spaces/api';
 import {
   NAME_MAX_LENGTH,
   SPACE_TYPES,
-  SPACE_TYPE_INFO,
   isInvitable,
+  spaceTypeDescription,
+  spaceTypeLabel,
   validateSpaceName,
 } from '@/features/spaces/logic';
 import type { SpaceType } from '@/features/spaces/types';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 
 /** F5: pick Personal, Couple or Group and a name. Couple and group go on to the invite code. */
 export default function NewSpaceScreen() {
@@ -50,16 +52,16 @@ export default function NewSpaceScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: 'مساحة جديدة' }} />
-      <AuthLayout title="مساحة جديدة">
+      <Stack.Screen options={{ headerShown: true, title: t('space.new.title') }} />
+      <AuthLayout title={t('space.new.title')}>
         <Field
-          label="اسم المساحة"
+          label={t('space.new.name')}
           value={name}
           onChangeText={setName}
           error={nameError}
           maxLength={NAME_MAX_LENGTH}
         />
-        <ThemedText type="small">النوع</ThemedText>
+        <ThemedText type="small">{t('space.new.type')}</ThemedText>
         <ThemedView style={styles.types}>
           {SPACE_TYPES.map((option) => {
             const selected = option === type;
@@ -75,21 +77,21 @@ export default function NewSpaceScreen() {
                 ]}
               >
                 <ThemedText type="smallBold" style={selected ? styles.selectedText : undefined}>
-                  {SPACE_TYPE_INFO[option].label}
+                  {spaceTypeLabel(option)}
                 </ThemedText>
                 <ThemedText
                   type="small"
                   themeColor={selected ? undefined : 'textSecondary'}
                   style={selected ? styles.selectedText : undefined}
                 >
-                  {SPACE_TYPE_INFO[option].description}
+                  {spaceTypeDescription(option)}
                 </ThemedText>
               </Pressable>
             );
           })}
         </ThemedView>
         <FormError message={formError} />
-        <PrimaryButton title="إنشاء" onPress={submit} loading={loading} />
+        <PrimaryButton title={t('space.new.create')} onPress={submit} loading={loading} />
       </AuthLayout>
     </>
   );

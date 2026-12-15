@@ -1,15 +1,24 @@
 /** Pure rules for sections (F18): validation, ordering and the delete decision. No I/O here. */
 
+import { t } from '@/i18n';
+
 export const SECTION_TITLE_MAX = 60;
+
+/** The database names the default section «عام». Show it in the app language; others are user text. */
+export const DEFAULT_SECTION_TITLE = 'عام';
+export function sectionLabel(title: string): string {
+  return title === DEFAULT_SECTION_TITLE ? t('sections.default') : title;
+}
 
 export type SectionLike = { id: string; position: number };
 export type OrderedHabit = { id: string; position: number; created_at: string };
 
-/** Returns an Arabic error for a bad title, or null when it's fine. Mirrors the DB check (1..60 after trim). */
+/** Returns an error for a bad title, or null when it's fine. Mirrors the DB check (1..60 after trim). */
 export function validateSectionTitle(title: string): string | null {
   const trimmed = title.trim();
-  if (trimmed.length === 0) return 'اكتب اسم القسم';
-  if (trimmed.length > SECTION_TITLE_MAX) return 'اسم القسم طويل، الحد الأقصى ٦٠ حرفًا';
+  if (trimmed.length === 0) return t('sections.val.required');
+  if (trimmed.length > SECTION_TITLE_MAX)
+    return t('sections.val.tooLong', { max: SECTION_TITLE_MAX });
   return null;
 }
 
@@ -80,17 +89,17 @@ export function appendPositions(
     .map((h, index) => ({ id: h.id, position: start + index }));
 }
 
-/** Arabic message for a failed sections call (codes from docs/DATABASE.md). */
+/** Message (in the app language) for a failed sections call (codes from docs/DATABASE.md). */
 export function sectionErrorMessage(error: { code?: string; message?: string }): string {
   const code = error.code ?? '';
   const message = (error.message ?? '').toLowerCase();
   if (code === '42501' || message.includes('row-level security')) {
-    return 'ليس لديك صلاحية تعديل أقسام هذه المساحة';
+    return t('sections.err.forbidden');
   }
-  if (code === '23514') return 'اسم القسم غير صحيح';
-  if (code === '23503') return 'لا يزال في القسم عادات جديدة، حاول مرة أخرى';
+  if (code === '23514') return t('sections.err.invalidName');
+  if (code === '23503') return t('sections.err.newHabits');
   if (message.includes('network') || message.includes('fetch')) {
-    return 'تعذّر الاتصال بالإنترنت، تحقق من الشبكة وحاول مرة أخرى';
+    return t('error.network');
   }
-  return 'حدث خطأ غير متوقع، حاول مرة أخرى';
+  return t('error.generic');
 }

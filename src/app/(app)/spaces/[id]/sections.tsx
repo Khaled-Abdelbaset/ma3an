@@ -13,7 +13,9 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { formatNumber } from '@/lib/format';
+import { START_ALIGN } from '@/lib/rtl';
 import {
   addSection,
   countHabits,
@@ -23,7 +25,7 @@ import {
   reorderSection,
   type Section,
 } from '@/features/sections/api';
-import { canDeleteSection, moveTargets } from '@/features/sections/logic';
+import { canDeleteSection, moveTargets, sectionLabel } from '@/features/sections/logic';
 
 /** F18: manage a space's sections. Open with `router.push('/spaces/<id>/sections')`. */
 export default function SectionsScreen() {
@@ -87,7 +89,7 @@ export default function SectionsScreen() {
   async function askDelete(section: Section) {
     if (!sections) return;
     if (!canDeleteSection(sections.length)) {
-      setError('لا يمكن حذف القسم الوحيد في المساحة');
+      setError(t('sections.err.onlyOne'));
       return;
     }
     const counted = await countHabits(section.id);
@@ -96,14 +98,19 @@ export default function SectionsScreen() {
       return;
     }
     if (counted.data === 0) {
-      Alert.alert('حذف القسم', `هل تريد حذف قسم «${section.title}»؟`, [
-        { text: 'إلغاء', style: 'cancel' },
-        {
-          text: 'حذف',
-          style: 'destructive',
-          onPress: () => run(() => deleteSection(sections, section.id, { type: 'delete-habits' })),
-        },
-      ]);
+      Alert.alert(
+        t('sections.deleteTitle'),
+        t('sections.deleteConfirm', { title: sectionLabel(section.title) }),
+        [
+          { text: t('common.cancel'), style: 'cancel' },
+          {
+            text: t('common.delete'),
+            style: 'destructive',
+            onPress: () =>
+              run(() => deleteSection(sections, section.id, { type: 'delete-habits' })),
+          },
+        ],
+      );
     } else {
       setDeleting({ section, habits: counted.data });
     }
@@ -122,7 +129,7 @@ export default function SectionsScreen() {
 
   return (
     <ThemedView style={styles.flex}>
-      <Stack.Screen options={{ headerShown: true, title: 'الأقسام' }} />
+      <Stack.Screen options={{ headerShown: true, title: t('sections.title') }} />
       {!sections ? (
         <ThemedView style={styles.center}>
           {error ? <ThemedText>{error}</ThemedText> : <ActivityIndicator />}
@@ -143,7 +150,7 @@ export default function SectionsScreen() {
               {editing?.id === section.id ? (
                 <ThemedView style={styles.row}>
                   <TextInput
-                    accessibilityLabel="اسم القسم"
+                    accessibilityLabel={t('sections.name')}
                     value={editing.title}
                     onChangeText={(title) => setEditing({ id: section.id, title })}
                     maxLength={60}
@@ -151,20 +158,20 @@ export default function SectionsScreen() {
                     style={[inputStyle, styles.grow]}
                   />
                   <Pressable accessibilityRole="button" disabled={busy} onPress={saveRename}>
-                    <ThemedText type="linkPrimary">حفظ</ThemedText>
+                    <ThemedText type="linkPrimary">{t('common.save')}</ThemedText>
                   </Pressable>
                   <Pressable accessibilityRole="button" onPress={() => setEditing(null)}>
-                    <ThemedText themeColor="textSecondary">إلغاء</ThemedText>
+                    <ThemedText themeColor="textSecondary">{t('common.cancel')}</ThemedText>
                   </Pressable>
                 </ThemedView>
               ) : (
                 <ThemedView style={styles.row}>
                   <ThemedText type="smallBold" style={styles.grow}>
-                    {`${formatNumber(index + 1)}. ${section.title}`}
+                    {`${formatNumber(index + 1)}. ${sectionLabel(section.title)}`}
                   </ThemedText>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="تحريك لأعلى"
+                    accessibilityLabel={t('sections.moveUp')}
                     disabled={busy || index === 0}
                     onPress={() => move(section, -1)}
                     style={index === 0 ? styles.disabled : undefined}
@@ -173,7 +180,7 @@ export default function SectionsScreen() {
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="تحريك لأسفل"
+                    accessibilityLabel={t('sections.moveDown')}
                     disabled={busy || index === sections.length - 1}
                     onPress={() => move(section, 1)}
                     style={index === sections.length - 1 ? styles.disabled : undefined}
@@ -184,10 +191,10 @@ export default function SectionsScreen() {
                     accessibilityRole="button"
                     onPress={() => setEditing({ id: section.id, title: section.title })}
                   >
-                    <ThemedText type="linkPrimary">تعديل</ThemedText>
+                    <ThemedText type="linkPrimary">{t('common.edit')}</ThemedText>
                   </Pressable>
                   <Pressable accessibilityRole="button" onPress={() => askDelete(section)}>
-                    <ThemedText style={styles.error}>حذف</ThemedText>
+                    <ThemedText style={styles.error}>{t('common.delete')}</ThemedText>
                   </Pressable>
                 </ThemedView>
               )}
@@ -195,10 +202,10 @@ export default function SectionsScreen() {
               {deleting?.section.id === section.id ? (
                 <ThemedView style={styles.group}>
                   <ThemedText type="small">
-                    {`في هذا القسم ${formatNumber(deleting.habits)} من العادات. ماذا تريد أن تفعل بها؟`}
+                    {t('sections.habitsIn', { count: deleting.habits })}
                   </ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
-                    نقل العادات إلى:
+                    {t('sections.moveTo')}
                   </ThemedText>
                   <ThemedView style={styles.chips}>
                     {moveTargets(sections, section.id).map((target) => (
@@ -209,7 +216,7 @@ export default function SectionsScreen() {
                         onPress={() => confirmDelete({ type: 'move', targetId: target.id })}
                         style={[styles.chip, { backgroundColor: theme.background }]}
                       >
-                        <ThemedText type="small">{target.title}</ThemedText>
+                        <ThemedText type="small">{sectionLabel(target.title)}</ThemedText>
                       </Pressable>
                     ))}
                   </ThemedView>
@@ -218,12 +225,12 @@ export default function SectionsScreen() {
                     disabled={busy}
                     onPress={() =>
                       Alert.alert(
-                        'حذف العادات',
-                        'سيتم حذف العادات وكل سجلّها لدى جميع الأعضاء، ولا يمكن التراجع. هل تريد المتابعة؟',
+                        t('sections.deleteHabitsTitle'),
+                        t('sections.deleteHabitsConfirm'),
                         [
-                          { text: 'إلغاء', style: 'cancel' },
+                          { text: t('common.cancel'), style: 'cancel' },
                           {
-                            text: 'حذف',
+                            text: t('common.delete'),
                             style: 'destructive',
                             onPress: () => confirmDelete({ type: 'delete-habits' }),
                           },
@@ -231,10 +238,10 @@ export default function SectionsScreen() {
                       )
                     }
                   >
-                    <ThemedText style={styles.error}>حذف القسم مع عاداته</ThemedText>
+                    <ThemedText style={styles.error}>{t('sections.deleteWithHabits')}</ThemedText>
                   </Pressable>
                   <Pressable accessibilityRole="button" onPress={() => setDeleting(null)}>
-                    <ThemedText themeColor="textSecondary">إلغاء</ThemedText>
+                    <ThemedText themeColor="textSecondary">{t('common.cancel')}</ThemedText>
                   </Pressable>
                 </ThemedView>
               ) : null}
@@ -242,13 +249,13 @@ export default function SectionsScreen() {
           ))}
 
           <ThemedView style={styles.group}>
-            <ThemedText type="small">قسم جديد</ThemedText>
+            <ThemedText type="small">{t('sections.newLabel')}</ThemedText>
             <ThemedView style={styles.row}>
               <TextInput
-                accessibilityLabel="اسم القسم الجديد"
+                accessibilityLabel={t('sections.newName')}
                 value={newTitle}
                 onChangeText={setNewTitle}
-                placeholder="مثال: الصباح"
+                placeholder={t('sections.placeholder')}
                 placeholderTextColor={theme.textSecondary}
                 maxLength={60}
                 style={[inputStyle, styles.grow]}
@@ -259,7 +266,7 @@ export default function SectionsScreen() {
                 onPress={add}
                 style={[styles.button, busy ? styles.disabled : null]}
               >
-                <ThemedText style={styles.buttonText}>إضافة</ThemedText>
+                <ThemedText style={styles.buttonText}>{t('common.add')}</ThemedText>
               </Pressable>
             </ThemedView>
           </ThemedView>
@@ -284,7 +291,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     fontSize: 16,
-    textAlign: 'right',
+    textAlign: START_ALIGN,
   },
   error: { color: '#d93025', fontSize: 14 },
   button: {

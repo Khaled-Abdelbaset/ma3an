@@ -103,6 +103,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'today.settings': 'Space settings',
   'today.together': '{done} of {total} done together',
   'streak.days': { one: '1 day', other: '{count} days' },
+  'streak.daysCapped': '{count}+ days',
   'streak.label': { one: '1 day streak', other: '{count} day streak' },
 
   // Habit card
