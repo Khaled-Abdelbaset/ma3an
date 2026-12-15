@@ -3,6 +3,8 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 
 import { checkinErrorMessage } from './logic';
+import type { PersonNames } from './people';
+import type { FinishRow } from './together';
 import type { CheckinRow, Result, TodayData } from './types';
 
 function fail(e: unknown): { data: null; error: string } {
@@ -99,4 +101,63 @@ export function subscribeToToday(
   return () => {
     supabase.removeChannel(channel);
   };
+}
+
+/** Member names (visible to people who share a space) and MY private nicknames for them. */
+export async function loadPeople(userIds: string[], myId: string): Promise<Result<PersonNames>> {
+  try {
+    const [profiles, nicknames] = await Promise.all([
+      supabase.from('profiles').select('id, name').in('id', userIds),
+      // RLS already returns only my rows; the filter makes the intent explicit.
+      supabase.from('nicknames').select('target_user_id, nickname').eq('owner_id', myId),
+    ]);
+    if (profiles.error) return fail(profiles.error);
+    if (nicknames.error) return fail(nicknames.error);
+    return {
+      data: {
+        profiles: Object.fromEntries(profiles.data.map((p) => [p.id, p.name])),
+        nicknames: Object.fromEntries(nicknames.data.map((n) => [n.target_user_id, n.nickname])),
+      },
+      error: null,
+    };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+const PAGE = 1000;
+const MAX_PAGES = 20;
+
+/**
+ * Finished check-ins of the given habits from `fromDay` up to (not including) `beforeDay`, for
+ * the streak. RLS limits it to my spaces; pages of 1000 keep it under the server's row cap.
+ */
+export async function loadFinishHistory(
+  habitIds: string[],
+  fromDay: string,
+  beforeDay: string,
+): Promise<Result<FinishRow[]>> {
+  if (habitIds.length === 0) return { data: [], error: null };
+  try {
+    const rows: FinishRow[] = [];
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const { data, error } = await supabase
+        .from('checkins')
+        .select('habit_id, user_id, day, completed_at')
+        .in('habit_id', habitIds)
+        .gte('day', fromDay)
+        .lt('day', beforeDay)
+        .not('completed_at', 'is', null)
+        .order('day')
+        .order('habit_id')
+        .order('user_id')
+        .range(page * PAGE, page * PAGE + PAGE - 1);
+      if (error) return fail(error);
+      rows.push(...data);
+      if (data.length < PAGE) break;
+    }
+    return { data: rows, error: null };
+  } catch (e) {
+    return fail(e);
+  }
 }
