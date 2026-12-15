@@ -99,6 +99,11 @@ All RTL-safe (only `start`/`end` properties, `I18nManager`-aware back arrow), mi
 | `Banner` | `<Banner tone="info\|success\|warning\|error" message onDismiss? />` inline message; errors are announced |
 | `Skeleton` | `<Skeleton width height radius />` loading placeholder |
 | `Icon` | `<Icon name="fire" size color="streak" />` decorative |
+| `SegmentedControl` | `<SegmentedControl options={[{ value, label, icon? }]} value onChange accessibilityLabel />` two to four exclusive options (kind, language) |
+| `Stepper` | `<Stepper onIncrement onDecrement incrementLabel decrementLabel>value</Stepper>` minus, your own value, plus |
+| `IconButton` | `<IconButton icon accessibilityLabel onPress tone="default\|primary\|danger" />` 48dp icon-only button |
+| `FormSection` | `<FormSection title description tone="default\|danger">…</FormSection>` titled card for settings groups; `danger` outlines it in red |
+| `Dialog` | `<Dialog visible title message actions onDismiss>` themed confirmation sheet; destructive action uses `variant: 'danger'` |
 
 ## 9. Open items
 
