@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -21,6 +22,8 @@ export type ButtonProps = {
   variant?: ButtonVariant;
   size?: 'md' | 'lg';
   icon?: IconName;
+  /** Custom element before the title (for example a brand logo). Shown instead of `icon`. */
+  leading?: ReactNode;
   loading?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
@@ -35,6 +38,7 @@ export function Button({
   variant = 'primary',
   size = 'md',
   icon,
+  leading,
   loading = false,
   disabled = false,
   fullWidth = false,
@@ -77,7 +81,7 @@ export function Button({
           <ActivityIndicator color={palette.fg} />
         ) : (
           <>
-            {icon ? <Icon name={icon} size={20} color={palette.fg} /> : null}
+            {leading ?? (icon ? <Icon name={icon} size={20} color={palette.fg} /> : null)}
             <AppText
               variant="label"
               style={{ color: palette.fg, fontSize: Typography.bodyStrong.fontSize }}
