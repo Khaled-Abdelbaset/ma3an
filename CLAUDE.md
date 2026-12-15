@@ -20,12 +20,15 @@ When the code and the requirements disagree, follow `docs/REQUIREMENTS.md` and p
 
 ## How to work on an issue
 
+Follow `docs/GIT_WORKFLOW.md` for everything about git. In short:
+
 1. Read the Jira issue and the matching row in `docs/REQUIREMENTS.md`.
-2. Move the issue to In Progress, then create a branch `MA3-<n>-short-description`.
+2. Move the issue to In Progress, then branch from an up-to-date `main` as `MA3-<n>-short-description`. Never commit to `main`.
 3. Do the sub-tasks in order: DB → API → UI → tests.
-4. Check every acceptance criterion and say which ones were tested on a device and which weren't.
-5. Commit with `MA3-<n>: <what changed>`, open a PR and move the issue to In Review.
-6. Don't mark an issue Done until Khaled confirms.
+4. Make small atomic commits, one logical change each, always `MA3-<n>: <imperative summary>` (max 72 chars). Never put a whole story in one commit, and never commit `.env`, `google-services.json` or keys (hooks block them).
+5. Check every acceptance criterion and say which ones were tested on a device and which weren't.
+6. Open a PR titled `MA3-<n>: <summary>` using the PR template, and move the issue to In Review. Merge with a merge commit (`--no-ff`) so atomic commits stay in history.
+7. Don't mark an issue Done until Khaled confirms.
 
 ## Rules that must not break
 
