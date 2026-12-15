@@ -1,39 +1,63 @@
-import { Stack } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import {
+  AppText,
+  Avatar,
+  Banner,
+  Button,
+  EmptyState,
+  FormSection,
+  ScreenHeader,
+  Skeleton,
+  TextField,
+} from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { Field, FormError, PrimaryButton } from '@/features/auth/components/auth-form';
 import { useSession } from '@/features/auth/session-provider';
 import { loadContacts, loadMyProfile, updateMyName } from '@/features/profile/api';
 import { NicknameRow } from '@/features/profile/components/nickname-row';
 import { LanguageSwitch } from '@/components/language-switch';
-import { t } from '@/i18n';
+import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n/use-translation';
 import { START_ALIGN } from '@/lib/rtl';
-import { PROFILE_NAME_MAX, validateProfileName, type Contact } from '@/features/profile/logic';
+import {
+  isTextChanged,
+  PROFILE_NAME_MAX,
+  validateProfileName,
+  type Contact,
+} from '@/features/profile/logic';
 
 /** F21: my name and email, and private nicknames for everyone I share a space with. */
 export default function ProfileScreen() {
+  const router = useRouter();
+  const theme = useTheme();
+  const { t } = useTranslation();
   const { session } = useSession();
   const myId = session?.user.id;
   const email = session?.user.email;
 
   const [name, setName] = useState('');
+  const [savedName, setSavedName] = useState('');
   const [nameError, setNameError] = useState<string | undefined>();
   const [message, setMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
     if (!myId) return;
     const [profile, people] = await Promise.all([loadMyProfile(myId), loadContacts(myId)]);
-    if (profile.error === null) setName(profile.data.name);
+    if (profile.error === null) {
+      setName(profile.data.name);
+      setSavedName(profile.data.name);
+    }
     if (people.error === null) setContacts(people.data);
     setLoadError(profile.error ?? people.error);
+    setLoaded(true);
   }, [myId]);
 
   useEffect(() => {
@@ -56,6 +80,7 @@ export default function ProfileScreen() {
       return;
     }
     setName(result.data);
+    setSavedName(result.data);
     setMessage(t('profile.nameSaved'));
   }
 
@@ -63,57 +88,115 @@ export default function ProfileScreen() {
     setContacts((list) => list.map((c) => (c.userId === userId ? { ...c, nickname } : c)));
   }
 
-  return (
-    <ThemedView style={styles.container}>
-      <Stack.Screen options={{ headerShown: true, title: t('profile.title') }} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <LanguageSwitch />
-        <Field
-          label={t('profile.yourName')}
-          value={name}
-          onChangeText={setName}
-          error={nameError}
-          maxLength={PROFILE_NAME_MAX + 10}
-        />
-        {email ? (
-          <ThemedView style={styles.email}>
-            <ThemedText type="small">{t('profile.email')}</ThemedText>
-            <ThemedText themeColor="textSecondary" style={styles.ltr}>
-              {email}
-            </ThemedText>
-          </ThemedView>
-        ) : null}
-        <FormError message={formError} />
-        {message ? <ThemedText themeColor="textSecondary">{message}</ThemedText> : null}
-        <PrimaryButton title={t('profile.saveName')} onPress={saveName} loading={saving} />
+  const shownName = savedName || name;
 
-        <ThemedText type="subtitle" style={styles.section}>
-          {t('profile.nicknames.title')}
-        </ThemedText>
-        <ThemedText themeColor="textSecondary">{t('profile.nicknames.hint')}</ThemedText>
-        <FormError message={loadError} />
-        {contacts.length === 0 && !loadError ? (
-          <ThemedText themeColor="textSecondary">{t('profile.nicknames.empty')}</ThemedText>
-        ) : null}
-        {myId
-          ? contacts.map((contact) => (
-              <NicknameRow
-                key={contact.userId}
-                contact={contact}
-                myId={myId}
-                onSaved={onNicknameSaved}
+  return (
+    <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <ScreenHeader title={t('profile.title')} onBack={() => router.back()} />
+
+          <View style={styles.hero}>
+            <Avatar name={shownName || email || t('common.member')} size={88} />
+            {shownName ? (
+              <AppText variant="title" style={styles.center}>
+                {shownName}
+              </AppText>
+            ) : !loaded ? (
+              <Skeleton width={160} height={28} />
+            ) : null}
+            {email ? (
+              <AppText color="textSecondary" style={styles.ltr}>
+                {email}
+              </AppText>
+            ) : null}
+          </View>
+
+          {loadError ? (
+            <>
+              <Banner tone="error" message={loadError} />
+              <Button
+                title={t('common.retry')}
+                icon="refresh"
+                variant="secondary"
+                onPress={() => {
+                  setLoadError(null);
+                  load();
+                }}
               />
-            ))
-          : null}
-      </ScrollView>
-    </ThemedView>
+            </>
+          ) : null}
+
+          <FormSection title={t('forms.profile.account')}>
+            <TextField
+              label={t('profile.yourName')}
+              value={name}
+              onChangeText={(text) => {
+                setName(text);
+                setMessage(null);
+              }}
+              error={nameError}
+              maxLength={PROFILE_NAME_MAX + 10}
+              onSubmitEditing={saveName}
+            />
+            {formError ? <Banner tone="error" message={formError} /> : null}
+            {message ? <Banner tone="success" message={message} /> : null}
+            <Button
+              title={t('profile.saveName')}
+              icon="check"
+              loading={saving}
+              disabled={!isTextChanged(name, savedName)}
+              onPress={saveName}
+            />
+          </FormSection>
+
+          <FormSection title={t('forms.profile.language')}>
+            <LanguageSwitch />
+          </FormSection>
+
+          <FormSection
+            title={t('profile.nicknames.title')}
+            description={t('profile.nicknames.hint')}
+          >
+            {!loaded && !loadError ? (
+              <View style={styles.group}>
+                <Skeleton height={56} radius={12} />
+                <Skeleton height={56} radius={12} />
+              </View>
+            ) : null}
+            {loaded && contacts.length === 0 && !loadError ? (
+              <EmptyState icon="account-multiple-outline" title={t('profile.nicknames.empty')} />
+            ) : null}
+            {contacts.length > 0 ? (
+              <AppText variant="label" color="textSecondary">
+                {t('forms.profile.nicknamesCount', { count: contacts.length })}
+              </AppText>
+            ) : null}
+            {myId
+              ? contacts.map((contact) => (
+                  <NicknameRow
+                    key={contact.userId}
+                    contact={contact}
+                    myId={myId}
+                    onSaved={onNicknameSaved}
+                  />
+                ))
+              : null}
+          </FormSection>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.two },
-  email: { gap: Spacing.one },
+  flex: { flex: 1 },
+  content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
+  hero: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.two },
+  group: { gap: Spacing.two },
+  center: { textAlign: 'center' },
   ltr: { writingDirection: 'ltr', textAlign: START_ALIGN },
-  section: { marginTop: Spacing.four },
 });

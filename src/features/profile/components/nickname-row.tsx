@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import { AppText, Avatar, Button, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { Field } from '@/features/auth/components/auth-form';
-import { t } from '@/i18n';
+import { useTranslation } from '@/i18n/use-translation';
 
 import { setNickname } from '../api';
-import { NICKNAME_MAX, validateNickname, type Contact } from '../logic';
+import { isTextChanged, NICKNAME_MAX, validateNickname, type Contact } from '../logic';
 
 /** One person I share a space with: shows their own name and lets me set or clear MY nickname. */
 export function NicknameRow({
@@ -20,10 +18,11 @@ export function NicknameRow({
   myId: string;
   onSaved: (userId: string, nickname: string | null) => void;
 }) {
+  const { t } = useTranslation();
   const [value, setValue] = useState(contact.nickname ?? '');
   const [error, setError] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
-  const changed = value.trim() !== (contact.nickname ?? '');
+  const changed = isTextChanged(value, contact.nickname);
 
   async function save() {
     const found = validateNickname(value);
@@ -41,9 +40,14 @@ export function NicknameRow({
   }
 
   return (
-    <ThemedView style={styles.row}>
-      <ThemedText type="smallBold">{contact.name}</ThemedText>
-      <Field
+    <View style={styles.row}>
+      <View style={styles.person}>
+        <Avatar name={contact.name} size={40} />
+        <AppText variant="bodyStrong" style={styles.name} numberOfLines={1}>
+          {contact.name}
+        </AppText>
+      </View>
+      <TextField
         label={t('profile.nickname.label')}
         value={value}
         onChangeText={setValue}
@@ -52,20 +56,19 @@ export function NicknameRow({
         placeholder={t('profile.nickname.placeholder')}
       />
       {changed ? (
-        <Pressable accessibilityRole="button" disabled={saving} onPress={save}>
-          <ThemedText type="linkPrimary">
-            {saving
-              ? t('profile.nickname.saving')
-              : value.trim() === ''
-                ? t('profile.nickname.clear')
-                : t('profile.nickname.save')}
-          </ThemedText>
-        </Pressable>
+        <Button
+          title={value.trim() === '' ? t('profile.nickname.clear') : t('profile.nickname.save')}
+          variant={value.trim() === '' ? 'outline' : 'secondary'}
+          loading={saving}
+          onPress={save}
+        />
       ) : null}
-    </ThemedView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { gap: Spacing.one, paddingVertical: Spacing.two },
+  row: { gap: Spacing.two },
+  person: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  name: { flex: 1 },
 });
