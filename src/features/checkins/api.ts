@@ -72,6 +72,10 @@ export async function loadToday(spaceId: string, day: string): Promise<Result<To
 
 type CheckinEvent = { eventType: 'INSERT' | 'UPDATE' | 'DELETE'; row: CheckinRow };
 
+// One topic per subscription: supabase-js reuses an open channel of the same name, and adding
+// callbacks to a subscribed channel throws.
+let subscriptionCount = 0;
+
 /**
  * Live updates for one space. `checkins` has no `space_id`, so its events are unfiltered here
  * (RLS limits them to my spaces) and the caller keeps only rows of this space's habits.
@@ -82,7 +86,7 @@ export function subscribeToToday(
   handlers: { onCheckin: (event: CheckinEvent) => void; onStructureChange: () => void },
 ): () => void {
   const channel: RealtimeChannel = supabase
-    .channel(`today-${spaceId}`)
+    .channel(`today-${spaceId}-${++subscriptionCount}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'checkins' }, (payload) => {
       const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as CheckinRow;
       if (row?.habit_id) handlers.onCheckin({ eventType: payload.eventType, row });
