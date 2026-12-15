@@ -1,3 +1,4 @@
+import { compareSections } from '@/features/sections/logic';
 import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/types/database';
 
@@ -25,7 +26,9 @@ export async function listSections(spaceId: string): Promise<Result<Tables<'sect
     .select('*')
     .eq('space_id', spaceId)
     .order('position');
-  return error ? { data: null, error: habitErrorMessage(error) } : { data, error: null };
+  return error
+    ? { data: null, error: habitErrorMessage(error) }
+    : { data: [...data].sort(compareSections), error: null };
 }
 
 export async function getHabit(habitId: string): Promise<Result<Habit>> {
