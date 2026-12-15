@@ -6,6 +6,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { HabitCard } from '@/features/checkins/components/habit-card';
 import { findCheckin, groupBySection } from '@/features/checkins/logic';
+import { usePeople } from '@/features/checkins/use-people';
 import { useToday } from '@/features/checkins/use-today';
 
 /** F12 and F13: today's habits of a space, grouped by section. Opens from the spaces list. */
@@ -14,6 +15,7 @@ export default function TodayScreen() {
   const router = useRouter();
   const { data, loading, error, userId, bump, reload } = useToday(id);
 
+  const names = usePeople(data?.members.map((m) => m.user_id) ?? [], userId);
   const groups = data ? groupBySection(data.sections, data.habits) : [];
 
   return (
@@ -50,6 +52,8 @@ export default function TodayScreen() {
                   mine={userId ? findCheckin(data.checkins, habit.id, userId) : undefined}
                   members={data.members}
                   checkins={data.checkins}
+                  userId={userId}
+                  names={names}
                   onBump={bump}
                   onOpenMisbaha={() => router.push(`/spaces/${id}/misbaha/${habit.id}`)}
                   onEdit={() => router.push(`/habit/${habit.id}`)}

@@ -6,7 +6,8 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatNumber } from '@/lib/format';
 
-import { membersDone, toggleDelta } from '../logic';
+import { toggleDelta } from '../logic';
+import { displayName, memberStatuses, statusText, type PersonNames } from '../people';
 import type { CheckinRow, HabitRow, MemberRow } from '../types';
 
 const GREEN = '#2E9E5B';
@@ -20,6 +21,8 @@ export function HabitCard({
   onBump,
   onEdit,
   onOpenMisbaha,
+  userId,
+  names,
 }: {
   habit: HabitRow;
   mine: CheckinRow | undefined;
@@ -28,11 +31,13 @@ export function HabitCard({
   onBump: (habit: HabitRow, delta: number) => void;
   onEdit: () => void;
   onOpenMisbaha?: () => void;
+  userId: string | undefined;
+  names: PersonNames;
 }) {
   const theme = useTheme();
   const count = mine?.count ?? 0;
   const finished = mine?.completed_at != null;
-  const others = membersDone(habit.id, members, checkins);
+  const statuses = memberStatuses(habit.id, members, checkins, userId);
 
   return (
     <ThemedView style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
@@ -114,9 +119,22 @@ export function HabitCard({
       ) : null}
 
       {members.length > 1 ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          {`أنهاها ${formatNumber(others.done)} من ${formatNumber(others.total)}`}
-        </ThemedText>
+        <ThemedView style={styles.members}>
+          {statuses.map((status) => (
+            <ThemedView key={status.userId} style={styles.member}>
+              <ThemedText type="small" style={styles.memberName}>
+                {status.userId === userId ? 'أنت' : displayName(status.userId, names)}
+              </ThemedText>
+              <ThemedText
+                type="small"
+                themeColor="textSecondary"
+                style={status.finished ? { color: GREEN } : undefined}
+              >
+                {(status.finished ? '✓ ' : '') + statusText(status, habit)}
+              </ThemedText>
+            </ThemedView>
+          ))}
+        </ThemedView>
       ) : null}
     </ThemedView>
   );
@@ -145,6 +163,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  members: { gap: Spacing.one, backgroundColor: 'transparent' },
+  member: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: 'transparent',
+  },
+  memberName: { flex: 1 },
   plus: { color: '#ffffff' },
   check: { borderRadius: 12, paddingVertical: Spacing.two + 2, alignItems: 'center' },
 });
