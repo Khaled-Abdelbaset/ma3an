@@ -268,6 +268,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'sections.err.newHabits': 'The section now has new habits. Please try again.',
 
   // R4 home redesign: home, create, join and invite screens
+  'homeR4.loading': 'Loading',
   'homeR4.hello': 'Hello {name}',
   'homeR4.helloAnon': 'Welcome',
   'homeR4.subtitle': 'Your shared routine, in one place',

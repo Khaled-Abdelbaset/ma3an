@@ -285,6 +285,7 @@ export const ar = {
   'sections.err.newHabits': 'لا يزال في القسم عادات جديدة، حاول مرة أخرى',
 
   // R4 home redesign: home, create, join and invite screens
+  'homeR4.loading': 'جارٍ التحميل',
   'homeR4.hello': 'أهلًا {name}',
   'homeR4.helloAnon': 'أهلًا بك',
   'homeR4.subtitle': 'روتينكم اليوم في مكان واحد',
