@@ -23,6 +23,7 @@ export function HabitCard({
   onOpenMisbaha,
   userId,
   names,
+  together = false,
 }: {
   habit: HabitRow;
   mine: CheckinRow | undefined;
@@ -33,6 +34,8 @@ export function HabitCard({
   onOpenMisbaha?: () => void;
   userId: string | undefined;
   names: PersonNames;
+  /** Every counted member finished this habit today (derived, never stored). */
+  together?: boolean;
 }) {
   const theme = useTheme();
   const count = mine?.count ?? 0;
@@ -40,7 +43,13 @@ export function HabitCard({
   const statuses = memberStatuses(habit.id, members, checkins, userId);
 
   return (
-    <ThemedView style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
+    <ThemedView
+      style={[
+        styles.card,
+        { backgroundColor: theme.backgroundElement },
+        together && { borderColor: GREEN, borderWidth: 2 },
+      ]}
+    >
       <ThemedView style={styles.top}>
         <ThemedText type="default" style={styles.title}>
           {habit.title}
@@ -107,6 +116,12 @@ export function HabitCard({
           </ThemedText>
         </Pressable>
       )}
+
+      {together ? (
+        <ThemedText type="smallBold" style={{ color: GREEN }}>
+          {members.length > 1 ? '✓ أنجزتموها معًا' : '✓ أنجزتها'}
+        </ThemedText>
+      ) : null}
 
       {habit.kind === 'counter' && onOpenMisbaha ? (
         <Pressable
