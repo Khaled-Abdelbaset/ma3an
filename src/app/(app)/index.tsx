@@ -116,7 +116,9 @@ export default function SpacesScreen() {
         </Card>
       ) : null}
 
-      {error ? <Banner tone="error" message={`${t('homeR4.loadFailed')}: ${error}`} /> : null}
+      {error && spaces.length > 0 ? (
+        <Banner tone="error" message={`${t('homeR4.loadFailed')}: ${error}`} />
+      ) : null}
 
       {spaces.length > 0 ? (
         <AppText variant="heading" style={styles.sectionTitle}>
@@ -145,10 +147,23 @@ export default function SpacesScreen() {
         ListHeaderComponent={header}
         ListEmptyComponent={
           loading ? (
-            <View style={styles.skeletons} accessibilityLabel={t('homeR4.loading')}>
+            <View
+              style={styles.skeletons}
+              accessible
+              accessibilityLabel={t('homeR4.loading')}
+              accessibilityLiveRegion="polite"
+            >
               <SkeletonCard />
               <SkeletonCard />
             </View>
+          ) : error ? (
+            <EmptyState
+              icon="cloud-off-outline"
+              title={t('polish.spacesLoadFailed')}
+              message={`${t('polish.loadFailedHint')} (${error})`}
+              actionLabel={t('common.retry')}
+              onAction={reload}
+            />
           ) : (
             <EmptyState
               icon="account-group-outline"
@@ -161,7 +176,7 @@ export default function SpacesScreen() {
         }
         ListFooterComponent={
           <View style={styles.footer}>
-            {!loading && spaces.length === 0 ? (
+            {!loading && !error && spaces.length === 0 ? (
               <Button
                 title={t('homeR4.emptyJoin')}
                 variant="ghost"

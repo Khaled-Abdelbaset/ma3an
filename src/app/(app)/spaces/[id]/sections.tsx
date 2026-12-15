@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   Dialog,
+  EmptyState,
   FormSection,
   IconButton,
   ScreenHeader,
@@ -210,7 +211,12 @@ export default function SectionsScreen() {
                 }}
               />
             ) : (
-              <View style={styles.list}>
+              <View
+                style={styles.list}
+                accessible
+                accessibilityLabel={t('polish.loading')}
+                accessibilityLiveRegion="polite"
+              >
                 <Skeleton height={72} radius={16} />
                 <Skeleton height={72} radius={16} />
                 <Skeleton height={72} radius={16} />
@@ -218,6 +224,13 @@ export default function SectionsScreen() {
             )
           ) : (
             <>
+              {sections.length === 0 ? (
+                <EmptyState
+                  icon="format-list-bulleted"
+                  title={t('polish.sectionsEmptyTitle')}
+                  message={t('polish.sectionsEmptyMessage')}
+                />
+              ) : null}
               <View style={styles.list}>
                 {sections.map((section, index) => {
                   const label = sectionLabel(section.title);
