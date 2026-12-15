@@ -37,6 +37,7 @@ export function syncReminders(userId: string): Promise<SyncOutcome | null> {
         again = false;
         outcome = await runOnce(userId);
       } while (again);
+      if (outcome) for (const listener of outcomeListeners) listener(outcome);
       return outcome;
     } finally {
       running = null;
@@ -72,6 +73,14 @@ async function runOnce(userId: string): Promise<SyncOutcome | null> {
 /** Sign-out: nothing of this account may fire on this phone any more. */
 export async function clearReminders(): Promise<void> {
   await cancelAllReminders();
+}
+
+const outcomeListeners = new Set<(outcome: SyncOutcome) => void>();
+
+/** Called after every successful sync, so other features can react to the permission state. */
+export function onSyncOutcome(listener: (outcome: SyncOutcome) => void): () => void {
+  outcomeListeners.add(listener);
+  return () => outcomeListeners.delete(listener);
 }
 
 // --- "please sync now" from anywhere (habit form, leaving a space) -----------------------

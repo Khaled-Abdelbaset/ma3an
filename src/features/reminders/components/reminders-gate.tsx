@@ -29,9 +29,8 @@ export function RemindersGate() {
       if (!userId) return;
       if (askAgain) await AsyncStorage.removeItem(ASKED_KEY);
       const outcome = await syncReminders(userId);
-      if (!outcome || outcome.habitsWithReminder === 0 || outcome.permission !== 'undetermined') {
-        return;
-      }
+      // Asked once for everything notifications do here: reminders and new-habit alerts.
+      if (!outcome || outcome.permission !== 'undetermined') return;
       if (!(await AsyncStorage.getItem(ASKED_KEY))) setAsking(true);
     },
     [userId],

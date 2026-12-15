@@ -13,7 +13,8 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 | `habits` | check or counter habit | `check` has target 1, `counter` 2 to 100,000. The section must belong to the same space (composite foreign key). `remind_at` is a `time`. |
 | `checkins` | one row per habit, user and day | PK `(habit_id, user_id, day)`; `completed_at` is set when the count first reaches the target and cleared if it drops. |
 | `nicknames` | private nickname for another user | Readable and writable only by `owner_id`; the target must share a space with the owner. |
-| `push_tokens` | Expo push token per device | PK `(user_id, token)`; each user manages only their own. |
+| `push_tokens` | Expo push token per device | PK `(user_id, token)`; `language` (`ar`/`en`) is the phone's app language. Each user manages only their own rows; the app saves a token through `register_push_token()`, which also removes the same token from any other account. |
+| `habit_push_log` | habits whose new-habit push was already sent | Service role only (RLS on, no policy). Makes the push once per habit. |
 
 "Done together" is never stored; it is derived from each member's own `checkins` row.
 
