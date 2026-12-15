@@ -61,7 +61,7 @@ On Android each weight is its own font file: components choose a family from `Fo
 | `caption` | 14 / 22 | Regular | Secondary info |
 | `label` | 14 / 20 | SemiBold | Buttons, chips |
 
-Line height is at least 1.4x because Arabic marks need vertical room. Numbers go through `toLocaleString('ar-EG')`.
+Line height is at least 1.4x because Arabic marks need vertical room. Numbers go through `formatNumber()` (Arabic-Indic digits in Arabic, Latin in English; see docs/I18N.md).
 
 ## 5. Shape, space, elevation
 
