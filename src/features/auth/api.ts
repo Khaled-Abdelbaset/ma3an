@@ -1,8 +1,9 @@
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import type { Session } from '@supabase/supabase-js';
 
 import { supabase } from '@/lib/supabase';
 
-import { authErrorMessage } from './errors';
+import { authErrorMessage, googleErrorMessage } from './errors';
 import { normalizeEmail } from './validation';
 
 /** Every call returns an Arabic `error` string instead of throwing, so screens just show it. */
@@ -41,9 +42,49 @@ export async function signInWithEmail(input: {
   }
 }
 
+let googleConfigured = false;
+
+function configureGoogle() {
+  if (googleConfigured) return;
+  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+  if (!webClientId) {
+    throw Object.assign(new Error('Missing EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID'), {
+      code: 'MISSING_CLIENT_ID',
+    });
+  }
+  // The *web* client ID makes Google put the audience Supabase expects into the ID token.
+  GoogleSignin.configure({ webClientId });
+  googleConfigured = true;
+}
+
+/**
+ * One button for both sign-up and sign-in (F2): the native Google picker gives an ID token and
+ * Supabase exchanges it for a session. A new email creates the user (the DB trigger fills the
+ * profile from Google's name and photo); an existing email opens the same account as F1.
+ */
+export async function signInWithGoogle(): Promise<AuthResult> {
+  try {
+    configureGoogle();
+    await GoogleSignin.hasPlayServices();
+    const response = await GoogleSignin.signIn();
+    if (response.type !== 'success') {
+      return { error: googleErrorMessage({ code: 'SIGN_IN_CANCELLED' }) };
+    }
+    const token = response.data.idToken;
+    if (!token) return { error: googleErrorMessage({ code: 'NO_ID_TOKEN' }) };
+    const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token });
+    return { error: error ? googleErrorMessage(error) : null };
+  } catch (e) {
+    return { error: googleErrorMessage(e as { code?: string; message?: string }) };
+  }
+}
+
 export async function signOut(): Promise<AuthResult> {
   try {
     const { error } = await supabase.auth.signOut();
+    // Also forget the Google account so the next sign-in shows the picker again. Harmless for
+    // email users, and a failure here must not block sign-out.
+    await GoogleSignin.signOut().catch(() => null);
     return { error: error ? authErrorMessage(error) : null };
   } catch (e) {
     return { error: authErrorMessage(e as Error) };
