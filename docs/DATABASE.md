@@ -1,0 +1,73 @@
+# Database
+
+Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is defined only by the files in `supabase/migrations`. Rules that must hold are enforced here, not in the app (see `CLAUDE.md`).
+
+## Tables
+
+| Table | Purpose | Notes |
+| --- | --- | --- |
+| `profiles` | name and avatar of each user | Created by a trigger on `auth.users` (Google `full_name`/`picture`, the sign-up `name`, else the email prefix). Users update only their own name and avatar. |
+| `spaces` | personal, couple or group space | `type` fixes `max_members` (1, 2, 10). `invite_code` is unique, 6 characters, null for personal. Members may change only `title`, `background_color`, `background_path`. |
+| `space_members` | who is in which space | PK `(space_id, user_id)`; `role` owner or member; exactly one owner per space (partial unique index). |
+| `sections` | ordered groups of habits | Each new space gets a default section «عام» through a trigger. |
+| `habits` | check or counter habit | `check` has target 1, `counter` 2 to 100,000. The section must belong to the same space (composite foreign key). `remind_at` is a `time`. |
+| `checkins` | one row per habit, user and day | PK `(habit_id, user_id, day)`; `completed_at` is set when the count first reaches the target and cleared if it drops. |
+| `nicknames` | private nickname for another user | Readable and writable only by `owner_id`; the target must share a space with the owner. |
+| `push_tokens` | Expo push token per device | PK `(user_id, token)`; each user manages only their own. |
+
+"Done together" is never stored; it is derived from each member's own `checkins` row.
+
+## Security model
+
+- Row Level Security is on for all eight tables, and `anon` has no table privileges.
+- A user reads a space, its members, sections, habits and check-ins only if they are a member (`private.is_space_member`). Profiles are visible to people who share a space.
+- Clients have **no** insert/update/delete privilege on `checkins`, `space_members`, and cannot insert into `spaces`. Everything goes through the functions below.
+- Column-level grants stop clients editing `spaces.owner_id`, `type`, `invite_code`, and `habits.space_id`/`created_by`.
+- Helper functions live in the `private` schema, which the API does not expose.
+- Every function uses `security definer` with `set search_path = ''`.
+
+## Functions
+
+Call them with `supabase.rpc(name, args)` (argument names start with `p_`). Errors arrive as the message text.
+
+| Function | What it does | Errors |
+| --- | --- | --- |
+| `create_space(p_name, p_type)` | Creates the space, makes the caller owner, issues an invite code (none for personal). Returns the space row. | `invalid_name`, `invalid_type` |
+| `join_space(p_code)` | Joins by code (case and spaces ignored). Couple max 2, group max 10. | `invalid_code`, `personal_space`, `already_member`, `space_full` |
+| `renew_invite_code(p_space)` | Owner only. Returns a new code; the old one stops working. | `not_owner`, `personal_space` |
+| `bump_checkin(p_habit, p_day, p_delta)` | The only write path for check-ins. Adds `p_delta` to the caller's count, clamps to 0..target, sets or clears `completed_at`. Returns the row. | `not_member`, `invalid_day`, `invalid_input` |
+| `leave_space(p_space)` | Caller leaves. If the owner leaves, the member with the earliest `joined_at` becomes owner. The last member leaving deletes the space. | `not_member` |
+| `remove_member(p_space, p_user)` | Owner only; cannot remove self. | `not_owner`, `cannot_remove_self`, `not_member` |
+
+All also raise `not_authenticated` without a signed-in user. Past check-ins of a member who leaves stay in the table.
+
+Deleting a space is a plain `delete` on `spaces`; the policy allows only the owner and foreign keys cascade.
+
+## Realtime
+
+`checkins`, `habits` and `space_members` are in the `supabase_realtime` publication with replica identity full. Note: `checkins` has no `space_id` column, so a Realtime filter by space is not possible on it. Subscribe without a filter (RLS already limits events to your spaces) or filter on `habit_id`.
+
+## Known advisor notes
+
+`get_advisors` reports `authenticated_security_definer_function_executable` for the six public functions. That is intended: they are the API and each checks `auth.uid()` itself; `anon` and `public` cannot execute them. Unused-index notices on a fresh database are expected.
+
+## Adding a migration
+
+1. Never change the live database by hand. Create `supabase/migrations/<YYYYMMDDHHMMSS>_<snake_case_name>.sql` with one logical change.
+2. Make it safe to run once, in order, on top of the previous files. Enable RLS on any new table in the same file.
+3. Apply it: `npx supabase db push`, or the Supabase MCP `apply_migration` (use the same timestamp as the file name; the MCP stamps its own version, so check `supabase_migrations.schema_migrations` matches the file names).
+4. Run the tests and `get_advisors` (security and performance).
+5. Regenerate types into `src/types/database.ts` (`npx supabase gen types typescript --project-id ezbkgecmtqirulkgacak > src/types/database.ts`, or the MCP `generate_typescript_types`).
+6. Commit as `MA3-<n>: <summary>`.
+
+## Running the tests
+
+`supabase/tests/*.sql` each run in one transaction that ends in `ROLLBACK`, so nothing is saved. They use three test users (plus extras), `set role authenticated` and `request.jwt.claims` the way the API does.
+
+- With the Supabase MCP: pass the whole file's text to `execute_sql`. The result lists one row per check; every `ok` must be `true`. A setup error aborts with an error message.
+- With psql as the `postgres` user: `psql "$DATABASE_URL" -f supabase/tests/rls_and_checkins.sql`.
+
+| File | Covers |
+| --- | --- |
+| `rls_and_checkins.sql` | profile trigger, nobody reads a space they are not in, direct check-in writes denied, `bump_checkin` clamping and `completed_at`, habit constraints, nicknames, push tokens, RLS and Realtime present |
+| `space_functions.sql` | `create_space`, every `join_space` error, code renewal, `remove_member`, `leave_space` and owner transfer |
