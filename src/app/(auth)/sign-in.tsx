@@ -1,18 +1,59 @@
-import { StyleSheet } from 'react-native';
+import { Link } from 'expo-router';
+import { useState } from 'react';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import { signInWithEmail } from '@/features/auth/api';
+import { AuthLayout, Field, FormError, PrimaryButton } from '@/features/auth/components/auth-form';
+import { hasErrors, validateSignIn, type AuthFieldErrors } from '@/features/auth/validation';
 
-// Placeholder: Google sign-in arrives with the auth story.
 export default function SignInScreen() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState<AuthFieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function submit() {
+    const found = validateSignIn({ email, password });
+    setErrors(found);
+    setFormError(null);
+    if (hasErrors(found)) return;
+
+    setLoading(true);
+    const { error } = await signInWithEmail({ email, password });
+    setLoading(false);
+    // On success the session provider updates and the route guard moves us into the app.
+    if (error) setFormError(error);
+  }
+
   return (
-    <ThemedView style={styles.container}>
-      <ThemedText type="title">معًا</ThemedText>
-      <ThemedText>سجّل الدخول للمتابعة</ThemedText>
-    </ThemedView>
+    <AuthLayout title="تسجيل الدخول">
+      <Field
+        label="البريد الإلكتروني"
+        value={email}
+        onChangeText={setEmail}
+        error={errors.email}
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        textContentType="emailAddress"
+      />
+      <Field
+        label="كلمة المرور"
+        value={password}
+        onChangeText={setPassword}
+        error={errors.password}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="current-password"
+        textContentType="password"
+        onSubmitEditing={submit}
+      />
+      <FormError message={formError} />
+      <PrimaryButton title="دخول" onPress={submit} loading={loading} />
+      <Link href="/sign-up" style={{ textAlign: 'center' }}>
+        <ThemedText type="linkPrimary">ليس لديك حساب؟ أنشئ حسابًا</ThemedText>
+      </Link>
+    </AuthLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-});
