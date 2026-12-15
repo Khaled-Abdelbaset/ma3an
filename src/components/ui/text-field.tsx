@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ComponentRef, type Ref } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { FontFamily, Radius, Spacing, Typography } from '@/constants/theme';
@@ -13,6 +13,8 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   helper?: string;
   /** When set the field turns red and the message is announced. */
   error?: string;
+  /** Lets a form move focus to the next field. */
+  ref?: Ref<ComponentRef<typeof TextInput>>;
 };
 
 export function TextField({
