@@ -51,6 +51,7 @@ export default function TodayScreen() {
                   members={data.members}
                   checkins={data.checkins}
                   onBump={bump}
+                  onOpenMisbaha={() => router.push(`/spaces/${id}/misbaha/${habit.id}`)}
                   onEdit={() => router.push(`/habit/${habit.id}`)}
                 />
               ))}

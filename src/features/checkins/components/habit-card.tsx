@@ -19,6 +19,7 @@ export function HabitCard({
   checkins,
   onBump,
   onEdit,
+  onOpenMisbaha,
 }: {
   habit: HabitRow;
   mine: CheckinRow | undefined;
@@ -26,6 +27,7 @@ export function HabitCard({
   checkins: CheckinRow[];
   onBump: (habit: HabitRow, delta: number) => void;
   onEdit: () => void;
+  onOpenMisbaha?: () => void;
 }) {
   const theme = useTheme();
   const count = mine?.count ?? 0;
@@ -100,6 +102,16 @@ export function HabitCard({
           </ThemedText>
         </Pressable>
       )}
+
+      {habit.kind === 'counter' && onOpenMisbaha ? (
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel="فتح المسبحة"
+          onPress={onOpenMisbaha}
+        >
+          <ThemedText type="linkPrimary">فتح المسبحة</ThemedText>
+        </Pressable>
+      ) : null}
 
       {members.length > 1 ? (
         <ThemedText type="small" themeColor="textSecondary">
