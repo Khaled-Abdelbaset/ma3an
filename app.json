@@ -7,9 +7,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "ma3an",
     "userInterfaceStyle": "automatic",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -19,10 +16,6 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.khaled.ma3an"
-    },
-    "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       "expo-router",
@@ -40,15 +33,11 @@
       "reactCompiler": true
     },
     "extra": {
-      "router": {
-        "asyncRoutes": {
-          "web": true
-        }
-      },
       "eas": {
         "projectId": "abe380a9-9111-4842-a7aa-dc061aafb19e"
       }
     },
-    "owner": "khaled-abdelbaset"
+    "owner": "khaled-abdelbaset",
+    "platforms": ["android"]
   }
 }
