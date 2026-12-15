@@ -90,6 +90,10 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
   }
 }
 
+// supabase-js hands back the existing channel for a topic that is still open, and adding
+// callbacks to a subscribed channel throws. So every subscription gets its own topic.
+let subscriptionCount = 0;
+
 /**
  * Calls `onChange` when anything that changes the list happens: someone joins, leaves or
  * removes me, or a habit or check-in changes. Returns an unsubscribe function.
@@ -97,7 +101,7 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
  */
 export function subscribeToSpaceChanges(onChange: () => void): () => void {
   const channel: RealtimeChannel = supabase
-    .channel('spaces-list')
+    .channel(`spaces-list-${++subscriptionCount}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'space_members' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'habits' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'checkins' }, onChange)
