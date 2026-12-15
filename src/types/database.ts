@@ -1,0 +1,351 @@
+// Generated from the Supabase project schema (public). Regenerate after every migration.
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: '17.1';
+  };
+  public: {
+    Tables: {
+      checkins: {
+        Row: {
+          completed_at: string | null;
+          count: number;
+          day: string;
+          habit_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string | null;
+          count?: number;
+          day: string;
+          habit_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          count?: number;
+          day?: string;
+          habit_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'checkins_habit_id_fkey';
+            columns: ['habit_id'];
+            isOneToOne: false;
+            referencedRelation: 'habits';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      habits: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          kind: string;
+          position: number;
+          remind_at: string | null;
+          section_id: string;
+          space_id: string;
+          target: number;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind: string;
+          position?: number;
+          remind_at?: string | null;
+          section_id: string;
+          space_id: string;
+          target?: number;
+          title: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind?: string;
+          position?: number;
+          remind_at?: string | null;
+          section_id?: string;
+          space_id?: string;
+          target?: number;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'habits_section_in_space';
+            columns: ['space_id', 'section_id'];
+            isOneToOne: false;
+            referencedRelation: 'sections';
+            referencedColumns: ['space_id', 'id'];
+          },
+          {
+            foreignKeyName: 'habits_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      nicknames: {
+        Row: {
+          nickname: string;
+          owner_id: string;
+          target_user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          nickname: string;
+          owner_id: string;
+          target_user_id: string;
+        };
+        Update: {
+          nickname?: string;
+          owner_id?: string;
+          target_user_id?: string;
+        };
+        Relationships: [];
+      };
+      profiles: {
+        Row: {
+          avatar_url: string | null;
+          created_at: string;
+          id: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_url?: string | null;
+          created_at?: string;
+          id: string;
+          name?: string;
+        };
+        Update: {
+          avatar_url?: string | null;
+          created_at?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
+      push_tokens: {
+        Row: {
+          token: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          token: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          token?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      sections: {
+        Row: {
+          id: string;
+          position: number;
+          space_id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          position?: number;
+          space_id: string;
+          title: string;
+        };
+        Update: {
+          id?: string;
+          position?: number;
+          space_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'sections_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      space_members: {
+        Row: {
+          joined_at: string;
+          role: string;
+          space_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          joined_at?: string;
+          role?: string;
+          space_id: string;
+          user_id: string;
+        };
+        Update: {
+          joined_at?: string;
+          role?: string;
+          space_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'space_members_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      spaces: {
+        Row: {
+          background_color: string | null;
+          background_path: string | null;
+          created_at: string;
+          id: string;
+          invite_code: string | null;
+          max_members: number;
+          owner_id: string;
+          title: string;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          background_color?: string | null;
+          background_path?: string | null;
+          created_at?: string;
+          id?: string;
+          invite_code?: string | null;
+          max_members: number;
+          owner_id: string;
+          title: string;
+          type: string;
+        };
+        Update: {
+          background_color?: string | null;
+          background_path?: string | null;
+          created_at?: string;
+          id?: string;
+          invite_code?: string | null;
+          max_members?: number;
+          owner_id?: string;
+          title?: string;
+          type?: string;
+        };
+        Relationships: [];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      bump_checkin: {
+        Args: { p_day: string; p_delta: number; p_habit: string };
+        Returns: {
+          completed_at: string | null;
+          count: number;
+          day: string;
+          habit_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'checkins';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      create_space: {
+        Args: { p_name: string; p_type: string };
+        Returns: {
+          background_color: string | null;
+          background_path: string | null;
+          created_at: string;
+          id: string;
+          invite_code: string | null;
+          max_members: number;
+          owner_id: string;
+          title: string;
+          type: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'spaces';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      join_space: {
+        Args: { p_code: string };
+        Returns: {
+          background_color: string | null;
+          background_path: string | null;
+          created_at: string;
+          id: string;
+          invite_code: string | null;
+          max_members: number;
+          owner_id: string;
+          title: string;
+          type: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'spaces';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      leave_space: { Args: { p_space: string }; Returns: undefined };
+      remove_member: {
+        Args: { p_space: string; p_user: string };
+        Returns: undefined;
+      };
+      renew_invite_code: { Args: { p_space: string }; Returns: string };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DefaultSchema = Database['public'];
+
+export type Tables<T extends keyof DefaultSchema['Tables']> =
+  DefaultSchema['Tables'][T]['Row'];
+
+export type TablesInsert<T extends keyof DefaultSchema['Tables']> =
+  DefaultSchema['Tables'][T]['Insert'];
+
+export type TablesUpdate<T extends keyof DefaultSchema['Tables']> =
+  DefaultSchema['Tables'][T]['Update'];
