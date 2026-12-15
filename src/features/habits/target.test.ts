@@ -1,4 +1,11 @@
-import { canStep, DEFAULT_TARGET, QUICK_TARGETS, stepFromText, stepSize, stepTarget } from './target';
+import {
+  canStep,
+  DEFAULT_TARGET,
+  QUICK_TARGETS,
+  stepFromText,
+  stepSize,
+  stepTarget,
+} from './target';
 import { COUNTER_MAX, COUNTER_MIN } from './validation';
 
 describe('stepSize', () => {

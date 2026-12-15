@@ -30,7 +30,10 @@ export function SegmentedControl<T extends string>({
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
-      style={[styles.track, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}
+      style={[
+        styles.track,
+        { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+      ]}
     >
       {options.map((option) => {
         const selected = option.value === value;
