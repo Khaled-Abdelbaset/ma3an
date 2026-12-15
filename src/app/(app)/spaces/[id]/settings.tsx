@@ -102,7 +102,7 @@ export default function SpaceSettingsScreen() {
         {loadError ? (
           <>
             <Banner tone="error" message={loadError} />
-            {!loaded ? (
+            {!loaded || appearanceError ? (
               <Button
                 title={t('common.retry')}
                 icon="refresh"
@@ -120,7 +120,12 @@ export default function SpaceSettingsScreen() {
         ) : null}
 
         {loading ? (
-          <View style={styles.group}>
+          <View
+            style={styles.group}
+            accessible
+            accessibilityLabel={t('polish.loading')}
+            accessibilityLiveRegion="polite"
+          >
             <Skeleton height={96} radius={16} />
             <Skeleton height={160} radius={16} />
             <Skeleton height={120} radius={16} />

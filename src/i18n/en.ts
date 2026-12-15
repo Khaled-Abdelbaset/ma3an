@@ -379,4 +379,10 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'forms.profile.account': 'Account',
   'forms.profile.language': 'Language',
   'forms.profile.nicknamesCount': 'People in your spaces ({count})',
+  'polish.loadFailedTitle': 'Could not load',
+  'polish.loadFailedHint': 'Check your internet connection and try again.',
+  'polish.spacesLoadFailed': 'Could not load your spaces',
+  'polish.sectionsEmptyTitle': 'No sections yet',
+  'polish.sectionsEmptyMessage': 'Add a section to organise your habits.',
+  'polish.loading': 'Loading',
 };

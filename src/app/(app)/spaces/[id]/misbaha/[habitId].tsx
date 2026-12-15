@@ -208,6 +208,7 @@ export default function MisbahaScreen() {
               <Animated.View style={[styles.inner, { transform: [{ scale: celebrate.scale }] }]}>
                 <Animated.View style={{ transform: [{ scale: number.scale }] }}>
                   <AppText
+                    maxFontSizeMultiplier={1}
                     style={[
                       styles.count,
                       { color: finished ? theme.success : theme.text, fontFamily: FontFamily.bold },

@@ -78,7 +78,8 @@ export default function JoinSpaceScreen() {
             maxLength={12}
             returnKeyType="go"
             placeholder={t('homeR4.joinPlaceholder')}
-            placeholderTextColor={theme.border}
+            placeholderTextColor={theme.textSecondary}
+            maxFontSizeMultiplier={1.3}
             selectionColor={theme.primary}
             accessibilityLabel={t('space.join.code')}
             style={[

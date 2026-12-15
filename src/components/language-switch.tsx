@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { Alert, DevSettings, Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
 import { AppText, SegmentedControl } from '@/components/ui';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { MinTarget, Spacing } from '@/constants/theme';
 import { getLanguage, t, LANGUAGES, type Language } from '@/i18n';
 import { saveLanguage } from '@/i18n/storage';
 import { restartMessage, restartTitle } from '@/i18n/restart';
@@ -70,21 +68,29 @@ export function LanguageLink() {
   const other: Language = chosen === 'ar' ? 'en' : 'ar';
 
   return (
-    <ThemedView style={styles.linkBox}>
-      <Pressable accessibilityRole="button" onPress={() => choose(other)} hitSlop={8}>
-        <ThemedText type="linkPrimary">{NAMES[other]}</ThemedText>
+    <View style={styles.linkBox}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={NAMES[other]}
+        onPress={() => choose(other)}
+        style={styles.link}
+      >
+        <AppText variant="label" color="primary">
+          {NAMES[other]}
+        </AppText>
       </Pressable>
       {pending ? (
-        <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+        <AppText variant="caption" color="textSecondary" style={styles.center}>
           {restartMessage()}
-        </ThemedText>
+        </AppText>
       ) : null}
-    </ThemedView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   box: { gap: Spacing.two },
   linkBox: { alignItems: 'flex-end', gap: Spacing.one },
+  link: { minHeight: MinTarget, minWidth: MinTarget, justifyContent: 'center' },
   center: { textAlign: 'center' },
 });

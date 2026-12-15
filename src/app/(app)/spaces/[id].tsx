@@ -77,7 +77,12 @@ export default function TodayScreen() {
       <OverflowMenu visible={menuOpen} items={menu} onClose={() => setMenuOpen(false)} />
 
       {loading ? (
-        <ScrollView contentContainerStyle={styles.list}>
+        <ScrollView
+          contentContainerStyle={styles.list}
+          accessible
+          accessibilityLabel={t('polish.loading')}
+          accessibilityLiveRegion="polite"
+        >
           <TodaySkeleton />
         </ScrollView>
       ) : !data ? (
@@ -85,6 +90,7 @@ export default function TodayScreen() {
           <EmptyState
             icon="cloud-off-outline"
             title={t('today.loadFailed')}
+            message={error ?? t('polish.loadFailedHint')}
             actionLabel={t('common.retry')}
             onAction={reload}
           />
