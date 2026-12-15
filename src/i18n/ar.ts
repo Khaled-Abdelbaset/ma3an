@@ -394,6 +394,9 @@ export const ar = {
   'forms.profile.account': 'الحساب',
   'forms.profile.language': 'اللغة',
   'forms.profile.nicknamesCount': 'الأشخاص في مساحاتك ({count})',
+  // Invite code copy (MA3-34)
+  'invite.copy': 'نسخ الكود',
+  'invite.copied': 'تم النسخ',
   // Reminders (MA3-33)
   'reminders.section': 'التذكير',
   'reminders.sectionHint':
@@ -409,9 +412,9 @@ export const ar = {
   'reminders.quickTimes': 'أوقات سريعة',
   'reminders.notificationBody': 'حان وقت عادتك في «{space}»',
   'reminders.channelName': 'تذكير العادات',
-  'reminders.permissionTitle': 'نذكّرك في الوقت المناسب؟',
+  'reminders.permissionTitle': 'نبقيك على اطلاع؟',
   'reminders.permissionMessage':
-    'عندك عادات لها وقت تذكير. اسمح لمعًا بإرسال الإشعارات حتى يصلك التذكير ولو كان التطبيق مغلقًا.',
+    'اسمح لمعًا بإرسال الإشعارات حتى تصلك تذكيرات عاداتك وتنبيه عندما يضيف أحد أعضاء مساحتك عادة جديدة، ولو كان التطبيق مغلقًا.',
   'reminders.permissionAllow': 'السماح بالإشعارات',
   'reminders.permissionLater': 'ليس الآن',
   'reminders.deniedHint': 'الإشعارات متوقفة لمعًا، فلن يصلك التذكير. فعّلها من إعدادات الهاتف.',

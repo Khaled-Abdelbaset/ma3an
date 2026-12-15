@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 
+import { PushGate } from '@/features/push/components/push-gate';
 import { RemindersGate } from '@/features/reminders/components/reminders-gate';
 
 // Without a layout file Expo Router flattens this group's routes into the root stack,
@@ -9,6 +10,7 @@ export default function GroupLayout() {
     <>
       <Stack screenOptions={{ headerShown: false }} />
       <RemindersGate />
+      <PushGate />
     </>
   );
 }

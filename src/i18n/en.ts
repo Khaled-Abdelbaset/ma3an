@@ -379,6 +379,9 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'forms.profile.account': 'Account',
   'forms.profile.language': 'Language',
   'forms.profile.nicknamesCount': 'People in your spaces ({count})',
+  // Invite code copy (MA3-34)
+  'invite.copy': 'Copy code',
+  'invite.copied': 'Copied',
   // Reminders (MA3-33)
   'reminders.section': 'Reminder',
   'reminders.sectionHint':
@@ -394,9 +397,9 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'reminders.quickTimes': 'Quick times',
   'reminders.notificationBody': 'Time for your habit in "{space}"',
   'reminders.channelName': 'Habit reminders',
-  'reminders.permissionTitle': 'Remind you on time?',
+  'reminders.permissionTitle': 'Keep you posted?',
   'reminders.permissionMessage':
-    'Some of your habits have a reminder time. Allow Ma3an to send notifications so the reminder reaches you even when the app is closed.',
+    'Allow Ma3an to send notifications so your habit reminders and new-habit alerts from your spaces reach you, even when the app is closed.',
   'reminders.permissionAllow': 'Allow notifications',
   'reminders.permissionLater': 'Not now',
   'reminders.deniedHint':

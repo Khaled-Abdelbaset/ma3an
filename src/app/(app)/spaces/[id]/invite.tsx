@@ -23,7 +23,21 @@ export default function InviteScreen() {
   // The new code is shown at once; the list is reloaded in the background to confirm it.
   const [renewedCode, setRenewedCode] = useState<string | null>(null);
   const [renewing, setRenewing] = useState(false);
+  const [copied, setCopied] = useState(false);
   const code = renewedCode ?? space?.inviteCode ?? null;
+
+  async function copy() {
+    if (!code) return;
+    try {
+      // expo-clipboard is a native module: absent in a build made before it was added.
+      const Clipboard = await import('expo-clipboard');
+      await Clipboard.setStringAsync(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      Alert.alert(t('invite.shareFailed'), t('error.tryAgain'));
+    }
+  }
 
   async function share() {
     if (!space || !code) return;
@@ -109,6 +123,14 @@ export default function InviteScreen() {
               size="lg"
               fullWidth
               onPress={share}
+            />
+            <Button
+              title={copied ? t('invite.copied') : t('invite.copy')}
+              icon={copied ? 'check' : 'content-copy'}
+              variant="secondary"
+              size="lg"
+              fullWidth
+              onPress={copy}
             />
             {space.isOwner ? (
               <Button
