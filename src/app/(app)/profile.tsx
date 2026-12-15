@@ -9,6 +9,9 @@ import { Field, FormError, PrimaryButton } from '@/features/auth/components/auth
 import { useSession } from '@/features/auth/session-provider';
 import { loadContacts, loadMyProfile, updateMyName } from '@/features/profile/api';
 import { NicknameRow } from '@/features/profile/components/nickname-row';
+import { LanguageSwitch } from '@/components/language-switch';
+import { t } from '@/i18n';
+import { START_ALIGN } from '@/lib/rtl';
 import { PROFILE_NAME_MAX, validateProfileName, type Contact } from '@/features/profile/logic';
 
 /** F21: my name and email, and private nicknames for everyone I share a space with. */
@@ -53,7 +56,7 @@ export default function ProfileScreen() {
       return;
     }
     setName(result.data);
-    setMessage('تم حفظ الاسم');
+    setMessage(t('profile.nameSaved'));
   }
 
   function onNicknameSaved(userId: string, nickname: string | null) {
@@ -62,10 +65,11 @@ export default function ProfileScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <Stack.Screen options={{ headerShown: true, title: 'الملف الشخصي' }} />
+      <Stack.Screen options={{ headerShown: true, title: t('profile.title') }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <LanguageSwitch />
         <Field
-          label="اسمك"
+          label={t('profile.yourName')}
           value={name}
           onChangeText={setName}
           error={nameError}
@@ -73,7 +77,7 @@ export default function ProfileScreen() {
         />
         {email ? (
           <ThemedView style={styles.email}>
-            <ThemedText type="small">البريد الإلكتروني</ThemedText>
+            <ThemedText type="small">{t('profile.email')}</ThemedText>
             <ThemedText themeColor="textSecondary" style={styles.ltr}>
               {email}
             </ThemedText>
@@ -81,17 +85,15 @@ export default function ProfileScreen() {
         ) : null}
         <FormError message={formError} />
         {message ? <ThemedText themeColor="textSecondary">{message}</ThemedText> : null}
-        <PrimaryButton title="حفظ الاسم" onPress={saveName} loading={saving} />
+        <PrimaryButton title={t('profile.saveName')} onPress={saveName} loading={saving} />
 
         <ThemedText type="subtitle" style={styles.section}>
-          ألقاب الأعضاء
+          {t('profile.nicknames.title')}
         </ThemedText>
-        <ThemedText themeColor="textSecondary">
-          اللقب خاص بك أنت فقط، لا يراه أحد غيرك. بدون لقب يظهر اسم العضو الأصلي.
-        </ThemedText>
+        <ThemedText themeColor="textSecondary">{t('profile.nicknames.hint')}</ThemedText>
         <FormError message={loadError} />
         {contacts.length === 0 && !loadError ? (
-          <ThemedText themeColor="textSecondary">لا يوجد أعضاء آخرون في مساحاتك بعد.</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('profile.nicknames.empty')}</ThemedText>
         ) : null}
         {myId
           ? contacts.map((contact) => (
@@ -112,6 +114,6 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: Spacing.three, gap: Spacing.two },
   email: { gap: Spacing.one },
-  ltr: { writingDirection: 'ltr', textAlign: 'right' },
+  ltr: { writingDirection: 'ltr', textAlign: START_ALIGN },
   section: { marginTop: Spacing.four },
 });

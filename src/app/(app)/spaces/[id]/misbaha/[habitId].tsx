@@ -14,6 +14,7 @@ import {
 } from '@/features/checkins/misbaha';
 import { useToday } from '@/features/checkins/use-today';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 
 const GREEN = '#2E9E5B';
@@ -84,7 +85,7 @@ export default function MisbahaScreen() {
   if (!habit || habit.kind !== 'counter') {
     return (
       <ThemedView style={styles.center}>
-        <ThemedText themeColor="textSecondary">لا توجد مسبحة لهذه العادة</ThemedText>
+        <ThemedText themeColor="textSecondary">{t('misbaha.none')}</ThemedText>
       </ThemedView>
     );
   }
@@ -95,7 +96,7 @@ export default function MisbahaScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <Stack.Screen options={{ headerShown: true, title: 'المسبحة' }} />
+      <Stack.Screen options={{ headerShown: true, title: t('misbaha.title') }} />
       {error ? (
         <ThemedText accessibilityRole="alert" style={styles.error}>
           {error}
@@ -103,7 +104,11 @@ export default function MisbahaScreen() {
       ) : null}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${habit.title}: ${formatNumber(count)} من ${formatNumber(habit.target)}. اضغط للزيادة`}
+        accessibilityLabel={t('misbaha.tapLabel', {
+          title: habit.title,
+          count,
+          target: habit.target,
+        })}
         onPress={() => add(1)}
         style={styles.tapArea}
       >
@@ -114,34 +119,36 @@ export default function MisbahaScreen() {
           {formatNumber(count)}
         </ThemedText>
         <ThemedText type="subtitle" themeColor="textSecondary">
-          {`من ${formatNumber(habit.target)}`}
+          {t('misbaha.outOf', { target: habit.target })}
         </ThemedText>
-        {finished ? <ThemedText style={{ color: GREEN }}>✓ أتممت العدد</ThemedText> : null}
+        {finished ? (
+          <ThemedText style={{ color: GREEN }}>{t('misbaha.complete')}</ThemedText>
+        ) : null}
       </Pressable>
       <ThemedView style={styles.buttons}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="تراجع واحد"
+          accessibilityLabel={t('misbaha.undoLabel')}
           style={button}
           onPress={() => add(-1)}
         >
-          <ThemedText>تراجع −١</ThemedText>
+          <ThemedText>{t('misbaha.undo', { n: 1 })}</ThemedText>
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="زيادة عشرة"
+          accessibilityLabel={t('misbaha.plusTenLabel')}
           style={button}
           onPress={() => add(10)}
         >
-          <ThemedText>+١٠</ThemedText>
+          <ThemedText>{t('misbaha.plus', { n: 10 })}</ThemedText>
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="زيادة مئة"
+          accessibilityLabel={t('misbaha.plusHundredLabel')}
           style={button}
           onPress={() => add(100)}
         >
-          <ThemedText>+١٠٠</ThemedText>
+          <ThemedText>{t('misbaha.plus', { n: 100 })}</ThemedText>
         </Pressable>
       </ThemedView>
     </ThemedView>

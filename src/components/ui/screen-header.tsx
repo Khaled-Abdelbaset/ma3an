@@ -2,6 +2,7 @@ import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
 import type { ReactNode } from 'react';
 
 import { MinTarget, Spacing } from '@/constants/theme';
+import { t } from '@/i18n';
 
 import { Icon } from './icon';
 import { AppText } from './text';
@@ -22,7 +23,7 @@ export function ScreenHeader({ title, subtitle, onBack, trailing }: ScreenHeader
         <Pressable
           onPress={onBack}
           accessibilityRole="button"
-          accessibilityLabel="رجوع"
+          accessibilityLabel={t('common.back')}
           style={styles.back}
         >
           {/* The arrow points toward the start edge, which is right in RTL. */}

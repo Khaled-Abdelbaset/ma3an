@@ -10,7 +10,7 @@ import { greetingName } from '@/features/profile/logic';
 import { useMyProfileName } from '@/features/profile/use-my-profile';
 import { SpaceCard } from '@/features/spaces/components/space-card';
 import { useSpaces } from '@/features/spaces/use-spaces';
-import { formatNumber } from '@/lib/format';
+import { t } from '@/i18n';
 
 /** My spaces (F8): every space with today's progress; tap to open, buttons to create or join. */
 export default function SpacesScreen() {
@@ -21,14 +21,14 @@ export default function SpacesScreen() {
   const { spaces, loading, error, reload } = useSpaces();
 
   function confirmSignOut() {
-    Alert.alert('تسجيل الخروج', 'هل تريد تسجيل الخروج؟', [
-      { text: 'إلغاء', style: 'cancel' },
+    Alert.alert(t('home.signOut'), t('home.signOutConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'خروج',
+        text: t('common.leave'),
         style: 'destructive',
         onPress: async () => {
           const { error: signOutError } = await signOut();
-          if (signOutError) Alert.alert('تعذّر تسجيل الخروج', signOutError);
+          if (signOutError) Alert.alert(t('home.signOutFailed'), signOutError);
         },
       },
     ]);
@@ -37,10 +37,12 @@ export default function SpacesScreen() {
   return (
     <ThemedView style={styles.container}>
       <Stack.Screen options={{ headerShown: false }} />
-      <ThemedText type="subtitle">مساحاتي ({formatNumber(spaces.length)})</ThemedText>
-      {name ? <ThemedText themeColor="textSecondary">أهلًا {name}</ThemedText> : null}
+      <ThemedText type="subtitle">{t('home.title', { count: spaces.length })}</ThemedText>
+      {name ? (
+        <ThemedText themeColor="textSecondary">{t('home.greeting', { name })}</ThemedText>
+      ) : null}
       <Pressable accessibilityRole="button" onPress={() => router.push('/profile' as Href)}>
-        <ThemedText type="linkPrimary">الملف الشخصي</ThemedText>
+        <ThemedText type="linkPrimary">{t('home.profile')}</ThemedText>
       </Pressable>
 
       <ThemedView style={styles.actions}>
@@ -49,14 +51,14 @@ export default function SpacesScreen() {
           style={styles.primary}
           onPress={() => router.push('/spaces/new' as Href)}
         >
-          <ThemedText style={styles.primaryText}>مساحة جديدة</ThemedText>
+          <ThemedText style={styles.primaryText}>{t('home.newSpace')}</ThemedText>
         </Pressable>
         <Pressable
           accessibilityRole="button"
           style={styles.secondary}
           onPress={() => router.push('/spaces/join' as Href)}
         >
-          <ThemedText type="linkPrimary">انضم بكود</ThemedText>
+          <ThemedText type="linkPrimary">{t('home.join')}</ThemedText>
         </Pressable>
       </ThemedView>
 
@@ -70,7 +72,7 @@ export default function SpacesScreen() {
         ListEmptyComponent={
           loading ? undefined : (
             <ThemedText themeColor="textSecondary" style={styles.empty}>
-              لا توجد مساحات بعد. أنشئ مساحة أو انضم بكود دعوة.
+              {t('home.empty')}
             </ThemedText>
           )
         }
@@ -84,7 +86,7 @@ export default function SpacesScreen() {
       />
 
       <Pressable accessibilityRole="button" onPress={confirmSignOut}>
-        <ThemedText type="linkPrimary">تسجيل الخروج</ThemedText>
+        <ThemedText type="linkPrimary">{t('home.signOut')}</ThemedText>
       </Pressable>
     </ThemedView>
   );

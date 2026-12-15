@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MinTarget, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 
 import { Icon, type IconName } from './icon';
 import { AppText } from './text';
@@ -46,7 +47,7 @@ export function Banner({ tone = 'info', message, onDismiss }: BannerProps) {
         <Pressable
           onPress={onDismiss}
           accessibilityRole="button"
-          accessibilityLabel="إغلاق"
+          accessibilityLabel={t('common.close')}
           style={styles.close}
         >
           <Icon name="close" size={20} color={c.fg} />

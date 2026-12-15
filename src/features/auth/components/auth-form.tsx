@@ -13,9 +13,21 @@ import {
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { LanguageLink } from '@/components/language-switch';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
+import { START_ALIGN } from '@/lib/rtl';
 
-export function AuthLayout({ title, children }: { title: string; children: ReactNode }) {
+export function AuthLayout({
+  title,
+  children,
+  showLanguage = false,
+}: {
+  title: string;
+  children: ReactNode;
+  /** Small language link, for the signed-out screens. */
+  showLanguage?: boolean;
+}) {
   return (
     <ThemedView style={styles.flex}>
       <KeyboardAvoidingView
@@ -23,8 +35,9 @@ export function AuthLayout({ title, children }: { title: string; children: React
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          {showLanguage ? <LanguageLink /> : null}
           <ThemedText type="title" style={styles.heading}>
-            معًا
+            {t('common.appName')}
           </ThemedText>
           <ThemedText type="subtitle" style={styles.heading}>
             {title}
@@ -112,7 +125,7 @@ export function GoogleButton({
       {loading ? (
         <ActivityIndicator color={theme.text} />
       ) : (
-        <ThemedText style={styles.googleText}>متابعة باستخدام Google</ThemedText>
+        <ThemedText style={styles.googleText}>{t('auth.google')}</ThemedText>
       )}
     </Pressable>
   );
@@ -132,8 +145,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.three,
     fontSize: 16,
-    // RTL layout aligns Arabic text to the right; email and password stay left-to-right.
-    textAlign: 'right',
+    // Text starts at the language's start edge (right in Arabic, left in English).
+    textAlign: START_ALIGN,
   },
   inputError: { borderWidth: 1, borderColor: '#d93025' },
   error: { color: '#d93025', fontSize: 14 },

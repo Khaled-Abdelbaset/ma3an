@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'rea
 
 import { FontFamily, Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 
 import { Icon } from './icon';
 import { AppText } from './text';
@@ -60,7 +61,7 @@ export function TextField({
           <Pressable
             onPress={() => setHidden((h) => !h)}
             accessibilityRole="button"
-            accessibilityLabel={hidden ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور'}
+            accessibilityLabel={hidden ? t('ui.showPassword') : t('ui.hidePassword')}
             style={styles.toggle}
           >
             <Icon

@@ -1,12 +1,14 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { SessionProvider, useSession } from '@/features/auth/session-provider';
-import { enableRTL } from '@/lib/rtl';
+import { useBrandFonts } from '@/hooks/use-brand-fonts';
+import { setActiveLanguage } from '@/i18n';
+import { loadLanguage } from '@/i18n/storage';
+import { applyDirection } from '@/lib/rtl';
 
-enableRTL();
 SplashScreen.preventAutoHideAsync();
 
 function RootStack() {
@@ -34,6 +36,28 @@ function RootStack() {
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const fontsReady = useBrandFonts();
+  const [languageReady, setLanguageReady] = useState(false);
+
+  // The saved language (or the phone's) is read once. It sets the text language for this run and
+  // stores the matching native direction, which React Native applies from the next start.
+  useEffect(() => {
+    let active = true;
+    loadLanguage().then((language) => {
+      if (!active) return;
+      setActiveLanguage(language);
+      applyDirection(language);
+      setLanguageReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // The splash screen stays up (nothing renders) until the language and the fonts are ready;
+  // RootStack then keeps it until the session is read.
+  if (!fontsReady || !languageReady) return null;
+
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <SessionProvider>

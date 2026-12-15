@@ -1,4 +1,4 @@
-import { HABIT_PRESETS } from './presets';
+import { presetTitle, HABIT_PRESETS } from './presets';
 import { hasErrors, normalizeDigits, parseTarget, targetFor, validateHabit } from './validation';
 
 describe('validateHabit', () => {
@@ -56,7 +56,13 @@ describe('presets', () => {
     expect(new Set(HABIT_PRESETS.map((p) => p.id)).size).toBe(HABIT_PRESETS.length);
     for (const p of HABIT_PRESETS) {
       expect(
-        hasErrors(validateHabit({ title: p.title, kind: 'counter', targetText: String(p.target) })),
+        hasErrors(
+          validateHabit({
+            title: presetTitle(p.id),
+            kind: 'counter',
+            targetText: String(p.target),
+          }),
+        ),
       ).toBe(false);
     }
   });

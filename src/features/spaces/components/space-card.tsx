@@ -4,9 +4,9 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatNumber } from '@/lib/format';
+import { t } from '@/i18n';
 
-import { SPACE_TYPE_INFO, hasMissingMembers, isInvitable, memberCountLabel } from '../logic';
+import { hasMissingMembers, isInvitable, memberCountLabel, spaceTypeLabel } from '../logic';
 import type { SpaceSummary } from '../types';
 
 export function SpaceCard({
@@ -35,20 +35,18 @@ export function SpaceCard({
           {space.title}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {SPACE_TYPE_INFO[space.type].label}
+          {spaceTypeLabel(space.type)}
         </ThemedText>
       </ThemedView>
       <ThemedText type="small" themeColor="textSecondary">
         {memberCountLabel(space.memberCount, space.maxMembers)}
       </ThemedText>
       <ThemedText>
-        {total === 0
-          ? 'لا توجد مهام بعد'
-          : `اليوم: ${formatNumber(done)} من ${formatNumber(total)}`}
+        {total === 0 ? t('space.card.noTasks') : t('space.card.today', { done, total })}
       </ThemedText>
       {showInvite ? (
         <Pressable accessibilityRole="button" onPress={onInvite} hitSlop={8}>
-          <ThemedText type="linkPrimary">دعوة أعضاء</ThemedText>
+          <ThemedText type="linkPrimary">{t('space.card.invite')}</ThemedText>
         </Pressable>
       ) : null}
     </Pressable>

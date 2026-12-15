@@ -5,6 +5,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { Field } from '@/features/auth/components/auth-form';
+import { t } from '@/i18n';
 
 import { setNickname } from '../api';
 import { NICKNAME_MAX, validateNickname, type Contact } from '../logic';
@@ -43,17 +44,21 @@ export function NicknameRow({
     <ThemedView style={styles.row}>
       <ThemedText type="smallBold">{contact.name}</ThemedText>
       <Field
-        label="اللقب (يراه أنت فقط)"
+        label={t('profile.nickname.label')}
         value={value}
         onChangeText={setValue}
         error={error}
         maxLength={NICKNAME_MAX + 10}
-        placeholder="بدون لقب"
+        placeholder={t('profile.nickname.placeholder')}
       />
       {changed ? (
         <Pressable accessibilityRole="button" disabled={saving} onPress={save}>
           <ThemedText type="linkPrimary">
-            {saving ? 'جارٍ الحفظ…' : value.trim() === '' ? 'حذف اللقب' : 'حفظ اللقب'}
+            {saving
+              ? t('profile.nickname.saving')
+              : value.trim() === ''
+                ? t('profile.nickname.clear')
+                : t('profile.nickname.save')}
           </ThemedText>
         </Pressable>
       ) : null}

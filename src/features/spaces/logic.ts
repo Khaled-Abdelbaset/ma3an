@@ -1,4 +1,5 @@
 import { habitCountsOn } from '@/features/habits/schedule';
+import { t, type MessageKey } from '@/i18n';
 
 import type { SpaceType } from './types';
 
@@ -10,24 +11,31 @@ export const GROUP_LIMIT = 10;
 export const NAME_MAX_LENGTH = 60;
 export const CODE_LENGTH = 6;
 
-export const SPACE_TYPE_INFO: Record<
-  SpaceType,
-  { label: string; description: string; maxMembers: number }
-> = {
-  personal: { label: 'شخصية', description: 'لك وحدك', maxMembers: 1 },
-  couple: { label: 'ثنائية', description: 'أنت وشريكك فقط', maxMembers: 2 },
-  group: { label: 'مجموعة', description: `حتى ${GROUP_LIMIT} أشخاص`, maxMembers: GROUP_LIMIT },
+export const SPACE_TYPE_INFO: Record<SpaceType, { maxMembers: number }> = {
+  personal: { maxMembers: 1 },
+  couple: { maxMembers: 2 },
+  group: { maxMembers: GROUP_LIMIT },
 };
+
+/** The name of a space type in the app language ("Personal", "شخصية"). */
+export function spaceTypeLabel(type: SpaceType): string {
+  return t(`space.type.${type}` as MessageKey);
+}
+
+/** One line under the type name when picking a type. */
+export function spaceTypeDescription(type: SpaceType): string {
+  return t(`space.type.${type}.desc` as MessageKey, { count: GROUP_LIMIT });
+}
 
 export function isSpaceType(value: string): value is SpaceType {
   return (SPACE_TYPES as string[]).includes(value);
 }
 
-/** Returns an Arabic error for an invalid space name, or undefined when it is fine. */
+/** Returns an error for an invalid space name, or undefined when it is fine. */
 export function validateSpaceName(name: string): string | undefined {
   const trimmed = name.trim();
-  if (trimmed.length === 0) return 'اكتب اسمًا للمساحة';
-  if (trimmed.length > NAME_MAX_LENGTH) return 'الاسم طويل، الحد الأقصى ٦٠ حرفًا';
+  if (trimmed.length === 0) return t('space.val.nameRequired');
+  if (trimmed.length > NAME_MAX_LENGTH) return t('space.val.nameTooLong', { max: NAME_MAX_LENGTH });
   return undefined;
 }
 
@@ -38,8 +46,10 @@ export function normalizeInviteCode(input: string): string {
 
 export function validateInviteCode(input: string): string | undefined {
   const code = normalizeInviteCode(input);
-  if (code.length === 0) return 'اكتب كود الدعوة';
-  if (!/^[A-Z0-9]{6}$/.test(code)) return 'الكود يتكون من ٦ أحرف أو أرقام';
+  if (code.length === 0) return t('space.val.codeRequired');
+  if (!new RegExp(`^[A-Z0-9]{${CODE_LENGTH}}$`).test(code)) {
+    return t('space.val.codeFormat', { length: CODE_LENGTH });
+  }
   return undefined;
 }
 
@@ -49,7 +59,7 @@ export function formatInviteCode(code: string): string {
 }
 
 export function shareMessage(code: string, title: string): string {
-  return `انضم إلى «${title}» على تطبيق معًا.\nكود الدعوة: ${code}`;
+  return t('space.share.message', { title, code });
 }
 
 /** Spaces that others can join (the owner creates or renews a code for these). */
@@ -62,11 +72,10 @@ export function hasMissingMembers(memberCount: number, maxMembers: number): bool
   return memberCount < maxMembers;
 }
 
-/** "٢ من ١٠ أعضاء" style text, using Arabic digits. */
+/** "٢ من ١٠ أعضاء" or "2 of 10 members", with digits in the app language. */
 export function memberCountLabel(memberCount: number, maxMembers: number): string {
-  const n = (value: number) => value.toLocaleString('ar-EG');
-  if (maxMembers === 1) return 'عضو واحد';
-  return `${n(memberCount)} من ${n(maxMembers)} أعضاء`;
+  if (maxMembers === 1) return t('space.members.one');
+  return t('space.members.count', { count: memberCount, max: maxMembers });
 }
 
 type CheckinLike = { habit_id: string; user_id: string; completed_at: string | null };
@@ -99,29 +108,29 @@ export function computeProgress(
   return { done, total: counted.length };
 }
 
-/** Maps a database error message from the space functions to Arabic text. */
+/** Maps a database error message from the space functions to text in the app language. */
 export function spaceErrorMessage(error: { message?: string } | null | undefined): string {
   const message = error?.message ?? '';
   const known: Record<string, string> = {
-    invalid_name: 'اكتب اسمًا صحيحًا للمساحة',
-    invalid_type: 'نوع المساحة غير صحيح',
-    invalid_code: 'الكود غير صحيح، تأكد منه وحاول مرة أخرى',
-    personal_space: 'لا يمكن الانضمام إلى مساحة شخصية',
-    already_member: 'أنت عضو في هذه المساحة بالفعل',
-    space_full: 'هذه المساحة ممتلئة',
-    not_owner: 'صاحب المساحة فقط يمكنه فعل ذلك',
-    not_member: 'لست عضوًا في هذه المساحة',
-    cannot_remove_self: 'لا يمكنك إزالة نفسك، اخرج من المساحة بدلًا من ذلك',
-    not_authenticated: 'سجّل الدخول أولًا',
+    invalid_name: t('space.err.invalidName'),
+    invalid_type: t('space.err.invalidType'),
+    invalid_code: t('space.err.invalidCode'),
+    personal_space: t('space.err.personalSpace'),
+    already_member: t('space.err.alreadyMember'),
+    space_full: t('space.err.full'),
+    not_owner: t('space.err.notOwner'),
+    not_member: t('error.notMember'),
+    cannot_remove_self: t('space.err.cannotRemoveSelf'),
+    not_authenticated: t('error.signInFirst'),
   };
   for (const key of Object.keys(known)) {
     if (message.includes(key)) return known[key];
   }
   const lower = message.toLowerCase();
   if (lower.includes('network') || lower.includes('fetch')) {
-    return 'تعذّر الاتصال بالإنترنت، تحقق من الشبكة وحاول مرة أخرى';
+    return t('error.network');
   }
-  return 'حدث خطأ غير متوقع، حاول مرة أخرى';
+  return t('error.generic');
 }
 
 export type MemberEntry = { userId: string; role: string; joinedAt: string };
@@ -145,7 +154,7 @@ export function canRemoveMember(
 
 /** Text of the confirmation before leaving; says what happens to the space. */
 export function leaveWarning(isOwner: boolean, memberCount: number): string {
-  if (memberCount <= 1) return 'ستُحذف المساحة بكل عاداتها لأنك آخر عضو فيها.';
-  if (isOwner) return 'ستنتقل ملكية المساحة إلى أقدم عضو انضمامًا.';
-  return 'لن تتمكن من رؤية المساحة بعد الآن إلا بكود دعوة جديد.';
+  if (memberCount <= 1) return t('settings.leave.last');
+  if (isOwner) return t('settings.leave.owner');
+  return t('settings.leave.member');
 }

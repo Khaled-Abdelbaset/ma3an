@@ -1,3 +1,5 @@
+import { getLanguage, t } from '@/i18n';
+
 export const PROFILE_NAME_MAX = 60;
 export const NICKNAME_MAX = 40;
 
@@ -12,14 +14,15 @@ export type Contact = {
 /** Own display name: required, at most 60 characters (the `profiles.name` check). */
 export function validateProfileName(input: string): string | undefined {
   const trimmed = input.trim();
-  if (trimmed.length === 0) return 'اكتب اسمك';
-  if (trimmed.length > PROFILE_NAME_MAX) return 'الاسم طويل، الحد الأقصى ٦٠ حرفًا';
+  if (trimmed.length === 0) return t('auth.val.name');
+  if (trimmed.length > PROFILE_NAME_MAX) return t('profile.nameTooLong', { max: PROFILE_NAME_MAX });
   return undefined;
 }
 
 /** A nickname may be empty (that clears it); otherwise at most 40 characters. */
 export function validateNickname(input: string): string | undefined {
-  if (input.trim().length > NICKNAME_MAX) return 'اللقب طويل، الحد الأقصى ٤٠ حرفًا';
+  if (input.trim().length > NICKNAME_MAX)
+    return t('profile.nickname.tooLong', { max: NICKNAME_MAX });
   return undefined;
 }
 
@@ -42,19 +45,18 @@ export function buildContacts(
   return unique
     .map((userId) => ({
       userId,
-      name: names[userId]?.trim() || 'عضو',
+      name: names[userId]?.trim() || t('common.member'),
       nickname: nicknames[userId]?.trim() || null,
     }))
-    .sort((a, b) => (a.nickname ?? a.name).localeCompare(b.nickname ?? b.name, 'ar'));
+    .sort((a, b) => (a.nickname ?? a.name).localeCompare(b.nickname ?? b.name, getLanguage()));
 }
 
 export function profileErrorMessage(error: { message?: string } | null | undefined): string {
   const message = error?.message ?? '';
-  if (/violates check constraint|too long/i.test(message)) return 'النص طويل جدًا';
+  if (/violates check constraint|too long/i.test(message)) return t('profile.err.tooLong');
   if (/row-level security|permission denied/i.test(message)) {
-    return 'لا يمكنك لقب هذا العضو، يجب أن تشتركا في مساحة';
+    return t('profile.err.notShared');
   }
-  if (/network|fetch|timeout/i.test(message))
-    return 'تعذّر الاتصال، تأكد من الإنترنت وحاول مرة أخرى';
-  return 'حدث خطأ، حاول مرة أخرى';
+  if (/network|fetch|timeout/i.test(message)) return t('profile.err.network');
+  return t('profile.err.generic');
 }

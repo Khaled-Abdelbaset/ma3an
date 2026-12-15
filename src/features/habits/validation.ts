@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+
 export type HabitKind = 'check' | 'counter';
 
 export const TITLE_MAX = 100;
@@ -32,13 +34,13 @@ export function targetFor(kind: HabitKind, targetText: string): number | null {
 export function validateHabit(input: HabitInput): HabitErrors {
   const errors: HabitErrors = {};
   const title = input.title.trim();
-  if (title.length === 0) errors.title = 'اكتب اسم العادة';
-  else if (title.length > TITLE_MAX) errors.title = 'اسم العادة طويل جدًا (١٠٠ حرف كحد أقصى)';
+  if (title.length === 0) errors.title = t('habit.val.nameRequired');
+  else if (title.length > TITLE_MAX) errors.title = t('habit.val.nameTooLong', { max: TITLE_MAX });
 
   if (input.kind === 'counter') {
     const target = parseTarget(input.targetText);
     if (target === null || target < COUNTER_MIN || target > COUNTER_MAX) {
-      errors.target = 'الهدف عدد صحيح من ٢ إلى ١٠٠٬٠٠٠';
+      errors.target = t('habit.val.target', { min: COUNTER_MIN, max: COUNTER_MAX });
     }
   }
   return errors;

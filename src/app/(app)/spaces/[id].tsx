@@ -4,7 +4,8 @@ import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { formatNumber } from '@/lib/format';
+import { t } from '@/i18n';
+import { sectionLabel } from '@/features/sections/logic';
 import { HabitCard } from '@/features/checkins/components/habit-card';
 import { findCheckin, groupBySection } from '@/features/checkins/logic';
 import { useStreak } from '@/features/checkins/use-streak';
@@ -23,7 +24,7 @@ export default function TodayScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <Stack.Screen options={{ headerShown: true, title: 'اليوم' }} />
+      <Stack.Screen options={{ headerShown: true, title: t('today.title') }} />
       {error ? (
         <ThemedText accessibilityRole="alert" style={styles.error}>
           {error}
@@ -33,9 +34,9 @@ export default function TodayScreen() {
         <ActivityIndicator style={styles.center} />
       ) : !data ? (
         <ThemedView style={styles.center}>
-          <ThemedText themeColor="textSecondary">تعذّر تحميل المساحة</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('today.loadFailed')}</ThemedText>
           <ThemedText type="linkPrimary" onPress={reload}>
-            إعادة المحاولة
+            {t('common.retry')}
           </ThemedText>
         </ThemedView>
       ) : (
@@ -44,13 +45,13 @@ export default function TodayScreen() {
             <ThemedView style={styles.header}>
               <ThemedText
                 type="subtitle"
-                accessibilityLabel={`سلسلة ${formatNumber(shared.streak)} يوم`}
+                accessibilityLabel={t('streak.label', { count: shared.streak })}
               >
-                {`🔥 ${formatNumber(shared.streak)}${shared.capped ? '+' : ''} يوم`}
+                {`🔥 ${t(shared.capped ? 'streak.daysCapped' : 'streak.days', { count: shared.streak })}`}
               </ThemedText>
               {shared.today.counted > 0 ? (
                 <ThemedText themeColor="textSecondary">
-                  {`أنجزتم معًا ${formatNumber(shared.today.done)} من ${formatNumber(shared.today.counted)}`}
+                  {t('today.together', { done: shared.today.done, total: shared.today.counted })}
                 </ThemedText>
               ) : null}
               <ThemedView style={styles.week}>
@@ -71,12 +72,12 @@ export default function TodayScreen() {
             </ThemedView>
           ) : null}
           {groups.length === 0 ? (
-            <ThemedText themeColor="textSecondary">لا توجد عادات بعد، أضف أول عادة</ThemedText>
+            <ThemedText themeColor="textSecondary">{t('today.noHabits')}</ThemedText>
           ) : null}
           {groups.map(({ section, habits }) => (
             <ThemedView key={section.id} style={styles.section}>
               <ThemedText type="smallBold" themeColor="textSecondary">
-                {section.title}
+                {sectionLabel(section.title)}
               </ThemedText>
               {habits.map((habit) => (
                 <HabitCard
@@ -100,21 +101,21 @@ export default function TodayScreen() {
             accessibilityRole="link"
             onPress={() => router.push(`/habit/new?spaceId=${id}`)}
           >
-            + إضافة عادة
+            {t('today.addHabit')}
           </ThemedText>
           <ThemedText
             type="linkPrimary"
             accessibilityRole="link"
             onPress={() => router.push(`/spaces/${id}/sections`)}
           >
-            إدارة الأقسام
+            {t('today.manageSections')}
           </ThemedText>
           <ThemedText
             type="linkPrimary"
             accessibilityRole="link"
             onPress={() => router.push(`/spaces/${id}/settings`)}
           >
-            إعدادات المساحة
+            {t('today.settings')}
           </ThemedText>
         </ScrollView>
       )}

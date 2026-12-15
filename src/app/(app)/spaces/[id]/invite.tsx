@@ -10,6 +10,7 @@ import { renewInviteCode } from '@/features/spaces/api';
 import { formatInviteCode, isInvitable, shareMessage } from '@/features/spaces/logic';
 import { useSpaces } from '@/features/spaces/use-spaces';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 
 /** F6: show the code, share it through the Android share sheet, or replace it (owner only). */
 export default function InviteScreen() {
@@ -28,22 +29,22 @@ export default function InviteScreen() {
     try {
       await Share.share({ message: shareMessage(code, space.title) });
     } catch {
-      Alert.alert('تعذّرت المشاركة', 'حاول مرة أخرى');
+      Alert.alert(t('invite.shareFailed'), t('error.tryAgain'));
     }
   }
 
   function confirmRenew() {
     if (!space) return;
-    Alert.alert('كود جديد', 'سيتوقف الكود القديم عن العمل. هل تريد المتابعة؟', [
-      { text: 'إلغاء', style: 'cancel' },
+    Alert.alert(t('invite.newCode'), t('invite.renewConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'كود جديد',
+        text: t('invite.newCode'),
         onPress: async () => {
           setRenewing(true);
           const result = await renewInviteCode(space.id);
           setRenewing(false);
           if (result.error !== null) {
-            Alert.alert('تعذّر إنشاء كود جديد', result.error);
+            Alert.alert(t('invite.renewFailed'), result.error);
             reload();
             return;
           }
@@ -58,31 +59,31 @@ export default function InviteScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <Stack.Screen options={{ headerShown: true, title: 'دعوة أعضاء' }} />
+      <Stack.Screen options={{ headerShown: true, title: t('invite.title') }} />
       {!space ? (
-        <ThemedText themeColor="textSecondary">{loading ? '' : 'لم نجد هذه المساحة'}</ThemedText>
+        <ThemedText themeColor="textSecondary">{loading ? '' : t('invite.notFound')}</ThemedText>
       ) : !invitable ? (
-        <ThemedText themeColor="textSecondary">المساحة الشخصية لا تقبل أعضاء</ThemedText>
+        <ThemedText themeColor="textSecondary">{t('invite.personal')}</ThemedText>
       ) : (
         <>
           <ThemedText type="subtitle">{space.title}</ThemedText>
-          <ThemedText themeColor="textSecondary">شارك هذا الكود مع من تريد دعوته</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('invite.hint')}</ThemedText>
           <ThemedView style={[styles.codeBox, { backgroundColor: theme.backgroundElement }]}>
             <ThemedText
               type="title"
               selectable
               style={styles.code}
-              accessibilityLabel={code ? `كود الدعوة ${code}` : undefined}
+              accessibilityLabel={code ? t('invite.codeLabel', { code }) : undefined}
             >
               {code ? formatInviteCode(code) : '—'}
             </ThemedText>
           </ThemedView>
-          <PrimaryButton title="مشاركة الكود" onPress={share} />
+          <PrimaryButton title={t('invite.share')} onPress={share} />
           {space.isOwner ? (
-            <PrimaryButton title="كود جديد" onPress={confirmRenew} loading={renewing} />
+            <PrimaryButton title={t('invite.newCode')} onPress={confirmRenew} loading={renewing} />
           ) : null}
           <ThemedText type="linkPrimary" onPress={() => router.back()} style={styles.done}>
-            تم
+            {t('common.done')}
           </ThemedText>
         </>
       )}
