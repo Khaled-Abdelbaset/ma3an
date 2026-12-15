@@ -111,6 +111,7 @@ export function spaceErrorMessage(error: { message?: string } | null | undefined
     space_full: 'هذه المساحة ممتلئة',
     not_owner: 'صاحب المساحة فقط يمكنه فعل ذلك',
     not_member: 'لست عضوًا في هذه المساحة',
+    cannot_remove_self: 'لا يمكنك إزالة نفسك، اخرج من المساحة بدلًا من ذلك',
     not_authenticated: 'سجّل الدخول أولًا',
   };
   for (const key of Object.keys(known)) {
@@ -121,4 +122,30 @@ export function spaceErrorMessage(error: { message?: string } | null | undefined
     return 'تعذّر الاتصال بالإنترنت، تحقق من الشبكة وحاول مرة أخرى';
   }
   return 'حدث خطأ غير متوقع، حاول مرة أخرى';
+}
+
+export type MemberEntry = { userId: string; role: string; joinedAt: string };
+
+/** Owner first, then by who joined first (the same order the database uses to pick a new owner). */
+export function sortMembers<T extends MemberEntry>(members: T[]): T[] {
+  return [...members].sort((a, b) => {
+    if ((a.role === 'owner') !== (b.role === 'owner')) return a.role === 'owner' ? -1 : 1;
+    return a.joinedAt.localeCompare(b.joinedAt) || a.userId.localeCompare(b.userId);
+  });
+}
+
+/** Only the owner removes, and never themself (they leave instead). */
+export function canRemoveMember(
+  isOwner: boolean,
+  myId: string | undefined,
+  target: string,
+): boolean {
+  return isOwner && myId !== undefined && myId !== target;
+}
+
+/** Text of the confirmation before leaving; says what happens to the space. */
+export function leaveWarning(isOwner: boolean, memberCount: number): string {
+  if (memberCount <= 1) return 'ستُحذف المساحة بكل عاداتها لأنك آخر عضو فيها.';
+  if (isOwner) return 'ستنتقل ملكية المساحة إلى أقدم عضو انضمامًا.';
+  return 'لن تتمكن من رؤية المساحة بعد الآن إلا بكود دعوة جديد.';
 }

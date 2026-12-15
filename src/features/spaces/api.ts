@@ -3,8 +3,8 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 import { toLocalDateString } from '@/lib/date';
 import { supabase } from '@/lib/supabase';
 
-import { computeProgress, isSpaceType, spaceErrorMessage } from './logic';
-import type { SpaceRow, SpaceSummary, SpaceType } from './types';
+import { computeProgress, isSpaceType, sortMembers, spaceErrorMessage } from './logic';
+import type { SpaceMember, SpaceRow, SpaceSummary, SpaceType } from './types';
 
 /** Every call returns an Arabic `error` instead of throwing, so screens just show it. */
 export type Result<T> = { data: T; error: null } | { data: null; error: string };
@@ -41,6 +41,41 @@ export async function renewInviteCode(spaceId: string): Promise<Result<string>> 
   try {
     const { data, error } = await supabase.rpc('renew_invite_code', { p_space: spaceId });
     return error ? fail(error) : { data, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** F16: leave. The database hands the space to the earliest-joined member if I own it. */
+export async function leaveSpace(spaceId: string): Promise<Result<null>> {
+  try {
+    const { error } = await supabase.rpc('leave_space', { p_space: spaceId });
+    return error ? fail(error) : { data: null, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** F16: owner only. The removed member loses access as soon as the row is gone. */
+export async function removeMember(spaceId: string, userId: string): Promise<Result<null>> {
+  try {
+    const { error } = await supabase.rpc('remove_member', { p_space: spaceId, p_user: userId });
+    return error ? fail(error) : { data: null, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** F16: the members of a space, owner first. Names are looked up separately (nicknames are private). */
+export async function listMembers(spaceId: string): Promise<Result<SpaceMember[]>> {
+  try {
+    const { data, error } = await supabase
+      .from('space_members')
+      .select('user_id, role, joined_at')
+      .eq('space_id', spaceId);
+    if (error) return fail(error);
+    const members = data.map((r) => ({ userId: r.user_id, role: r.role, joinedAt: r.joined_at }));
+    return { data: sortMembers(members), error: null };
   } catch (e) {
     return fail(e);
   }
@@ -105,6 +140,21 @@ export function subscribeToSpaceChanges(onChange: () => void): () => void {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'space_members' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'habits' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'checkins' }, onChange)
+    .subscribe();
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}
+
+/** Calls `onChange` when someone joins or leaves this one space, or when I am removed from it. */
+export function subscribeToMembers(spaceId: string, onChange: () => void): () => void {
+  const channel: RealtimeChannel = supabase
+    .channel(`space-members-${spaceId}-${++subscriptionCount}`)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'space_members', filter: `space_id=eq.${spaceId}` },
+      onChange,
+    )
     .subscribe();
   return () => {
     supabase.removeChannel(channel);
