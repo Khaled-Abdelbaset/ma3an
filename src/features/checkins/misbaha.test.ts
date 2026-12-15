@@ -1,4 +1,12 @@
-import { effectiveDelta, feedbackFor, shownCount, vibrationPattern } from './misbaha';
+import {
+  dhikrTypography,
+  effectiveDelta,
+  feedbackFor,
+  misbahaProgress,
+  remaining,
+  shownCount,
+  vibrationPattern,
+} from './misbaha';
 
 describe('effectiveDelta', () => {
   it('passes a normal change through', () => {
@@ -47,5 +55,30 @@ describe('shownCount', () => {
     expect(shownCount(10, 5, 100)).toBe(15);
     expect(shownCount(98, 5, 100)).toBe(100);
     expect(shownCount(2, -5, 100)).toBe(0);
+  });
+});
+
+describe('misbahaProgress and remaining', () => {
+  it('is a 0..1 ratio, empty for a zero target', () => {
+    expect(misbahaProgress(33, 100)).toBe(0.33);
+    expect(misbahaProgress(150, 100)).toBe(1);
+    expect(misbahaProgress(-2, 100)).toBe(0);
+    expect(misbahaProgress(5, 0)).toBe(0);
+  });
+  it('counts taps left and never goes below zero', () => {
+    expect(remaining(30, 100)).toBe(70);
+    expect(remaining(120, 100)).toBe(0);
+  });
+});
+
+describe('dhikrTypography', () => {
+  it('shows short phrases large and long ones smaller', () => {
+    expect(dhikrTypography('سبحان الله').fontSize).toBe(36);
+    expect(dhikrTypography('سبحان الله وبحمده سبحان الله العظيم').fontSize).toBe(30);
+    expect(dhikrTypography('x'.repeat(200)).fontSize).toBe(21);
+  });
+  it('keeps a tall line box for Arabic marks', () => {
+    const { fontSize, lineHeight } = dhikrTypography('سبحان الله');
+    expect(lineHeight / fontSize).toBeGreaterThanOrEqual(1.5);
   });
 });
