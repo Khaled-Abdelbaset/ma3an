@@ -1,31 +1,49 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, StyleSheet, Vibration } from 'react-native';
+import {
+  Animated,
+  AppState,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Vibration,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { AppText, Banner, Button, EmptyState, Icon, ProgressRing, Skeleton } from '@/components/ui';
+import { elevation, FontFamily, Radius, Spacing } from '@/constants/theme';
 import { findCheckin } from '@/features/checkins/logic';
 import {
+  dhikrTypography,
   effectiveDelta,
   feedbackFor,
+  misbahaProgress,
+  remaining,
   shownCount,
   vibrationPattern,
 } from '@/features/checkins/misbaha';
+import { usePop } from '@/features/checkins/use-pop';
 import { useToday } from '@/features/checkins/use-today';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/i18n';
-import { formatNumber } from '@/lib/format';
+import { useTranslation } from '@/i18n';
 
-const GREEN = '#2E9E5B';
 /** Taps are saved together after this quiet time, so a fast dhikr is one request, not hundreds. */
 const FLUSH_AFTER_MS = 500;
 
-/** F13: full-screen misbaha for a Counter habit. Opens from the habit card on Today. */
+/**
+ * F13 and R6: full-screen misbaha for a Counter habit. Opens from the habit card on Today.
+ * The dhikr is set large, the ring shows progress, the big disc is the tap surface and the
+ * controls sit at the bottom, within the thumb's reach.
+ */
 export default function MisbahaScreen() {
   const { id, habitId } = useLocalSearchParams<{ id: string; habitId: string }>();
+  const { t, formatNumber } = useTranslation();
   const theme = useTheme();
-  const { data, loading, error, userId, bump } = useToday(id);
+  const dark = useColorScheme() === 'dark';
+  const { width } = useWindowDimensions();
+  const { data, loading, error, userId, bump, clearError } = useToday(id);
   const habit = data?.habits.find((h) => h.id === habitId);
   const saved = habit && userId ? (findCheckin(data!.checkins, habit.id, userId)?.count ?? 0) : 0;
 
@@ -65,6 +83,13 @@ export default function MisbahaScreen() {
     };
   }, [flush]);
 
+  // Tactile feedback: the disc dips under the finger; the number pops on every change.
+  const disc = usePop(1, 0.96);
+  const number = usePop(1.08, 1);
+  const celebrate = usePop(1.06, 1);
+  const lastCount = useRef<number | null>(null);
+  const wasFinished = useRef(false);
+
   const add = useCallback(
     (delta: number) => {
       const current = habitRef.current;
@@ -81,92 +106,195 @@ export default function MisbahaScreen() {
     },
     [flush],
   );
-  if (loading) return <ActivityIndicator style={styles.center} />;
+
+  const count = habit ? shownCount(saved, unsent, habit.target) : 0;
+  const finished = !!habit && count >= habit.target;
+  const { pop: popNumber } = number;
+  const { pop: popCelebrate } = celebrate;
+  useEffect(() => {
+    if (lastCount.current !== null && lastCount.current !== count) popNumber();
+    lastCount.current = count;
+    if (finished && !wasFinished.current) popCelebrate();
+    wasFinished.current = finished;
+  }, [count, finished, popNumber, popCelebrate]);
+
+  const size = Math.min(Math.max(width - Spacing.five * 2, 220), 320);
+
+  if (loading) {
+    return (
+      <View style={[styles.container, styles.center, { backgroundColor: theme.background }]}>
+        <Stack.Screen options={{ headerShown: true, title: t('misbaha.title') }} />
+        <Skeleton width={size} height={size} radius={size / 2} />
+      </View>
+    );
+  }
   if (!habit || habit.kind !== 'counter') {
     return (
-      <ThemedView style={styles.center}>
-        <ThemedText themeColor="textSecondary">{t('misbaha.none')}</ThemedText>
-      </ThemedView>
+      <View style={[styles.container, styles.center, { backgroundColor: theme.background }]}>
+        <Stack.Screen options={{ headerShown: true, title: t('misbaha.title') }} />
+        <EmptyState icon="counter" title={t('misbaha.none')} />
+      </View>
     );
   }
 
-  const count = shownCount(saved, unsent, habit.target);
-  const finished = count >= habit.target;
-  const button = [styles.button, { backgroundColor: theme.backgroundSelected }];
+  const progress = misbahaProgress(count, habit.target);
+  const accent = finished ? theme.success : theme.primary;
+  const type = dhikrTypography(habit.title);
 
   return (
-    <ThemedView style={styles.container}>
-      <Stack.Screen options={{ headerShown: true, title: t('misbaha.title') }} />
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: t('misbaha.title'),
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: theme.background },
+          headerTintColor: theme.text,
+          headerTitleStyle: { fontFamily: FontFamily.semibold },
+        }}
+      />
       {error ? (
-        <ThemedText accessibilityRole="alert" style={styles.error}>
-          {error}
-        </ThemedText>
+        <View style={styles.banner}>
+          <Banner tone="error" message={error} onDismiss={clearError} />
+        </View>
       ) : null}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('misbaha.tapLabel', {
-          title: habit.title,
-          count,
-          target: habit.target,
-        })}
-        onPress={() => add(1)}
-        style={styles.tapArea}
+
+      <ScrollView
+        style={styles.dhikrScroll}
+        contentContainerStyle={styles.dhikrBox}
+        showsVerticalScrollIndicator={false}
       >
-        <ThemedText type="subtitle" style={styles.dhikr}>
+        <AppText
+          accessibilityRole="header"
+          style={[
+            styles.dhikr,
+            {
+              fontFamily: FontFamily.semibold,
+              fontSize: type.fontSize,
+              lineHeight: type.lineHeight,
+            },
+          ]}
+        >
           {habit.title}
-        </ThemedText>
-        <ThemedText style={[styles.count, finished && { color: GREEN }]}>
-          {formatNumber(count)}
-        </ThemedText>
-        <ThemedText type="subtitle" themeColor="textSecondary">
-          {t('misbaha.outOf', { target: habit.target })}
-        </ThemedText>
-        {finished ? (
-          <ThemedText style={{ color: GREEN }}>{t('misbaha.complete')}</ThemedText>
-        ) : null}
-      </Pressable>
-      <ThemedView style={styles.buttons}>
-        <Pressable
-          accessibilityRole="button"
+        </AppText>
+      </ScrollView>
+
+      <View style={styles.tapZone}>
+        <Animated.View style={{ transform: [{ scale: disc.scale }] }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('misbaha.tapLabel', {
+              title: habit.title,
+              count,
+              target: habit.target,
+            })}
+            onPress={() => add(1)}
+            onPressIn={disc.pressIn}
+            onPressOut={disc.pressOut}
+            style={[
+              styles.disc,
+              { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.surface },
+              elevation('mid', dark),
+              dark && { borderWidth: 1, borderColor: theme.border },
+            ]}
+          >
+            <ProgressRing
+              progress={progress}
+              size={size - 16}
+              strokeWidth={14}
+              color={accent}
+              accessibilityLabel={t('habitCard.progress', { count, target: habit.target })}
+            >
+              <Animated.View style={[styles.inner, { transform: [{ scale: celebrate.scale }] }]}>
+                <Animated.View style={{ transform: [{ scale: number.scale }] }}>
+                  <AppText
+                    style={[
+                      styles.count,
+                      { color: finished ? theme.success : theme.text, fontFamily: FontFamily.bold },
+                    ]}
+                  >
+                    {formatNumber(count)}
+                  </AppText>
+                </Animated.View>
+                <AppText variant="heading" color="textSecondary">
+                  {t('misbaha.outOf', { target: habit.target })}
+                </AppText>
+                {finished ? (
+                  <View style={styles.complete}>
+                    <Icon name="check-circle" size={20} color="success" />
+                    <AppText variant="label" color="success">
+                      {t('misbaha.complete')}
+                    </AppText>
+                  </View>
+                ) : (
+                  <AppText variant="caption" color="textSecondary">
+                    {t('misbahaUi.remaining', { count: remaining(count, habit.target) })}
+                  </AppText>
+                )}
+              </Animated.View>
+            </ProgressRing>
+          </Pressable>
+        </Animated.View>
+      </View>
+
+      <View style={styles.controls}>
+        <Button
+          title={t('misbaha.undo', { n: 1 })}
           accessibilityLabel={t('misbaha.undoLabel')}
-          style={button}
+          icon="undo"
+          variant="outline"
+          size="lg"
+          disabled={count <= 0}
           onPress={() => add(-1)}
-        >
-          <ThemedText>{t('misbaha.undo', { n: 1 })}</ThemedText>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
+          style={styles.control}
+        />
+        <Button
+          title={t('misbaha.plus', { n: 10 })}
           accessibilityLabel={t('misbaha.plusTenLabel')}
-          style={button}
+          variant="secondary"
+          size="lg"
+          disabled={finished}
           onPress={() => add(10)}
-        >
-          <ThemedText>{t('misbaha.plus', { n: 10 })}</ThemedText>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
+          style={styles.control}
+        />
+        <Button
+          title={t('misbaha.plus', { n: 100 })}
           accessibilityLabel={t('misbaha.plusHundredLabel')}
-          style={button}
+          variant="secondary"
+          size="lg"
+          disabled={finished}
           onPress={() => add(100)}
-        >
-          <ThemedText>{t('misbaha.plus', { n: 100 })}</ThemedText>
-        </Pressable>
-      </ThemedView>
-    </ThemedView>
+          style={styles.control}
+        />
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  tapArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.two },
-  dhikr: { textAlign: 'center', paddingHorizontal: Spacing.three },
-  count: { fontSize: 96, lineHeight: 112, fontWeight: '700' },
-  buttons: {
-    flexDirection: 'row',
-    gap: Spacing.two,
-    padding: Spacing.three,
+  center: { alignItems: 'center', justifyContent: 'center' },
+  banner: { paddingHorizontal: Spacing.three },
+  // The dhikr takes the upper part and scrolls if a long text does not fit.
+  dhikrScroll: { flexGrow: 0, maxHeight: 220 },
+  dhikrBox: {
+    paddingHorizontal: Spacing.four,
+    paddingVertical: Spacing.three,
+    alignItems: 'center',
     justifyContent: 'center',
   },
-  button: { borderRadius: 16, paddingVertical: Spacing.three, paddingHorizontal: Spacing.four },
-  error: { padding: Spacing.three, color: '#C0392B', textAlign: 'center' },
+  dhikr: { textAlign: 'center' },
+  tapZone: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  disc: { alignItems: 'center', justifyContent: 'center' },
+  inner: { alignItems: 'center', justifyContent: 'center', gap: Spacing.half },
+  count: { fontSize: 76, lineHeight: 100, textAlign: 'center' },
+  complete: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
+  controls: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.three,
+    paddingBottom: Spacing.four,
+    paddingTop: Spacing.two,
+  },
+  control: { flex: 1, paddingHorizontal: Spacing.two, borderRadius: Radius.lg },
 });

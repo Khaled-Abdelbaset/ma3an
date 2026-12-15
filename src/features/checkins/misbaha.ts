@@ -38,3 +38,24 @@ export function vibrationPattern(feedback: Feedback): number | number[] {
 export function shownCount(saved: number, unsent: number, target: number): number {
   return clampCount(saved + unsent, target);
 }
+
+/** 0..1 for the progress ring. A zero target is an empty ring, not NaN. */
+export function misbahaProgress(count: number, target: number): number {
+  if (target <= 0) return 0;
+  return Math.min(1, Math.max(0, count / target));
+}
+
+/** Taps left until the target. */
+export function remaining(count: number, target: number): number {
+  return Math.max(0, target - count);
+}
+
+/**
+ * Type size for the dhikr text: a short phrase is shown large, a long one steps down so it
+ * keeps to about three lines. Line height stays near 1.75x because Arabic marks need room.
+ */
+export function dhikrTypography(title: string): { fontSize: number; lineHeight: number } {
+  const length = Array.from(title.trim()).length;
+  const fontSize = length <= 18 ? 36 : length <= 40 ? 30 : length <= 80 ? 25 : 21;
+  return { fontSize, lineHeight: Math.round(fontSize * 1.75) };
+}

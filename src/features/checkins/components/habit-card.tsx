@@ -1,19 +1,24 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { AppText, Card, Chip, Icon, ProgressRing } from '@/components/ui';
+import { MinTarget, Motion, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/i18n';
-import { formatNumber } from '@/lib/format';
+import { useTranslation } from '@/i18n';
 
 import { toggleDelta } from '../logic';
-import { displayName, memberStatuses, statusText, type PersonNames } from '../people';
+import { memberStatuses, type PersonNames } from '../people';
+import { usePop } from '../use-pop';
+import { useReducedMotion } from '../use-reduced-motion';
 import type { CheckinRow, HabitRow, MemberRow } from '../types';
+import { CheckCircle } from './check-button';
+import { MemberStatusList } from './member-status';
 
-const GREEN = '#2E9E5B';
-
-/** A habit with my own state and a short summary of the others. Check: one tap. Counter: − / +. */
+/**
+ * A habit with my own state and the others' under it. Check: the whole row is one big tap
+ * target. Counter: a progress ring with a large + and a smaller −. Taps animate; the data flow
+ * (optimistic bump, then bump_checkin) is unchanged.
+ */
 export function HabitCard({
   habit,
   mine,
@@ -38,154 +43,232 @@ export function HabitCard({
   /** Every counted member finished this habit today (derived, never stored). */
   together?: boolean;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
+  const reduced = useReducedMotion();
   const count = mine?.count ?? 0;
   const finished = mine?.completed_at != null;
   const statuses = memberStatuses(habit.id, members, checkins, userId);
 
-  return (
-    <ThemedView
-      style={[
-        styles.card,
-        { backgroundColor: theme.backgroundElement },
-        together && { borderColor: GREEN, borderWidth: 2 },
-      ]}
-    >
-      <ThemedView style={styles.top}>
-        <ThemedText type="default" style={styles.title}>
-          {habit.title}
-        </ThemedText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('habitCard.editLabel', { title: habit.title })}
-          onPress={onEdit}
-          hitSlop={8}
-        >
-          <ThemedText type="linkPrimary">{t('habitCard.edit')}</ThemedText>
-        </Pressable>
-      </ThemedView>
+  // A gentle swell once when the whole group becomes done on this habit.
+  const [swell] = useState(() => new Animated.Value(1));
+  const wasTogether = useRef(together);
+  useEffect(() => {
+    if (together && !wasTogether.current && !reduced) {
+      Animated.sequence([
+        Animated.timing(swell, { toValue: 1.025, duration: Motion.base, useNativeDriver: true }),
+        Animated.spring(swell, { toValue: 1, friction: 6, useNativeDriver: true }),
+      ]).start();
+    }
+    wasTogether.current = together;
+  }, [together, reduced, swell]);
 
-      {habit.kind === 'counter' ? (
-        <ThemedView style={styles.counter}>
+  const cardStyle = [
+    finished && { backgroundColor: theme.successSoft },
+    together && { borderColor: theme.success, borderWidth: 2 },
+  ];
+
+  return (
+    <Animated.View style={{ transform: [{ scale: swell }] }}>
+      <Card variant="elevated" style={[styles.card, ...cardStyle]}>
+        {habit.kind === 'counter' ? (
+          <CounterBody
+            habit={habit}
+            count={count}
+            finished={finished}
+            onBump={onBump}
+            onEdit={onEdit}
+          />
+        ) : (
+          <CheckBody
+            habit={habit}
+            finished={finished}
+            count={count}
+            onBump={onBump}
+            onEdit={onEdit}
+          />
+        )}
+
+        {habit.kind === 'counter' && onOpenMisbaha ? (
+          <Chip label={t('habitCard.openMisbaha')} icon="counter" onPress={onOpenMisbaha} />
+        ) : null}
+
+        {together ? (
+          <View style={styles.together}>
+            <Icon name="check-all" size={18} color="success" />
+            <AppText variant="label" color="success">
+              {members.length > 1 ? t('habitCard.togetherMany') : t('habitCard.togetherSolo')}
+            </AppText>
+          </View>
+        ) : null}
+
+        {members.length > 1 ? (
+          <MemberStatusList statuses={statuses} habit={habit} userId={userId} names={names} />
+        ) : null}
+      </Card>
+    </Animated.View>
+  );
+}
+
+type BodyProps = {
+  habit: HabitRow;
+  finished: boolean;
+  count: number;
+  onBump: (habit: HabitRow, delta: number) => void;
+  onEdit: () => void;
+};
+
+function EditButton({ habit, onEdit }: { habit: HabitRow; onEdit: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('habitCard.editLabel', { title: habit.title })}
+      onPress={onEdit}
+      style={styles.edit}
+    >
+      <Icon name="pencil-outline" size={20} color="textSecondary" />
+    </Pressable>
+  );
+}
+
+function CheckBody({ habit, finished, count, onBump, onEdit }: BodyProps) {
+  const { t } = useTranslation();
+  const { scale, pressIn, pressOut } = usePop();
+  return (
+    <View style={styles.row}>
+      <Animated.View style={[styles.grow, { transform: [{ scale }] }]}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: finished }}
+          accessibilityLabel={t(finished ? 'todayUi.checkDone' : 'todayUi.checkTodo', {
+            title: habit.title,
+          })}
+          onPress={() => onBump(habit, toggleDelta(count))}
+          onPressIn={pressIn}
+          onPressOut={pressOut}
+          style={styles.checkRow}
+        >
+          <CheckCircle done={finished} size={44} />
+          <AppText
+            variant="heading"
+            style={[styles.title, finished && styles.struck]}
+            color={finished ? 'textSecondary' : 'text'}
+          >
+            {habit.title}
+          </AppText>
+        </Pressable>
+      </Animated.View>
+      <EditButton habit={habit} onEdit={onEdit} />
+    </View>
+  );
+}
+
+function CounterBody({ habit, count, finished, onBump, onEdit }: BodyProps) {
+  const { t, formatNumber } = useTranslation();
+  const theme = useTheme();
+  const plus = usePop(1.1, 0.9);
+  const minus = usePop(1.1, 0.9);
+  const number = usePop(1.12, 1);
+  const last = useRef(count);
+
+  const { pop } = number;
+  useEffect(() => {
+    if (count !== last.current) pop();
+    last.current = count;
+  }, [count, pop]);
+
+  const atMax = count >= habit.target;
+  return (
+    <>
+      <View style={styles.row}>
+        <AppText variant="heading" style={styles.title}>
+          {habit.title}
+        </AppText>
+        <EditButton habit={habit} onEdit={onEdit} />
+      </View>
+      <View style={styles.counterRow}>
+        <ProgressRing
+          progress={habit.target > 0 ? count / habit.target : 0}
+          size={72}
+          strokeWidth={8}
+          color={finished ? theme.success : theme.primary}
+          accessibilityLabel={t('habitCard.progress', { count, target: habit.target })}
+        >
+          <Animated.View style={{ transform: [{ scale: number.scale }] }}>
+            <AppText variant="label" color={finished ? 'success' : 'text'}>
+              {formatNumber(count)}
+            </AppText>
+          </Animated.View>
+        </ProgressRing>
+        <AppText variant="bodyStrong" color="textSecondary" style={styles.grow}>
+          {`${formatNumber(count)} / ${formatNumber(habit.target)}`}
+        </AppText>
+        <Animated.View style={{ transform: [{ scale: minus.scale }] }}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('habitCard.decrease')}
             disabled={count <= 0}
             onPress={() => onBump(habit, -1)}
+            onPressIn={minus.pressIn}
+            onPressOut={minus.pressOut}
             style={[
               styles.round,
               { backgroundColor: theme.backgroundSelected, opacity: count <= 0 ? 0.4 : 1 },
             ]}
           >
-            <ThemedText type="subtitle">−</ThemedText>
+            <Icon name="minus" size={24} />
           </Pressable>
-          <ThemedText
-            type="subtitle"
-            style={[styles.count, finished && { color: GREEN }]}
-            accessibilityLabel={t('habitCard.progress', { count, target: habit.target })}
-          >
-            {`${formatNumber(count)} / ${formatNumber(habit.target)}`}
-          </ThemedText>
+        </Animated.View>
+        <Animated.View style={{ transform: [{ scale: plus.scale }] }}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('habitCard.increase')}
-            disabled={count >= habit.target}
+            disabled={atMax}
             onPress={() => onBump(habit, 1)}
+            onPressIn={plus.pressIn}
+            onPressOut={plus.pressOut}
             style={[
               styles.round,
-              { backgroundColor: GREEN, opacity: count >= habit.target ? 0.4 : 1 },
+              styles.plus,
+              { backgroundColor: theme.primary, opacity: atMax ? 0.4 : 1 },
             ]}
           >
-            <ThemedText type="subtitle" style={styles.plus}>
-              +
-            </ThemedText>
+            <Icon name="plus" size={30} color="onPrimary" />
           </Pressable>
-        </ThemedView>
-      ) : (
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: finished }}
-          accessibilityLabel={habit.title}
-          onPress={() => onBump(habit, toggleDelta(count))}
-          style={[
-            styles.check,
-            finished ? { backgroundColor: GREEN } : { backgroundColor: theme.backgroundSelected },
-          ]}
-        >
-          <ThemedText style={finished ? styles.plus : undefined}>
-            {finished ? t('habitCard.finished') : t('habitCard.markDone')}
-          </ThemedText>
-        </Pressable>
-      )}
-
-      {together ? (
-        <ThemedText type="smallBold" style={{ color: GREEN }}>
-          {members.length > 1 ? t('habitCard.togetherMany') : t('habitCard.togetherSolo')}
-        </ThemedText>
-      ) : null}
-
-      {habit.kind === 'counter' && onOpenMisbaha ? (
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel={t('habitCard.openMisbaha')}
-          onPress={onOpenMisbaha}
-        >
-          <ThemedText type="linkPrimary">{t('habitCard.openMisbaha')}</ThemedText>
-        </Pressable>
-      ) : null}
-
-      {members.length > 1 ? (
-        <ThemedView style={styles.members}>
-          {statuses.map((status) => (
-            <ThemedView key={status.userId} style={styles.member}>
-              <ThemedText type="small" style={styles.memberName}>
-                {status.userId === userId ? t('common.you') : displayName(status.userId, names)}
-              </ThemedText>
-              <ThemedText
-                type="small"
-                themeColor="textSecondary"
-                style={status.finished ? { color: GREEN } : undefined}
-              >
-                {(status.finished ? '✓ ' : '') + statusText(status, habit)}
-              </ThemedText>
-            </ThemedView>
-          ))}
-        </ThemedView>
-      ) : null}
-    </ThemedView>
+        </Animated.View>
+      </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
-  top: {
+  card: { gap: Spacing.three, padding: Spacing.three, borderRadius: Radius.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  grow: { flex: 1 },
+  checkRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: 'transparent',
+    gap: Spacing.three,
+    minHeight: 64,
   },
   title: { flex: 1 },
-  counter: {
-    flexDirection: 'row',
+  struck: { textDecorationLine: 'line-through' },
+  edit: {
+    width: MinTarget,
+    height: MinTarget,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: 'transparent',
+    justifyContent: 'center',
+    marginEnd: -Spacing.two,
   },
-  count: { textAlign: 'center' },
+  counterRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   round: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: MinTarget + 4,
+    height: MinTarget + 4,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  members: { gap: Spacing.one, backgroundColor: 'transparent' },
-  member: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: 'transparent',
-  },
-  memberName: { flex: 1 },
-  plus: { color: '#ffffff' },
-  check: { borderRadius: 12, paddingVertical: Spacing.two + 2, alignItems: 'center' },
+  plus: { width: 64, height: 64, borderRadius: 32 },
+  together: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
 });
