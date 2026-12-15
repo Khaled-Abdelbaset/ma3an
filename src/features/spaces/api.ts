@@ -3,8 +3,9 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 import { toLocalDateString } from '@/lib/date';
 import { supabase } from '@/lib/supabase';
 
+import { PHOTO_BUCKET, backgroundPhotoPath } from './appearance';
 import { computeProgress, isSpaceType, sortMembers, spaceErrorMessage } from './logic';
-import type { SpaceMember, SpaceRow, SpaceSummary, SpaceType } from './types';
+import type { SpaceAppearance, SpaceMember, SpaceRow, SpaceSummary, SpaceType } from './types';
 
 /** Every call returns an Arabic `error` instead of throwing, so screens just show it. */
 export type Result<T> = { data: T; error: null } | { data: null; error: string };
@@ -153,6 +154,118 @@ export function subscribeToMembers(spaceId: string, onChange: () => void): () =>
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'space_members', filter: `space_id=eq.${spaceId}` },
+      onChange,
+    )
+    .subscribe();
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}
+
+/** F17: title and background of one space (readable by any member through RLS). */
+export async function getAppearance(spaceId: string): Promise<Result<SpaceAppearance>> {
+  try {
+    const { data, error } = await supabase
+      .from('spaces')
+      .select('title, background_color, background_path')
+      .eq('id', spaceId)
+      .maybeSingle();
+    if (error) return fail(error);
+    if (!data) return { data: null, error: spaceErrorMessage({ message: 'not_member' }) };
+    return {
+      data: { title: data.title, color: data.background_color, path: data.background_path },
+      error: null,
+    };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Any member may update these three columns (column grant + spaces_update policy). */
+async function updateSpace(
+  spaceId: string,
+  changes: { title?: string; background_color?: string | null; background_path?: string | null },
+): Promise<Result<null>> {
+  try {
+    // .select() returns the changed rows, so an update RLS silently ignored shows as empty.
+    const { data, error } = await supabase
+      .from('spaces')
+      .update(changes)
+      .eq('id', spaceId)
+      .select('id');
+    if (error) return fail(error);
+    if (data.length === 0)
+      return { data: null, error: spaceErrorMessage({ message: 'not_member' }) };
+    return { data: null, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export function updateTitle(spaceId: string, title: string): Promise<Result<null>> {
+  return updateSpace(spaceId, { title: title.trim() });
+}
+
+/** A color replaces any photo; the old photo file is deleted. */
+export async function setBackgroundColor(
+  spaceId: string,
+  color: string | null,
+  oldPath: string | null,
+): Promise<Result<null>> {
+  const result = await updateSpace(spaceId, { background_color: color, background_path: null });
+  if (result.error === null && oldPath) await removePhoto(oldPath);
+  return result;
+}
+
+/** F17: upload the (already resized) photo, point the space at it, delete the previous one. */
+export async function setBackgroundPhoto(
+  spaceId: string,
+  bytes: ArrayBuffer,
+  oldPath: string | null,
+): Promise<Result<string>> {
+  try {
+    const path = backgroundPhotoPath(spaceId);
+    const upload = await supabase.storage
+      .from(PHOTO_BUCKET)
+      .upload(path, bytes, { contentType: 'image/jpeg' });
+    if (upload.error) return fail(upload.error);
+    const saved = await updateSpace(spaceId, { background_color: null, background_path: path });
+    if (saved.error !== null) {
+      await removePhoto(path);
+      return { data: null, error: saved.error };
+    }
+    if (oldPath) await removePhoto(oldPath);
+    return { data: path, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+async function removePhoto(path: string): Promise<void> {
+  try {
+    await supabase.storage.from(PHOTO_BUCKET).remove([path]);
+  } catch {
+    // An orphan file is harmless; the space already points elsewhere.
+  }
+}
+
+/** The bucket is private, so members see the photo through a short-lived signed link. */
+export async function getPhotoUrl(path: string): Promise<string | null> {
+  try {
+    const { data, error } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrl(path, 3600);
+    return error ? null : data.signedUrl;
+  } catch {
+    return null;
+  }
+}
+
+/** Calls `onChange` when this space's title or background changes. */
+export function subscribeToSpaceRow(spaceId: string, onChange: () => void): () => void {
+  const channel: RealtimeChannel = supabase
+    .channel(`space-row-${spaceId}-${++subscriptionCount}`)
+    .on(
+      'postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'spaces', filter: `id=eq.${spaceId}` },
       onChange,
     )
     .subscribe();
