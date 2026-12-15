@@ -2,8 +2,14 @@ import { Link } from 'expo-router';
 import { useState } from 'react';
 
 import { ThemedText } from '@/components/themed-text';
-import { signInWithEmail } from '@/features/auth/api';
-import { AuthLayout, Field, FormError, PrimaryButton } from '@/features/auth/components/auth-form';
+import { signInWithGoogle, signInWithEmail } from '@/features/auth/api';
+import {
+  AuthLayout,
+  Field,
+  FormError,
+  GoogleButton,
+  PrimaryButton,
+} from '@/features/auth/components/auth-form';
 import { hasErrors, validateSignIn, type AuthFieldErrors } from '@/features/auth/validation';
 
 export default function SignInScreen() {
@@ -12,6 +18,7 @@ export default function SignInScreen() {
   const [errors, setErrors] = useState<AuthFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   async function submit() {
     const found = validateSignIn({ email, password });
@@ -22,6 +29,15 @@ export default function SignInScreen() {
     setLoading(true);
     const { error } = await signInWithEmail({ email, password });
     setLoading(false);
+    // On success the session provider updates and the route guard moves us into the app.
+    if (error) setFormError(error);
+  }
+
+  async function google() {
+    setFormError(null);
+    setGoogleLoading(true);
+    const { error } = await signInWithGoogle();
+    setGoogleLoading(false);
     // On success the session provider updates and the route guard moves us into the app.
     if (error) setFormError(error);
   }
@@ -50,7 +66,8 @@ export default function SignInScreen() {
         onSubmitEditing={submit}
       />
       <FormError message={formError} />
-      <PrimaryButton title="دخول" onPress={submit} loading={loading} />
+      <PrimaryButton title="دخول" onPress={submit} loading={loading} disabled={googleLoading} />
+      <GoogleButton onPress={google} loading={googleLoading} disabled={loading} />
       <Link href="/sign-up" style={{ textAlign: 'center' }}>
         <ThemedText type="linkPrimary">ليس لديك حساب؟ أنشئ حسابًا</ThemedText>
       </Link>

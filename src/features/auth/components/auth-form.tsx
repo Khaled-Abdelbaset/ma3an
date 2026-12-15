@@ -64,22 +64,55 @@ export function PrimaryButton({
   title,
   onPress,
   loading,
+  disabled,
 }: {
   title: string;
   onPress: () => void;
   loading?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
-      disabled={loading}
+      disabled={loading || disabled}
       onPress={onPress}
-      style={[styles.button, loading ? styles.buttonDisabled : null]}
+      style={[styles.button, loading || disabled ? styles.buttonDisabled : null]}
     >
       {loading ? (
         <ActivityIndicator color="#ffffff" />
       ) : (
         <ThemedText style={styles.buttonText}>{title}</ThemedText>
+      )}
+    </Pressable>
+  );
+}
+
+/** "Continue with Google" for sign-in and sign-up (one flow does both). */
+export function GoogleButton({
+  onPress,
+  loading,
+  disabled,
+}: {
+  onPress: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={loading || disabled}
+      onPress={onPress}
+      style={[
+        styles.googleButton,
+        { borderColor: theme.textSecondary },
+        loading || disabled ? styles.buttonDisabled : null,
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator color={theme.text} />
+      ) : (
+        <ThemedText style={styles.googleText}>متابعة باستخدام Google</ThemedText>
       )}
     </Pressable>
   );
@@ -112,5 +145,12 @@ const styles = StyleSheet.create({
     marginTop: Spacing.two,
   },
   buttonDisabled: { opacity: 0.6 },
+  googleButton: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingVertical: Spacing.three,
+    alignItems: 'center',
+  },
+  googleText: { fontWeight: 700 },
   buttonText: { color: '#ffffff', fontWeight: 700 },
 });
