@@ -292,7 +292,6 @@ export const ar = {
   'forms.stepper.increase': 'زيادة',
   'forms.stepper.decrease': 'إنقاص',
   'forms.dangerZone': 'منطقة الخطر',
-  'forms.loadFailed': 'تعذّر تحميل الصفحة',
   'forms.habit.kind.check': 'تأشير',
   'forms.habit.kind.counter': 'عدّاد',
   'forms.habit.kindHint.check': 'تُنجز مرة واحدة في اليوم بضغطة واحدة.',
@@ -314,9 +313,7 @@ export const ar = {
   'forms.settings.ownerBadge': 'المالك',
   'forms.settings.removeLabel': 'إزالة {name}',
   'forms.settings.leaveHint': 'لن ترى هذه المساحة ولا عاداتها بعد المغادرة.',
-  'forms.settings.loadFailed': 'تعذّر تحميل إعدادات المساحة',
   'forms.profile.account': 'الحساب',
   'forms.profile.language': 'اللغة',
   'forms.profile.nicknamesCount': 'الأشخاص في مساحاتك ({count})',
-  'forms.profile.loadFailed': 'تعذّر تحميل ملفك الشخصي',
 } satisfies Record<string, MessageValue>;

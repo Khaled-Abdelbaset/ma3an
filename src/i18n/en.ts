@@ -275,7 +275,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'forms.stepper.increase': 'Increase',
   'forms.stepper.decrease': 'Decrease',
   'forms.dangerZone': 'Danger zone',
-  'forms.loadFailed': 'Could not load this page',
   'forms.habit.kind.check': 'Check',
   'forms.habit.kind.counter': 'Counter',
   'forms.habit.kindHint.check': 'Done once a day, with one tap.',
@@ -298,9 +297,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'forms.settings.ownerBadge': 'Owner',
   'forms.settings.removeLabel': 'Remove {name}',
   'forms.settings.leaveHint': 'You will stop seeing this space and its habits.',
-  'forms.settings.loadFailed': 'Could not load the space settings',
   'forms.profile.account': 'Account',
   'forms.profile.language': 'Language',
   'forms.profile.nicknamesCount': 'People in your spaces ({count})',
-  'forms.profile.loadFailed': 'Could not load your profile',
 };
