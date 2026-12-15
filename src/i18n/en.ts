@@ -385,4 +385,31 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'polish.sectionsEmptyTitle': 'No sections yet',
   'polish.sectionsEmptyMessage': 'Add a section to organise your habits.',
   'polish.loading': 'Loading',
+
+  // Invite code copy (MA3-34)
+  'invite.copy': 'Copy code',
+  'invite.copied': 'Copied',
+  // Reminders (MA3-33)
+  'reminders.section': 'Reminder',
+  'reminders.sectionHint':
+    'A daily reminder for every member of the space at this time. You will not get it if you already finished the habit.',
+  'reminders.off': 'None',
+  'reminders.on': 'At a time',
+  'reminders.hour': 'Hour',
+  'reminders.minute': 'Minute',
+  'reminders.hourUp': 'Increase the hour',
+  'reminders.hourDown': 'Decrease the hour',
+  'reminders.minuteUp': 'Increase the minutes',
+  'reminders.minuteDown': 'Decrease the minutes',
+  'reminders.quickTimes': 'Quick times',
+  'reminders.notificationBody': 'Time for your habit in "{space}"',
+  'reminders.channelName': 'Habit reminders',
+  'reminders.permissionTitle': 'Keep you posted?',
+  'reminders.permissionMessage':
+    'Allow Ma3an to send notifications so your habit reminders and new-habit alerts from your spaces reach you, even when the app is closed.',
+  'reminders.permissionAllow': 'Allow notifications',
+  'reminders.permissionLater': 'Not now',
+  'reminders.deniedHint':
+    'Notifications are turned off for Ma3an, so reminders will not reach you. Turn them on in your phone settings.',
+  'reminders.openSettings': 'Open settings',
 };

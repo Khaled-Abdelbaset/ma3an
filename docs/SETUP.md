@@ -69,3 +69,10 @@ eas build --profile development --platform android
 4. Enable Google in Supabase with both client IDs and the web client secret.
 5. Run `eas init`, then set the three environment variables in EAS and in `.env`.
 6. Build the development client and install it on a phone.
+
+## Notifications (F19, F20)
+
+- **Reminders (F19)** are local notifications scheduled on each phone from the synced habits (`src/features/reminders`). No server or key is involved.
+- **New-habit push (F20)**: the trigger `on_habit_created_notify` (migration `add_new_habit_push_trigger`) calls the Edge Function `notify-new-habit` through `pg_net`, which sends through the Expo push service. The function is deployed with `verify_jwt = false` because the database calls it without a token; it never trusts the request body (it reads the habit itself, only for habits created in the last two minutes, once per habit). It needs no secret of its own: Supabase injects `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+- Android delivery needs the FCM V1 key uploaded to Expo and `GOOGLE_SERVICES_JSON` as an EAS file variable (see above). If the Expo project enables "enhanced push security", the function must send an access token (`Authorization: Bearer`) from a Supabase secret named `EXPO_ACCESS_TOKEN`; it does not today.
+- Deploy: `supabase functions deploy notify-new-habit --no-verify-jwt`.

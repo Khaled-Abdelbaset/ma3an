@@ -141,17 +141,20 @@ export type Database = {
       };
       push_tokens: {
         Row: {
+          language: string;
           token: string;
           updated_at: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          language?: string;
           token: string;
           updated_at?: string;
           user_id: string;
         };
         Update: {
+          language?: string;
           token?: string;
           updated_at?: string;
           user_id?: string;
@@ -320,6 +323,10 @@ export type Database = {
       leave_space: { Args: { p_space: string }; Returns: undefined };
       remove_member: {
         Args: { p_space: string; p_user: string };
+        Returns: undefined;
+      };
+      register_push_token: {
+        Args: { p_language?: string; p_token: string };
         Returns: undefined;
       };
       renew_invite_code: { Args: { p_space: string }; Returns: string };

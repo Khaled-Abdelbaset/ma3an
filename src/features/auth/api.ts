@@ -1,6 +1,8 @@
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import type { Session } from '@supabase/supabase-js';
 
+import { unregisterPushToken } from '@/features/push/register';
+import { clearReminders } from '@/features/reminders/sync';
 import { supabase } from '@/lib/supabase';
 
 import { authErrorMessage, googleErrorMessage } from './errors';
@@ -81,6 +83,9 @@ export async function signInWithGoogle(): Promise<AuthResult> {
 
 export async function signOut(): Promise<AuthResult> {
   try {
+    // Reminders of this account must not keep firing on a phone nobody is signed in on.
+    await clearReminders().catch(() => null);
+    await unregisterPushToken();
     const { error } = await supabase.auth.signOut();
     // Also forget the Google account so the next sign-in shows the picker again. Harmless for
     // email users, and a failure here must not block sign-out.

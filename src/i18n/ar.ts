@@ -400,4 +400,30 @@ export const ar = {
   'polish.sectionsEmptyTitle': 'لا توجد أقسام بعد',
   'polish.sectionsEmptyMessage': 'أضف قسمًا لتنظّم عاداتك.',
   'polish.loading': 'جارٍ التحميل',
+
+  // Invite code copy (MA3-34)
+  'invite.copy': 'نسخ الكود',
+  'invite.copied': 'تم النسخ',
+  // Reminders (MA3-33)
+  'reminders.section': 'التذكير',
+  'reminders.sectionHint':
+    'تذكير يومي يصل كل أعضاء المساحة في هذا الوقت. لا يصلك إن كنت أنهيت العادة قبله.',
+  'reminders.off': 'بدون',
+  'reminders.on': 'في وقت محدد',
+  'reminders.hour': 'الساعة',
+  'reminders.minute': 'الدقيقة',
+  'reminders.hourUp': 'زيادة الساعة',
+  'reminders.hourDown': 'إنقاص الساعة',
+  'reminders.minuteUp': 'زيادة الدقائق',
+  'reminders.minuteDown': 'إنقاص الدقائق',
+  'reminders.quickTimes': 'أوقات سريعة',
+  'reminders.notificationBody': 'حان وقت عادتك في «{space}»',
+  'reminders.channelName': 'تذكير العادات',
+  'reminders.permissionTitle': 'نبقيك على اطلاع؟',
+  'reminders.permissionMessage':
+    'اسمح لمعًا بإرسال الإشعارات حتى تصلك تذكيرات عاداتك وتنبيه عندما يضيف أحد أعضاء مساحتك عادة جديدة، ولو كان التطبيق مغلقًا.',
+  'reminders.permissionAllow': 'السماح بالإشعارات',
+  'reminders.permissionLater': 'ليس الآن',
+  'reminders.deniedHint': 'الإشعارات متوقفة لمعًا، فلن يصلك التذكير. فعّلها من إعدادات الهاتف.',
+  'reminders.openSettings': 'فتح الإعدادات',
 } satisfies Record<string, MessageValue>;
