@@ -75,7 +75,9 @@ export function appendPositions(
   existing: { position: number }[],
 ): { id: string; position: number }[] {
   const start = nextPosition(existing);
-  return [...incoming].sort(compareHabits).map((h, index) => ({ id: h.id, position: start + index }));
+  return [...incoming]
+    .sort(compareHabits)
+    .map((h, index) => ({ id: h.id, position: start + index }));
 }
 
 /** Arabic message for a failed sections call (codes from docs/DATABASE.md). */

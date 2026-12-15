@@ -86,7 +86,10 @@ describe('delete rules', () => {
     expect(canDeleteSection(2)).toBe(true);
   });
   it('lists move targets without the deleted section, in order', () => {
-    expect(moveTargets([s('b', 1), s('a', 0), s('c', 2)], 'b').map((x) => x.id)).toEqual(['a', 'c']);
+    expect(moveTargets([s('b', 1), s('a', 0), s('c', 2)], 'b').map((x) => x.id)).toEqual([
+      'a',
+      'c',
+    ]);
   });
   it('appends moved habits after existing ones keeping their relative order', () => {
     const incoming = [h('p2', 5, '2026-01-02T00:00:00Z'), h('p1', 1, '2026-01-01T00:00:00Z')];
