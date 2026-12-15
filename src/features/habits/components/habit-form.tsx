@@ -60,7 +60,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone }: Props) {
   useEffect(() => {
     let active = true;
     listSections(spaceId).then((result) => {
-      if (active && !result.error) setSections(result.data);
+      if (active && result.error === null) setSections(result.data);
     });
     return () => {
       active = false;
