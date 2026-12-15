@@ -1,4 +1,6 @@
-import { toLocalDateString } from './date';
+import { setActiveLanguage } from '@/i18n/core';
+
+import { formatClockTime, toLocalDateString } from './date';
 
 describe('toLocalDateString', () => {
   it('formats a local date as YYYY-MM-DD with zero padding', () => {
@@ -14,5 +16,21 @@ describe('toLocalDateString', () => {
 
   it('defaults to today', () => {
     expect(toLocalDateString()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe('formatClockTime', () => {
+  afterEach(() => setActiveLanguage('ar'));
+
+  it('writes Arabic digits and ص/م in Arabic', () => {
+    expect(formatClockTime(new Date(2026, 0, 5, 7, 40))).toBe('٧:٤٠ ص');
+    expect(formatClockTime(new Date(2026, 0, 5, 0, 5))).toBe('١٢:٠٥ ص');
+    expect(formatClockTime(new Date(2026, 0, 5, 19, 0))).toBe('٧:٠٠ م');
+  });
+
+  it('writes Latin digits and AM/PM in English', () => {
+    setActiveLanguage('en');
+    expect(formatClockTime(new Date(2026, 0, 5, 7, 40))).toBe('7:40 AM');
+    expect(formatClockTime(new Date(2026, 0, 5, 12, 0))).toBe('12:00 PM');
   });
 });

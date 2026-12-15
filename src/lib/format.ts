@@ -1,4 +1,6 @@
-/** Arabic-Indic digits for every number shown in the UI, e.g. 33 -> ٣٣. */
+import { formatNumberFor, getLanguage } from '@/i18n/core';
+
+/** Numbers follow the app language: Arabic-Indic digits in Arabic (33 -> ٣٣), Latin in English. */
 export function formatNumber(value: number): string {
-  return value.toLocaleString('ar-EG');
+  return formatNumberFor(getLanguage(), value);
 }
