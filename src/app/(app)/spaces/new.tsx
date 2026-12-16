@@ -24,6 +24,7 @@ import {
 } from '@/features/spaces/logic';
 import type { SpaceType } from '@/features/spaces/types';
 import { useTheme } from '@/hooks/use-theme';
+import { spaceAccent } from '@/lib/space-accent';
 import { useTranslation } from '@/i18n/use-translation';
 
 const TYPE_ICONS: Record<SpaceType, IconName> = {
@@ -96,6 +97,7 @@ export default function NewSpaceScreen() {
           </AppText>
           {SPACE_TYPES.map((option) => {
             const selected = option === type;
+            const accent = spaceAccent(option, theme);
             return (
               <Pressable
                 key={option}
@@ -106,8 +108,8 @@ export default function NewSpaceScreen() {
                 style={[
                   styles.type,
                   {
-                    backgroundColor: selected ? theme.primarySoft : theme.surface,
-                    borderColor: selected ? theme.primary : theme.border,
+                    backgroundColor: selected ? accent.soft : theme.surface,
+                    borderColor: selected ? accent.main : theme.border,
                     borderWidth: selected ? 2 : 1,
                   },
                 ]}
@@ -115,27 +117,27 @@ export default function NewSpaceScreen() {
                 <View
                   style={[
                     styles.typeIcon,
-                    { backgroundColor: selected ? theme.primary : theme.backgroundElement },
+                    { backgroundColor: selected ? accent.main : theme.backgroundElement },
                   ]}
                 >
                   <Icon
                     name={TYPE_ICONS[option]}
-                    size={26}
+                    size={22}
                     color={selected ? 'onPrimary' : 'textSecondary'}
                   />
                 </View>
                 <View style={styles.typeText}>
-                  <AppText variant="heading" color={selected ? 'primaryText' : 'text'}>
+                  <AppText variant="heading" color={selected ? 'text' : 'text'}>
                     {spaceTypeLabel(option)}
                   </AppText>
-                  <AppText variant="caption" color={selected ? 'primaryText' : 'textSecondary'}>
+                  <AppText variant="caption" color={selected ? 'text' : 'textSecondary'}>
                     {spaceTypeDescription(option)}
                   </AppText>
                 </View>
                 <Icon
                   name={selected ? 'check-circle' : 'circle-outline'}
                   size={24}
-                  color={selected ? 'primary' : 'border'}
+                  color={selected ? option : 'border'}
                 />
               </Pressable>
             );
@@ -157,20 +159,20 @@ export default function NewSpaceScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingHorizontal: Spacing.three, gap: Spacing.four },
+  content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
   types: { gap: Spacing.two },
   type: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.three,
-    padding: Spacing.three,
-    minHeight: MinTarget + Spacing.four,
+    gap: Spacing.snug,
+    padding: Spacing.snug,
+    minHeight: MinTarget + Spacing.three,
     borderRadius: Radius.lg,
   },
   typeIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },

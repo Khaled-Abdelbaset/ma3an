@@ -9,6 +9,7 @@ import { renewInviteCode } from '@/features/spaces/api';
 import { formatInviteCode, isInvitable, shareMessage } from '@/features/spaces/logic';
 import { useSpaces } from '@/features/spaces/use-spaces';
 import { useTheme } from '@/hooks/use-theme';
+import { spaceAccent } from '@/lib/space-accent';
 import { useTranslation } from '@/i18n/use-translation';
 
 /** F6: show the code, share it through the Android share sheet, or replace it (owner only). */
@@ -99,15 +100,14 @@ export default function InviteScreen() {
           <EmptyState icon="account-outline" title={t('invite.personal')} />
         ) : (
           <>
-            <Card variant="soft" style={styles.codeCard}>
+            <Card variant="soft" accent={space.type} style={styles.codeCard}>
               <AppText variant="label" color="textSecondary">
                 {t('homeR4.inviteCodeCaption')}
               </AppText>
               <AppText
                 variant="display"
-                color="primaryText"
                 selectable
-                style={styles.code}
+                style={[styles.code, { color: spaceAccent(space.type, theme).text }]}
                 accessibilityLabel={code ? t('invite.codeLabel', { code }) : undefined}
               >
                 {code ? formatInviteCode(code) : '—'}
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   codeCard: {
     alignItems: 'center',
     gap: Spacing.two,
-    paddingVertical: Spacing.five,
+    paddingVertical: Spacing.four,
     borderRadius: Radius.xl,
   },
   // The code is Latin letters and digits: keep it left-to-right and widely spaced.

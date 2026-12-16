@@ -58,7 +58,7 @@ export default function JoinSpaceScreen() {
 
         <View style={styles.hero}>
           <View style={[styles.badge, { backgroundColor: theme.primarySoft }]}>
-            <Icon name="key-variant" size={36} color="primaryText" />
+            <Icon name="key-variant" size={30} color="primaryText" />
           </View>
         </View>
 
@@ -116,19 +116,19 @@ export default function JoinSpaceScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingHorizontal: Spacing.three, gap: Spacing.four },
+  content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
   hero: { alignItems: 'center' },
   badge: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
   },
   field: { gap: Spacing.one },
   // The code is Latin letters and digits: keep it left-to-right, big and widely spaced.
   input: {
-    minHeight: 72,
+    minHeight: 64,
     borderRadius: Radius.lg,
     textAlign: 'center',
     writingDirection: 'ltr',
