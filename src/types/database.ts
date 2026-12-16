@@ -43,6 +43,31 @@ export type Database = {
           },
         ];
       };
+      consent_log: {
+        Row: {
+          changed_at: string;
+          flag: string;
+          id: number;
+          user_id: string;
+          value: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          changed_at?: string;
+          flag: string;
+          id?: number;
+          user_id: string;
+          value: boolean;
+        };
+        Update: {
+          changed_at?: string;
+          flag?: string;
+          id?: number;
+          user_id?: string;
+          value?: boolean;
+        };
+        Relationships: [];
+      };
       habits: {
         Row: {
           created_at: string;
@@ -182,6 +207,37 @@ export type Database = {
           end_minute?: number;
           start_minute?: number;
           timezone?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      profile_consents: {
+        Row: {
+          mood_sharing: boolean;
+          photo_sharing: boolean;
+          presence_visible: boolean;
+          push_previews: boolean;
+          read_receipts: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          mood_sharing?: boolean;
+          photo_sharing?: boolean;
+          presence_visible?: boolean;
+          push_previews?: boolean;
+          read_receipts?: boolean;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          mood_sharing?: boolean;
+          photo_sharing?: boolean;
+          presence_visible?: boolean;
+          push_previews?: boolean;
+          read_receipts?: boolean;
           updated_at?: string;
           user_id?: string;
         };
@@ -412,6 +468,24 @@ export type Database = {
         Returns: undefined;
       };
       renew_invite_code: { Args: { p_space: string }; Returns: string };
+      set_consent: {
+        Args: { p_flag: string; p_value: boolean };
+        Returns: {
+          mood_sharing: boolean;
+          photo_sharing: boolean;
+          presence_visible: boolean;
+          push_previews: boolean;
+          read_receipts: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'profile_consents';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
     };
     Enums: {
       [_ in never]: never;
