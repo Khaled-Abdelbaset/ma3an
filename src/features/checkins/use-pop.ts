@@ -3,7 +3,7 @@ import { Animated } from 'react-native';
 
 import { Motion } from '@/constants/theme';
 
-import { useReducedMotion } from './use-reduced-motion';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 /**
  * A scale value for "tactile" feedback with the built-in Animated API (no native module):

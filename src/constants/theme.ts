@@ -7,8 +7,6 @@
  * `accent` / `accentSoft` stay too and equal `group` / `groupSoft` (gold).
  */
 
-import { Platform } from 'react-native';
-
 export type ThemeColors = {
   // Original keys (kept)
   text: string;
@@ -117,15 +115,6 @@ export const Colors = {
 } as const satisfies { light: ThemeColors; dark: ThemeColors };
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
-
-export const Fonts = Platform.select({
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-});
 
 /**
  * IBM Plex Sans Arabic (Arabic and Latin in one family). On Android a custom family is a

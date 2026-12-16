@@ -8,22 +8,6 @@ import { useTranslation } from '@/i18n';
 
 export type MenuItem = { key: string; label: string; icon: IconName; onPress: () => void };
 
-/** The "⋮" button for a screen header. Opens through `OverflowMenu`. */
-export function MenuButton({ onPress }: { onPress: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={t('todayUi.menu')}
-      hitSlop={4}
-      style={styles.button}
-    >
-      <Icon name="dots-vertical" size={24} />
-    </Pressable>
-  );
-}
-
 /** A small menu anchored to the top end corner. Tapping outside or going back closes it. */
 export function OverflowMenu({
   visible,
@@ -75,12 +59,6 @@ export function OverflowMenu({
 }
 
 const styles = StyleSheet.create({
-  button: {
-    width: MinTarget,
-    height: MinTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   backdrop: { flex: 1, alignItems: 'flex-end', paddingTop: 56, paddingHorizontal: Spacing.three },
   sheet: {
     minWidth: 220,

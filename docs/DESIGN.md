@@ -149,7 +149,7 @@ Built from the pieces above and used by one feature only. Listed so nothing in t
 | `HabitCard` | checkins | One habit with its check or counter button and members' status |
 | `CheckCircle` | checkins | The round check mark that shows done or not done |
 | `MemberStatusList` | checkins | Each member's avatar, name and state under a habit |
-| `OverflowMenu`, `MenuButton` | checkins | The "more" menu button and menu of the Today screen |
+| `OverflowMenu` | checkins | The "more" menu of the Today screen |
 | `TodaySkeleton` | checkins | Loading placeholder shaped like the Today screen |
 | `HabitForm` | habits | Add and edit form: kind, target, section, reminder, repeat days |
 | `AddSectionSheet` | sections | Small popup that adds a section from the habit form |
