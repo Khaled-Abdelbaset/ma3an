@@ -29,11 +29,21 @@ import { requestReminderSync } from '@/features/reminders/sync';
 import { parseRemindAt, sameTime, toRemindAt, type ReminderTime } from '@/features/reminders/time';
 import { AddSectionSheet } from '@/features/sections/components/add-section-sheet';
 import { sectionLabel } from '@/features/sections/logic';
+import { toLocalDateString } from '@/lib/date';
+import type { MessageKey } from '@/i18n';
 
 import type { Section } from '@/features/sections/api';
 
 import { addHabit, deleteHabit, listSections, updateHabit, type Habit } from '../api';
 import { HABIT_PRESETS, presetTitle } from '../presets';
+import {
+  EVERY_DAY,
+  isEveryDay,
+  normalizeMask,
+  scheduleToStore,
+  toggleDay,
+  WEEKDAYS,
+} from '../schedule';
 import { canStep, QUICK_TARGETS, stepFromText } from '../target';
 import {
   COUNTER_MAX,
@@ -74,6 +84,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
     habit && habit.kind === 'counter' ? displayTarget(String(habit.target)) : '',
   );
   const [reminder, setReminder] = useState<ReminderTime | null>(parseRemindAt(habit?.remind_at));
+  const [days, setDays] = useState(normalizeMask(habit?.days));
   const [errors, setErrors] = useState<HabitErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -95,7 +106,8 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
   }, [spaceId]);
 
   async function save() {
-    const draft = { title, kind, targetText, remindAt: toRemindAt(reminder) };
+    const schedule = scheduleToStore(days, habit ?? null, toLocalDateString());
+    const draft = { title, kind, targetText, remindAt: toRemindAt(reminder), schedule };
     const found = validateHabit(draft);
     setErrors(found);
     setFormError(null);
@@ -301,6 +313,36 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
                 onPress={() => setAddingSection(true)}
               />
             </View>
+          </View>
+
+          <View style={styles.group}>
+            <AppText variant="label" color="textSecondary">
+              {t('scheduleP4.repeat')}
+            </AppText>
+            <View style={styles.chipWrap}>
+              <Chip
+                label={t('scheduleP4.everyDay')}
+                selected={isEveryDay(days)}
+                onPress={() => setDays(EVERY_DAY)}
+              />
+              {WEEKDAYS.map((weekday) => (
+                <Chip
+                  key={weekday}
+                  label={t(`todayUi.day.long.${weekday}` as MessageKey)}
+                  selected={!isEveryDay(days) && (days & (1 << weekday)) !== 0}
+                  onPress={() =>
+                    setDays(
+                      (current) => toggleDay(isEveryDay(current) ? 0 : current, weekday) || current,
+                    )
+                  }
+                />
+              ))}
+            </View>
+            {editing && normalizeMask(habit?.days) !== days ? (
+              <AppText variant="caption" color="textSecondary">
+                {t('scheduleP4.startsTomorrow')}
+              </AppText>
+            ) : null}
           </View>
 
           <ReminderField value={reminder} onChange={setReminder} />
