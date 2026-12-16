@@ -632,4 +632,11 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'privacy.delete.readPolicy': 'Read the privacy policy',
   'privacy.loadFailed': 'Could not load privacy settings. Check your connection and try again.',
   'privacy.saveFailed': 'Could not save the change, so the previous choice is back. Try again.',
+  'deleteSpace.hint': 'Delete this space for everyone. This cannot be undone.',
+  'deleteSpace.button': 'Delete the space',
+  'deleteSpace.title': 'Delete this space?',
+  'deleteSpace.message':
+    'This deletes the space for everyone. All members lose access at once, and every habit, section and check-in history in it is deleted for good. This cannot be undone.',
+  'deleteSpace.confirm': 'Delete for everyone',
+  'deleteSpace.failed': 'Could not delete the space',
 };

@@ -143,6 +143,11 @@ export function sortMembers<T extends MemberEntry>(members: T[]): T[] {
   });
 }
 
+/** Only the owner deletes the whole space (F16). */
+export function canDeleteSpace(isOwner: boolean): boolean {
+  return isOwner;
+}
+
 /** Only the owner removes, and never themself (they leave instead). */
 export function canRemoveMember(
   isOwner: boolean,

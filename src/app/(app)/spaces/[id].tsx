@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -65,8 +65,15 @@ export default function SpaceScreen() {
   const shared = useKeepPrevious(useStreak(data, day));
   const { appearance, background, photoUrl } = useSpaceAppearance(id);
   const title = useKeepPrevious(appearance?.title ?? null) ?? null;
-  const { spaces } = useSpaces();
+  const { spaces, loading: spacesLoading } = useSpaces();
   const space = useKeepPrevious(spaces.find((s) => s.id === id));
+  // The owner deleted this space (or removed me) while it is open: it vanishes from my list.
+  const wasListed = useRef(false);
+  const isListed = spaces.some((s) => s.id === id);
+  useEffect(() => {
+    if (isListed) wasListed.current = true;
+    else if (wasListed.current && !spacesLoading) router.replace('/' as Href);
+  }, [isListed, spacesLoading, router]);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [habitId, setHabitId] = useState<string | null>(null);

@@ -20,8 +20,13 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { usePeople } from '@/features/checkins/use-people';
 import { displayName } from '@/features/checkins/people';
-import { leaveSpace, removeMember } from '@/features/spaces/api';
-import { canRemoveMember, leaveWarning, memberCountLabel } from '@/features/spaces/logic';
+import { deleteSpace, leaveSpace, removeMember } from '@/features/spaces/api';
+import {
+  canDeleteSpace,
+  canRemoveMember,
+  leaveWarning,
+  memberCountLabel,
+} from '@/features/spaces/logic';
 import { AppearanceEditor } from '@/features/spaces/components/appearance-editor';
 import { useSpaceAppearance } from '@/features/spaces/use-appearance';
 import { useSpaceMembers } from '@/features/spaces/use-members';
@@ -53,6 +58,7 @@ export default function SpaceSettingsScreen() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirmLeaving, setConfirmLeaving] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
+  const [confirmDeleting, setConfirmDeleting] = useState(false);
 
   const space = spaces.find((s) => s.id === id);
   const isOwner = members.some((m) => m.userId === myId && m.role === 'owner');
@@ -86,6 +92,21 @@ export default function SpaceSettingsScreen() {
     setRemoving(null);
     if (result.error !== null) setActionError(`${t('settings.removeFailed')}: ${result.error}`);
     reload();
+  }
+
+  async function destroy() {
+    setBusy(true);
+    setActionError(null);
+    const result = await deleteSpace(id, appearance?.path ?? null);
+    setBusy(false);
+    setConfirmDeleting(false);
+    if (result.error !== null) {
+      setActionError(`${t('deleteSpace.failed')}: ${result.error}`);
+      reload();
+      reloadAppearance();
+      return;
+    }
+    router.replace('/' as Href);
   }
 
   const removingName = removing ? displayName(removing, names) : '';
@@ -217,6 +238,21 @@ export default function SpaceSettingsScreen() {
               disabled={busy}
               onPress={() => setConfirmLeaving(true)}
             />
+            {canDeleteSpace(isOwner) ? (
+              <>
+                <AppText variant="caption" color="textSecondary">
+                  {t('deleteSpace.hint')}
+                </AppText>
+                <Button
+                  title={t('deleteSpace.button')}
+                  icon="delete-outline"
+                  variant="danger"
+                  fullWidth
+                  disabled={busy}
+                  onPress={() => setConfirmDeleting(true)}
+                />
+              </>
+            ) : null}
           </FormSection>
         ) : null}
       </ScrollView>
@@ -229,6 +265,16 @@ export default function SpaceSettingsScreen() {
         actions={[
           { label: t('common.leave'), variant: 'danger', loading: busy, onPress: leave },
           { label: t('common.cancel'), variant: 'ghost', onPress: () => setConfirmLeaving(false) },
+        ]}
+      />
+      <Dialog
+        visible={confirmDeleting}
+        title={t('deleteSpace.title')}
+        message={t('deleteSpace.message')}
+        onDismiss={() => setConfirmDeleting(false)}
+        actions={[
+          { label: t('deleteSpace.confirm'), variant: 'danger', loading: busy, onPress: destroy },
+          { label: t('common.cancel'), variant: 'ghost', onPress: () => setConfirmDeleting(false) },
         ]}
       />
       <Dialog

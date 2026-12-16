@@ -657,4 +657,11 @@ export const ar = {
   'privacy.delete.readPolicy': 'قراءة سياسة الخصوصية',
   'privacy.loadFailed': 'تعذّر تحميل إعدادات الخصوصية. تحقق من الاتصال وحاول مرة أخرى.',
   'privacy.saveFailed': 'تعذّر حفظ التغيير، وأعدنا الاختيار السابق. حاول مرة أخرى.',
+  'deleteSpace.hint': 'احذف هذه المساحة للجميع. لا يمكن التراجع عن ذلك.',
+  'deleteSpace.button': 'حذف المساحة',
+  'deleteSpace.title': 'حذف هذه المساحة؟',
+  'deleteSpace.message':
+    'ستُحذف المساحة للجميع. يفقد كل الأعضاء الوصول إليها فورًا، وتُحذف كل العادات والأقسام وسجل الإنجاز فيها نهائيًا. لا يمكن التراجع عن ذلك.',
+  'deleteSpace.confirm': 'حذف للجميع',
+  'deleteSpace.failed': 'تعذّر حذف المساحة',
 } satisfies Record<string, MessageValue>;

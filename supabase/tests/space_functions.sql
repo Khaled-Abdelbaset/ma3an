@@ -194,6 +194,37 @@ begin
   perform pg_temp.check_('leave: last member leaving deletes the space', (select count(*) = 0 from public.spaces where id = pp.id));
 end $$;
 
+-- MA3-22: deleting a whole space is a plain DELETE limited to the owner by RLS
+do $$
+declare
+  a constant uuid := 'aaaaaaaa-0000-0000-0000-000000000001';
+  b constant uuid := 'bbbbbbbb-0000-0000-0000-000000000002';
+  c constant uuid := 'cccccccc-0000-0000-0000-000000000003';
+  gp public.spaces; other public.spaces;
+begin
+  perform pg_temp.act(a);
+  gp := public.create_space('Delete me', 'group');
+  other := public.create_space('Keep me', 'group');
+  perform pg_temp.act(b);
+  perform public.join_space(gp.invite_code);
+  perform pg_temp.act(c);
+  perform pg_temp.check_('delete space: a stranger deletes nothing',
+    pg_temp.affected(format('delete from public.spaces where id = %L', gp.id)) = 0);
+  perform pg_temp.act(b);
+  perform pg_temp.check_('delete space: a non-owner member deletes nothing',
+    pg_temp.affected(format('delete from public.spaces where id = %L', gp.id)) = 0);
+  perform pg_temp.act(a);
+  perform pg_temp.check_('delete space: the owner deletes it',
+    pg_temp.affected(format('delete from public.spaces where id = %L', gp.id)) = 1);
+  perform pg_temp.act_admin();
+  perform pg_temp.check_('delete space: members rows are gone',
+    (select count(*) = 0 from public.space_members where space_id = gp.id));
+  perform pg_temp.check_('delete space: another space of the owner stays',
+    (select count(*) = 1 from public.spaces where id = other.id));
+  perform pg_temp.check_('delete space: the accounts stay',
+    (select count(*) = 2 from public.profiles where id in (a, b)));
+end $$;
+
 select pg_temp.act_admin();
 select name, ok from results order by ok, name;
 rollback;
