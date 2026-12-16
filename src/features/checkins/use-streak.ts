@@ -67,9 +67,12 @@ export function useStreak(data: TodayData | null, day: string) {
         allDone: isAllDone(s),
         // Today is not over, so an unfinished today is neutral, not missed.
         counted: s.day === day && !isAllDone(s) ? 0 : s.counted,
+        done: s.done,
       })),
       together,
       waiting,
+      /** Every finished check-in of the window (past days and today), for the missed-days sheet. */
+      finishes: all,
       ready: history?.key === historyKey || habitKey === '',
     };
   }, [data, history, historyKey, day, habitKey]);

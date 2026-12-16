@@ -1,5 +1,6 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
+import { resolveAvatarUrl } from '@/features/profile/avatar-api';
 import { supabase } from '@/lib/supabase';
 
 import { checkinErrorMessage } from './logic';
@@ -111,14 +112,21 @@ export function subscribeToToday(
 export async function loadPeople(userIds: string[], myId: string): Promise<Result<PersonNames>> {
   try {
     const [profiles, nicknames] = await Promise.all([
-      supabase.from('profiles').select('id, name').in('id', userIds),
+      supabase.from('profiles').select('id, name, avatar_url').in('id', userIds),
       // RLS already returns only my rows; the filter makes the intent explicit.
       supabase.from('nicknames').select('target_user_id, nickname').eq('owner_id', myId),
     ]);
     if (profiles.error) return fail(profiles.error);
     if (nicknames.error) return fail(nicknames.error);
+    const links = await Promise.all(profiles.data.map((p) => resolveAvatarUrl(p.avatar_url)));
+    const avatars: Record<string, string> = {};
+    profiles.data.forEach((p, i) => {
+      const link = links[i];
+      if (link) avatars[p.id] = link;
+    });
     return {
       data: {
+        avatars,
         profiles: Object.fromEntries(profiles.data.map((p) => [p.id, p.name])),
         nicknames: Object.fromEntries(nicknames.data.map((n) => [n.target_user_id, n.nickname])),
       },

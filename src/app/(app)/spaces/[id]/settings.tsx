@@ -144,7 +144,8 @@ export default function SpaceSettingsScreen() {
           </FormSection>
         ) : null}
 
-        {loaded ? (
+        {/* A couple has no member list (brief 4.2): the partner opens from the space screen. */}
+        {loaded && space?.type !== 'couple' ? (
           <FormSection
             title={
               space
