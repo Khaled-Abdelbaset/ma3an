@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,6 +11,8 @@ import {
   Dialog,
   EmptyState,
   FormSection,
+  Icon,
+  ListRow,
   ScreenHeader,
   Skeleton,
   TextField,
@@ -239,6 +241,15 @@ export default function ProfileScreen() {
           <FormSection title={t('forms.profile.language')}>
             <LanguageSwitch />
           </FormSection>
+
+          <ListRow
+            title={t('notif.profileRow')}
+            subtitle={t('notif.profileRowHint')}
+            height={64}
+            leading={<Icon name="bell-outline" color="primary" />}
+            trailing={<Icon name="chevron-right" color="textSecondary" />}
+            onPress={() => router.push('/notifications' as Href)}
+          />
 
           <FormSection
             title={t('profile.nicknames.title')}
