@@ -41,8 +41,8 @@ describe('displayName (nicknames are private)', () => {
   });
   it("falls back to the adder's own name, then a neutral word", () => {
     expect(displayName(null, 'Ahmad', 'en')).toBe('Ahmad');
-    expect(displayName('  ', '', 'en')).toBe('A member');
-    expect(displayName(undefined, undefined, 'ar')).toBe('أحد الأعضاء');
+    expect(displayName('  ', '', 'en')).toBe('Someone in your space');
+    expect(displayName(undefined, undefined, 'ar')).toBe('شخص من مساحتك');
   });
 });
 
@@ -51,13 +51,13 @@ describe('buildMessage', () => {
   it('names the goal of a counter habit', () => {
     expect(buildMessage({ ...base, lang: 'ar', kind: 'counter', target: 1000 })).toEqual({
       title: 'البيت',
-      body: 'سارة ضاف: الاستغفار ١٬٠٠٠',
+      body: 'سارة أضاف عادة جديدة: الاستغفار ١٬٠٠٠',
     });
   });
   it('leaves the goal out of a check habit and follows the language', () => {
     expect(
       buildMessage({ adderName: 'Sara', habitTitle: 'Fajr', spaceTitle: 'Home', lang: 'en', kind: 'check', target: 1 }),
-    ).toEqual({ title: 'Home', body: 'Sara added: Fajr' });
+    ).toEqual({ title: 'Home', body: 'Sara added a new habit: Fajr' });
   });
 });
 
