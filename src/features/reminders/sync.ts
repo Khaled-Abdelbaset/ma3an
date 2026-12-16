@@ -1,3 +1,5 @@
+import { loadPreferences } from '@/features/notifications/api';
+import { remindableHabits } from '@/features/notifications/logic';
 import { toLocalDateString } from '@/lib/date';
 
 import { loadReminderSource } from './api';
@@ -53,10 +55,15 @@ async function runOnce(userId: string): Promise<SyncOutcome | null> {
   if (source.error !== null) return null;
 
   const permission = await getPermissionState();
+  // MA3-38: a space whose reminders are switched off keeps its habits but stays silent here.
+  // Offline, the switches cannot be read, so every reminder stays on rather than none.
+  const prefs = await loadPreferences();
+  const habits =
+    prefs.error === null ? remindableHabits(source.data.habits, prefs.data) : source.data.habits;
   const plan =
     permission === 'granted'
       ? buildReminderPlan({
-          habits: source.data.habits,
+          habits,
           spaceTitles: source.data.spaceTitles,
           finishedToday: source.data.finishedToday,
           now,

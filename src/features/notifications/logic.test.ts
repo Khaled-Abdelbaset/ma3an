@@ -2,6 +2,7 @@ import {
   deviceTimeZone,
   isEmptyWindow,
   minuteToTime,
+  remindableHabits,
   settingsCategories,
   spaceOverrideCount,
   timeToMinute,
@@ -46,5 +47,26 @@ describe('minutes and clock', () => {
     expect(isEmptyWindow({ start_minute: 60, end_minute: 60 })).toBe(true);
     expect(isEmptyWindow({ start_minute: 60, end_minute: 61 })).toBe(false);
     expect(deviceTimeZone().length).toBeGreaterThan(0);
+  });
+});
+
+describe('remindableHabits', () => {
+  const habits = [
+    { id: 'h1', spaceId: SPACE },
+    { id: 'h2', spaceId: 'other' },
+  ];
+  it('keeps everything when nothing is muted', () => {
+    expect(remindableHabits(habits, [])).toEqual(habits);
+  });
+  it('drops the habits of a muted space only', () => {
+    const rows = [{ category: 'reminders', space_id: SPACE, enabled: false }];
+    expect(remindableHabits(habits, rows).map((h) => h.id)).toEqual(['h2']);
+  });
+  it('drops all of them when reminders are off everywhere, unless a space turns them back on', () => {
+    const rows = [
+      { category: 'reminders', space_id: null, enabled: false },
+      { category: 'reminders', space_id: SPACE, enabled: true },
+    ];
+    expect(remindableHabits(habits, rows).map((h) => h.id)).toEqual(['h1']);
   });
 });

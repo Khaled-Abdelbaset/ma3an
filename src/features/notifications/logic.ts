@@ -1,5 +1,5 @@
 import { liveChannels, type CategoryId } from './channels';
-import type { PrefRow, QuietHours } from './channels';
+import { isCategoryEnabled, type PrefRow, type QuietHours } from './channels';
 
 /** The categories a person can switch today: the live channels (planned ones have no push yet). */
 export function settingsCategories(): CategoryId[] {
@@ -54,4 +54,15 @@ export function deviceTimeZone(): string {
 /** True when start and end are equal: such a window is empty, so the screen warns about it. */
 export function isEmptyWindow(quiet: Pick<QuietHours, 'start_minute' | 'end_minute'>): boolean {
   return quiet.start_minute === quiet.end_minute;
+}
+
+/**
+ * The habits whose reminders may fire: those in a space where the "reminders" category is on.
+ * A muted space keeps its habits and check-ins; only its reminders stay silent on this phone.
+ */
+export function remindableHabits<T extends { spaceId: string }>(
+  habits: readonly T[],
+  rows: readonly PrefRow[],
+): T[] {
+  return habits.filter((habit) => isCategoryEnabled(rows, 'reminders', habit.spaceId));
 }
