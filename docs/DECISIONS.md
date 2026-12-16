@@ -29,3 +29,7 @@ Recorded 2026-12-16 (updated the same day) from the owner's answers to the quest
 - For a repeat, delivery creates the next occurrence from the rule. Edit, pause and cancel apply to the next delivery.
 - Limits against spam: a maximum number of pending scheduled messages per sender (for example 20), a minimum gap between repeats, and a stop when the sender leaves the space.
 - Built in stories X6 (job framework) and MS7 (scheduled messages, 8 points).
+
+## Alarm features removed (2026-12-16)
+
+The owner removed the whole alarm module from the plan: personal alarms, alarm groups, dismiss challenges, wake-up check, bedtime reminder, extra missions, alarm motion, sleep sounds and prayer presets (source ids A1-A25, C19). In Jira the 19 related issues (epics MA3-156 and MA3-157; stories MA3-167, 176, 198-210, 241, 253, 254) are marked `[Removed]`, labelled `descoped` and taken out of their sprints. They are not deleted, so they can be restored. Sprint 11 became "Media and Room extras" and Sprint 12 is spare capacity.
