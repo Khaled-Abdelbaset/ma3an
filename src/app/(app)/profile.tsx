@@ -251,6 +251,15 @@ export default function ProfileScreen() {
             onPress={() => router.push('/notifications' as Href)}
           />
 
+          <ListRow
+            title={t('privacy.profileRow')}
+            subtitle={t('privacy.profileRowHint')}
+            height={64}
+            leading={<Icon name="shield-lock-outline" color="primary" />}
+            trailing={<Icon name="chevron-right" color="textSecondary" />}
+            onPress={() => router.push('/privacy' as Href)}
+          />
+
           <FormSection
             title={t('profile.nicknames.title')}
             description={t('profile.nicknames.hint')}
