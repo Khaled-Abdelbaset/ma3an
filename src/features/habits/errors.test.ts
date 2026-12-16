@@ -2,9 +2,9 @@ import { habitErrorMessage } from './errors';
 
 describe('habitErrorMessage', () => {
   it('explains a denied write', () => {
-    expect(habitErrorMessage({ code: '42501' })).toContain('صلاحية');
+    expect(habitErrorMessage({ code: '42501' })).toContain('لا يمكنك');
     expect(habitErrorMessage({ message: 'new row violates row-level security policy' })).toContain(
-      'صلاحية',
+      'لا يمكنك',
     );
   });
 

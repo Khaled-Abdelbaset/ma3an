@@ -9,10 +9,10 @@ afterEach(() => setActiveLanguage('ar'));
 
 describe('feature helpers follow the language', () => {
   it('formats member counts with the right digits and words', () => {
-    expect(memberCountLabel(2, 10)).toBe('٢ من ١٠ أعضاء');
+    expect(memberCountLabel(2, 10)).toBe('٢ من ١٠ أشخاص');
     setActiveLanguage('en');
-    expect(memberCountLabel(2, 10)).toBe('2 of 10 members');
-    expect(memberCountLabel(1, 1)).toBe('1 member');
+    expect(memberCountLabel(2, 10)).toBe('2 of 10 people');
+    expect(memberCountLabel(1, 1)).toBe('1 person');
   });
 
   it('translates database errors and validation messages', () => {
@@ -20,7 +20,7 @@ describe('feature helpers follow the language', () => {
     setActiveLanguage('en');
     expect(spaceErrorMessage({ message: 'space_full' })).toBe('This space is full');
     expect(spaceErrorMessage({ message: 'who knows' })).toBe(
-      'Something went wrong. Please try again.',
+      'Something went wrong on our side. Try again in a moment.',
     );
     expect(validateSignUp({ name: 'A', email: 'a@b.co', password: '123' }).password).toBe(
       'Password must be at least 6 characters',
@@ -29,11 +29,11 @@ describe('feature helpers follow the language', () => {
 
   it('shows the default section and space types in the app language', () => {
     expect(sectionLabel('عام')).toBe('عام');
-    expect(spaceTypeLabel('couple')).toBe('ثنائية');
+    expect(spaceTypeLabel('couple')).toBe('لنا نحن الاثنين');
     setActiveLanguage('en');
     expect(sectionLabel('عام')).toBe('General');
     expect(sectionLabel('Mornings')).toBe('Mornings');
-    expect(spaceTypeLabel('couple')).toBe('Couple');
+    expect(spaceTypeLabel('couple')).toBe('Just the two of us');
   });
 });
 
