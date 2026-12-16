@@ -384,6 +384,8 @@ Radii: card 16, row 14, button 12, chip pill, sheet 24, avatar circle. Spacing s
 7. **Numbers and plurals** keep following I18N.md (`formatNumber`, plural objects). Arabic dual forms already exist for days and sections.
 8. **Both language files change together** (I18N.md rule); R14 changes the words, not the keys.
 
+> R14 shipped: see [COPY_DECISIONS.md](COPY_DECISIONS.md) for the final wording, the rules applied and the Arabic strings that need a native reader.
+
 ### Before and after (from the real strings)
 
 Keys are in `src/i18n/ar.ts` and `en.ts`. "After" is a proposal for R14; the owner or a native reviewer can change it (Q8).
