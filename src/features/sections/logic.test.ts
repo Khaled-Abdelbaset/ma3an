@@ -102,7 +102,7 @@ describe('delete rules', () => {
 
 describe('sectionErrorMessage', () => {
   it('maps known codes and falls back', () => {
-    expect(sectionErrorMessage({ code: '42501' })).toContain('صلاحية');
+    expect(sectionErrorMessage({ code: '42501' })).toContain('لا يمكنك');
     expect(sectionErrorMessage({ code: '23503' })).toContain('عادات');
     expect(sectionErrorMessage({})).toContain('غير متوقع');
   });

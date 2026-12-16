@@ -51,10 +51,12 @@ describe('translate', () => {
   });
 
   it('formats number params per language', () => {
-    expect(translate('ar', 'today.together', { done: 3, total: 10 })).toBe('أنجزتم معًا ٣ من ١٠');
-    expect(translate('en', 'today.together', { done: 3, total: 10 })).toBe('3 of 10 done together');
+    expect(translate('ar', 'today.together', { done: 3, total: 10 })).toBe('٣ من ١٠ معًا اليوم');
+    expect(translate('en', 'today.together', { done: 3, total: 10 })).toBe(
+      '3 of 10 together today',
+    );
     expect(translate('en', 'space.members.count', { count: 2, max: 1000 })).toBe(
-      '2 of 1,000 members',
+      '2 of 1,000 people',
     );
   });
 

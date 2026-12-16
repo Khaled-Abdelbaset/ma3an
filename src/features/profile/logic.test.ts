@@ -56,7 +56,7 @@ describe('buildContacts', () => {
     expect(contacts.find((c) => c.userId === 'me')).toBeUndefined();
   });
   it('uses a placeholder for unknown names', () => {
-    expect(buildContacts('me', ['x'], {}, {})[0].name).toBe('عضو');
+    expect(buildContacts('me', ['x'], {}, {})[0].name).toBe('شخص');
   });
 });
 
@@ -67,7 +67,7 @@ describe('profileErrorMessage', () => {
     );
   });
   it('has a generic fallback', () => {
-    expect(profileErrorMessage(null)).toBe('حدث خطأ، حاول مرة أخرى');
+    expect(profileErrorMessage(null)).toBe('حدث خطأ ما، حاول مرة أخرى بعد قليل');
   });
 });
 

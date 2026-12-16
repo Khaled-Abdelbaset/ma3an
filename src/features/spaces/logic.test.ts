@@ -54,8 +54,8 @@ describe('space rules for display', () => {
     expect(hasMissingMembers(10, 10)).toBe(false);
   });
   it('writes member counts in Arabic digits', () => {
-    expect(memberCountLabel(2, 10)).toBe('٢ من ١٠ أعضاء');
-    expect(memberCountLabel(1, 1)).toBe('عضو واحد');
+    expect(memberCountLabel(2, 10)).toBe('٢ من ١٠ أشخاص');
+    expect(memberCountLabel(1, 1)).toBe('شخص واحد');
   });
 });
 

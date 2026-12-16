@@ -26,10 +26,10 @@ test('only the owner can remove, and never themself', () => {
 
 test('leave warning depends on role and on being the last member', () => {
   expect(leaveWarning(true, 1)).toContain('ستُحذف');
-  expect(leaveWarning(true, 3)).toContain('ملكية');
+  expect(leaveWarning(true, 3)).toContain('أقدم شخص');
   expect(leaveWarning(false, 3)).toContain('كود دعوة');
 });
 
 test('cannot_remove_self maps to Arabic', () => {
-  expect(spaceErrorMessage({ message: 'cannot_remove_self' })).toContain('اخرج');
+  expect(spaceErrorMessage({ message: 'cannot_remove_self' })).toContain('غادر');
 });

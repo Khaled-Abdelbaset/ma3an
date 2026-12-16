@@ -23,12 +23,12 @@ describe('reminderText', () => {
     setActiveLanguage('ar');
     expect(reminderText('الاستغفار', 'البيت')).toEqual({
       title: 'الاستغفار',
-      body: 'حان وقت عادتك في «البيت»',
+      body: 'تذكير لطيف من «البيت»',
     });
   });
   it('follows the app language', () => {
     setActiveLanguage('en');
-    expect(reminderText('Istighfar', 'Home').body).toBe('Time for your habit in "Home"');
+    expect(reminderText('Istighfar', 'Home').body).toBe('A gentle reminder from "Home"');
   });
 });
 
