@@ -30,6 +30,7 @@ export function HabitCard({
   userId,
   names,
   together = false,
+  waiting = false,
 }: {
   habit: HabitRow;
   mine: CheckinRow | undefined;
@@ -42,6 +43,8 @@ export function HabitCard({
   names: PersonNames;
   /** Every counted member finished this habit today (derived, never stored). */
   together?: boolean;
+  /** Everyone counted finished, but a member who joined today does not count yet (MA3-270). */
+  waiting?: boolean;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -98,6 +101,15 @@ export function HabitCard({
             <Icon name="check-all" size={18} color="success" />
             <AppText variant="label" color="success">
               {members.length > 1 ? t('habitCard.togetherMany') : t('habitCard.togetherSolo')}
+            </AppText>
+          </View>
+        ) : null}
+
+        {waiting ? (
+          <View style={styles.together}>
+            <Icon name="check" size={18} color="textSecondary" />
+            <AppText variant="label" color="textSecondary">
+              {t('habitCard.doneWaiting')}
             </AppText>
           </View>
         ) : null}

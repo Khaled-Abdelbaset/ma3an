@@ -412,4 +412,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'reminders.deniedHint':
     'Notifications are turned off for Ma3an, so reminders will not reach you. Turn them on in your phone settings.',
   'reminders.openSettings': 'Open settings',
+  // Done-together wait (MA3-270)
+  'habitCard.doneWaiting': '✓ Done. Your partner counts from tomorrow',
 };

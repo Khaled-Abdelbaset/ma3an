@@ -426,4 +426,6 @@ export const ar = {
   'reminders.permissionLater': 'ليس الآن',
   'reminders.deniedHint': 'الإشعارات متوقفة لمعًا، فلن يصلك التذكير. فعّلها من إعدادات الهاتف.',
   'reminders.openSettings': 'فتح الإعدادات',
+  // Done-together wait (MA3-270)
+  'habitCard.doneWaiting': '✓ أنجزتها، وشريكك يبدأ العدّ من الغد',
 } satisfies Record<string, MessageValue>;

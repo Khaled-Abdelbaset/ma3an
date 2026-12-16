@@ -5,7 +5,7 @@ import {
   STREAK_WINDOW_DAYS,
   addDays,
   computeStreak,
-  habitDoneTogether,
+  habitTogetherState,
   isAllDone,
   lastDays,
   summarizeDay,
@@ -51,11 +51,13 @@ export function useStreak(data: TodayData | null, day: string) {
     );
     const today = summaries[summaries.length - 1];
     const { streak, capped } = computeStreak(summaries);
-    const together = new Set(
-      data.habits
-        .filter((h) => habitDoneTogether(h, day, data.members, data.checkins) === true)
-        .map((h) => h.id),
-    );
+    const together = new Set<string>();
+    const waiting = new Set<string>();
+    for (const h of data.habits) {
+      const state = habitTogetherState(h, day, data.members, data.checkins);
+      if (state === 'together') together.add(h.id);
+      else if (state === 'waiting') waiting.add(h.id);
+    }
     return {
       streak,
       capped,
@@ -67,6 +69,7 @@ export function useStreak(data: TodayData | null, day: string) {
         counted: s.day === day && !isAllDone(s) ? 0 : s.counted,
       })),
       together,
+      waiting,
       ready: history?.key === historyKey || habitKey === '',
     };
   }, [data, history, historyKey, day, habitKey]);
