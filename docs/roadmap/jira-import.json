@@ -1,5 +1,5 @@
 {
-  "_readme": "CREATED in Jira on 2026-12-16 (epics MA3-152..163, stories MA3-164..259, sprints 6-16 as board sprints 8-18). Each item has jiraKey. dependsOn is also written in each description; no Jira issue links were created.",
+  "_readme": "SUPERSEDED for sprint numbers and alarm scope. Sprint values in this file are the original Sprint 6-16 plan; the sprint order actually applied in Jira is listed in docs/ROADMAP_QA_ALIGNMENT.md (expansion shifted two sprints later, Sprint 12 refilled, alarm issues marked [Removed]). Use jiraKey to find each item in Jira.",
   "jiraProject": "MA3",
   "cloudId": "fb778d33-b16d-4df7-9d27-e38e6d265159",
   "items": [
