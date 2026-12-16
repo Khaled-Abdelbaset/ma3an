@@ -1,0 +1,134 @@
+# QA checklist (device test, Sprints 1-5)
+
+Tick each line on a real phone with the dev build. "Expected" is the acceptance criterion from Jira.
+Use two accounts (A = owner, B = member) on two phones, or one phone plus a second sign-in, where marked **2 accounts**.
+Repeat the visual lines in light and dark, Arabic and English (see the last section).
+
+## 1. Sign-in and Google (MA3-11, 12, 13, 14, 144)
+
+- [ ] Sign up with name, email, password (6+ chars). Expected: account created, lands on home.
+- [ ] Sign up with a 5-character password. Expected: clear Arabic error, no account.
+- [ ] Sign up again with the same email. Expected: clear Arabic "duplicate email" error.
+- [ ] Sign in with a wrong password. Expected: clear Arabic error.
+- [ ] Show/hide password toggle. Expected: text toggles; focus, error and loading states look right on inputs.
+- [ ] Continue with Google (new Google account). Expected: account created, name and email come from Google.
+- [ ] Continue with Google using the same email as an email account. Expected: opens the same account, no second one.
+- [ ] Welcome screen. Expected: logo, value line, Google primary button, email as secondary path.
+- [ ] Close and reopen the app. Expected: still signed in, goes straight to the last space.
+- [ ] Sign out. Expected: asks to confirm first, then returns to sign-in.
+- [ ] Uninstall/reinstall (or new phone), sign in again. Expected: spaces, habits, history and streaks are back.
+
+## 2. Spaces, invite and join (MA3-18, 19, 20, 21, 22, 145) **2 accounts**
+
+- [ ] Create a Personal space. Expected: ready at once, no invite code.
+- [ ] Create a Couple space. Expected: shows a 6-character invite code.
+- [ ] Create a Group space. Expected: shows an invite code.
+- [ ] Share the code (share sheet / copy button). Expected: Android share sheet opens; copy puts the code on the clipboard.
+- [ ] B joins A's couple space with the code. Expected: B is a member; A sees B appear.
+- [ ] A third person tries to join the couple space. Expected: "space full" error.
+- [ ] B enters a wrong code. Expected: "wrong code" error.
+- [ ] B enters the code of a space B is already in. Expected: "already a member" error.
+- [ ] Group with 10 members, an 11th tries to join. Expected: "space full" error.
+- [ ] A creates a new invite code. Expected: new code shown; the old code no longer works.
+- [ ] Home shows all spaces as cards. Expected: progress ring, streak, member avatars, space color/background.
+- [ ] Home with no spaces. Expected: friendly empty state with create / join buttons.
+- [ ] B leaves the space (confirm dialog first). Expected: A's list/members update without restart.
+- [ ] A removes B (confirm dialog first). Expected: B loses access at once, B's list updates.
+- [ ] Owner of a group leaves. Expected: member who joined earliest becomes owner.
+- [ ] A deletes a space (confirm first). Expected: gone for every member.
+- [ ] After leaving, past check-ins remain in the space history for others.
+
+## 3. Habits and Today (MA3-25, 26, 27, 28, 29, 31, 32, 146)
+
+- [ ] Add a Check habit with an empty title. Expected: blocked with an error.
+- [ ] Add a Check habit. Expected: appears for every member (B sees it live).
+- [ ] Add a Counter habit with target 1, 100001, then 100. Expected: 1 and 100001 rejected; 100 accepted (range 2 to 100,000).
+- [ ] Add each preset chip (سبحان الله، الحمد لله، الله أكبر = 33 each, لا إله إلا الله، الاستغفار، الصلاة على النبي). Expected: title and target filled in.
+- [ ] Edit a habit's title, type, target. Expected: past check-ins stay.
+- [ ] Lower a counter's target below today's count. Expected: today's count capped at the new target.
+- [ ] Delete a habit. Expected: dialog warns it is deleted for every member; gone for B too.
+- [ ] Tap a Check habit. Expected: checks instantly; tap again unchecks.
+- [ ] Check a habit and close the app right away, reopen. Expected: it was saved.
+- [ ] Turn on airplane mode, tap a habit. Expected: on failure the screen reloads the true state.
+- [ ] B checks a habit. Expected: A sees B's check and finish time (e.g. خلّصها 7:40 ص) within a few seconds, no pull to refresh.
+- [ ] Both finish a habit. Expected: it turns green (done together) with a subtle celebration.
+- [ ] Header. Expected: streak, done-together ring and 7-day strip.
+- [ ] Streak with today unfinished. Expected: streak is not broken.
+- [ ] Phone date passes local midnight. Expected: new day starts with fresh counts.
+- [ ] Habit added today / member who joins mid-day. Expected: counts for done-together from the next day.
+- [ ] Habit cards. Expected: large tap targets, animations, haptics, avatars and finish times.
+
+## 4. Misbaha (MA3-30, 147)
+
+- [ ] Open a Counter habit. Expected: full-screen misbaha with dhikr text, count and target large in the middle.
+- [ ] Tap anywhere. Expected: +1 with light vibration.
+- [ ] Reach 33 (and 66, 99) and the target. Expected: stronger vibration.
+- [ ] Undo 1. Expected: count goes down by 1, never below 0.
+- [ ] +10 and +100. Expected: count rises; never above the target.
+- [ ] Leave while counting, reopen. Expected: count saved.
+- [ ] Other member's Today view. Expected: shows the updated count live.
+- [ ] Use one-handed in light and dark. Expected: circular progress, controls reachable, readable Arabic typography.
+
+## 5. Sections (MA3-28)
+
+- [ ] Add a section (e.g. الصباح). Expected: appears as a heading on Today with its own progress.
+- [ ] Rename and reorder sections. Expected: change shows for B too.
+- [ ] Move a habit to another section. Expected: habit appears under the new heading.
+- [ ] Delete a section with habits. Expected: asks whether to delete its habits or move them to another section; both options work.
+
+## 6. Space settings and photo (MA3-23, 148)
+
+- [ ] Change the space title. Expected: shows on every member's phone.
+- [ ] Choose a background color. Expected: applies everywhere the space shows; text stays readable.
+- [ ] Choose a background photo from the gallery. Expected: resized before upload, shown on every member's phone, text stays readable.
+- [ ] Open the photo URL as a non-member (or sign in as an outsider). Expected: not readable.
+- [ ] Settings, members list, destructive actions. Expected: consistent headers, spacing, red destructive styling, confirm dialogs.
+
+## 7. Profile and nicknames (MA3-24, 148)
+
+- [ ] First Google sign-in. Expected: name and photo come from Google.
+- [ ] Edit own name and photo. Expected: others see the new name/photo.
+- [ ] A sets a nickname for B. Expected: A sees the nickname everywhere (Today, members, notifications).
+- [ ] B's view. Expected: B never sees A's nickname for B (private).
+- [ ] Remove a nickname. Expected: B's own name shows again.
+
+## 8. Language switch (MA3-143)
+
+- [ ] Toggle in profile/settings Arabic to English. Expected: clear prompt, app restarts, LTR layout and English text.
+- [ ] Toggle back. Expected: RTL and Arabic after restart.
+- [ ] Close and reopen. Expected: the choice is remembered.
+- [ ] First install with phone language English / Arabic / other. Expected: follows phone language, falls back to Arabic.
+- [ ] Browse every screen. Expected: no hardcoded or missing strings in either language.
+- [ ] Numbers, dates, times. Expected: Arabic-Indic digits in Arabic, Latin digits in English.
+
+## 9. Reminders (MA3-33)
+
+- [ ] Add a habit with a time (e.g. 9:00 ص). Expected: every member gets a reminder at that time.
+- [ ] Close the app fully before the time. Expected: reminder still fires.
+- [ ] Member already finished the habit today. Expected: no reminder for them.
+- [ ] Change the time. Expected: new time applies on every member's phone, old one does not fire.
+- [ ] Remove the time. Expected: no more reminders.
+
+## 10. Push notifications (MA3-34) **2 accounts**
+
+- [ ] A adds a habit. Expected: B gets a push within seconds, e.g. "[nickname] ضاف: الاستغفار 1000".
+- [ ] Sender check. Expected: A gets no push for their own habit.
+- [ ] B has a nickname for A. Expected: the push uses B's nickname for A (A's own name if none).
+- [ ] Tap the push (app closed, then app in background). Expected: opens that space.
+- [ ] Copy button on the invite screen. Expected: copies the code.
+
+## 11. Design, light/dark, Arabic/English (MA3-142, 144-149)
+
+- [ ] Switch phone to dark mode. Expected: all screens readable (WCAG AA contrast), no white flashes.
+- [ ] Switch back to light. Expected: same.
+- [ ] Walk every screen in Arabic (RTL). Expected: icons, arrows and alignment flipped correctly.
+- [ ] Walk every screen in English (LTR). Expected: same.
+- [ ] App icon (adaptive) and splash. Expected: new brand style.
+- [ ] Loading, empty and error states. Expected: skeleton loaders, empty states, friendly error with retry.
+- [ ] Largest system font size. Expected: nothing cut off.
+- [ ] Touch targets. Expected: at least 48dp, screen-reader labels present.
+- [ ] Toasts, buttons, inputs, cards. Expected: consistent look from `src/components/ui/`.
+
+## Rough edges found
+
+Add anything not covered above here, then report it in the QA session.
