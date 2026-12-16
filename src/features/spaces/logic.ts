@@ -11,12 +11,6 @@ export const GROUP_LIMIT = 10;
 export const NAME_MAX_LENGTH = 60;
 export const CODE_LENGTH = 6;
 
-export const SPACE_TYPE_INFO: Record<SpaceType, { maxMembers: number }> = {
-  personal: { maxMembers: 1 },
-  couple: { maxMembers: 2 },
-  group: { maxMembers: GROUP_LIMIT },
-};
-
 /** The name of a space type in the app language ("Personal", "شخصية"). */
 export function spaceTypeLabel(type: SpaceType): string {
   return t(`space.type.${type}` as MessageKey);
