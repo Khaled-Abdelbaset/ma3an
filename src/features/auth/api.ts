@@ -68,6 +68,9 @@ export async function signInWithGoogle(): Promise<AuthResult> {
   try {
     configureGoogle();
     await GoogleSignin.hasPlayServices();
+    // Forget any remembered account first, otherwise Google may skip the picker and reuse it.
+    // Sign-out alone is not enough: the app can be killed or the session expire without it.
+    await GoogleSignin.signOut().catch(() => null);
     const response = await GoogleSignin.signIn();
     if (response.type !== 'success') {
       return { error: googleErrorMessage({ code: 'SIGN_IN_CANCELLED' }) };
