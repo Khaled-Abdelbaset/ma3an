@@ -32,6 +32,11 @@ export type ChannelDef = {
    */
   status: 'live' | 'planned';
   importance: ChannelImportance;
+  /**
+   * The push text could be private (a message, a mood). Such a push shows its text only when the
+   * receiver switched "push previews" on (MA3-172); otherwise it is the generic text.
+   */
+  sensitive: boolean;
   /** Milliseconds: pause, vibrate, pause, vibrate... */
   vibration: number[];
 };
@@ -40,13 +45,13 @@ const SOFT = [0, 150];
 const NORMAL = [0, 250, 250, 250];
 
 export const CHANNELS: readonly ChannelDef[] = [
-  { category: 'habit_added', androidId: 'habit_added_v1', status: 'live', importance: 'high', vibration: NORMAL },
-  { category: 'habit_finished', androidId: 'habit_finished_v1', status: 'live', importance: 'default', vibration: SOFT },
-  { category: 'reminders', androidId: 'reminders_v1', status: 'live', importance: 'high', vibration: NORMAL },
-  { category: 'message', androidId: 'message_v1', status: 'planned', importance: 'high', vibration: NORMAL },
-  { category: 'ping', androidId: 'ping_v1', status: 'planned', importance: 'high', vibration: [0, 120, 120, 120, 120, 120] },
-  { category: 'special_date', androidId: 'special_date_v1', status: 'planned', importance: 'default', vibration: SOFT },
-  { category: 'mood', androidId: 'mood_v1', status: 'planned', importance: 'low', vibration: [] },
+  { category: 'habit_added', androidId: 'habit_added_v1', status: 'live', importance: 'high', sensitive: false, vibration: NORMAL },
+  { category: 'habit_finished', androidId: 'habit_finished_v1', status: 'live', importance: 'default', sensitive: false, vibration: SOFT },
+  { category: 'reminders', androidId: 'reminders_v1', status: 'live', importance: 'high', sensitive: false, vibration: NORMAL },
+  { category: 'message', androidId: 'message_v1', status: 'planned', importance: 'high', sensitive: true, vibration: NORMAL },
+  { category: 'ping', androidId: 'ping_v1', status: 'planned', importance: 'high', sensitive: false, vibration: [0, 120, 120, 120, 120, 120] },
+  { category: 'special_date', androidId: 'special_date_v1', status: 'planned', importance: 'default', sensitive: false, vibration: SOFT },
+  { category: 'mood', androidId: 'mood_v1', status: 'planned', importance: 'low', sensitive: true, vibration: [] },
 ];
 
 /** Android ids that older builds created and that the app deletes at startup. */

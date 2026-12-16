@@ -1,4 +1,4 @@
-import { buildExpoPush, genericText, pushLang } from './push';
+import { buildExpoPush, genericText, pushLang, shouldHideContent } from './push';
 
 const base = {
   to: 'ExponentPushToken[x]',
@@ -36,5 +36,18 @@ describe('pushLang and genericText', () => {
     expect(pushLang('ar')).toBe('ar');
     expect(pushLang(undefined)).toBe('ar');
     expect(genericText('ar').title).toBe('معًا');
+  });
+});
+
+describe('shouldHideContent', () => {
+  it('never hides a push of a category that is not sensitive', () => {
+    expect(shouldHideContent(false, false)).toBe(false);
+    expect(shouldHideContent(false, null)).toBe(false);
+  });
+  it('hides a sensitive push unless previews were consented to', () => {
+    expect(shouldHideContent(true, true)).toBe(false);
+    expect(shouldHideContent(true, false)).toBe(true);
+    expect(shouldHideContent(true, null)).toBe(true);
+    expect(shouldHideContent(true, undefined)).toBe(true);
   });
 });
