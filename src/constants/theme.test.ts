@@ -1,6 +1,16 @@
-import { meetsAA } from '@/lib/contrast';
+import { contrastRatio, meetsAA } from '@/lib/contrast';
 
-import { Colors, FontFamily, Typography } from './theme';
+import {
+  Colors,
+  FontFamily,
+  MinTarget,
+  Sizes,
+  Spacing,
+  Typography,
+  TypographyLatin,
+  hitSlopFor,
+  typeStyle,
+} from './theme';
 
 const hexOnly = (v: string) => v.startsWith('#');
 
@@ -47,6 +57,21 @@ describe('theme tokens', () => {
         ['streak', 'surface'],
         ['streak', 'background'],
         ['streak', 'streakSoft'],
+        // Couple-first palette (docs/DESIGN_BRIEF_COUPLE.md section 5.1)
+        ['text', 'surfaceSoft'],
+        ['textSecondary', 'surfaceSoft'],
+        ['couple', 'surface'],
+        ['couple', 'background'],
+        ['couple', 'coupleSoft'],
+        ['coupleText', 'coupleSoft'],
+        ['text', 'coupleSoft'],
+        ['group', 'surface'],
+        ['group', 'groupSoft'],
+        ['personal', 'surface'],
+        ['personal', 'background'],
+        ['personal', 'personalSoft'],
+        ['text', 'groupSoft'],
+        ['text', 'personalSoft'],
       ];
       it.each(pairs)('%s on %s', (fg, bg) => {
         expect(hexOnly(c[fg])).toBe(true);
@@ -55,11 +80,51 @@ describe('theme tokens', () => {
     });
   }
 
+  it('keeps old names as aliases of the new ones', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const c = Colors[mode];
+      expect(c.backgroundElement).toBe(c.surfaceSoft);
+      expect(c.accent).toBe(c.group);
+      expect(c.accentSoft).toBe(c.groupSoft);
+    }
+  });
+
+  it('hairlines are visible against the screen (not text, 1.2:1 is enough)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      expect(contrastRatio(Colors[mode].border, Colors[mode].background)).toBeGreaterThanOrEqual(
+        1.2,
+      );
+    }
+  });
+
   it('every typography variant uses a known font family and a >=1.4 line-height ratio', () => {
     const families = Object.values(FontFamily) as string[];
     for (const t of Object.values(Typography)) {
       expect(families).toContain(t.fontFamily);
       expect(t.lineHeight / t.fontSize).toBeGreaterThanOrEqual(1.4);
     }
+  });
+
+  it('uses the compact type scale: body 15 with 25 (Arabic) and 22 (Latin) lines', () => {
+    expect(typeStyle('body', 'ar')).toMatchObject({ fontSize: 15, lineHeight: 25 });
+    expect(typeStyle('body', 'en')).toMatchObject({ fontSize: 15, lineHeight: 22 });
+    for (const v of Object.keys(Typography) as (keyof typeof Typography)[]) {
+      expect(TypographyLatin[v].fontSize).toBe(Typography[v].fontSize);
+      expect(TypographyLatin[v].lineHeight).toBeGreaterThanOrEqual(
+        TypographyLatin[v].fontSize * 1.35,
+      );
+      expect(TypographyLatin[v].lineHeight).toBeLessThanOrEqual(Typography[v].lineHeight);
+      expect(Typography[v].fontSize).toBeGreaterThanOrEqual(13);
+    }
+  });
+
+  it('compact sizes keep a 48dp touch target through hitSlop', () => {
+    expect(Sizes.button).toBe(40);
+    expect(Sizes.habitRow).toBe(60);
+    expect(Sizes.cardPadding).toBe(Spacing.snug);
+    for (const size of [Sizes.button, Sizes.chip, Sizes.iconButton, Sizes.habitCheck]) {
+      expect(size + 2 * hitSlopFor(size)).toBeGreaterThanOrEqual(MinTarget);
+    }
+    expect(hitSlopFor(60)).toBe(0);
   });
 });

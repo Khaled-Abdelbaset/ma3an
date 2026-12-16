@@ -1,9 +1,10 @@
 /**
- * Design tokens for Ma3an: colors, fonts, spacing, radii, elevation and motion.
+ * Design tokens for Ma3an: colors, fonts, sizes, spacing, radii, elevation and motion.
  * See docs/DESIGN.md for the reasoning and the contrast table.
  *
  * The first five color keys (text, background, backgroundElement, backgroundSelected,
  * textSecondary) are the original template names and stay so current screens keep working.
+ * `accent` / `accentSoft` stay too and equal `group` / `groupSoft` (gold).
  */
 
 import { Platform } from 'react-native';
@@ -12,11 +13,13 @@ export type ThemeColors = {
   // Original keys (kept)
   text: string;
   background: string;
+  /** Same value as `surfaceSoft` (the brief renamed it). Chips, soft tiles. */
   backgroundElement: string;
   backgroundSelected: string;
   textSecondary: string;
   // Surfaces and lines
   surface: string;
+  surfaceSoft: string;
   border: string;
   overlay: string;
   // Brand
@@ -24,8 +27,17 @@ export type ThemeColors = {
   onPrimary: string;
   primarySoft: string;
   primaryText: string;
+  /** Gold. Same values as `group` / `groupSoft`. */
   accent: string;
   accentSoft: string;
+  // Space-type accents (docs/DESIGN.md, "Space types")
+  couple: string;
+  coupleSoft: string;
+  coupleText: string;
+  group: string;
+  groupSoft: string;
+  personal: string;
+  personalSoft: string;
   // Semantic
   success: string;
   successSoft: string;
@@ -39,20 +51,28 @@ export type ThemeColors = {
 
 export const Colors = {
   light: {
-    text: '#1B2421',
-    background: '#FAF7F2',
-    backgroundElement: '#F1ECE3',
-    backgroundSelected: '#E6DFD2',
-    textSecondary: '#556560',
-    surface: '#FFFFFF',
-    border: '#E2DACB',
-    overlay: 'rgba(27, 36, 33, 0.45)',
+    text: '#2B211B',
+    background: '#FBF6EF',
+    backgroundElement: '#F4ECE1',
+    backgroundSelected: '#EADFD0',
+    textSecondary: '#64564D',
+    surface: '#FFFDF9',
+    surfaceSoft: '#F4ECE1',
+    border: '#E6DACB',
+    overlay: 'rgba(43, 33, 27, 0.45)',
     primary: '#0F6B5C',
     onPrimary: '#FFFFFF',
-    primarySoft: '#DCEFE9',
+    primarySoft: '#DDEFE9',
     primaryText: '#0B5246',
     accent: '#8A5A00',
     accentSoft: '#F6E8C8',
+    couple: '#A63D4F',
+    coupleSoft: '#F8E2E0',
+    coupleText: '#8C2F40',
+    group: '#8A5A00',
+    groupSoft: '#F6E8C8',
+    personal: '#2F6B8A',
+    personalSoft: '#DEEBF2',
     success: '#1E7A3C',
     successSoft: '#DDF1E3',
     warning: '#8F5400',
@@ -63,13 +83,14 @@ export const Colors = {
     streakSoft: '#FDE6D0',
   },
   dark: {
-    text: '#EEF3F0',
-    background: '#0D1412',
-    backgroundElement: '#16201D',
-    backgroundSelected: '#22302B',
-    textSecondary: '#A3B2AC',
-    surface: '#16201D',
-    border: '#2A3A35',
+    text: '#F5EDE5',
+    background: '#15110F',
+    backgroundElement: '#2A2320',
+    backgroundSelected: '#352C27',
+    textSecondary: '#BDAEA2',
+    surface: '#201A17',
+    surfaceSoft: '#2A2320',
+    border: '#3A312C',
     overlay: 'rgba(0, 0, 0, 0.6)',
     primary: '#4FC3A7',
     onPrimary: '#06241E',
@@ -77,6 +98,13 @@ export const Colors = {
     primaryText: '#8FE0CB',
     accent: '#E3B04B',
     accentSoft: '#3A2F14',
+    couple: '#F28C9B',
+    coupleSoft: '#3E2328',
+    coupleText: '#F7A8B3',
+    group: '#E3B04B',
+    groupSoft: '#3A2F14',
+    personal: '#7FC0E0',
+    personalSoft: '#1B3140',
     success: '#5FD18A',
     successSoft: '#17331F',
     warning: '#F0B24A',
@@ -114,24 +142,41 @@ export const FontFamily = {
 export type TextVariant =
   'display' | 'title' | 'heading' | 'body' | 'bodyStrong' | 'caption' | 'label';
 
-/** Arabic needs taller line boxes than Latin, so line heights are about 1.5x. */
-export const Typography: Record<
-  TextVariant,
-  { fontFamily: string; fontSize: number; lineHeight: number }
-> = {
-  display: { fontFamily: FontFamily.bold, fontSize: 32, lineHeight: 48 },
-  title: { fontFamily: FontFamily.bold, fontSize: 24, lineHeight: 36 },
-  heading: { fontFamily: FontFamily.semibold, fontSize: 18, lineHeight: 28 },
-  body: { fontFamily: FontFamily.regular, fontSize: 16, lineHeight: 26 },
-  bodyStrong: { fontFamily: FontFamily.medium, fontSize: 16, lineHeight: 26 },
-  caption: { fontFamily: FontFamily.regular, fontSize: 14, lineHeight: 22 },
-  label: { fontFamily: FontFamily.semibold, fontSize: 14, lineHeight: 20 },
+export type TypeStyle = { fontFamily: string; fontSize: number; lineHeight: number };
+
+/** Arabic needs taller line boxes than Latin (about 1.6x), so this is the default scale. */
+export const Typography: Record<TextVariant, TypeStyle> = {
+  display: { fontFamily: FontFamily.bold, fontSize: 28, lineHeight: 44 },
+  title: { fontFamily: FontFamily.bold, fontSize: 22, lineHeight: 34 },
+  heading: { fontFamily: FontFamily.semibold, fontSize: 17, lineHeight: 28 },
+  body: { fontFamily: FontFamily.regular, fontSize: 15, lineHeight: 25 },
+  bodyStrong: { fontFamily: FontFamily.medium, fontSize: 15, lineHeight: 25 },
+  caption: { fontFamily: FontFamily.regular, fontSize: 13, lineHeight: 22 },
+  label: { fontFamily: FontFamily.semibold, fontSize: 13, lineHeight: 20 },
 };
+
+/** Same sizes with tighter line boxes for Latin text (English), about 1.4x. */
+export const TypographyLatin: Record<TextVariant, TypeStyle> = {
+  display: { ...Typography.display, lineHeight: 38 },
+  title: { ...Typography.title, lineHeight: 30 },
+  heading: { ...Typography.heading, lineHeight: 24 },
+  body: { ...Typography.body, lineHeight: 22 },
+  bodyStrong: { ...Typography.bodyStrong, lineHeight: 22 },
+  caption: { ...Typography.caption, lineHeight: 18 },
+  label: { ...Typography.label, lineHeight: 18 },
+};
+
+/** The type style of a variant for a language. */
+export function typeStyle(variant: TextVariant, language: 'ar' | 'en'): TypeStyle {
+  return (language === 'ar' ? Typography : TypographyLatin)[variant];
+}
 
 export const Spacing = {
   half: 2,
   one: 4,
   two: 8,
+  /** 12: card padding, the compact step. */
+  snug: 12,
   three: 16,
   four: 24,
   five: 32,
@@ -141,6 +186,8 @@ export const Spacing = {
 export const Radius = {
   sm: 8,
   md: 12,
+  /** Habit rows. */
+  row: 14,
   lg: 16,
   xl: 24,
   pill: 999,
@@ -148,6 +195,35 @@ export const Radius = {
 
 /** Minimum touch target in dp (Material guideline, and our accessibility floor). */
 export const MinTarget = 48;
+
+/**
+ * The compact size scale. Visible sizes are small; anything under MinTarget gets
+ * `hitSlopFor(size)` so the touch area stays 48dp.
+ */
+export const Sizes = {
+  button: 40,
+  buttonPrimary: 48,
+  chip: 32,
+  iconButton: 40,
+  field: 48,
+  habitRow: 60,
+  habitCheck: 40,
+  partnerAvatar: 28,
+  spaceRow: 56,
+  personalRow: 48,
+  coupleTile: 72,
+  topBar: 56,
+  dayCircle: 36,
+  cardPadding: 12,
+  sheetPadding: 16,
+  sectionGap: 16,
+  rowGap: 8,
+} as const;
+
+/** `hitSlop` that grows a control of `size` dp to the 48dp minimum target. */
+export function hitSlopFor(size: number): number {
+  return Math.max(0, (MinTarget - size) / 2);
+}
 
 export type ElevationLevel = 'none' | 'low' | 'mid' | 'high';
 
@@ -163,7 +239,7 @@ export function elevation(level: ElevationLevel, dark = false) {
   const e = ELEVATION[level];
   if (dark || level === 'none') return { elevation: 0 } as const;
   return {
-    shadowColor: '#1B2421',
+    shadowColor: '#2B211B',
     shadowOffset: { width: 0, height: e.y },
     shadowOpacity: e.opacity,
     shadowRadius: e.blur,
