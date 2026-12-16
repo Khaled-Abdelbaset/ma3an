@@ -1,0 +1,57 @@
+import { liveChannels, type CategoryId } from './channels';
+import type { PrefRow, QuietHours } from './channels';
+
+/** The categories a person can switch today: the live channels (planned ones have no push yet). */
+export function settingsCategories(): CategoryId[] {
+  return liveChannels().map((channel) => channel.category);
+}
+
+/**
+ * The stored rows after one switch changed. `enabled` null removes the row, so the scope goes
+ * back to following the broader setting (the space follows "all spaces", which follows "on").
+ */
+export function withPreference(
+  rows: readonly PrefRow[],
+  category: CategoryId,
+  spaceId: string | null,
+  enabled: boolean | null,
+): PrefRow[] {
+  const rest = rows.filter((row) => !(row.category === category && row.space_id === spaceId));
+  return enabled === null ? rest : [...rest, { category, space_id: spaceId, enabled }];
+}
+
+/** How many categories of this space have their own switch instead of following the general one. */
+export function spaceOverrideCount(rows: readonly PrefRow[], spaceId: string): number {
+  return rows.filter((row) => row.space_id === spaceId).length;
+}
+
+export type ClockTime = { hour: number; minute: number };
+
+export function minuteToTime(minute: number): ClockTime {
+  const clamped = Math.min(Math.max(Math.trunc(minute), 0), 1439);
+  return { hour: Math.floor(clamped / 60), minute: clamped % 60 };
+}
+
+export function timeToMinute(time: ClockTime): number {
+  return time.hour * 60 + time.minute;
+}
+
+export const DEFAULT_QUIET: Omit<QuietHours, 'timezone'> = {
+  enabled: false,
+  start_minute: 1320,
+  end_minute: 420,
+};
+
+/** The phone's IANA zone (Africa/Cairo), which the server needs to know when it is quiet here. */
+export function deviceTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    return 'UTC';
+  }
+}
+
+/** True when start and end are equal: such a window is empty, so the screen warns about it. */
+export function isEmptyWindow(quiet: Pick<QuietHours, 'start_minute' | 'end_minute'>): boolean {
+  return quiet.start_minute === quiet.end_minute;
+}
