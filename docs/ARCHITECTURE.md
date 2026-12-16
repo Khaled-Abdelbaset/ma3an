@@ -77,24 +77,24 @@ Import alias: `@/` means `src/` (and `@/assets/` means `assets/`).
 
 Each feature is a folder in `src/features/` with the same shape (not every feature has every part):
 
-| Part | Purpose |
-| --- | --- |
-| `api.ts` | **All Supabase calls of the feature.** Each function returns `Result<T>` (`{ data, error: null }` or `{ data: null, error: '<message>' }`) and never throws. Errors are mapped to translated messages in `errors.ts` or `logic.ts` |
-| `use-*.ts` | Hooks that load data, subscribe to Realtime and expose it to screens (`useSpaces`, `useToday`, `useSpaceMembers`, ...) |
-| `logic.ts` and friends (`together.ts`, `schedule.ts`, `plan.ts`, ...) | **Pure functions** with the rules: counting, streaks, schedule, validation. Unit-tested next to them (`*.test.ts`) |
-| `types.ts` | Types for the feature, usually derived from `src/types/database.ts` |
-| `components/` | UI parts that belong to the feature (not shared) |
+| Part                                                                  | Purpose                                                                                                                                                                                                                            |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api.ts`                                                              | **All Supabase calls of the feature.** Each function returns `Result<T>` (`{ data, error: null }` or `{ data: null, error: '<message>' }`) and never throws. Errors are mapped to translated messages in `errors.ts` or `logic.ts` |
+| `use-*.ts`                                                            | Hooks that load data, subscribe to Realtime and expose it to screens (`useSpaces`, `useToday`, `useSpaceMembers`, ...)                                                                                                             |
+| `logic.ts` and friends (`together.ts`, `schedule.ts`, `plan.ts`, ...) | **Pure functions** with the rules: counting, streaks, schedule, validation. Unit-tested next to them (`*.test.ts`)                                                                                                                 |
+| `types.ts`                                                            | Types for the feature, usually derived from `src/types/database.ts`                                                                                                                                                                |
+| `components/`                                                         | UI parts that belong to the feature (not shared)                                                                                                                                                                                   |
 
-| Feature | What it owns |
-| --- | --- |
-| `auth` | Sign-in, sign-up, Google, sign-out, the `SessionProvider` and `useSession()` |
-| `spaces` | Spaces list, create/join/leave/remove, members, invite code, title and background, home grouping |
-| `habits` | Add, edit, delete a habit; presets; the repeat-day schedule; the form |
-| `sections` | Sections of a space: add, rename, reorder, delete (with move) |
-| `checkins` | The Today screen data, check and counter taps (`bump_checkin`), misbaha, done together, streaks, member status |
-| `profile` | My profile name and avatar, private nicknames, contacts |
-| `reminders` | Local reminders: the plan, scheduling with `expo-notifications`, time format, sync |
-| `push` | Push token registration and routing a tapped notification to its space |
+| Feature     | What it owns                                                                                                   |
+| ----------- | -------------------------------------------------------------------------------------------------------------- |
+| `auth`      | Sign-in, sign-up, Google, sign-out, the `SessionProvider` and `useSession()`                                   |
+| `spaces`    | Spaces list, create/join/leave/remove, members, invite code, title and background, home grouping               |
+| `habits`    | Add, edit, delete a habit; presets; the repeat-day schedule; the form                                          |
+| `sections`  | Sections of a space: add, rename, reorder, delete (with move)                                                  |
+| `checkins`  | The Today screen data, check and counter taps (`bump_checkin`), misbaha, done together, streaks, member status |
+| `profile`   | My profile name and avatar, private nicknames, contacts                                                        |
+| `reminders` | Local reminders: the plan, scheduling with `expo-notifications`, time format, sync                             |
+| `push`      | Push token registration and routing a tapped notification to its space                                         |
 
 A screen file in `src/app` should be thin: read route params, call hooks, compose components. Rules that matter go into pure logic, not into a screen.
 
@@ -165,11 +165,11 @@ Tokens (colors for light and dark, spacing, radius, fonts) live in `src/constant
 
 ## 8. Notifications
 
-| Kind | How | Where |
-| --- | --- | --- |
-| **Reminders** (F19) | Local notifications scheduled on each phone from the synced habits. `buildReminderPlan` (pure) decides what to schedule, honouring each habit's repeat days; `syncReminders` replaces the scheduled set, one run at a time | `src/features/reminders`, mounted by `RemindersGate`. Cleared at sign-out |
-| **New-habit push** (F20) | A trigger on `habits` calls the Edge Function `notify-new-habit` through `pg_net`; it sends through the Expo Push service to the other members' tokens, once per habit (`habit_push_log`) | `supabase/functions/notify-new-habit`; the phone registers its token with `register_push_token()` in `src/features/push/register.ts` |
-| **Tapped notification** | `push-gate.tsx` reads the data and `routing.ts` opens the right space | `src/features/push` |
+| Kind                     | How                                                                                                                                                                                                                        | Where                                                                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Reminders** (F19)      | Local notifications scheduled on each phone from the synced habits. `buildReminderPlan` (pure) decides what to schedule, honouring each habit's repeat days; `syncReminders` replaces the scheduled set, one run at a time | `src/features/reminders`, mounted by `RemindersGate`. Cleared at sign-out                                                            |
+| **New-habit push** (F20) | A trigger on `habits` calls the Edge Function `notify-new-habit` through `pg_net`; it sends through the Expo Push service to the other members' tokens, once per habit (`habit_push_log`)                                  | `supabase/functions/notify-new-habit`; the phone registers its token with `register_push_token()` in `src/features/push/register.ts` |
+| **Tapped notification**  | `push-gate.tsx` reads the data and `routing.ts` opens the right space                                                                                                                                                      | `src/features/push`                                                                                                                  |
 
 Notifications and Google sign-in need a development build; they do not run in Expo Go. The external setup (FCM, EAS) is in [SETUP.md](SETUP.md).
 
@@ -179,11 +179,11 @@ Notifications and Google sign-in need a development build; they do not run in Ex
 
 ## 10. Testing
 
-| Layer | Where | Run |
-| --- | --- | --- |
-| Unit tests for pure logic | `src/**/*.test.ts` | `npm test` |
-| Database tests (RLS, functions) | `supabase/tests/*.sql` | see [DATABASE.md](DATABASE.md) |
-| Two-phone scenarios and the QA checklist | [TEST_STRATEGY.md](TEST_STRATEGY.md), [QA_CHECKLIST.md](QA_CHECKLIST.md) | by hand |
+| Layer                                    | Where                                                                    | Run                            |
+| ---------------------------------------- | ------------------------------------------------------------------------ | ------------------------------ |
+| Unit tests for pure logic                | `src/**/*.test.ts`                                                       | `npm test`                     |
+| Database tests (RLS, functions)          | `supabase/tests/*.sql`                                                   | see [DATABASE.md](DATABASE.md) |
+| Two-phone scenarios and the QA checklist | [TEST_STRATEGY.md](TEST_STRATEGY.md), [QA_CHECKLIST.md](QA_CHECKLIST.md) | by hand                        |
 
 CI (`.github/workflows/ci.yml`) runs install, typecheck, lint, format check, asset check and tests on every pull request.
 
