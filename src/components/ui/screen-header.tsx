@@ -1,4 +1,4 @@
-import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { ReactNode } from 'react';
 
 import { MinTarget, Spacing } from '@/constants/theme';
@@ -26,8 +26,8 @@ export function ScreenHeader({ title, subtitle, onBack, trailing }: ScreenHeader
           accessibilityLabel={t('common.back')}
           style={styles.back}
         >
-          {/* The arrow points toward the start edge, which is right in RTL. */}
-          <Icon name={I18nManager.isRTL ? 'arrow-right' : 'arrow-left'} size={24} />
+          {/* Points toward the start edge: Icon flips arrow-left to point right in RTL. */}
+          <Icon name="arrow-left" size={24} />
         </Pressable>
       ) : null}
       <View style={styles.titles}>

@@ -348,6 +348,7 @@ const styles = StyleSheet.create({
     lineHeight: Typography.display.lineHeight,
     minHeight: 64,
     paddingVertical: 0,
+    paddingHorizontal: Spacing.two,
     borderRadius: Radius.md,
     borderWidth: 2,
     // Keeps the caret on the start edge consistent with the rest of the form.
