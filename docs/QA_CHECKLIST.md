@@ -4,6 +4,21 @@ Tick each line on a real phone with the dev build. "Expected" is the acceptance 
 Use two accounts (A = owner, B = member) on two phones, or one phone plus a second sign-in, where marked **2 accounts**.
 Repeat the visual lines in light and dark, Arabic and English (see the last section).
 
+How this list fits the rest of the testing, the test-account rules and the scripted two-phone scenarios: [TEST_STRATEGY.md](TEST_STRATEGY.md). The scenarios map to the sections below:
+
+| Scenario (TEST_STRATEGY § 3) | Checklist section |
+| --- | --- |
+| [S1 Invite and join](TEST_STRATEGY.md#s1-invite-and-join) | 2. Spaces, invite and join |
+| [S2 Live updates](TEST_STRATEGY.md#s2-live-updates) | 3. Habits and Today, 4. Misbaha |
+| [S3 Done together](TEST_STRATEGY.md#s3-done-together) | 3. Habits and Today |
+| [S4 Push and reminders](TEST_STRATEGY.md#s4-push-and-reminders) | 9. Reminders, 10. Push notifications |
+| [S5 Nickname privacy](TEST_STRATEGY.md#s5-nickname-privacy) | 7. Profile and nicknames |
+| [S6 Leaving and removal](TEST_STRATEGY.md#s6-leaving-and-removal) | 2. Spaces, invite and join |
+| [S7 Offline, then reconnect](TEST_STRATEGY.md#s7-offline-then-reconnect) | 3. Habits and Today (airplane-mode line) |
+| [S8 Language switch and RTL](TEST_STRATEGY.md#s8-language-switch-and-rtl) | 8. Language switch, 11. Design |
+
+Never write passwords or tokens in this file or in a results table.
+
 ## 1. Sign-in and Google (MA3-11, 12, 13, 14, 144)
 
 - [ ] Sign up with name, email, password (6+ chars). Expected: account created, lands on home.
