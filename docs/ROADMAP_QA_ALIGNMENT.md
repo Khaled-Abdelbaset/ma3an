@@ -85,3 +85,7 @@ An alternative with a smaller delay is to keep the old Sprint 6 and start the Ro
 - Sprint order now: 6 brief and fixes (board sprint 8), 7 Redesign I (9), 8 Redesign II (10), 9 The Room (11), 10 Release A (12), 11 Native alarm (13), 12 Alarm groups and media (14), 13 Secret and media (15), 14 Plans (16), 15 Memories (17), 16 Widgets and stats (18), 17 Motion polish (19), 18 Tail (20).
 - Open: the owner has not yet decided whether the personal alarm and alarm groups stay. AL1 (MA3-198) stays in Sprint 6 until then, and the alarm stories sit in Sprints 11 and 12.
 - Jira sprints still carry the earlier sprint names for Sprints 1-5; the stories in `docs/roadmap/jira-import.json` show the pre-shift sprint numbers and are superseded by this list.
+
+## Update: alarm removed
+
+The owner removed all alarm work. See [DECISIONS.md](DECISIONS.md). AL1 (MA3-198) no longer sits in Sprint 6; Sprint 11 is "Media and Room extras" and Sprint 12 is spare capacity.
