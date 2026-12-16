@@ -1,3 +1,5 @@
+import { FALLBACK_PATTERNS, type HapticKind } from '@/lib/motion/haptic-patterns';
+
 import { clampCount } from './logic';
 
 /** Every this many counts the misbaha gives a stronger vibration (F13). */
@@ -22,16 +24,24 @@ export function feedbackFor(before: number, after: number, target: number): Feed
   return 'light';
 }
 
-/** Vibration pattern in milliseconds for `Vibration.vibrate()` (first number is the pause). */
-export function vibrationPattern(feedback: Feedback): number | number[] {
+/** Which haptic a misbaha feedback maps to: light tap, heavy at every 33, success at the target. */
+export function hapticFor(feedback: Feedback): HapticKind {
   switch (feedback) {
     case 'light':
-      return 12;
+      return 'tap';
     case 'milestone':
-      return 70;
+      return 'heavy';
     case 'target':
-      return [0, 120, 80, 220];
+      return 'success';
   }
+}
+
+/**
+ * Vibration pattern in milliseconds for `Vibration.vibrate()` (first number is the pause). It is
+ * what the haptics facade vibrates with when `expo-haptics` is missing from the build.
+ */
+export function vibrationPattern(feedback: Feedback): number | number[] {
+  return FALLBACK_PATTERNS[hapticFor(feedback)];
 }
 
 /** Splits a count of finished misbaha taps so the screen can show `base + unsent` at once. */
