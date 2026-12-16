@@ -1,5 +1,10 @@
-import { liveChannels, type CategoryId } from './channels';
-import { isCategoryEnabled, type PrefRow, type QuietHours } from './channels';
+import {
+  isCategoryEnabled,
+  liveChannels,
+  type CategoryId,
+  type PrefRow,
+  type QuietHours,
+} from './channels';
 
 /** The categories a person can switch today: the live channels (planned ones have no push yet). */
 export function settingsCategories(): CategoryId[] {
