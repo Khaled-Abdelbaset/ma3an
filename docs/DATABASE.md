@@ -22,6 +22,10 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 
 "Done together" is never stored; it is derived from each member's own `checkins` row.
 
+## Free-tier thresholds
+
+Warn at **80 %** of any free-plan limit (database 500 MB, storage 1 GB, egress 5 GB a month), critical at 95 %. Numbers come from `scripts/free-tier-report.sql`; the weekly routine, keep-alive against the one-week pause, backup and restore rehearsal are in [FREE_TIER_HEALTH.md](FREE_TIER_HEALTH.md).
+
 ## Security model
 
 - Row Level Security is on for all eight tables, and `anon` has no table privileges.
