@@ -8,6 +8,7 @@ import {
   Avatar,
   Banner,
   Button,
+  Dialog,
   EmptyState,
   FormSection,
   ScreenHeader,
@@ -15,6 +16,7 @@ import {
   TextField,
 } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { signOut } from '@/features/auth/api';
 import { useSession } from '@/features/auth/session-provider';
 import { loadContacts, loadMyProfile, updateMyName } from '@/features/profile/api';
 import { removeMyAvatar, resolveAvatarUrl, setMyAvatar } from '@/features/profile/avatar-api';
@@ -53,6 +55,9 @@ export default function ProfileScreen() {
   const [avatarValue, setAvatarValue] = useState<string | null>(null);
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
   const canPickPhoto = isPhotoPickerAvailable();
 
   const load = useCallback(async () => {
@@ -132,6 +137,14 @@ export default function ProfileScreen() {
 
   function onNicknameSaved(userId: string, nickname: string | null) {
     setContacts((list) => list.map((c) => (c.userId === userId ? { ...c, nickname } : c)));
+  }
+
+  async function confirmSignOut() {
+    setSigningOut(true);
+    const { error: failed } = await signOut();
+    setSigningOut(false);
+    setSignOutOpen(false);
+    if (failed) setSignOutError(failed);
   }
 
   const shownName = savedName || name;
@@ -256,7 +269,40 @@ export default function ProfileScreen() {
                 ))
               : null}
           </FormSection>
+
+          {signOutError ? (
+            <Banner tone="error" message={`${t('home.signOutFailed')}: ${signOutError}`} />
+          ) : null}
+          <Button
+            title={t('home.signOut')}
+            icon="logout"
+            variant="danger"
+            onPress={() => {
+              setSignOutError(null);
+              setSignOutOpen(true);
+            }}
+          />
         </ScrollView>
+
+        <Dialog
+          visible={signOutOpen}
+          title={t('homeR5.signOutTitle')}
+          message={t('homeR5.signOutMessage')}
+          onDismiss={() => setSignOutOpen(false)}
+          actions={[
+            {
+              label: t('home.signOut'),
+              variant: 'danger',
+              loading: signingOut,
+              onPress: confirmSignOut,
+            },
+            {
+              label: t('homeR5.signOutStay'),
+              variant: 'secondary',
+              onPress: () => setSignOutOpen(false),
+            },
+          ]}
+        />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
