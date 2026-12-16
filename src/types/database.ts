@@ -300,6 +300,18 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      job_claim: {
+        Args: { p_job: string; p_limit?: number };
+        Returns: unknown[];
+        SetofOptions: {
+          from: '*';
+          to: 'job_queue';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      job_complete: { Args: { p_id: string }; Returns: undefined };
+      job_fail: { Args: { p_error?: string; p_id: string }; Returns: undefined };
       join_space: {
         Args: { p_code: string };
         Returns: {
