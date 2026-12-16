@@ -16,6 +16,10 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 | `push_tokens` | Expo push token per device | PK `(user_id, token)`; `language` (`ar`/`en`) is the phone's app language. Each user manages only their own rows; the app saves a token through `register_push_token()`, which also removes the same token from any other account. |
 | `habit_push_log` | habits whose new-habit push was already sent | Service role only (RLS on, no policy). Makes the push once per habit. |
 
+## Scheduled jobs
+
+`pg_cron` and `pg_net` run timed work; the runner, queue, retry and dead-letter rules, monitoring queries and the Vault secrets are in [JOBS.md](JOBS.md). Job tables live in the `private` schema (`job_runs`, `job_queue`); the Edge Function calls `job_claim`, `job_complete` and `job_fail` (service role only).
+
 "Done together" is never stored; it is derived from each member's own `checkins` row.
 
 ## Security model
@@ -71,4 +75,5 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 | File | Covers |
 | --- | --- |
 | `rls_and_checkins.sql` | profile trigger, nobody reads a space they are not in, direct check-in writes denied, `bump_checkin` clamping and `completed_at`, habit constraints, nicknames, push tokens, RLS and Realtime present |
+| `scheduled_jobs.sql` | job runner logging, queue claim once, backoff and dead letter, cleanup job, cron registration, privileges |
 | `space_functions.sql` | `create_space`, every `join_space` error, code renewal, `remove_member`, `leave_space` and owner transfer |
