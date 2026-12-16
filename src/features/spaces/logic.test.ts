@@ -2,6 +2,7 @@ import {
   computeProgress,
   formatInviteCode,
   hasMissingMembers,
+  memberDoneToday,
   isInvitable,
   memberCountLabel,
   normalizeInviteCode,
@@ -147,5 +148,23 @@ describe('computeProgress with repeat days (P4)', () => {
       done: 0,
       total: 2,
     });
+  });
+});
+
+describe('memberDoneToday', () => {
+  const day = '2026-12-16';
+  const habits = [
+    { id: 'h1', created_at: '2026-12-01T08:00:00Z' },
+    { id: 'h2', created_at: '2026-12-01T08:00:00Z' },
+  ] as Parameters<typeof memberDoneToday>[0];
+  const rows = [
+    { habit_id: 'h1', user_id: 'her', completed_at: '2026-12-16T07:00:00Z' },
+    { habit_id: 'h2', user_id: 'her', completed_at: null },
+    { habit_id: 'h2', user_id: 'me', completed_at: '2026-12-16T07:00:00Z' },
+  ];
+  it('counts only that member finished habits', () => {
+    expect(memberDoneToday(habits, 'her', rows, day)).toBe(1);
+    expect(memberDoneToday(habits, 'me', rows, day)).toBe(1);
+    expect(memberDoneToday(habits, 'nobody', rows, day)).toBe(0);
   });
 });

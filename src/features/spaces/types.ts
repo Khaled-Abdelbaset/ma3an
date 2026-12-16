@@ -20,8 +20,12 @@ export type SpaceSummary = {
   color: string | null;
   /** Days in a row (ending today or yesterday) with everything done together. */
   streak: number;
-  /** Members in join order; `name` is empty when the profile could not be read. */
-  members: { userId: string; name: string }[];
+  /**
+   * Members in join order. `name` is empty when the profile could not be read; `nickname` is
+   * MY private nickname for that person ('' when none); `doneToday` counts the habits due today
+   * that this member finished.
+   */
+  members: { userId: string; name: string; nickname: string; doneToday: number }[];
 };
 
 /** One row of a space's member list. */

@@ -108,6 +108,21 @@ export function computeProgress(
   return { done, total: counted.length };
 }
 
+/** How many of today's counted habits `userId` finished on their own (not "together"). */
+export function memberDoneToday(
+  habits: HabitLike[],
+  userId: string,
+  todaysCheckins: CheckinLike[],
+  day: string,
+): number {
+  const finished = new Set(
+    todaysCheckins
+      .filter((c) => c.user_id === userId && c.completed_at !== null)
+      .map((c) => c.habit_id),
+  );
+  return habits.filter((h) => habitCountsToday(h, day) && finished.has(h.id)).length;
+}
+
 /** Maps a database error message from the space functions to text in the app language. */
 export function spaceErrorMessage(error: { message?: string } | null | undefined): string {
   const message = error?.message ?? '';

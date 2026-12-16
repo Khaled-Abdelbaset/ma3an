@@ -13,7 +13,13 @@ import { toLocalDateString } from '@/lib/date';
 import { supabase } from '@/lib/supabase';
 
 import { PHOTO_BUCKET, backgroundPhotoPath } from './appearance';
-import { computeProgress, isSpaceType, sortMembers, spaceErrorMessage } from './logic';
+import {
+  computeProgress,
+  isSpaceType,
+  memberDoneToday,
+  sortMembers,
+  spaceErrorMessage,
+} from './logic';
 import type { SpaceAppearance, SpaceMember, SpaceRow, SpaceSummary, SpaceType } from './types';
 
 /** Every call returns an Arabic `error` instead of throwing, so screens just show it. */
@@ -128,9 +134,16 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
     // Names for the member avatars (profiles are readable for people I share a space with).
     const ids = [...new Set(members.data.map((m) => m.user_id))];
     const names: Record<string, string> = {};
+    const nicknames: Record<string, string> = {};
     if (ids.length > 0) {
-      const profiles = await supabase.from('profiles').select('id, name').in('id', ids);
+      const [profiles, nicks] = await Promise.all([
+        supabase.from('profiles').select('id, name').in('id', ids),
+        // RLS returns only my own nicknames; they are private to me.
+        supabase.from('nicknames').select('target_user_id, nickname').eq('owner_id', userId),
+      ]);
       if (profiles.error === null) for (const p of profiles.data) names[p.id] = p.name;
+      if (nicks.error === null)
+        for (const n of nicks.data) nicknames[n.target_user_id] = n.nickname;
     }
 
     const summaries: SpaceSummary[] = (rows ?? [])
@@ -153,7 +166,12 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
           ).streak,
           members: sortMembers(
             spaceMembers.map((m) => ({ userId: m.user_id, role: '', joinedAt: m.joined_at })),
-          ).map((m) => ({ userId: m.userId, name: names[m.userId]?.trim() ?? '' })),
+          ).map((m) => ({
+            userId: m.userId,
+            name: names[m.userId]?.trim() ?? '',
+            nickname: nicknames[m.userId]?.trim() ?? '',
+            doneToday: memberDoneToday(spaceHabits, m.userId, checkins.data, today),
+          })),
         };
       });
     return { data: summaries, error: null };
