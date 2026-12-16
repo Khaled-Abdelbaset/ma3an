@@ -9,6 +9,8 @@ export type PersonNames = {
   profiles: Record<string, string>;
   /** MY private nicknames by target user id (RLS returns only rows I own). */
   nicknames: Record<string, string>;
+  /** A link the Avatar can draw, by user id (only people who have a photo). */
+  avatars?: Record<string, string>;
 };
 
 /** My nickname for them if I set one, else their own name (F21: nicknames are private). */
