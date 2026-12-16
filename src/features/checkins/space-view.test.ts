@@ -6,6 +6,7 @@ import {
   otherMembers,
   restingHabits,
   sortByFinish,
+  defaultGradient,
   spaceHeroPalette,
   stripMissedCount,
 } from './space-view';
@@ -175,5 +176,23 @@ describe('joinNames', () => {
   it('uses the comma of the language', () => {
     expect(joinNames(['A', 'B'], false)).toBe('A, B');
     expect(joinNames(['أ', 'ب'], true)).toBe('أ، ب');
+  });
+});
+
+describe('defaultGradient', () => {
+  const theme = Colors.light;
+  it('fades the type tint into the page background only when nothing is chosen', () => {
+    expect(defaultGradient({ kind: 'none' }, 'couple', theme)).toEqual([
+      theme.coupleSoft,
+      theme.background,
+    ]);
+    expect(defaultGradient({ kind: 'none' }, 'group', theme)?.[0]).toBe(theme.groupSoft);
+    expect(defaultGradient({ kind: 'none' }, 'personal', theme)?.[0]).toBe(theme.personalSoft);
+    expect(
+      defaultGradient({ kind: 'color', color: '#112233', text: '#FFFFFF' }, 'couple', theme),
+    ).toBeNull();
+    expect(
+      defaultGradient({ kind: 'photo', path: 'p', text: '#FFFFFF' }, 'couple', theme),
+    ).toBeNull();
   });
 });

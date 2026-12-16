@@ -28,6 +28,7 @@ import {
   dayBreakdown,
   otherMembers,
   restingHabits,
+  defaultGradient,
   spaceHeroPalette,
 } from '@/features/checkins/space-view';
 import { sectionProgress, weekdayOf } from '@/features/checkins/today-view';
@@ -200,6 +201,7 @@ export default function SpaceScreen() {
     <SpaceBackground
       background={background}
       photoUrl={photoUrl}
+      gradient={defaultGradient(background, type, theme)}
       style={[styles.container, { backgroundColor: palette.background }]}
     >
       <Stack.Screen options={{ headerShown: false }} />

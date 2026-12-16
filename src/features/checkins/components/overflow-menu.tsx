@@ -1,4 +1,5 @@
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Icon, type IconName } from '@/components/ui';
 import { elevation, MinTarget, Radius, Spacing } from '@/constants/theme';
@@ -37,12 +38,17 @@ export function OverflowMenu({
   const { t } = useTranslation();
   const theme = useTheme();
   const dark = useColorScheme() === 'dark';
+  // A Modal is its own window: it does not inherit the screen's insets, so read them here.
+  const insets = useSafeAreaInsets();
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
       <Pressable
         accessibilityLabel={t('common.close')}
         onPress={onClose}
-        style={[styles.backdrop, { backgroundColor: theme.overlay }]}
+        style={[
+          styles.backdrop,
+          { backgroundColor: theme.overlay, paddingTop: insets.top + Spacing.two },
+        ]}
       >
         <View
           accessibilityViewIsModal
@@ -81,7 +87,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backdrop: { flex: 1, alignItems: 'flex-end', paddingTop: 56, paddingHorizontal: Spacing.three },
+  backdrop: { flex: 1, alignItems: 'flex-end', paddingHorizontal: Spacing.three },
   sheet: {
     minWidth: 220,
     borderRadius: Radius.lg,
