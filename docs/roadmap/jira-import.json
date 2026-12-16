@@ -60,12 +60,11 @@
     {
       "id": "E13",
       "type": "Epic",
-      "summary": "E13 Alarm: couple edition and missions",
-      "description": "Partner alarm with consent, voice-note sound, wake-up confirmation and dismiss challenges. Goal: wake your partner kindly, never abusively.",
+      "summary": "E13 Alarm: challenges and extras",
+      "description": "Dismiss challenges, wake-up check, bedtime reminder and extra missions for the user's own alarms. Partner alarms (C16-C18) were removed by the owner on 2026-12-16.",
       "labels": [
         "expansion",
         "alarm",
-        "couple-only",
         "native"
       ]
     },
@@ -137,14 +136,13 @@
     {
       "id": "X1",
       "type": "Story",
-      "summary": "X1 Decision records and document amendments",
-      "description": "As the owner, I want the open product decisions written into the requirements so that every later story builds on one agreed scope.\n\nAcceptance criteria:\n- Answers to the owner questions Q1-Q12 recorded in docs/DECISIONS.md\n- REQUIREMENTS \"Out of scope\" (chat), \"Distribution\" and Privacy rows amended to match\n- PRIVACY_POLICY and PLAY_STORE data-safety/content-rating sections list the new data (messages, photos, voice, location=none for now)\n\nRisk / note: Blocks MS1 if Q1 (couple-only) is unanswered\n\nSource: NEW_FEATURES §0, §6",
+      "summary": "X1 Requirements and policy amendments for the expansion",
+      "description": "As the owner, I want the open product decisions written into the requirements so that every later story builds on one agreed scope.\n\nAcceptance criteria:\n- REQUIREMENTS: chat removed from Out of scope; Privacy and Distribution rows updated (decisions are in docs/DECISIONS.md)\n- PRIVACY_POLICY lists messages, photos, voice notes, moods and alarms; no location\n- PLAY_STORE.md data-safety and content-rating sections updated (user-generated content, chat)\n\nSource: NEW_FEATURES §0, §6",
       "epic": "E8",
-      "points": 3,
+      "points": 2,
       "labels": [
         "expansion",
-        "technical",
-        "needs-decision"
+        "technical"
       ],
       "sprint": "Sprint 6",
       "dependsOn": [],
@@ -208,7 +206,7 @@
       "id": "X5",
       "type": "Story",
       "summary": "X5 Push channels registry and notification preferences",
-      "description": "As a user, I want to control which kinds of pushes I get so that the new features do not become noise.\n\nAcceptance criteria:\n- Versioned registry of Android channels (messages, ping, nudge patterns, countdown, mood, partner alarm...) created at app start; channel ids carry a version because sound/vibration cannot change after creation\n- Per-category mute and quiet hours in settings; reuses/merges MA3-38 (P2 per-space settings)\n- send-push Edge Function shared helper: receiver language (push_tokens.language), channel id, no-content mode\n- Total channels capped at about 12\n\nRisk / note: Channels are immutable; wrong first design costs a reinstall\n\nSource: NEW_FEATURES §2.2",
+      "description": "As a user, I want to control which kinds of pushes I get so that the new features do not become noise.\n\nAcceptance criteria:\n- Versioned registry of Android channels (messages, ping, nudge patterns, countdown, mood) created at app start; channel ids carry a version because sound/vibration cannot change after creation\n- Per-category mute and quiet hours in settings; reuses/merges MA3-38 (P2 per-space settings)\n- send-push Edge Function shared helper: receiver language (push_tokens.language), channel id, no-content mode\n- Total channels capped at about 12\n\nRisk / note: Channels are immutable; wrong first design costs a reinstall\n\nSource: NEW_FEATURES §2.2",
       "epic": "E8",
       "points": 5,
       "labels": [
@@ -280,7 +278,7 @@
       "id": "X9",
       "type": "Story",
       "summary": "X9 Privacy centre and consent flags",
-      "description": "As a user, I want to see and switch off every sensitive thing the app does so that I stay in control.\n\nAcceptance criteria:\n- Privacy screen lists: partner alarms allowed, location sharing, presence/typing visible, push previews\n- Consent flags live server-side in profiles and are checked in RPCs, never only in the client\n- Every change writes a row to consent_log (who, what, when)\n- Defaults are the most private option\n\nSource: NEW_FEATURES §3.6, C16",
+      "description": "As a user, I want to see and switch off every sensitive thing the app does so that I stay in control.\n\nAcceptance criteria:\n- Privacy screen lists: presence/typing visible, read receipts, push previews (location sharing is added only if LC1 is ever built)\n- Consent flags live server-side in profiles and are checked in RPCs, never only in the client\n- Every change writes a row to consent_log (who, what, when)\n- Defaults are the most private option\n\nSource: NEW_FEATURES §3.6",
       "epic": "E8",
       "points": 5,
       "labels": [
@@ -291,7 +289,7 @@
       ],
       "sprint": "Sprint 6",
       "dependsOn": [],
-      "source": "NEW_FEATURES §3.6, C16"
+      "source": "NEW_FEATURES §3.6"
     },
     {
       "id": "X10",
@@ -312,14 +310,13 @@
       "id": "X11",
       "type": "Story",
       "summary": "X11 Lottie and Skia asset pipeline and licences",
-      "description": "As a developer, I want every animation asset tracked with its licence so that we never ship something we may not use.\n\nAcceptance criteria:\n- assets/LICENSES.md with source, licence and modification rights per asset; a script fails CI if an asset has no entry\n- Size budget per Lottie file (target < 100 KB) and a poster-frame fallback for reduced motion\n- Naming and folder convention; loader hook that plays once and freezes on the last frame\n\nRisk / note: Depends on Q: who designs the assets\n\nSource: DESIGN_AND_ANIMATIONS §7",
+      "description": "As a developer, I want every animation asset tracked with its licence so that we never ship something we may not use.\n\nAcceptance criteria:\n- assets/LICENSES.md with source, licence and modification rights per asset; a script fails CI if an asset has no entry\n- Size budget per Lottie file (target < 100 KB) and a poster-frame fallback for reduced motion\n- Naming and folder convention; loader hook that plays once and freezes on the last frame\n\nRisk / note: Assets are open-licence or drawn in code (decision Q3); each needs a LICENSES.md entry\n\nSource: DESIGN_AND_ANIMATIONS §7",
       "epic": "E8",
       "points": 3,
       "labels": [
         "expansion",
         "motion",
-        "design",
-        "needs-decision"
+        "design"
       ],
       "sprint": "Sprint 6",
       "dependsOn": [],
@@ -348,8 +345,8 @@
     {
       "id": "X13",
       "type": "Story",
-      "summary": "X13 Play policy review for alarm, full-screen intent and location",
-      "description": "As the owner, I want the Play rules for the new permissions checked so that we know whether the alarm can ship on Play at all.\n\nAcceptance criteria:\n- Written findings: USE_EXACT_ALARM vs SCHEDULE_EXACT_ALARM, USE_FULL_SCREEN_INTENT declaration, foreground-service types, background location\n- Recommendation: sideload-only, Play-compatible subset, or separate flavour\n- Recorded in docs/DECISIONS.md\n\nRisk / note: Policies change; verify at the time\n\nSource: NEW_FEATURES §1.3, PLAY_STORE.md",
+      "summary": "X13 Play policy review and alarm Play-compatibility plan",
+      "description": "As the owner, I want the Play rules for alarm, full-screen intent and foreground services checked so that the alarm ships on the Play Store or degrades safely.\n\nAcceptance criteria:\n- Written findings: SCHEDULE_EXACT_ALARM (user-granted) vs USE_EXACT_ALARM, USE_FULL_SCREEN_INTENT declaration, foreground-service types\n- Decision: ship the alarm with user-granted exact alarms; if Play restricts it, fall back to a high-priority alarm notification\n- Recorded in docs/DECISIONS.md; Play Console declarations list prepared\n\nRisk / note: Play is the chosen route (Q2), so a rejection forces the fallback\n\nSource: NEW_FEATURES §1.3, PLAY_STORE.md",
       "epic": "E8",
       "points": 2,
       "labels": [
@@ -440,8 +437,8 @@
     {
       "id": "MS4",
       "type": "Story",
-      "summary": "MS4 Stickers v1 (static packs)",
-      "description": "As a partner, I want to send stickers so that I can say something without typing.\n\nAcceptance criteria:\n- Picker with built-in packs of our own designs or licensed free assets; sticker shows large, not in a bubble\n- Sticker ids stored, not images; works offline from bundled assets\n- Animated Lottie versions arrive later in MO2\n\nRisk / note: Depends on who designs stickers (Q4)\n\nSource: M3",
+      "summary": "MS4 Stickers v1 (open-licence emoji stickers)",
+      "description": "As a partner, I want WhatsApp-style stickers that nobody owns so that I can reply without typing.\n\nAcceptance criteria:\n- Packs built from open-licence emoji art (for example Google Noto Animated Emoji or OpenMoji; confirm licence and attribution in LICENSES.md) and our own simple drawings; no paid or third-party-owned packs\n- Sticker shows large, not in a bubble; ids stored, art bundled, works offline\n- Recent and favourite stickers row\n- Animated playback arrives with MO2; user-made photo stickers stay in the backlog (LC7)\n\nRisk / note: Licence and attribution wording must be checked per pack\n\nSource: M3",
       "epic": "E9",
       "points": 5,
       "labels": [
@@ -502,10 +499,10 @@
     {
       "id": "MS7",
       "type": "Story",
-      "summary": "MS7 Scheduled messages",
-      "description": "As a partner, I want to write a message now and have it delivered later so that my partner wakes up to it.\n\nAcceptance criteria:\n- Choose date and time; server delivers even if the sender's phone is off; sender can edit or cancel until then\n- Shown as scheduled for the sender only; delivery sends the push\n- Optional repeat (daily) only if decision Q8 says yes; otherwise one-time\n\nSource: M7",
+      "summary": "MS7 Scheduled messages (one time, optional repeat)",
+      "description": "As a partner, I want to write a message now and have it delivered later, once or repeating, so that my partner wakes up to it.\n\nAcceptance criteria:\n- Choose date and time; the default is one time. Optional repeat: daily or weekly on chosen days, with an end date or \"until I stop it\"\n- The server delivers even if the sender's phone is off; each delivery creates a normal message and a push; the recipient never sees scheduled rows before they are due\n- Sender can edit, pause or cancel until the next delivery; a list of scheduled messages is visible to the sender only\n- Repeat uses the sender's time zone and survives daylight-saving changes; a repeat stops if the sender leaves the space\n- Maximum pending scheduled messages per sender (for example 20)\n\nRisk / note: Repeat adds recurrence rules and spam risk; capped and rate-limited\n\nSource: M7",
       "epic": "E9",
-      "points": 5,
+      "points": 8,
       "labels": [
         "expansion",
         "messages",
@@ -633,7 +630,7 @@
         "mobile",
         "backend"
       ],
-      "sprint": "Sprint 11",
+      "sprint": "Sprint 10",
       "dependsOn": [
         "MS2",
         "CP1"
@@ -653,7 +650,7 @@
         "mobile",
         "privacy"
       ],
-      "sprint": "Sprint 12",
+      "sprint": "Sprint 10",
       "dependsOn": [
         "MS2",
         "X9"
@@ -673,7 +670,7 @@
         "backend",
         "mobile"
       ],
-      "sprint": "Sprint 13",
+      "sprint": "Sprint 11",
       "dependsOn": [
         "MS2"
       ],
@@ -812,7 +809,7 @@
         "couple-hub",
         "mobile"
       ],
-      "sprint": "Sprint 13",
+      "sprint": "Sprint 11",
       "dependsOn": [
         "MS5"
       ],
@@ -838,7 +835,7 @@
       "id": "AL2",
       "type": "Story",
       "summary": "AL2 Native scheduling and reboot recovery",
-      "description": "As a user, I want my alarms to fire at the exact minute even after a reboot so that I can trust them.\n\nAcceptance criteria:\n- Expo local module schedules AlarmManager.setAlarmClock from the rules engine; local SQLite/AsyncStorage store is the source on the phone\n- BOOT_COMPLETED and TIMEZONE_CHANGED receivers reschedule everything\n- Exact-alarm permission flow for Android 12-14\n- Verified on emulator and both real phones\n\nRisk / note: OEM battery management can still delay alarms\n\nSource: A1",
+      "description": "As a user, I want my alarms to fire at the exact minute even after a reboot so that I can trust them.\n\nAcceptance criteria:\n- Expo local module schedules AlarmManager.setAlarmClock from the rules engine; local SQLite/AsyncStorage store is the source on the phone\n- BOOT_COMPLETED and TIMEZONE_CHANGED receivers reschedule everything\n- Exact-alarm permission flow for Android 12-14\n- Verified on emulator and both real phones\n\nRisk / note: Play route: user-granted exact alarms; OEM battery management can still delay alarms\n\nSource: A1",
       "epic": "E12",
       "points": 8,
       "labels": [
@@ -858,7 +855,7 @@
       "id": "AL3",
       "type": "Story",
       "summary": "AL3 Ringing screen and audio",
-      "description": "As a user, I want a full-screen ringing screen with sound and vibration so that I wake up.\n\nAcceptance criteria:\n- Full-screen activity over the lock screen with time, label, Dismiss (swipe) and Snooze; an accessible button alternative to the swipe\n- Sound loops on the alarm stream at the alarm's volume even when media volume is 0; vibration pattern works with sound off\n- Foreground service with the correct type; stops cleanly\n\nRisk / note: Full-screen intent rules on Android 14+\n\nSource: A6, A8",
+      "description": "As a user, I want a full-screen ringing screen with sound and vibration so that I wake up.\n\nAcceptance criteria:\n- Full-screen activity over the lock screen with time, label, Dismiss (swipe) and Snooze; an accessible button alternative to the swipe\n- Sound loops on the alarm stream at the alarm's volume even when media volume is 0; vibration pattern works with sound off\n- Foreground service with the correct type; stops cleanly\n\nRisk / note: Full-screen intent needs a Play declaration; fall back to a high-priority notification (X13)\n\nSource: A6, A8",
       "epic": "E12",
       "points": 8,
       "labels": [
@@ -990,90 +987,7 @@
     {
       "id": "PA1",
       "type": "Story",
-      "summary": "PA1 Partner alarm: consent and data model",
-      "description": "As a partner, I want to decide who may set alarms on my phone so that I am never woken without agreeing.\n\nAcceptance criteria:\n- Consent default is off; the partner enables it once and can switch it off any time; per-alarm approval option (decision Q12)\n- Server-checked: quiet hours, maximum per day, mute for N days\n- Partner sees who set each alarm and can edit or remove it; RLS and tests\n\nRisk / note: Abuse and trust: highest-risk consent design\n\nSource: C16",
-      "epic": "E13",
-      "points": 8,
-      "labels": [
-        "expansion",
-        "alarm",
-        "couple-only",
-        "privacy",
-        "backend"
-      ],
-      "sprint": "Sprint 10",
-      "dependsOn": [
-        "X9",
-        "AL8"
-      ],
-      "source": "C16"
-    },
-    {
-      "id": "PA2",
-      "type": "Story",
-      "summary": "PA2 Partner alarm delivery and ringing",
-      "description": "As a partner, I want to set an alarm on my partner's phone so that I can wake them kindly.\n\nAcceptance criteria:\n- High-priority data push schedules the alarm locally on the partner's phone; if the push is missed, the alarm is also fetched on app open and a visible notification is the fallback\n- Rings like a normal alarm, with the setter's photo and name\n- Delivery log visible to the setter (scheduled, received, rang)\n\nRisk / note: Data pushes are unreliable under Doze and on some OEMs\n\nSource: C16",
-      "epic": "E13",
-      "points": 8,
-      "labels": [
-        "expansion",
-        "alarm",
-        "native",
-        "notifications",
-        "couple-only",
-        "risk-high"
-      ],
-      "sprint": "Sprint 10",
-      "dependsOn": [
-        "PA1",
-        "AL3",
-        "X5"
-      ],
-      "source": "C16"
-    },
-    {
-      "id": "PA3",
-      "type": "Story",
-      "summary": "PA3 Voice note as alarm sound",
-      "description": "As a partner, I want my voice to be the wake-up sound so that waking up feels warm.\n\nAcceptance criteria:\n- Record up to 30 s; played looped on the alarm stream after a short tone\n- File downloaded to the partner's phone ahead of time (not streamed at ring time)\n\nSource: C17",
-      "epic": "E13",
-      "points": 5,
-      "labels": [
-        "expansion",
-        "alarm",
-        "media",
-        "native"
-      ],
-      "sprint": "Sprint 11",
-      "dependsOn": [
-        "PA2",
-        "X7"
-      ],
-      "source": "C17"
-    },
-    {
-      "id": "PA4",
-      "type": "Story",
-      "summary": "PA4 Wake-up confirmation",
-      "description": "As a partner, I want to know when my partner got up so that I can stop worrying.\n\nAcceptance criteria:\n- Push \"صحيت\" with the time when a partner alarm is dismissed; also shows late dismiss or many snoozes\n- Only for partner alarms\n\nSource: C18",
-      "epic": "E13",
-      "points": 3,
-      "labels": [
-        "expansion",
-        "alarm",
-        "notifications",
-        "couple-only"
-      ],
-      "sprint": "Sprint 10",
-      "dependsOn": [
-        "PA2"
-      ],
-      "source": "C18"
-    },
-    {
-      "id": "PA5",
-      "type": "Story",
-      "summary": "PA5 Dismiss challenges",
+      "summary": "PA1 Dismiss challenges",
       "description": "As a user, I want a challenge to turn the alarm off so that I do not fall back asleep.\n\nAcceptance criteria:\n- Math, shake and type-a-phrase challenges, set per alarm; chain of up to 3 (A19/A20 merged)\n- Cannot be bypassed by swiping away; an accessible alternative exists (setting) and a safe emergency exit after N minutes\n\nRisk / note: Exact behaviour under accessibility rules\n\nSource: C19, A19, A20",
       "epic": "E13",
       "points": 8,
@@ -1091,9 +1005,9 @@
       "source": "C19, A19, A20"
     },
     {
-      "id": "PA6",
+      "id": "PA2",
       "type": "Story",
-      "summary": "PA6 Wake-up check",
+      "summary": "PA2 Wake-up check",
       "description": "As a user, I want the app to ask if I am awake a few minutes after dismissing so that I do not oversleep.\n\nAcceptance criteria:\n- Second ring if no answer within the set minutes; configurable per alarm\n\nSource: A21",
       "epic": "E13",
       "points": 3,
@@ -1102,16 +1016,16 @@
         "alarm",
         "native"
       ],
-      "sprint": "Sprint 16",
+      "sprint": "Sprint 10",
       "dependsOn": [
         "AL6"
       ],
       "source": "A21"
     },
     {
-      "id": "PA7",
+      "id": "PA3",
       "type": "Story",
-      "summary": "PA7 More missions: steps and barcode",
+      "summary": "PA3 More missions: steps and barcode",
       "description": "As a user, I want to walk some steps or scan a barcode to dismiss so that I truly get up.\n\nAcceptance criteria:\n- Step count mission (ACTIVITY_RECOGNITION permission asked in context); barcode mission (camera permission)\n\nRisk / note: Adds camera and activity-recognition permissions to review\n\nSource: A19",
       "epic": "E13",
       "points": 5,
@@ -1122,14 +1036,14 @@
       ],
       "sprint": "Sprint 16",
       "dependsOn": [
-        "PA5"
+        "PA1"
       ],
       "source": "A19"
     },
     {
-      "id": "PA8",
+      "id": "PA4",
       "type": "Story",
-      "summary": "PA8 Bedtime reminder",
+      "summary": "PA4 Bedtime reminder",
       "description": "As a user, I want a reminder to sleep based on my next alarm so that I get enough rest.\n\nAcceptance criteria:\n- Target sleep length setting; local notification before bedtime\n\nSource: A23",
       "epic": "E13",
       "points": 2,
@@ -1138,7 +1052,7 @@
         "alarm",
         "notifications"
       ],
-      "sprint": "Sprint 16",
+      "sprint": "Sprint 10",
       "dependsOn": [
         "AL4"
       ],
@@ -1570,15 +1484,14 @@
     {
       "id": "MO2",
       "type": "Story",
-      "summary": "MO2 Animated status stickers (Lottie)",
-      "description": "As a partner, I want status stickers that move so that they feel expressive.\n\nAcceptance criteria:\n- 9 + custom emoji frame; plays once then rests on the last frame; static poster when reduced motion is on\n- Only visible items animate in a list\n\nRisk / note: Needs assets (Q4)\n\nSource: DESIGN §2, §7",
+      "summary": "MO2 Animated status stickers (open-licence emoji and code)",
+      "description": "As a partner, I want status stickers that move so that they feel expressive.\n\nAcceptance criteria:\n- 9 + custom emoji frame; plays once then rests on the last frame; static poster when reduced motion is on\n- Only visible items animate in a list\n\nRisk / note: Uses open-licence animated emoji plus our own code-drawn effects (decision Q3); check each licence\n\nSource: DESIGN §2, §7",
       "epic": "E18",
       "points": 5,
       "labels": [
         "expansion",
         "motion",
-        "design",
-        "needs-assets"
+        "design"
       ],
       "sprint": "Sprint 15",
       "dependsOn": [
@@ -1631,14 +1544,13 @@
       "id": "MO5",
       "type": "Story",
       "summary": "MO5 Send with effect",
-      "description": "As a partner, I want to send a message with a full-screen effect so that it feels special.\n\nAcceptance criteria:\n- Long-press send to choose one of 7 effects; plays once when the partner first sees it (decision Q11b); skippable by tap\n\nRisk / note: Not listed in NEW_FEATURES.md; needs an ID and AC (proposed here)\n\nSource: DESIGN §3.1",
+      "description": "As a partner, I want to send a message with a full-screen effect so that it feels special.\n\nAcceptance criteria:\n- Long-press send to choose one of 7 effects; plays once when the partner first sees it (decision Q11b); skippable by tap\n\nRisk / note: Not listed in NEW_FEATURES.md; effects drawn in code with Skia (decision Q3)\n\nSource: DESIGN §3.1",
       "epic": "E18",
       "points": 8,
       "labels": [
         "expansion",
         "motion",
-        "messages",
-        "needs-assets"
+        "messages"
       ],
       "sprint": "Sprint 15",
       "dependsOn": [
@@ -1658,8 +1570,7 @@
       "labels": [
         "expansion",
         "motion",
-        "messages",
-        "needs-assets"
+        "messages"
       ],
       "sprint": "Sprint 11",
       "dependsOn": [
@@ -1741,7 +1652,7 @@
         "alarm",
         "mobile"
       ],
-      "sprint": "Sprint 15",
+      "sprint": "Sprint 10",
       "dependsOn": [
         "AL3",
         "AL9",
@@ -1761,7 +1672,7 @@
         "motion",
         "mobile"
       ],
-      "sprint": "Sprint 8",
+      "sprint": "Sprint 15",
       "dependsOn": [
         "X3",
         "X11"
@@ -1772,7 +1683,7 @@
       "id": "LC1",
       "type": "Story",
       "summary": "LC1 Live location (opt-in)",
-      "description": "As a partner, I want to share my location with my partner when I choose so that we can find each other.\n\nAcceptance criteria:\n- Foreground-only by default with a persistent notification; latest point only, no history; one-tap stop; never outside the couple space\n- Play review of foreground-service-location (and background location if ever added)\n\nRisk / note: Most sensitive data and strictest policy\n\nSource: C6",
+      "description": "As a partner, I want to share my location with my partner when I choose so that we can find each other.\n\nAcceptance criteria:\n- Foreground-only by default with a persistent notification; latest point only, no history; one-tap stop; never outside the couple space\n- Play review of foreground-service-location (and background location if ever added)\n\nRisk / note: Most sensitive data and strictest Play review; decision Q14: not needed now, stays in the backlog\n\nSource: C6",
       "epic": "E19",
       "points": 13,
       "labels": [
@@ -2069,6 +1980,26 @@
         "HB1"
       ],
       "source": "H5"
+    },
+    {
+      "id": "X15",
+      "type": "Story",
+      "summary": "X15 Play compliance for the expansion",
+      "description": "As the owner, I want the Play Store forms and in-app rules updated for chat and photos so that the app can be released.\n\nAcceptance criteria:\n- Data safety, content rating (user-generated content) and permission justifications updated for messages, photos, voice and alarms\n- In-app way to block or leave the room and a contact for reports (private two-person room; confirm what Play requires)\n- Closed-test plan for the 12-tester, 14-day rule; linked to MA3-46 (P10) and MA3-150 (F22)\n\nRisk / note: Play rules change; verify at submission\n\nSource: Decision Q2 (Play Store)",
+      "epic": "E8",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "privacy",
+        "technical"
+      ],
+      "sprint": "Sprint 8",
+      "dependsOn": [
+        "X1",
+        "X13",
+        "X12"
+      ],
+      "source": "Decision Q2 (Play Store)"
     }
   ]
 }
