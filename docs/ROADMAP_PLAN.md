@@ -1,6 +1,6 @@
 # Ma3an expansion: Jira plan and schedule
 
-Status: **proposal for owner approval, updated 2026-12-16 with the owner answers (section 9). Nothing has been created in Jira.** Analysis and reasoning: [ROADMAP_ANALYSIS.md](ROADMAP_ANALYSIS.md). Decisions: [DECISIONS.md](DECISIONS.md). Source documents: [NEW_FEATURES.md](NEW_FEATURES.md), [DESIGN_AND_ANIMATIONS.md](DESIGN_AND_ANIMATIONS.md). Machine-readable copy: [roadmap/jira-import.json](roadmap/jira-import.json) (same ids, points, sprints, dependencies).
+Status: **approved and created in Jira on 2026-12-16** (epics MA3-152 to MA3-163, stories MA3-164 to MA3-259, sprints "MA3 Sprint 6" to "MA3 Sprint 16"; analysis story MA3-151). The key of each story is in [roadmap/jira-import.json](roadmap/jira-import.json) (`jiraKey`). Dependencies are written in each description, not as Jira links. Analysis and reasoning: [ROADMAP_ANALYSIS.md](ROADMAP_ANALYSIS.md). Decisions: [DECISIONS.md](DECISIONS.md). Source documents: [NEW_FEATURES.md](NEW_FEATURES.md), [DESIGN_AND_ANIMATIONS.md](DESIGN_AND_ANIMATIONS.md). Machine-readable copy: [roadmap/jira-import.json](roadmap/jira-import.json) (same ids, points, sprints, dependencies).
 
 ## 1. How to read this plan
 

@@ -1,5 +1,5 @@
 {
-  "_readme": "Draft for owner approval. Do not import before approval. Local ids (E8, X1, MS2...) are placeholders; dependsOn may also hold existing Jira keys (MA3-nn). Create epics first, then stories, then link dependsOn as Jira issue links (blocks). Sprints 6-16 do not exist in Jira yet; \"backlog\" means no sprint. Placeholder key MA3-151 is reserved for the analysis work itself.",
+  "_readme": "CREATED in Jira on 2026-12-16 (epics MA3-152..163, stories MA3-164..259, sprints 6-16 as board sprints 8-18). Each item has jiraKey. dependsOn is also written in each description; no Jira issue links were created.",
   "jiraProject": "MA3",
   "cloudId": "fb778d33-b16d-4df7-9d27-e38e6d265159",
   "items": [
@@ -11,7 +11,8 @@
       "labels": [
         "expansion",
         "technical"
-      ]
+      ],
+      "jiraKey": "MA3-152"
     },
     {
       "id": "E9",
@@ -22,7 +23,8 @@
         "expansion",
         "messages",
         "couple-only"
-      ]
+      ],
+      "jiraKey": "MA3-153"
     },
     {
       "id": "E10",
@@ -33,7 +35,8 @@
         "expansion",
         "messages",
         "couple-only"
-      ]
+      ],
+      "jiraKey": "MA3-154"
     },
     {
       "id": "E11",
@@ -44,7 +47,8 @@
         "expansion",
         "couple-hub",
         "couple-only"
-      ]
+      ],
+      "jiraKey": "MA3-155"
     },
     {
       "id": "E12",
@@ -55,7 +59,8 @@
         "expansion",
         "alarm",
         "native"
-      ]
+      ],
+      "jiraKey": "MA3-156"
     },
     {
       "id": "E13",
@@ -66,7 +71,8 @@
         "expansion",
         "alarm",
         "native"
-      ]
+      ],
+      "jiraKey": "MA3-157"
     },
     {
       "id": "E14",
@@ -77,7 +83,8 @@
         "expansion",
         "couple-hub",
         "couple-only"
-      ]
+      ],
+      "jiraKey": "MA3-158"
     },
     {
       "id": "E15",
@@ -89,7 +96,8 @@
         "couple-hub",
         "couple-only",
         "media"
-      ]
+      ],
+      "jiraKey": "MA3-159"
     },
     {
       "id": "E16",
@@ -100,7 +108,8 @@
         "expansion",
         "native",
         "mobile"
-      ]
+      ],
+      "jiraKey": "MA3-160"
     },
     {
       "id": "E17",
@@ -110,7 +119,8 @@
       "labels": [
         "expansion",
         "mobile"
-      ]
+      ],
+      "jiraKey": "MA3-161"
     },
     {
       "id": "E18",
@@ -121,7 +131,8 @@
         "expansion",
         "motion",
         "design"
-      ]
+      ],
+      "jiraKey": "MA3-162"
     },
     {
       "id": "E19",
@@ -131,7 +142,8 @@
       "labels": [
         "expansion",
         "backlog-deferred"
-      ]
+      ],
+      "jiraKey": "MA3-163"
     },
     {
       "id": "X1",
@@ -146,7 +158,8 @@
       ],
       "sprint": "Sprint 6",
       "dependsOn": [],
-      "source": "NEW_FEATURES §0, §6"
+      "source": "NEW_FEATURES §0, §6",
+      "jiraKey": "MA3-164"
     },
     {
       "id": "X2",
@@ -163,7 +176,8 @@
       ],
       "sprint": "Sprint 6",
       "dependsOn": [],
-      "source": "DESIGN_AND_ANIMATIONS §1.1"
+      "source": "DESIGN_AND_ANIMATIONS §1.1",
+      "jiraKey": "MA3-165"
     },
     {
       "id": "X3",
@@ -181,7 +195,8 @@
       "dependsOn": [
         "X2"
       ],
-      "source": "DESIGN_AND_ANIMATIONS §1"
+      "source": "DESIGN_AND_ANIMATIONS §1",
+      "jiraKey": "MA3-166"
     },
     {
       "id": "X4",
@@ -200,7 +215,8 @@
       "dependsOn": [
         "X2"
       ],
-      "source": "NEW_FEATURES §1.3"
+      "source": "NEW_FEATURES §1.3",
+      "jiraKey": "MA3-167"
     },
     {
       "id": "X5",
@@ -219,7 +235,8 @@
       "dependsOn": [
         "MA3-38"
       ],
-      "source": "NEW_FEATURES §2.2"
+      "source": "NEW_FEATURES §2.2",
+      "jiraKey": "MA3-168"
     },
     {
       "id": "X6",
@@ -235,7 +252,8 @@
       ],
       "sprint": "Sprint 7",
       "dependsOn": [],
-      "source": "NEW_FEATURES §2.2 (M7)"
+      "source": "NEW_FEATURES §2.2 (M7)",
+      "jiraKey": "MA3-169"
     },
     {
       "id": "X7",
@@ -254,7 +272,8 @@
       "dependsOn": [
         "X6"
       ],
-      "source": "NEW_FEATURES §0, C20"
+      "source": "NEW_FEATURES §0, C20",
+      "jiraKey": "MA3-170"
     },
     {
       "id": "X8",
@@ -272,7 +291,8 @@
       "dependsOn": [
         "X7"
       ],
-      "source": "NEW_FEATURES §0 storage budget"
+      "source": "NEW_FEATURES §0 storage budget",
+      "jiraKey": "MA3-171"
     },
     {
       "id": "X9",
@@ -289,7 +309,8 @@
       ],
       "sprint": "Sprint 6",
       "dependsOn": [],
-      "source": "NEW_FEATURES §3.6"
+      "source": "NEW_FEATURES §3.6",
+      "jiraKey": "MA3-172"
     },
     {
       "id": "X10",
@@ -304,7 +325,8 @@
       ],
       "sprint": "Sprint 6",
       "dependsOn": [],
-      "source": "NEW_FEATURES §1.3"
+      "source": "NEW_FEATURES §1.3",
+      "jiraKey": "MA3-173"
     },
     {
       "id": "X11",
@@ -320,7 +342,8 @@
       ],
       "sprint": "Sprint 6",
       "dependsOn": [],
-      "source": "DESIGN_AND_ANIMATIONS §7"
+      "source": "DESIGN_AND_ANIMATIONS §7",
+      "jiraKey": "MA3-174"
     },
     {
       "id": "X12",
@@ -340,7 +363,8 @@
         "MA3-150",
         "MS1"
       ],
-      "source": "PLAY_STORE.md known gaps"
+      "source": "PLAY_STORE.md known gaps",
+      "jiraKey": "MA3-175"
     },
     {
       "id": "X13",
@@ -356,7 +380,8 @@
       ],
       "sprint": "Sprint 6",
       "dependsOn": [],
-      "source": "NEW_FEATURES §1.3, PLAY_STORE.md"
+      "source": "NEW_FEATURES §1.3, PLAY_STORE.md",
+      "jiraKey": "MA3-176"
     },
     {
       "id": "X14",
@@ -372,7 +397,8 @@
       ],
       "sprint": "Sprint 7",
       "dependsOn": [],
-      "source": "NEW_FEATURES §0"
+      "source": "NEW_FEATURES §0",
+      "jiraKey": "MA3-177"
     },
     {
       "id": "MS1",
@@ -392,7 +418,8 @@
       "dependsOn": [
         "X1"
       ],
-      "source": "M1, §2.2"
+      "source": "M1, §2.2",
+      "jiraKey": "MA3-178"
     },
     {
       "id": "MS2",
@@ -413,7 +440,8 @@
         "MS1",
         "X5"
       ],
-      "source": "M1, M2"
+      "source": "M1, M2",
+      "jiraKey": "MA3-179"
     },
     {
       "id": "MS3",
@@ -432,7 +460,8 @@
       "dependsOn": [
         "MS2"
       ],
-      "source": "M11"
+      "source": "M11",
+      "jiraKey": "MA3-180"
     },
     {
       "id": "MS4",
@@ -452,7 +481,8 @@
         "MS2",
         "X11"
       ],
-      "source": "M3"
+      "source": "M3",
+      "jiraKey": "MA3-181"
     },
     {
       "id": "MS5",
@@ -473,7 +503,8 @@
       "dependsOn": [
         "MS1"
       ],
-      "source": "M4, C2"
+      "source": "M4, C2",
+      "jiraKey": "MA3-182"
     },
     {
       "id": "MS6",
@@ -494,7 +525,8 @@
         "X5",
         "MS1"
       ],
-      "source": "M5, C1, P3"
+      "source": "M5, C1, P3",
+      "jiraKey": "MA3-183"
     },
     {
       "id": "MS7",
@@ -514,7 +546,8 @@
         "X6",
         "MS2"
       ],
-      "source": "M7"
+      "source": "M7",
+      "jiraKey": "MA3-184"
     },
     {
       "id": "MS8",
@@ -533,7 +566,8 @@
         "MS2",
         "MA3-43"
       ],
-      "source": "M2, P7"
+      "source": "M2, P7",
+      "jiraKey": "MA3-185"
     },
     {
       "id": "SM1",
@@ -555,7 +589,8 @@
         "X6",
         "MS2"
       ],
-      "source": "M8, M9"
+      "source": "M8, M9",
+      "jiraKey": "MA3-186"
     },
     {
       "id": "SM2",
@@ -575,7 +610,8 @@
         "SM1",
         "X2"
       ],
-      "source": "M10"
+      "source": "M10",
+      "jiraKey": "MA3-187"
     },
     {
       "id": "SM3",
@@ -595,7 +631,8 @@
         "X7",
         "MS2"
       ],
-      "source": "C20"
+      "source": "C20",
+      "jiraKey": "MA3-188"
     },
     {
       "id": "SM4",
@@ -615,7 +652,8 @@
         "X7",
         "X2"
       ],
-      "source": "M6, C20"
+      "source": "M6, C20",
+      "jiraKey": "MA3-189"
     },
     {
       "id": "SM5",
@@ -635,7 +673,8 @@
         "MS2",
         "CP1"
       ],
-      "source": "C21"
+      "source": "C21",
+      "jiraKey": "MA3-190"
     },
     {
       "id": "SM6",
@@ -655,7 +694,8 @@
         "MS2",
         "X9"
       ],
-      "source": "C22"
+      "source": "C22",
+      "jiraKey": "MA3-191"
     },
     {
       "id": "SM7",
@@ -674,7 +714,8 @@
       "dependsOn": [
         "MS2"
       ],
-      "source": "C24"
+      "source": "C24",
+      "jiraKey": "MA3-192"
     },
     {
       "id": "SM8",
@@ -693,7 +734,8 @@
       "dependsOn": [
         "MS2"
       ],
-      "source": "C23"
+      "source": "C23",
+      "jiraKey": "MA3-193"
     },
     {
       "id": "CP1",
@@ -714,7 +756,8 @@
         "X5",
         "MS1"
       ],
-      "source": "C5"
+      "source": "C5",
+      "jiraKey": "MA3-194"
     },
     {
       "id": "CP2",
@@ -734,7 +777,8 @@
       "dependsOn": [
         "MS1"
       ],
-      "source": "C7, C8, C32"
+      "source": "C7, C8, C32",
+      "jiraKey": "MA3-195"
     },
     {
       "id": "CP3",
@@ -755,7 +799,8 @@
         "X6",
         "X5"
       ],
-      "source": "C7, C8"
+      "source": "C7, C8",
+      "jiraKey": "MA3-196"
     },
     {
       "id": "CP6",
@@ -773,7 +818,8 @@
       "dependsOn": [
         "MS5"
       ],
-      "source": "C2"
+      "source": "C2",
+      "jiraKey": "MA3-197"
     },
     {
       "id": "AL1",
@@ -789,7 +835,8 @@
       ],
       "sprint": "Sprint 6",
       "dependsOn": [],
-      "source": "A2, A11"
+      "source": "A2, A11",
+      "jiraKey": "MA3-198"
     },
     {
       "id": "AL2",
@@ -809,7 +856,8 @@
         "X4",
         "AL1"
       ],
-      "source": "A1"
+      "source": "A1",
+      "jiraKey": "MA3-199"
     },
     {
       "id": "AL3",
@@ -828,7 +876,8 @@
       "dependsOn": [
         "AL2"
       ],
-      "source": "A6, A8"
+      "source": "A6, A8",
+      "jiraKey": "MA3-200"
     },
     {
       "id": "AL4",
@@ -846,7 +895,8 @@
       "dependsOn": [
         "AL1"
       ],
-      "source": "A3, A9, A10, A12"
+      "source": "A3, A9, A10, A12",
+      "jiraKey": "MA3-201"
     },
     {
       "id": "AL5",
@@ -865,7 +915,8 @@
       "dependsOn": [
         "AL3"
       ],
-      "source": "A4, A5, A22"
+      "source": "A4, A5, A22",
+      "jiraKey": "MA3-202"
     },
     {
       "id": "AL6",
@@ -885,7 +936,8 @@
         "AL3",
         "AL1"
       ],
-      "source": "A7, A11"
+      "source": "A7, A11",
+      "jiraKey": "MA3-203"
     },
     {
       "id": "AL7",
@@ -904,7 +956,8 @@
       "dependsOn": [
         "AL2"
       ],
-      "source": "A (technical notes)"
+      "source": "A (technical notes)",
+      "jiraKey": "MA3-204"
     },
     {
       "id": "AL8",
@@ -923,7 +976,8 @@
       "dependsOn": [
         "AL4"
       ],
-      "source": "A (storage)"
+      "source": "A (storage)",
+      "jiraKey": "MA3-205"
     },
     {
       "id": "AL9",
@@ -942,7 +996,8 @@
         "AL4",
         "AL8"
       ],
-      "source": "A13-A18"
+      "source": "A13-A18",
+      "jiraKey": "MA3-206"
     },
     {
       "id": "PA1",
@@ -962,7 +1017,8 @@
         "AL3",
         "X2"
       ],
-      "source": "C19, A19, A20"
+      "source": "C19, A19, A20",
+      "jiraKey": "MA3-207"
     },
     {
       "id": "PA2",
@@ -980,7 +1036,8 @@
       "dependsOn": [
         "AL6"
       ],
-      "source": "A21"
+      "source": "A21",
+      "jiraKey": "MA3-208"
     },
     {
       "id": "PA3",
@@ -998,7 +1055,8 @@
       "dependsOn": [
         "PA1"
       ],
-      "source": "A19"
+      "source": "A19",
+      "jiraKey": "MA3-209"
     },
     {
       "id": "PA4",
@@ -1016,7 +1074,8 @@
       "dependsOn": [
         "AL4"
       ],
-      "source": "A23"
+      "source": "A23",
+      "jiraKey": "MA3-210"
     },
     {
       "id": "PL1",
@@ -1035,7 +1094,8 @@
       "dependsOn": [
         "MS1"
       ],
-      "source": "C25, C26, C31"
+      "source": "C25, C26, C31",
+      "jiraKey": "MA3-211"
     },
     {
       "id": "PL2",
@@ -1055,7 +1115,8 @@
         "PL1",
         "X6"
       ],
-      "source": "C27"
+      "source": "C27",
+      "jiraKey": "MA3-212"
     },
     {
       "id": "PL3",
@@ -1074,7 +1135,8 @@
       "dependsOn": [
         "PL1"
       ],
-      "source": "C10, C28"
+      "source": "C10, C28",
+      "jiraKey": "MA3-213"
     },
     {
       "id": "PL4",
@@ -1093,7 +1155,8 @@
       "dependsOn": [
         "PL3"
       ],
-      "source": "C29, C43"
+      "source": "C29, C43",
+      "jiraKey": "MA3-214"
     },
     {
       "id": "PL5",
@@ -1113,7 +1176,8 @@
         "PL2",
         "PL3"
       ],
-      "source": "C11, C30"
+      "source": "C11, C30",
+      "jiraKey": "MA3-215"
     },
     {
       "id": "PL6",
@@ -1132,7 +1196,8 @@
         "PL1",
         "CP2"
       ],
-      "source": "C9"
+      "source": "C9",
+      "jiraKey": "MA3-216"
     },
     {
       "id": "PL7",
@@ -1150,7 +1215,8 @@
       "dependsOn": [
         "PL1"
       ],
-      "source": "C41"
+      "source": "C41",
+      "jiraKey": "MA3-217"
     },
     {
       "id": "PL8",
@@ -1170,7 +1236,8 @@
         "PL1",
         "ME1"
       ],
-      "source": "C31, C45"
+      "source": "C31, C45",
+      "jiraKey": "MA3-218"
     },
     {
       "id": "ME1",
@@ -1190,7 +1257,8 @@
       "dependsOn": [
         "X7"
       ],
-      "source": "C12"
+      "source": "C12",
+      "jiraKey": "MA3-219"
     },
     {
       "id": "ME2",
@@ -1209,7 +1277,8 @@
         "ME1",
         "PL8"
       ],
-      "source": "C13, C14"
+      "source": "C13, C14",
+      "jiraKey": "MA3-220"
     },
     {
       "id": "ME3",
@@ -1231,7 +1300,8 @@
         "X6",
         "MS1"
       ],
-      "source": "C15, M14"
+      "source": "C15, M14",
+      "jiraKey": "MA3-221"
     },
     {
       "id": "ME4",
@@ -1250,7 +1320,8 @@
         "ME1",
         "SM3"
       ],
-      "source": "M13"
+      "source": "M13",
+      "jiraKey": "MA3-222"
     },
     {
       "id": "WG1",
@@ -1270,7 +1341,8 @@
       "dependsOn": [
         "X2"
       ],
-      "source": "C3, C37, P8"
+      "source": "C3, C37, P8",
+      "jiraKey": "MA3-223"
     },
     {
       "id": "WG2",
@@ -1291,7 +1363,8 @@
         "MS5",
         "CP2"
       ],
-      "source": "C37"
+      "source": "C37",
+      "jiraKey": "MA3-224"
     },
     {
       "id": "WG3",
@@ -1311,7 +1384,8 @@
         "X7",
         "X2"
       ],
-      "source": "C3"
+      "source": "C3",
+      "jiraKey": "MA3-225"
     },
     {
       "id": "WG4",
@@ -1332,7 +1406,8 @@
         "WG1",
         "WG3"
       ],
-      "source": "C3"
+      "source": "C3",
+      "jiraKey": "MA3-226"
     },
     {
       "id": "HB1",
@@ -1350,7 +1425,8 @@
       "dependsOn": [
         "MA3-41"
       ],
-      "source": "H1, P5"
+      "source": "H1, P5",
+      "jiraKey": "MA3-227"
     },
     {
       "id": "HB2",
@@ -1366,7 +1442,8 @@
       ],
       "sprint": "Sprint 12",
       "dependsOn": [],
-      "source": "H3"
+      "source": "H3",
+      "jiraKey": "MA3-228"
     },
     {
       "id": "HB3",
@@ -1382,7 +1459,8 @@
       ],
       "sprint": "Sprint 12",
       "dependsOn": [],
-      "source": "H4"
+      "source": "H4",
+      "jiraKey": "MA3-229"
     },
     {
       "id": "HB4",
@@ -1400,7 +1478,8 @@
       "dependsOn": [
         "X3"
       ],
-      "source": "H7, H8, H9"
+      "source": "H7, H8, H9",
+      "jiraKey": "MA3-230"
     },
     {
       "id": "HB5",
@@ -1418,7 +1497,8 @@
       "dependsOn": [
         "MO8"
       ],
-      "source": "H11"
+      "source": "H11",
+      "jiraKey": "MA3-231"
     },
     {
       "id": "MO1",
@@ -1438,7 +1518,8 @@
         "X3",
         "MS5"
       ],
-      "source": "DESIGN §2"
+      "source": "DESIGN §2",
+      "jiraKey": "MA3-232"
     },
     {
       "id": "MO2",
@@ -1458,7 +1539,8 @@
         "MS5",
         "MS4"
       ],
-      "source": "DESIGN §2, §7"
+      "source": "DESIGN §2, §7",
+      "jiraKey": "MA3-233"
     },
     {
       "id": "MO3",
@@ -1477,7 +1559,8 @@
         "X2",
         "MO1"
       ],
-      "source": "DESIGN §2, §1.3"
+      "source": "DESIGN §2, §1.3",
+      "jiraKey": "MA3-234"
     },
     {
       "id": "MO4",
@@ -1497,7 +1580,8 @@
         "X3",
         "SM5"
       ],
-      "source": "DESIGN §3.1"
+      "source": "DESIGN §3.1",
+      "jiraKey": "MA3-235"
     },
     {
       "id": "MO5",
@@ -1517,7 +1601,8 @@
         "MO3",
         "X11"
       ],
-      "source": "DESIGN §3.1"
+      "source": "DESIGN §3.1",
+      "jiraKey": "MA3-236"
     },
     {
       "id": "MO6",
@@ -1536,7 +1621,8 @@
         "SM1",
         "X11"
       ],
-      "source": "DESIGN §3.2"
+      "source": "DESIGN §3.2",
+      "jiraKey": "MA3-237"
     },
     {
       "id": "MO7",
@@ -1556,7 +1642,8 @@
         "X3",
         "X11"
       ],
-      "source": "DESIGN §4"
+      "source": "DESIGN §4",
+      "jiraKey": "MA3-238"
     },
     {
       "id": "MO8",
@@ -1575,7 +1662,8 @@
         "X2",
         "X3"
       ],
-      "source": "DESIGN §4 F13"
+      "source": "DESIGN §4 F13",
+      "jiraKey": "MA3-239"
     },
     {
       "id": "MO9",
@@ -1596,7 +1684,8 @@
         "PL1",
         "X3"
       ],
-      "source": "DESIGN §5"
+      "source": "DESIGN §5",
+      "jiraKey": "MA3-240"
     },
     {
       "id": "MO10",
@@ -1617,7 +1706,8 @@
         "AL9",
         "X3"
       ],
-      "source": "DESIGN §6, A15"
+      "source": "DESIGN §6, A15",
+      "jiraKey": "MA3-241"
     },
     {
       "id": "MO11",
@@ -1636,7 +1726,8 @@
         "X3",
         "X11"
       ],
-      "source": "DESIGN §1.3, §7"
+      "source": "DESIGN §1.3, §7",
+      "jiraKey": "MA3-242"
     },
     {
       "id": "LC1",
@@ -1657,7 +1748,8 @@
         "X9",
         "X13"
       ],
-      "source": "C6"
+      "source": "C6",
+      "jiraKey": "MA3-243"
     },
     {
       "id": "LC2",
@@ -1676,7 +1768,8 @@
         "CP2",
         "MO3"
       ],
-      "source": "C33"
+      "source": "C33",
+      "jiraKey": "MA3-244"
     },
     {
       "id": "LC3",
@@ -1693,7 +1786,8 @@
       ],
       "sprint": "backlog",
       "dependsOn": [],
-      "source": "C34"
+      "source": "C34",
+      "jiraKey": "MA3-245"
     },
     {
       "id": "LC4",
@@ -1711,7 +1805,8 @@
       "dependsOn": [
         "PL1"
       ],
-      "source": "C35"
+      "source": "C35",
+      "jiraKey": "MA3-246"
     },
     {
       "id": "LC5",
@@ -1727,7 +1822,8 @@
       ],
       "sprint": "backlog",
       "dependsOn": [],
-      "source": "C39"
+      "source": "C39",
+      "jiraKey": "MA3-247"
     },
     {
       "id": "LC6",
@@ -1745,7 +1841,8 @@
       "dependsOn": [
         "MO1"
       ],
-      "source": "C36"
+      "source": "C36",
+      "jiraKey": "MA3-248"
     },
     {
       "id": "LC7",
@@ -1765,7 +1862,8 @@
         "MS4",
         "X7"
       ],
-      "source": "M15"
+      "source": "M15",
+      "jiraKey": "MA3-249"
     },
     {
       "id": "LC8",
@@ -1786,7 +1884,8 @@
         "SM3",
         "SM4"
       ],
-      "source": "M8"
+      "source": "M8",
+      "jiraKey": "MA3-250"
     },
     {
       "id": "LC9",
@@ -1805,7 +1904,8 @@
         "PL1",
         "MA3-43"
       ],
-      "source": "C44"
+      "source": "C44",
+      "jiraKey": "MA3-251"
     },
     {
       "id": "LC10",
@@ -1824,7 +1924,8 @@
         "PL1",
         "X7"
       ],
-      "source": "C42"
+      "source": "C42",
+      "jiraKey": "MA3-252"
     },
     {
       "id": "LC11",
@@ -1843,7 +1944,8 @@
       "dependsOn": [
         "AL5"
       ],
-      "source": "A24"
+      "source": "A24",
+      "jiraKey": "MA3-253"
     },
     {
       "id": "LC12",
@@ -1861,7 +1963,8 @@
       "dependsOn": [
         "AL9"
       ],
-      "source": "A25"
+      "source": "A25",
+      "jiraKey": "MA3-254"
     },
     {
       "id": "LC13",
@@ -1879,7 +1982,8 @@
       "dependsOn": [
         "HB1"
       ],
-      "source": "H6"
+      "source": "H6",
+      "jiraKey": "MA3-255"
     },
     {
       "id": "LC14",
@@ -1898,7 +2002,8 @@
         "HB1",
         "X7"
       ],
-      "source": "H2"
+      "source": "H2",
+      "jiraKey": "MA3-256"
     },
     {
       "id": "LC15",
@@ -1916,7 +2021,8 @@
       "dependsOn": [
         "PL6"
       ],
-      "source": "C38"
+      "source": "C38",
+      "jiraKey": "MA3-257"
     },
     {
       "id": "LC16",
@@ -1934,7 +2040,8 @@
       "dependsOn": [
         "HB1"
       ],
-      "source": "H5"
+      "source": "H5",
+      "jiraKey": "MA3-258"
     },
     {
       "id": "X15",
@@ -1954,7 +2061,8 @@
         "X13",
         "X12"
       ],
-      "source": "Decision Q2 (Play Store)"
+      "source": "Decision Q2 (Play Store)",
+      "jiraKey": "MA3-259"
     }
   ]
 }
