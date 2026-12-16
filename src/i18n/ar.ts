@@ -428,4 +428,11 @@ export const ar = {
   'reminders.openSettings': 'فتح الإعدادات',
   // Done-together wait (MA3-270)
   'habitCard.doneWaiting': '✓ أنجزتها، وشريكك يبدأ العدّ من الغد',
+
+  // Profile photo (MA3-271)
+  'profile.photo.change': 'تغيير الصورة',
+  'profile.photo.add': 'إضافة صورة',
+  'profile.photo.remove': 'حذف الصورة',
+  'profile.photo.saved': 'تم تحديث الصورة',
+  'profile.photo.removed': 'تم حذف الصورة',
 } satisfies Record<string, MessageValue>;

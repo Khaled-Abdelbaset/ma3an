@@ -17,6 +17,8 @@ import {
 import { Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { loadContacts, loadMyProfile, updateMyName } from '@/features/profile/api';
+import { removeMyAvatar, resolveAvatarUrl, setMyAvatar } from '@/features/profile/avatar-api';
+import { isPhotoPickerAvailable, pickAvatarPhoto } from '@/features/spaces/photo-picker';
 import { NicknameRow } from '@/features/profile/components/nickname-row';
 import { LanguageSwitch } from '@/components/language-switch';
 import { useTheme } from '@/hooks/use-theme';
@@ -47,6 +49,10 @@ export default function ProfileScreen() {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [avatarValue, setAvatarValue] = useState<string | null>(null);
+  const [avatarUri, setAvatarUri] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const canPickPhoto = isPhotoPickerAvailable();
 
   const load = useCallback(async () => {
     if (!myId) return;
@@ -54,6 +60,8 @@ export default function ProfileScreen() {
     if (profile.error === null) {
       setName(profile.data.name);
       setSavedName(profile.data.name);
+      setAvatarValue(profile.data.avatarUrl);
+      setAvatarUri(await resolveAvatarUrl(profile.data.avatarUrl));
     }
     if (people.error === null) setContacts(people.data);
     setLoadError(profile.error ?? people.error);
@@ -84,6 +92,43 @@ export default function ProfileScreen() {
     setMessage(t('profile.nameSaved'));
   }
 
+  async function changePhoto() {
+    if (!myId || photoBusy) return;
+    setMessage(null);
+    setFormError(null);
+    setPhotoBusy(true);
+    try {
+      const bytes = await pickAvatarPhoto();
+      if (!bytes) return;
+      const result = await setMyAvatar(myId, bytes, avatarValue);
+      if (result.error !== null) {
+        setFormError(result.error);
+        return;
+      }
+      setAvatarValue(result.data);
+      setAvatarUri(await resolveAvatarUrl(result.data));
+      setMessage(t('profile.photo.saved'));
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  async function removePhoto() {
+    if (!myId || photoBusy) return;
+    setMessage(null);
+    setFormError(null);
+    setPhotoBusy(true);
+    const result = await removeMyAvatar(myId, avatarValue);
+    setPhotoBusy(false);
+    if (result.error !== null) {
+      setFormError(result.error);
+      return;
+    }
+    setAvatarValue(null);
+    setAvatarUri(null);
+    setMessage(t('profile.photo.removed'));
+  }
+
   function onNicknameSaved(userId: string, nickname: string | null) {
     setContacts((list) => list.map((c) => (c.userId === userId ? { ...c, nickname } : c)));
   }
@@ -100,7 +145,7 @@ export default function ProfileScreen() {
           <ScreenHeader title={t('profile.title')} onBack={() => router.back()} />
 
           <View style={styles.hero}>
-            <Avatar name={shownName || email || t('common.member')} size={88} />
+            <Avatar name={shownName || email || t('common.member')} uri={avatarUri} size={88} />
             {shownName ? (
               <AppText variant="title" style={styles.center}>
                 {shownName}
@@ -113,6 +158,26 @@ export default function ProfileScreen() {
                 {email}
               </AppText>
             ) : null}
+            <View style={styles.photoActions}>
+              {canPickPhoto ? (
+                <Button
+                  title={avatarValue ? t('profile.photo.change') : t('profile.photo.add')}
+                  icon="camera-outline"
+                  variant="secondary"
+                  loading={photoBusy}
+                  onPress={changePhoto}
+                />
+              ) : null}
+              {avatarValue ? (
+                <Button
+                  title={t('profile.photo.remove')}
+                  icon="delete-outline"
+                  variant="ghost"
+                  disabled={photoBusy}
+                  onPress={removePhoto}
+                />
+              ) : null}
+            </View>
           </View>
 
           {loadError ? (
@@ -197,6 +262,12 @@ const styles = StyleSheet.create({
   content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
   hero: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.two },
   group: { gap: Spacing.two },
+  photoActions: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+  },
   center: { textAlign: 'center' },
   ltr: { writingDirection: 'ltr', textAlign: START_ALIGN },
 });

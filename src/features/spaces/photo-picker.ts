@@ -61,3 +61,29 @@ export async function pickBackgroundPhoto(): Promise<ArrayBuffer | null> {
   const response = await fetch(resized.uri);
   return response.arrayBuffer();
 }
+
+const AVATAR_SIZE = 512;
+
+/** Same as the background picker, but with a square crop and a small result for a profile photo. */
+export async function pickAvatarPhoto(): Promise<ArrayBuffer | null> {
+  const picker = load<Picker>('expo-image-picker');
+  const manipulator = load<Manipulator>('expo-image-manipulator');
+  if (!picker || !manipulator) return null;
+
+  const picked = await picker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    allowsEditing: true,
+    aspect: [1, 1],
+    quality: 1,
+  });
+  const asset = picked.assets?.[0];
+  if (picked.canceled || !asset) return null;
+
+  const resized = await manipulator.manipulateAsync(
+    asset.uri,
+    [{ resize: { width: Math.min(asset.width, AVATAR_SIZE) } }],
+    { compress: PHOTO_QUALITY, format: 'jpeg' },
+  );
+  const response = await fetch(resized.uri);
+  return response.arrayBuffer();
+}

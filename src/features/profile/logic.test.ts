@@ -1,4 +1,6 @@
 import {
+  avatarPath,
+  avatarSource,
   buildContacts,
   greetingName,
   isTextChanged,
@@ -80,5 +82,28 @@ describe('isTextChanged', () => {
   it('detects a real change', () => {
     expect(isTextChanged('سارة', null)).toBe(true);
     expect(isTextChanged('', 'سارة')).toBe(true);
+  });
+});
+
+describe('avatarSource', () => {
+  it('has no photo for an empty value', () => {
+    expect(avatarSource(null)).toEqual({ kind: 'none' });
+    expect(avatarSource('  ')).toEqual({ kind: 'none' });
+  });
+  it('uses a web link as it is (the Google photo)', () => {
+    const url = 'https://lh3.googleusercontent.com/a/abc=s96-c';
+    expect(avatarSource(url)).toEqual({ kind: 'url', url });
+  });
+  it('treats anything else as a path in the private avatars bucket', () => {
+    expect(avatarSource('u1/1700000000000.jpg')).toEqual({
+      kind: 'path',
+      path: 'u1/1700000000000.jpg',
+    });
+  });
+});
+
+describe('avatarPath', () => {
+  it('puts the file in the user folder with a fresh name', () => {
+    expect(avatarPath('u1', 1700000000000)).toBe('u1/1700000000000.jpg');
   });
 });

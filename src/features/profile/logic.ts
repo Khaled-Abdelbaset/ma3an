@@ -65,3 +65,24 @@ export function profileErrorMessage(error: { message?: string } | null | undefin
 export function isTextChanged(draft: string, saved: string | null | undefined): boolean {
   return draft.trim() !== (saved ?? '').trim();
 }
+
+export const AVATAR_BUCKET = 'avatars';
+
+export type AvatarSource =
+  { kind: 'none' } | { kind: 'url'; url: string } | { kind: 'path'; path: string };
+
+/**
+ * `profiles.avatar_url` is either the Google photo link (copied at first sign-in) or a path in the
+ * private `avatars` bucket (a photo chosen in the app). Paths need a signed link to be shown.
+ */
+export function avatarSource(avatarUrl: string | null | undefined): AvatarSource {
+  const value = avatarUrl?.trim();
+  if (!value) return { kind: 'none' };
+  if (/^https?:\/\//i.test(value)) return { kind: 'url', url: value };
+  return { kind: 'path', path: value };
+}
+
+/** A new file name each time, so the signed link and caches never show the old photo. */
+export function avatarPath(userId: string, now: number): string {
+  return `${userId}/${now}.jpg`;
+}

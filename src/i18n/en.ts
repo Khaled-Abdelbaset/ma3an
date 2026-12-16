@@ -414,4 +414,11 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'reminders.openSettings': 'Open settings',
   // Done-together wait (MA3-270)
   'habitCard.doneWaiting': '✓ Done. Your partner counts from tomorrow',
+
+  // Profile photo (MA3-271)
+  'profile.photo.change': 'Change photo',
+  'profile.photo.add': 'Add photo',
+  'profile.photo.remove': 'Remove photo',
+  'profile.photo.saved': 'Photo updated',
+  'profile.photo.removed': 'Photo removed',
 };
