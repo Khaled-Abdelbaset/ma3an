@@ -3,12 +3,15 @@ import { Image, StyleSheet, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 
+import { Icon } from './icon';
 import { AppText } from './text';
 
 export type AvatarProps = {
   name: string;
   uri?: string | null;
   size?: number;
+  /** Shows a small tick badge: this person finished. */
+  done?: boolean;
 };
 
 // Muted hues that keep white-ish text readable (light) or dark text readable (dark).
@@ -31,40 +34,70 @@ export function initials(name: string): string {
     .join('');
 }
 
-export function Avatar({ name, uri, size = 44 }: AvatarProps) {
+export function Avatar({ name, uri, size = 40, done = false }: AvatarProps) {
   const theme = useTheme();
   const dark = useColorScheme() === 'dark';
   const tints = dark ? TINTS_DARK : TINTS_LIGHT;
   const bg = tints[tintIndex(name, tints.length)];
+
+  const badge = Math.max(12, Math.round(size * 0.4));
 
   return (
     <View
       accessible
       accessibilityRole="image"
       accessibilityLabel={name}
-      style={[
-        styles.base,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: bg },
-      ]}
+      style={{ width: size, height: size }}
     >
-      {uri ? (
-        <Image source={{ uri }} style={{ width: size, height: size }} />
-      ) : (
-        <AppText
-          variant="label"
-          style={{
-            color: dark ? theme.onPrimary : '#FFFFFF',
-            fontSize: size * 0.38,
-            lineHeight: size * 0.5,
-          }}
+      <View
+        style={[
+          styles.base,
+          { width: size, height: size, borderRadius: size / 2, backgroundColor: bg },
+        ]}
+      >
+        {uri ? (
+          <Image source={{ uri }} style={{ width: size, height: size }} />
+        ) : (
+          <AppText
+            variant="label"
+            style={{
+              color: dark ? theme.onPrimary : '#FFFFFF',
+              fontSize: size * 0.38,
+              lineHeight: size * 0.5,
+            }}
+          >
+            {initials(name)}
+          </AppText>
+        )}
+      </View>
+      {done ? (
+        <View
+          style={[
+            styles.badge,
+            {
+              width: badge,
+              height: badge,
+              borderRadius: badge / 2,
+              backgroundColor: theme.success,
+              borderColor: theme.surface,
+            },
+          ]}
         >
-          {initials(name)}
-        </AppText>
-      )}
+          <Icon name="check" size={badge - 5} color={theme.surface} />
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  badge: {
+    position: 'absolute',
+    end: -2,
+    bottom: -2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+  },
 });

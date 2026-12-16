@@ -21,7 +21,7 @@ export function EmptyState({ icon, title, message, actionLabel, onAction }: Empt
   return (
     <View style={styles.wrap}>
       <View style={[styles.badge, { backgroundColor: theme.primarySoft }]}>
-        <Icon name={icon} size={40} color="primaryText" />
+        <Icon name={icon} size={32} color="primaryText" />
       </View>
       <AppText variant="heading" style={styles.centered}>
         {title}
@@ -37,11 +37,11 @@ export function EmptyState({ icon, title, message, actionLabel, onAction }: Empt
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', gap: Spacing.three, padding: Spacing.five },
+  wrap: { alignItems: 'center', gap: Spacing.snug, padding: Spacing.four },
   badge: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },

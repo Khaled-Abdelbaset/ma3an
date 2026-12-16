@@ -69,8 +69,8 @@ export function Dialog({ visible, title, message, children, actions, onDismiss }
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'center', padding: Spacing.four },
+  overlay: { flex: 1, justifyContent: 'center', padding: Spacing.three },
   box: { maxHeight: '85%', borderRadius: Radius.xl, borderWidth: 1 },
-  content: { padding: Spacing.four, gap: Spacing.three },
+  content: { padding: Spacing.three, gap: Spacing.snug },
   actions: { gap: Spacing.two, marginTop: Spacing.one },
 });

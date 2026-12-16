@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { ReactNode } from 'react';
 
-import { MinTarget, Spacing } from '@/constants/theme';
+import { MinTarget, Sizes, Spacing, hitSlopFor } from '@/constants/theme';
 import { t } from '@/i18n';
 
 import { Icon } from './icon';
@@ -22,6 +22,7 @@ export function ScreenHeader({ title, subtitle, onBack, trailing }: ScreenHeader
       {onBack ? (
         <Pressable
           onPress={onBack}
+          hitSlop={hitSlopFor(Sizes.iconButton)}
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
           style={styles.back}
@@ -48,8 +49,8 @@ export function ScreenHeader({ title, subtitle, onBack, trailing }: ScreenHeader
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: MinTarget },
   back: {
-    width: MinTarget,
-    height: MinTarget,
+    width: Sizes.iconButton,
+    height: Sizes.iconButton,
     alignItems: 'center',
     justifyContent: 'center',
     marginStart: -Spacing.two,

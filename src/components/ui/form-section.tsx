@@ -43,5 +43,5 @@ export function FormSection({ title, description, tone = 'default', children }: 
 
 const styles = StyleSheet.create({
   wrap: { gap: Spacing.one },
-  card: { gap: Spacing.three, marginTop: Spacing.one },
+  card: { gap: Spacing.snug, marginTop: Spacing.one },
 });
