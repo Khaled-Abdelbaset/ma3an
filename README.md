@@ -12,10 +12,11 @@ A shared daily-routine app for Android. You keep habits alone, as a couple or as
 
 | Item | State |
 | --- | --- |
-| Requirements | Done (MVP = 21 features, F1–F21) |
-| Jira project and backlog | Created (key `MA3`, 4 sprints planned, none started) |
-| Code | Not started (fresh repo) |
-| Current phase | Phase 1 (MVP) |
+| Requirements | MVP = 21 features (F1–F21), done; expansion scope amended 2026-12-16 (see [Expansion](#expansion-sprints-618)) |
+| Jira project and backlog | Created (key `MA3`); Sprints 1–5 done, Sprint 6 active, Sprints 7–18 planned |
+| Code | MVP built and phone-tested; redesign comes before new features |
+| Current phase | Sprint 6: design brief, bug fixes, RTL audit, native build, test strategy |
+| Release channel | APK first; Play Store later (needs testers) |
 
 ## Tech stack
 
@@ -25,8 +26,8 @@ A shared daily-routine app for Android. You keep habits alone, as a couple or as
 | Backend | Supabase: Postgres + RLS, Auth, Realtime, Storage, Edge Functions |
 | Auth | Email + password, and Google via `@react-native-google-signin/google-signin` + `supabase.auth.signInWithIdToken` |
 | Notifications | `expo-notifications` (local reminders) + Expo Push via a Supabase Edge Function (new-task push) |
-| Builds | EAS Build (APK for testing) |
-| UI language | Arabic, right-to-left |
+| Builds | EAS Build or a local build (the APK is the release channel for now) |
+| UI language | Arabic (right-to-left) by default, English supported |
 
 Google sign-in and push notifications **do not run in Expo Go**. Use a development build (`eas build --profile development`) from day one.
 
@@ -145,7 +146,22 @@ Create these under each story, skipping any that don't apply:
 | Sprint 3 | The full daily loop works live between two phones | F9, F10, F11, F18, F12, F13, F14, F15 |
 | Sprint 4 | Reminders and push work; APK on both phones; 2-week daily-use test starts | F19, F20, T5 |
 
-Phase 2 items (Adhkar section, P1–P10 in REQUIREMENTS) go to the backlog with no sprint, labelled `phase-2`.
+Phase 2 items (Adhkar section, P1–P10 in REQUIREMENTS) go to the backlog with no sprint, labelled `phase-2`. The ones scheduled later (P1–P4) are listed in the expansion plan below.
+
+### Expansion (Sprints 6–18)
+
+After phone testing the owner chose: **redesign first, expansion later**, APK first (Play Store later), everything on free tiers, **no alarm module**, **no daily question**. The Room (messages) is for couple spaces only. Full scope, privacy rules, retention and the sprint table are in [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) § Expansion scope; the order is from [`docs/ROADMAP_QA_ALIGNMENT.md`](docs/ROADMAP_QA_ALIGNMENT.md); the Jira Sprint field is the source of truth.
+
+| Sprint                | Goal                                                                                                  |
+| --------------------- | ----------------------------------------------------------------------------------------------------- |
+| 6 Brief and fixes     | Couple-first brief approved, bug fixes B1–B3, RTL audit, native build, test strategy, decisions       |
+| 7 Redesign I          | Design system and theme switch, home, add-habit form, habit schedule, scheduled jobs                  |
+| 8 Redesign II         | Space screen, warm copy, data layer, motion tokens, push channels, privacy centre                     |
+| 9 The Room            | Private messages for couples: text, stickers, status, pings                                           |
+| 10 Release A          | Scheduled messages, special dates, mood themes, account deletion coverage; APK and two weeks of use  |
+| 11–18                 | Media, notifications, secret messages and photos, plans, memories, widgets, motion polish, tail       |
+
+Tests and the two-phone scenarios: [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md).
 
 ### Working agreement
 
