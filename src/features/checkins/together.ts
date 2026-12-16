@@ -1,4 +1,4 @@
-import { habitCountsFrom, habitCountsOn } from '@/features/habits/schedule';
+import { habitCountsFrom, habitCountsToday, type ScheduleLike } from '@/features/habits/schedule';
 import { toLocalDateString } from '@/lib/date';
 
 import type { HabitRow, MemberRow } from './types';
@@ -16,7 +16,7 @@ export type FinishRow = {
 
 export type DaySummary = {
   day: string;
-  /** Habits that count on this day (the mid-day rule applied). */
+  /** Habits that count on this day (the mid-day rule and the repeat days applied). */
   counted: number;
   /** Counted habits that every counted member finished. */
   done: number;
@@ -37,12 +37,13 @@ export function memberCountsOn(joinedAt: string, day: string): boolean {
   return day >= habitCountsFrom(joinedAt);
 }
 
-type HabitLike = Pick<HabitRow, 'id' | 'created_at'>;
+type HabitLike = Pick<HabitRow, 'id' | 'created_at'> & ScheduleLike;
 type MemberLike = Pick<MemberRow, 'user_id' | 'joined_at'>;
 
 /**
  * Done together for one habit on one day, derived from each member's own row (never stored).
- * `null` when the habit does not count that day: it was added today, or no member counts yet.
+ * `null` when the habit does not count that day: it was added today, it is not scheduled that
+ * weekday (P4), or no member counts yet.
  */
 export function habitDoneTogether(
   habit: HabitLike,
@@ -50,7 +51,7 @@ export function habitDoneTogether(
   members: MemberLike[],
   finishes: FinishRow[],
 ): boolean | null {
-  if (!habitCountsOn(habit.created_at, day)) return null;
+  if (!habitCountsToday(habit, day)) return null;
   const counted = members.filter((m) => memberCountsOn(m.joined_at, day));
   if (counted.length === 0) return null;
   const finished = new Set(

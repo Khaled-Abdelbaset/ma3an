@@ -130,3 +130,22 @@ describe('spaceErrorMessage', () => {
     expect(spaceErrorMessage({ message: 'Network request failed' })).toContain('الإنترنت');
   });
 });
+
+describe('computeProgress with repeat days (P4)', () => {
+  const old = '2026-12-01T09:00:00';
+  const member = { user_id: 'a', joined_at: old };
+  const fridayOnly = { id: 'f', created_at: old, days: 1 << 5, days_from: null };
+  const daily = { id: 'd', created_at: old };
+
+  it('leaves a habit that is not scheduled today out of the total', () => {
+    // 2026-12-17 is a Thursday.
+    expect(computeProgress([fridayOnly, daily], [member], [], '2026-12-17')).toEqual({
+      done: 0,
+      total: 1,
+    });
+    expect(computeProgress([fridayOnly, daily], [member], [], '2026-12-18')).toEqual({
+      done: 0,
+      total: 2,
+    });
+  });
+});

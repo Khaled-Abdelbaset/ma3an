@@ -1,4 +1,4 @@
-import { habitCountsOn } from '@/features/habits/schedule';
+import { habitCountsOn, habitCountsToday, type ScheduleLike } from '@/features/habits/schedule';
 import { t, type MessageKey } from '@/i18n';
 
 import type { SpaceType } from './types';
@@ -79,7 +79,7 @@ export function memberCountLabel(memberCount: number, maxMembers: number): strin
 }
 
 type CheckinLike = { habit_id: string; user_id: string; completed_at: string | null };
-type HabitLike = { id: string; created_at: string };
+type HabitLike = { id: string; created_at: string } & ScheduleLike;
 type MemberLike = { user_id: string; joined_at: string };
 
 /**
@@ -96,7 +96,7 @@ export function computeProgress(
   todaysCheckins: CheckinLike[],
   day: string,
 ): { done: number; total: number } {
-  const counted = habits.filter((h) => habitCountsOn(h.created_at, day));
+  const counted = habits.filter((h) => habitCountsToday(h, day));
   const memberIds = members.filter((m) => habitCountsOn(m.joined_at, day)).map((m) => m.user_id);
   if (memberIds.length === 0) return { done: 0, total: counted.length };
   const finished = new Set(

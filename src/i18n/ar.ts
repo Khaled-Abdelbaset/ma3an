@@ -462,4 +462,19 @@ export const ar = {
   'formR13.period': 'صباحًا أو مساءً',
   'formR13.hourField': 'الساعة، اكتب رقمًا',
   'formR13.minuteField': 'الدقائق، اكتب أي رقم من ٠ إلى ٥٩',
+
+  // Repeat days (MA3-40)
+  'scheduleP4.repeat': 'التكرار',
+  'scheduleP4.everyDay': 'كل يوم',
+  'scheduleP4.chooseDays': 'أيام محددة',
+  'scheduleP4.startsTomorrow': 'يبدأ الجدول الجديد من الغد.',
+  'scheduleP4.nothingToday': 'لا عادات مجدولة اليوم. استمتعوا بيوم هادئ.',
+  'scheduleP4.resting': {
+    zero: '{count} عادة ليست مجدولة اليوم',
+    one: 'عادة واحدة ليست مجدولة اليوم',
+    two: 'عادتان ليستا مجدولتين اليوم',
+    few: '{count} عادات ليست مجدولة اليوم',
+    many: '{count} عادة ليست مجدولة اليوم',
+    other: '{count} عادة ليست مجدولة اليوم',
+  },
 } satisfies Record<string, MessageValue>;

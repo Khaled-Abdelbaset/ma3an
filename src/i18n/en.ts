@@ -448,4 +448,15 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'formR13.period': 'AM or PM',
   'formR13.hourField': 'Hour, type a number',
   'formR13.minuteField': 'Minutes, type any number from 0 to 59',
+
+  // Repeat days (MA3-40)
+  'scheduleP4.repeat': 'Repeat',
+  'scheduleP4.everyDay': 'Every day',
+  'scheduleP4.chooseDays': 'Chosen days',
+  'scheduleP4.startsTomorrow': 'The new schedule starts tomorrow.',
+  'scheduleP4.nothingToday': 'No habits are scheduled today. Enjoy a quiet day.',
+  'scheduleP4.resting': {
+    one: '1 habit is not scheduled today',
+    other: '{count} habits are not scheduled today',
+  },
 };

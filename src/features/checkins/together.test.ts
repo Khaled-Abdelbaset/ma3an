@@ -145,3 +145,42 @@ describe('computeStreak', () => {
     expect(computeStreak([s(1, 1), s(1, 0), s(1, 0)]).streak).toBe(0);
   });
 });
+
+describe('repeat days (P4)', () => {
+  // 2026-12-18 is a Friday; 2026-12-17 a Thursday. A Friday-only habit.
+  const friday = { id: 'h', created_at: old, days: 1 << 5, days_from: null };
+  const members = [{ user_id: 'a', joined_at: old }];
+
+  it('does not count on a weekday it is not scheduled', () => {
+    expect(habitDoneTogether(friday, '2026-12-17', members, [])).toBeNull();
+    expect(habitDoneTogether(friday, '2026-12-18', members, [])).toBe(false);
+    expect(habitDoneTogether(friday, '2026-12-18', members, [done('a', '2026-12-18')])).toBe(true);
+  });
+
+  it('leaves unscheduled days out of the day summary', () => {
+    expect(summarizeDay('2026-12-17', [friday], members, [])).toEqual({
+      day: '2026-12-17',
+      counted: 0,
+      done: 0,
+    });
+  });
+
+  it('does not break the streak on an unscheduled day', () => {
+    const days = lastDays('2026-12-18', 8);
+    const finishes = [done('a', '2026-12-11'), done('a', '2026-12-18')];
+    const summaries = days.map((d) => summarizeDay(d, [friday], members, finishes));
+    expect(computeStreak(summaries).streak).toBe(2);
+  });
+
+  it('stops the streak at a scheduled day that was missed', () => {
+    const days = lastDays('2026-12-18', 8);
+    const summaries = days.map((d) =>
+      summarizeDay(d, [friday], members, [done('a', '2026-12-18')]),
+    );
+    expect(computeStreak(summaries).streak).toBe(1);
+  });
+
+  it('shows no "together" state on an unscheduled day', () => {
+    expect(habitTogetherState(friday, '2026-12-17', members, [done('a', '2026-12-17')])).toBeNull();
+  });
+});
