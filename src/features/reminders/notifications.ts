@@ -2,6 +2,8 @@
 import { Linking, Platform } from 'react-native';
 
 import { t } from '@/i18n';
+import { planChannelSetup } from '@/features/notifications/android';
+import { channelFor, type ChannelImportance } from '@/features/notifications/channels';
 
 import type { PlannedReminder } from './plan';
 
@@ -12,7 +14,7 @@ import type { PlannedReminder } from './plan';
  */
 type Notifications = typeof import('expo-notifications');
 
-export const REMINDER_CHANNEL_ID = 'reminders';
+export const REMINDER_CHANNEL_ID = channelFor('reminders').androidId;
 
 let cached: Notifications | null | undefined;
 
@@ -47,12 +49,23 @@ export async function setupNotifications(): Promise<void> {
       });
       handlerReady = true;
     }
-    // The channel name is shown in the phone's settings, so it follows the app language.
-    await N.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
-      name: t('reminders.channelName'),
-      importance: N.AndroidImportance.HIGH,
-      vibrationPattern: [0, 250, 250, 250],
-    });
+    // The registry (MA3-168) lists every channel; names are shown in the phone's settings, so
+    // they follow the app language. Channels from older builds are deleted.
+    const importance: Record<ChannelImportance, number> = {
+      high: N.AndroidImportance.HIGH,
+      default: N.AndroidImportance.DEFAULT,
+      low: N.AndroidImportance.LOW,
+    };
+    const existing = (await N.getNotificationChannelsAsync()).map((channel) => channel.id);
+    const { create, remove } = planChannelSetup(existing);
+    for (const id of remove) await N.deleteNotificationChannelAsync(id);
+    for (const channel of create) {
+      await N.setNotificationChannelAsync(channel.androidId, {
+        name: t(`notifChannels.${channel.category}`),
+        importance: importance[channel.importance],
+        vibrationPattern: channel.vibration,
+      });
+    }
   } catch {
     // Not fatal: reminders still schedule on the default channel.
   }
