@@ -105,7 +105,20 @@ All RTL-safe (only `start`/`end` properties, `I18nManager`-aware back arrow), mi
 | `FormSection` | `<FormSection title description tone="default\|danger">…</FormSection>` titled card for settings groups; `danger` outlines it in red |
 | `Dialog` | `<Dialog visible title message actions onDismiss>` themed confirmation sheet; destructive action uses `variant: 'danger'` |
 
-## 9. Open items
+## 9. Right-to-left (RTL) rules
+
+Arabic is the default, so every screen is built RTL-first. React Native flips `flexDirection: 'row'` by itself in RTL, so most layouts need nothing; the rules below cover what it does not flip.
+
+- **Sides:** only `start`/`end` (`paddingStart`, `marginEnd`, `start: 16`), never `left`/`right`. `textAlign: 'left' | 'right'` is not mirrored: use `START_ALIGN` (`src/lib/rtl.ts`) or leave it unset (text then follows its own language).
+- **Inputs:** put the padding on the `TextInput` itself (`paddingHorizontal`), not only on the wrapper, so text never touches the border. Use `TextField`; it already does this. Email, password and URL fields are Latin: `TextField` sets `writingDirection: 'ltr'` and `textAlign: START_ALIGN` for them (`isLatinInput` in `src/lib/direction.ts`).
+- **Icons:** only icons that point along the reading direction mirror (arrows, undo, logout; list in `src/lib/direction.ts`). `Icon` flips them in RTL on its own. Plus, check, trash, chevron-up/down, the flame and brand logos never mirror. A new directional icon must be added to that list.
+- **Codes and times:** the invite code stays `writingDirection: 'ltr'` and centered. Numbers go through `formatNumber()`, times through `formatClockTime()`.
+- **Order:** rows, steppers and the week strip flip with the layout (time runs right to left in Arabic). Do not reverse arrays by hand.
+- **Absolute elements** use `start`/`end` (the floating button, the member badge); menus anchor to the `end` corner via `alignItems: 'flex-end'`.
+- **Mixed text:** keep Arabic, digits and Latin names in one `AppText`; do not glue them with string concatenation across `<Text>` nodes. User-typed Latin text aligns left on its own, which is expected.
+- **Check:** direction is read once at start, so test by switching the language and restarting (see QA checklist section 11).
+
+## 10. Open items
 
 - Root layout wiring: call `useBrandFonts()` in `src/app/_layout.tsx` and keep the splash screen until it returns true. Not done here because other branches edit that file. Until then only the `/design` route loads the font; other screens show the system font on Android.
 - `expo-haptics` and `react-native-svg` need a new dev build if we want them later.

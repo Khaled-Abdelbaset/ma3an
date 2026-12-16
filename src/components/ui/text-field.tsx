@@ -4,6 +4,8 @@ import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'rea
 import { FontFamily, Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
+import { isLatinInput } from '@/lib/direction';
+import { START_ALIGN } from '@/lib/rtl';
 
 import { Icon } from './icon';
 import { AppText } from './text';
@@ -30,6 +32,9 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
   const isSecret = !!secureTextEntry;
+  // Email, password and URL are typed left-to-right in both languages, but still start at the
+  // start edge so they line up with the label.
+  const latin = isLatinInput({ ...rest, secureTextEntry });
   const borderColor = error ? theme.error : focused ? theme.primary : theme.border;
 
   return (
@@ -58,7 +63,11 @@ export function TextField({
             setFocused(false);
             onBlur?.(e);
           }}
-          style={[styles.input, { color: theme.text }]}
+          style={[
+            styles.input,
+            { color: theme.text },
+            latin && { writingDirection: 'ltr', textAlign: START_ALIGN },
+          ]}
         />
         {isSecret ? (
           <Pressable
@@ -95,14 +104,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: 52,
     borderRadius: Radius.md,
-    paddingStart: Spacing.three,
   },
   input: {
     flex: 1,
     minHeight: 52,
     fontFamily: FontFamily.regular,
     fontSize: Typography.body.fontSize,
+    // Padding lives on the input itself (both sides), not on the box: in right-to-left the
+    // text started at the border when only the box had start padding.
     paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.three,
   },
   toggle: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });
