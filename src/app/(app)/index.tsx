@@ -18,7 +18,7 @@ import { MinTarget, Spacing } from '@/constants/theme';
 import { signOut } from '@/features/auth/api';
 import { useSession } from '@/features/auth/session-provider';
 import { greetingName } from '@/features/profile/logic';
-import { useMyProfileName } from '@/features/profile/use-my-profile';
+import { useMyAvatarUrl, useMyProfileName } from '@/features/profile/use-my-profile';
 import { SpaceCard } from '@/features/spaces/components/space-card';
 import { homeTotals, progressFraction } from '@/features/spaces/home';
 import { useSpaces } from '@/features/spaces/use-spaces';
@@ -36,6 +36,7 @@ export default function SpacesScreen() {
   const { t, formatNumber } = useTranslation();
   const { session } = useSession();
   const profileName = useMyProfileName();
+  const avatarUrl = useMyAvatarUrl();
   const name = greetingName(profileName, session?.user.user_metadata?.name as string | undefined);
   const { spaces, loading, error, reload } = useSpaces();
   const [refreshing, setRefreshing] = useState(false);
@@ -78,7 +79,7 @@ export default function SpacesScreen() {
           accessibilityLabel={t('homeR4.profileA11y')}
           style={styles.profile}
         >
-          <Avatar name={name ?? t('common.member')} size={44} />
+          <Avatar name={name ?? t('common.member')} uri={avatarUrl} size={44} />
         </Pressable>
       </View>
 
