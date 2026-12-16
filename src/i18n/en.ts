@@ -430,4 +430,22 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'theme.dark': 'Dark',
   'theme.hint': 'Your choice is saved on this phone and applies right away.',
   'ui.sheet.close': 'Close sheet',
+
+  // Add-habit form (MA3-264)
+  'formR13.addButton': 'Add habit',
+  'formR13.quickPick': 'Quick pick',
+  'formR13.goal': 'Goal',
+  'formR13.sectionAdd': 'New section',
+  'formR13.sectionAddHint': 'It is added to this space and picked for this habit.',
+  'formR13.remind': 'Remind',
+  'formR13.remindOff': 'Off',
+  'formR13.timeTitle': 'Reminder time',
+  'formR13.timeNone': 'No reminder',
+  'formR13.clock': 'Clock',
+  'formR13.clockSystem': 'Phone',
+  'formR13.clock12': '12h',
+  'formR13.clock24': '24h',
+  'formR13.period': 'AM or PM',
+  'formR13.hourField': 'Hour, type a number',
+  'formR13.minuteField': 'Minutes, type any number from 0 to 59',
 };

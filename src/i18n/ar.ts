@@ -444,4 +444,22 @@ export const ar = {
   'theme.dark': 'داكن',
   'theme.hint': 'يُحفظ اختيارك على هذا الهاتف ويُطبَّق فورًا.',
   'ui.sheet.close': 'إغلاق النافذة',
+
+  // Add-habit form (MA3-264)
+  'formR13.addButton': 'أضف العادة',
+  'formR13.quickPick': 'اختيار سريع',
+  'formR13.goal': 'الهدف',
+  'formR13.sectionAdd': 'قسم جديد',
+  'formR13.sectionAddHint': 'سيُضاف إلى هذه المساحة ويُختار لهذه العادة.',
+  'formR13.remind': 'ذكّرني',
+  'formR13.remindOff': 'بدون',
+  'formR13.timeTitle': 'وقت التذكير',
+  'formR13.timeNone': 'بدون تذكير',
+  'formR13.clock': 'الساعة',
+  'formR13.clockSystem': 'مثل الهاتف',
+  'formR13.clock12': '١٢ ساعة',
+  'formR13.clock24': '٢٤ ساعة',
+  'formR13.period': 'صباحًا أو مساءً',
+  'formR13.hourField': 'الساعة، اكتب رقمًا',
+  'formR13.minuteField': 'الدقائق، اكتب أي رقم من ٠ إلى ٥٩',
 } satisfies Record<string, MessageValue>;
