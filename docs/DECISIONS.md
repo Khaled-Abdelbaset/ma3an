@@ -1,11 +1,11 @@
 # Product decisions for the expansion
 
-Recorded 2026-12-16 from the owner's answers to the questions at the end of [ROADMAP_PLAN.md](ROADMAP_PLAN.md) (§9). Where the owner accepted the recommended default, it is marked *default*. The analysis in [ROADMAP_ANALYSIS.md](ROADMAP_ANALYSIS.md) was written before these answers: where it discusses sideload-only distribution, partner alarms or per-alarm consent, this file wins.
+Recorded 2026-12-16 (updated the same day) from the owner's answers to the questions at the end of [ROADMAP_PLAN.md](ROADMAP_PLAN.md) (§9). Where the owner accepted the recommended default, it is marked *default*. The analysis in [ROADMAP_ANALYSIS.md](ROADMAP_ANALYSIS.md) was written before these answers: where it discusses Play-first distribution, partner alarms, per-alarm consent or the daily question, this file wins.
 
 | # | Question | Decision |
 | --- | --- | --- |
 | Q1 | Messages for couples only, or groups too? | **Couples only.** Messages are keyed by `space_id` and the policy checks `type = couple`. |
-| Q2 | Play Store or sideload? | **Play Store.** The sideload-only rule in `NEW_FEATURES.md` §0 no longer applies. Play compliance (data safety, content rating, permission declarations, account deletion, 12-tester closed test) becomes part of the plan (stories X13, X15, X12). |
+| Q2 | Play Store or sideload? | **Revised: APK for now** (no testers for the Play closed test). Play compliance (X15) and the Play release (MA3-46) are in the backlog. The first answer was "Play Store"; it is superseded. |
 | Q3 | Who designs the Lottie and sticker assets? | **Do what is possible now**, with good, modern animation and design: open-licence assets plus effects drawn in code. No paid art. |
 | Q4 | Where do stickers come from? | **WhatsApp-style, owned by no one**: open-licence emoji stickers (licence and attribution checked per pack and recorded in `assets/LICENSES.md`). |
 | Q5 | Keep text history or expire it? | **Keep text.** Voice notes may expire when storage is near full (*default*). |
@@ -13,7 +13,8 @@ Recorded 2026-12-16 from the owner's answers to the questions at the end of [ROA
 | Q7 | Widget structure | **Separate widgets.** |
 | Q8 | Scheduled message repeat | **Send once by default, with an option to repeat** (daily or weekly, with caps). |
 | Q9 | Unsend time limit | **15 minutes** for the other side; delete-for-me always. |
-| Q10 | Daily-question language | *Default*: neutral Egyptian-friendly Arabic plus English. |
+| Q10 | Daily-question language | Moot: the daily question was dropped (see below). Neutral Egyptian-friendly Arabic for stickers, templates and pings. |
+| C4 | Daily question | **Dropped** by the owner. Stories CP4 and CP5 deleted; quizzes (LC3) would need their own engine. |
 | Q11 | Mood theme scope; effect replay | *Default*: Room, header and a light tint on Today; effects play once, when first seen. |
 | Q12 | Partner alarm consent | **Partner alarms are removed** from the features (C16, C17, C18). Dismiss challenges (C19) stay for a user's own alarms. |
 | Q13 | Feature priority | Left to the plan (dependencies first, then daily-use value). |

@@ -326,7 +326,7 @@
       "id": "X12",
       "type": "Story",
       "summary": "X12 Account deletion and data export coverage",
-      "description": "As a user, I want deleting my account (or leaving the couple) to remove my messages, photos, voice notes and alarms so that nothing is left behind.\n\nAcceptance criteria:\n- Extends MA3-150 (F22): deletion removes storage objects and every new table row of the user\n- Defined rule for the other partner: shared memories stay or are deleted by an explicit choice shown before deletion\n- \"Export my data\" produces a zip of my photos and messages\n- Every later DB story has a checklist line \"deletion/export covered\"\n\nRisk / note: Play requires deletion before release\n\nSource: PLAY_STORE.md known gaps",
+      "description": "As a user, I want deleting my account (or leaving the couple) to remove my messages, photos, voice notes and alarms so that nothing is left behind.\n\nAcceptance criteria:\n- Extends MA3-150 (F22): deletion removes storage objects and every new table row of the user\n- Defined rule for the other partner: shared memories stay or are deleted by an explicit choice shown before deletion\n- \"Export my data\" produces a zip of my photos and messages\n- Every later DB story has a checklist line \"deletion/export covered\"\n\nRisk / note: Needed before any Play release; also good practice for the APK\n\nSource: PLAY_STORE.md known gaps",
       "epic": "E8",
       "points": 5,
       "labels": [
@@ -345,8 +345,8 @@
     {
       "id": "X13",
       "type": "Story",
-      "summary": "X13 Play policy review and alarm Play-compatibility plan",
-      "description": "As the owner, I want the Play rules for alarm, full-screen intent and foreground services checked so that the alarm ships on the Play Store or degrades safely.\n\nAcceptance criteria:\n- Written findings: SCHEDULE_EXACT_ALARM (user-granted) vs USE_EXACT_ALARM, USE_FULL_SCREEN_INTENT declaration, foreground-service types\n- Decision: ship the alarm with user-granted exact alarms; if Play restricts it, fall back to a high-priority alarm notification\n- Recorded in docs/DECISIONS.md; Play Console declarations list prepared\n\nRisk / note: Play is the chosen route (Q2), so a rejection forces the fallback\n\nSource: NEW_FEATURES §1.3, PLAY_STORE.md",
+      "summary": "X13 Android alarm permissions review",
+      "description": "As the owner, I want the Android alarm permissions understood so that the alarm works on the APK and the Play limits are known for later.\n\nAcceptance criteria:\n- Written findings: SCHEDULE_EXACT_ALARM (user-granted) vs USE_EXACT_ALARM, USE_FULL_SCREEN_INTENT, foreground-service types\n- Decision for the APK: use user-granted exact alarms with a permission screen; Play-compatible fallback (high-priority alarm notification) documented for later\n- Recorded in docs/DECISIONS.md\n\nRisk / note: Play review only matters when Play is chosen\n\nSource: NEW_FEATURES §1.3, PLAY_STORE.md",
       "epic": "E8",
       "points": 2,
       "labels": [
@@ -689,7 +689,7 @@
         "mobile",
         "design"
       ],
-      "sprint": "Sprint 15",
+      "sprint": "Sprint 12",
       "dependsOn": [
         "MS2"
       ],
@@ -758,46 +758,6 @@
       "source": "C7, C8"
     },
     {
-      "id": "CP4",
-      "type": "Story",
-      "summary": "CP4 Daily question",
-      "description": "As a couple, I want one question a day that we both answer so that we learn something new about each other.\n\nAcceptance criteria:\n- Server returns the partner's answer only after both have answered (the blur is decoration; the text is not sent earlier)\n- Question bank of at least 100 questions in ar and en, in Egyptian-neutral Arabic (decision Q10); rendered in each viewer's language\n- Answers kept as a journal; feeds the memory timeline\n\nRisk / note: Content authoring is the real cost\n\nSource: C4",
-      "epic": "E11",
-      "points": 8,
-      "labels": [
-        "expansion",
-        "couple-hub",
-        "backend",
-        "mobile",
-        "privacy",
-        "couple-only"
-      ],
-      "sprint": "Sprint 12",
-      "dependsOn": [
-        "X6",
-        "MS1"
-      ],
-      "source": "C4"
-    },
-    {
-      "id": "CP5",
-      "type": "Story",
-      "summary": "CP5 Question bank content (ar and en)",
-      "description": "As the owner, I want a reviewed bank of questions so that the daily question has good content on day one.\n\nAcceptance criteria:\n- 100 questions per language reviewed by the owner; categories and tone (no pressure, no scoring)\n- Shipped as a seed migration\n\nSource: C4",
-      "epic": "E11",
-      "points": 3,
-      "labels": [
-        "expansion",
-        "couple-hub",
-        "content"
-      ],
-      "sprint": "Sprint 12",
-      "dependsOn": [
-        "CP4"
-      ],
-      "source": "C4"
-    },
-    {
       "id": "CP6",
       "type": "Story",
       "summary": "CP6 Mood history",
@@ -835,7 +795,7 @@
       "id": "AL2",
       "type": "Story",
       "summary": "AL2 Native scheduling and reboot recovery",
-      "description": "As a user, I want my alarms to fire at the exact minute even after a reboot so that I can trust them.\n\nAcceptance criteria:\n- Expo local module schedules AlarmManager.setAlarmClock from the rules engine; local SQLite/AsyncStorage store is the source on the phone\n- BOOT_COMPLETED and TIMEZONE_CHANGED receivers reschedule everything\n- Exact-alarm permission flow for Android 12-14\n- Verified on emulator and both real phones\n\nRisk / note: Play route: user-granted exact alarms; OEM battery management can still delay alarms\n\nSource: A1",
+      "description": "As a user, I want my alarms to fire at the exact minute even after a reboot so that I can trust them.\n\nAcceptance criteria:\n- Expo local module schedules AlarmManager.setAlarmClock from the rules engine; local SQLite/AsyncStorage store is the source on the phone\n- BOOT_COMPLETED and TIMEZONE_CHANGED receivers reschedule everything\n- Exact-alarm permission flow for Android 12-14\n- Verified on emulator and both real phones\n\nRisk / note: User-granted exact alarms; OEM battery management can still delay alarms\n\nSource: A1",
       "epic": "E12",
       "points": 8,
       "labels": [
@@ -855,7 +815,7 @@
       "id": "AL3",
       "type": "Story",
       "summary": "AL3 Ringing screen and audio",
-      "description": "As a user, I want a full-screen ringing screen with sound and vibration so that I wake up.\n\nAcceptance criteria:\n- Full-screen activity over the lock screen with time, label, Dismiss (swipe) and Snooze; an accessible button alternative to the swipe\n- Sound loops on the alarm stream at the alarm's volume even when media volume is 0; vibration pattern works with sound off\n- Foreground service with the correct type; stops cleanly\n\nRisk / note: Full-screen intent needs a Play declaration; fall back to a high-priority notification (X13)\n\nSource: A6, A8",
+      "description": "As a user, I want a full-screen ringing screen with sound and vibration so that I wake up.\n\nAcceptance criteria:\n- Full-screen activity over the lock screen with time, label, Dismiss (swipe) and Snooze; an accessible button alternative to the swipe\n- Sound loops on the alarm stream at the alarm's volume even when media volume is 0; vibration pattern works with sound off\n- Foreground service with the correct type; stops cleanly\n\nRisk / note: Full-screen intent may be revoked by the user or restricted on Play later; fall back to a high-priority notification (X13)\n\nSource: A6, A8",
       "epic": "E12",
       "points": 8,
       "labels": [
@@ -1236,7 +1196,7 @@
       "id": "ME2",
       "type": "Story",
       "summary": "ME2 Memory timeline and On this day",
-      "description": "As a couple, I want a timeline of our story so that we can look back.\n\nAcceptance criteria:\n- Derived feed (album, done plans, answered questions, letters), scrollable by year and month, no new table\n- On this day appears only when there is something to show\n\nSource: C13, C14",
+      "description": "As a couple, I want a timeline of our story so that we can look back.\n\nAcceptance criteria:\n- Derived feed (album, done plans, letters, special dates), scrollable by year and month, no new table\n- On this day appears only when there is something to show\n\nSource: C13, C14",
       "epic": "E15",
       "points": 5,
       "labels": [
@@ -1247,8 +1207,7 @@
       "sprint": "Sprint 13",
       "dependsOn": [
         "ME1",
-        "PL8",
-        "CP4"
+        "PL8"
       ],
       "source": "C13, C14"
     },
@@ -1405,7 +1364,7 @@
         "mobile",
         "backend"
       ],
-      "sprint": "Sprint 14",
+      "sprint": "Sprint 12",
       "dependsOn": [],
       "source": "H3"
     },
@@ -1421,7 +1380,7 @@
         "mobile",
         "backend"
       ],
-      "sprint": "Sprint 14",
+      "sprint": "Sprint 12",
       "dependsOn": [],
       "source": "H4"
     },
@@ -1723,7 +1682,7 @@
       "id": "LC3",
       "type": "Story",
       "summary": "LC3 Couple games and quizzes",
-      "description": "As a couple, I want light quizzes so that we play together.\n\nAcceptance criteria:\n- This or That, Would You Rather, How well do you know me; answers compared, never scored as a relationship test; built on the daily-question engine\n\nRisk / note: Content cost\n\nSource: C34",
+      "description": "As a couple, I want light quizzes so that we play together.\n\nAcceptance criteria:\n- This or That, Would You Rather, How well do you know me; answers compared, never scored as a relationship test; needs its own small question engine now that the daily question is dropped\n\nRisk / note: Content cost; needs a new engine (daily question was dropped)\n\nSource: C34",
       "epic": "E19",
       "points": 8,
       "labels": [
@@ -1733,9 +1692,7 @@
         "content"
       ],
       "sprint": "backlog",
-      "dependsOn": [
-        "CP4"
-      ],
+      "dependsOn": [],
       "source": "C34"
     },
     {
@@ -1760,7 +1717,7 @@
       "id": "LC5",
       "type": "Story",
       "summary": "LC5 Love languages quiz",
-      "description": "As a partner, I want suggestions in my partner's love language so that I act in ways they feel.\n\nAcceptance criteria:\n- Short quiz each; small suggested actions\n\nRisk / note: Content cost, thin evidence base\n\nSource: C39",
+      "description": "As a partner, I want suggestions in my partner's love language so that I act in ways they feel.\n\nAcceptance criteria:\n- Short quiz each; small suggested actions\n\nRisk / note: Content cost, weak evidence; needs a question engine\n\nSource: C39",
       "epic": "E19",
       "points": 5,
       "labels": [
@@ -1769,9 +1726,7 @@
         "content"
       ],
       "sprint": "backlog",
-      "dependsOn": [
-        "CP4"
-      ],
+      "dependsOn": [],
       "source": "C39"
     },
     {
@@ -1984,8 +1939,8 @@
     {
       "id": "X15",
       "type": "Story",
-      "summary": "X15 Play compliance for the expansion",
-      "description": "As the owner, I want the Play Store forms and in-app rules updated for chat and photos so that the app can be released.\n\nAcceptance criteria:\n- Data safety, content rating (user-generated content) and permission justifications updated for messages, photos, voice and alarms\n- In-app way to block or leave the room and a contact for reports (private two-person room; confirm what Play requires)\n- Closed-test plan for the 12-tester, 14-day rule; linked to MA3-46 (P10) and MA3-150 (F22)\n\nRisk / note: Play rules change; verify at submission\n\nSource: Decision Q2 (Play Store)",
+      "summary": "X15 Play compliance for the expansion (when Play is chosen)",
+      "description": "As the owner, I want the Play Store forms and in-app rules updated for chat and photos so that the app can be released on Play later.\n\nAcceptance criteria:\n- Data safety, content rating (user-generated content) and permission justifications updated for messages, photos, voice and alarms\n- In-app way to block or leave the room and a contact for reports (private two-person room; confirm what Play requires)\n- Closed-test plan for the 12-tester, 14-day rule; linked to MA3-46 (P10) and MA3-150 (F22)\n\nRisk / note: Not needed for the APK; do it before MA3-46 (P10)\n\nSource: Decision Q2 (Play Store)",
       "epic": "E8",
       "points": 5,
       "labels": [
@@ -1993,7 +1948,7 @@
         "privacy",
         "technical"
       ],
-      "sprint": "Sprint 8",
+      "sprint": "backlog",
       "dependsOn": [
         "X1",
         "X13",

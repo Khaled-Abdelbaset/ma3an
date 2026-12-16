@@ -17,7 +17,7 @@ Status: **proposal for owner approval, updated 2026-12-16 with the owner answers
 | E8 | Expansion foundation | Shared layers every new module needs, built once: native dev-build batch, motion and haptics tokens, push channels, scheduled jobs, media storage, privacy and consent, test harness. Goal: no feature invents its own plumbing. | 15 | 66 |
 | E9 | Messages: the Room | A private room for a couple space: text, stickers, status, pings (thinking of you and nudge), unsend and scheduled messages. Goal: the couple stops using WhatsApp for small daily messages. | 8 | 47 |
 | E10 | Messages: secret, media and effects | Secret messages, photos, voice notes, replies, reactions, pins, presence, search. Goal: the rich half of the Room, built on the media pipeline and privacy rules. | 8 | 37 |
-| E11 | Couple hub: connection and special dates | Reactions, one table of special dates (countdowns, anniversaries, days together), daily question, mood history. Goal: small daily reasons to open the app together. | 6 | 30 |
+| E11 | Couple hub: connection and special dates | Reactions, one table of special dates (countdowns, anniversaries, days together), daily question, mood history. Goal: small daily reasons to open the app together. | 4 | 19 |
 | E12 | Alarm: core and groups | A reliable native alarm clock with groups. Goal: rings with the app closed, phone locked and after a reboot, on the two real phones. | 9 | 57 |
 | E13 | Alarm: challenges and extras | Dismiss challenges, wake-up check, bedtime reminder and extra missions for the user's own alarms. Partner alarms (C16-C18) were removed by the owner on 2026-12-16. | 4 | 18 |
 | E14 | Plans, lists and calendar | Plans by category with timeline, checklists, budget, templates and one shared calendar. Goal: prepare dates, trips and the wedding in one place. | 8 | 42 |
@@ -35,7 +35,7 @@ The expansion's MVP ships when Sprint 8 ends, as **one coherent release**: a cou
 - It is the only part that conflicts with the written scope (chat was out of scope), so the owner sees it in daily use before more is built on it.
 - The riskiest unknown, native alarm ringing, is proven by a 5-point spike in Sprint 6 but built only after Release A is in use.
 
-Release A contents: X1-X6, X9-X15 as scheduled in Sprints 6-8, MS1-MS8, CP1-CP3, MO1. Tag `expansion-a` on `main`, build the APK, 2 weeks of daily use, then decide Sprint 9 onwards from what was missed (the same rule REQUIREMENTS uses for phase 2). Because the owner chose the Play Store (decision Q2), Release A also carries X15 (Play compliance) and the account deletion MA3-150; the 2-week test can double as the Play closed test if 12 testers are found.
+Release A contents: X1-X6, X9-X14 as scheduled in Sprints 6-8, MS1-MS8, CP1-CP3, MO1. Tag `expansion-a` on `main`, build the APK, 2 weeks of daily use, then decide Sprint 9 onwards from what was missed (the same rule REQUIREMENTS uses for phase 2). Distribution is a sideloaded APK for now (decision Q2, revised): Play compliance (X15) and the Play release (MA3-46) wait in the backlog until there are testers.
 
 Later releases: **B "Alarm"** (end of Sprint 10), **C "Secret and media"** (Sprint 11), **D "Plans and memories"** (Sprint 13), **E "Widgets and habits"** (Sprint 14), then motion polish. Partner alarms were removed from scope on 2026-12-16 (see docs/DECISIONS.md).
 
@@ -47,22 +47,22 @@ Risky sprints are marked **RISK**: they contain native Android work or privacy-c
 | --- | --- | --- | --- | --- |
 | Sprint 6 | Decide, de-risk, lay foundations. Decisions recorded, one native dev build with every new module, motion tokens, push channels, test harness; the alarm spike proves (or kills) native ringing. | X1, X2, X3, X4, X5, X9, X10, X11, X13, AL1 | 42 | **RISK** |
 | Sprint 7 | The Room works: realtime text, stickers, status, pings, unsend, on a hardened subscribe helper and the job runner. | X6, X14, MS1, MS2, MS3, MS4, MS5, MS6 | 42 |  |
-| Sprint 8 | Release A complete and Play-ready: scheduled (one-time or repeating) and offline messages, reactions, special dates, mood themes, account-deletion coverage, Play compliance. Ships as one release. | X12, MS7, MS8, CP1, CP2, CP3, MO1, X15 | 47 |  |
+| Sprint 8 | Release A complete: scheduled (one-time or repeating) and offline messages, reactions, special dates, mood themes, account-deletion coverage. Ships as one APK. | X12, MS7, MS8, CP1, CP2, CP3, MO1 | 42 |  |
 | Sprint 9 | A native alarm that rings reliably: scheduling, reboot, ringing screen, list and editor, snooze, self-check, backup. | AL2, AL3, AL4, AL5, AL6, AL7, AL8 | 44 | **RISK** |
 | Sprint 10 | Alarm groups, dismiss challenges, wake-up check and alarm motion; media pipeline built; reply/react/pin and typing in the Room. Release B. | X7, SM5, SM6, AL9, PA1, PA2, PA4, MO10 | 42 | **RISK** |
 | Sprint 11 | Secret messages, photos and voice notes; storage budget; search and mood history. | X8, SM1, SM2, SM3, SM4, SM7, CP6, MO6 | 41 | **RISK** |
-| Sprint 12 | Plans and the shared calendar; daily question with content. | CP4, CP5, PL1, PL2, PL3, PL6, PL7 | 40 |  |
+| Sprint 12 | Plans and the shared calendar; pause and archive for habits; room wallpaper. | SM8, PL1, PL2, PL3, PL6, PL7, HB2, HB3 | 39 |  |
 | Sprint 13 | Budget, templates, memories (album, timeline, letters); message motion. | PL4, PL5, PL8, ME1, ME2, ME3, MO4 | 39 |  |
-| Sprint 14 | Widgets and habit extras: foundation, partner widgets, canvas; statistics, pause, archive. | WG1, WG2, WG3, WG4, HB1, HB2, HB3 | 45 | **RISK** |
-| Sprint 15 | Motion polish: stickers, ambient effects, send effects, habit and misbaha motion, UI sounds, room wallpaper. | SM8, MO2, MO3, MO5, MO7, MO8, MO11 | 39 |  |
+| Sprint 14 | Widgets and habit extras: foundation, partner widgets, canvas; statistics, pause, archive. | WG1, WG2, WG3, WG4, HB1 | 37 | **RISK** |
+| Sprint 15 | Motion polish: stickers, ambient effects, send effects, habit and misbaha motion, UI sounds, room wallpaper. | MO2, MO3, MO5, MO7, MO8, MO11 | 37 |  |
 | Sprint 16 | Tail and buffer: misbaha extras, couple-hub motion, steps/barcode mission, album auto-save. | PA3, ME4, HB4, HB5, MO9 | 23 |  |
-| **Total** | 11 sprints, about 22 weeks | 82 stories | 444 | |
+| **Total** | 11 sprints, about 22 weeks | 79 stories | 428 | |
 
-Backlog (no sprint): 16 stories, 95 points.
+Backlog (no sprint): 17 stories, 100 points.
 
 ### Why the order
 
-1. **Sprint 6 first** because everything later depends on it: the native build, motion tokens, channels, privacy flags and the test harness. The alarm spike and the Play policy review (X13) sit here on purpose: if native ringing fails on the real phones, or Play restricts the permissions, Sprints 9-10 are re-planned before time is spent on UI.
+1. **Sprint 6 first** because everything later depends on it: the native build, motion tokens, channels, privacy flags and the test harness. The alarm spike and the permissions review (X13) sit here on purpose: if native ringing fails on the real phones, Sprints 9-10 are re-planned before time is spent on UI.
 2. **Messages before alarms** (the owner's own rollout order, `NEW_FEATURES.md` §5): they reuse existing infrastructure.
 3. **Secret messages after media**: the privacy logic is the hardest server-side piece and gets its own sprint and review.
 4. **Motion is layered**: tokens (Sprint 6) and the mood engine (Sprint 8) first; expensive Lottie/Skia work (Sprint 15) after the features exist and the owner decided who draws the assets. Features never wait for animation.
@@ -92,7 +92,7 @@ Goal: Decide, de-risk, lay foundations. Decisions recorded, one native dev build
 | X9 Privacy centre and consent flags | 5 | - |
 | X10 Test strategy for two-phone scenarios | 5 | - |
 | X11 Lottie and Skia asset pipeline and licences | 3 | - |
-| X13 Play policy review and alarm Play-compatibility plan | 2 | - |
+| X13 Android alarm permissions review | 2 | - |
 | AL1 Alarm rules engine | 5 | - |
 
 ### Sprint 7 (42 points)
@@ -110,9 +110,9 @@ Goal: The Room works: realtime text, stickers, status, pings, unsend, on a harde
 | MS5 Status: set, send and expire (includes daily mood) | 8 | MS1 |
 | MS6 Pings: thinking of you and nudge | 5 | X5, MS1 |
 
-### Sprint 8 (47 points)
+### Sprint 8 (42 points)
 
-Goal: Release A complete and Play-ready: scheduled (one-time or repeating) and offline messages, reactions, special dates, mood themes, account-deletion coverage, Play compliance. Ships as one release.
+Goal: Release A complete: scheduled (one-time or repeating) and offline messages, reactions, special dates, mood themes, account-deletion coverage. Ships as one APK.
 
 | Story | Points | Depends on |
 | --- | --- | --- |
@@ -123,7 +123,6 @@ Goal: Release A complete and Play-ready: scheduled (one-time or repeating) and o
 | CP2 Special dates: countdowns, anniversaries, days together | 8 | MS1 |
 | CP3 Special-date reminders and home banner | 3 | CP2, X6, X5 |
 | MO1 Mood theme engine and palettes | 8 | X3, MS5 |
-| X15 Play compliance for the expansion | 5 | X1, X13, X12 |
 
 ### Sprint 9 (44 points) **RISK**
 
@@ -169,19 +168,20 @@ Goal: Secret messages, photos and voice notes; storage budget; search and mood h
 | CP6 Mood history | 3 | MS5 |
 | MO6 Secret envelope seal and dissolve | 8 | SM1, X11 |
 
-### Sprint 12 (40 points)
+### Sprint 12 (39 points)
 
-Goal: Plans and the shared calendar; daily question with content.
+Goal: Plans and the shared calendar; pause and archive for habits; room wallpaper.
 
 | Story | Points | Depends on |
 | --- | --- | --- |
-| CP4 Daily question | 8 | X6, MS1 |
-| CP5 Question bank content (ar and en) | 3 | CP4 |
+| SM8 Room wallpaper and bubble colours | 2 | MS2 |
 | PL1 Plans and categories | 8 | MS1 |
 | PL2 Plan timeline and step reminders | 5 | PL1, X6 |
 | PL3 Shared lists and plan checklists | 8 | PL1 |
 | PL6 Shared calendar | 5 | PL1, CP2 |
 | PL7 Places by Google Maps link | 3 | PL1 |
+| HB2 Pause and vacation mode | 5 | - |
+| HB3 Archive habit | 3 | - |
 
 ### Sprint 13 (39 points)
 
@@ -193,11 +193,11 @@ Goal: Budget, templates, memories (album, timeline, letters); message motion.
 | PL5 Templates (including wedding preparation) | 5 | PL2, PL3 |
 | PL8 Plan done, trip journal and move to Memories | 3 | PL1, ME1 |
 | ME1 Shared photo album | 8 | X7 |
-| ME2 Memory timeline and On this day | 5 | ME1, PL8, CP4 |
+| ME2 Memory timeline and On this day | 5 | ME1, PL8 |
 | ME3 Letters (open-when, dated, long-form) | 8 | X6, MS1 |
 | MO4 Message motion | 5 | X3, SM5 |
 
-### Sprint 14 (45 points) **RISK**
+### Sprint 14 (37 points) **RISK**
 
 Goal: Widgets and habit extras: foundation, partner widgets, canvas; statistics, pause, archive.
 
@@ -208,16 +208,13 @@ Goal: Widgets and habit extras: foundation, partner widgets, canvas; statistics,
 | WG3 Canvas: draw and send | 8 | X7, X2 |
 | WG4 Canvas widget refresh and replay | 8 | WG1, WG3 |
 | HB1 Habit statistics and heatmap | 8 | MA3-41 |
-| HB2 Pause and vacation mode | 5 | - |
-| HB3 Archive habit | 3 | - |
 
-### Sprint 15 (39 points)
+### Sprint 15 (37 points)
 
 Goal: Motion polish: stickers, ambient effects, send effects, habit and misbaha motion, UI sounds, room wallpaper.
 
 | Story | Points | Depends on |
 | --- | --- | --- |
-| SM8 Room wallpaper and bubble colours | 2 | MS2 |
 | MO2 Animated status stickers (open-licence emoji and code) | 5 | X11, MS5, MS4 |
 | MO3 Ambient effects (Skia) | 8 | X2, MO1 |
 | MO5 Send with effect | 8 | MS2, MO3, X11 |
@@ -380,18 +377,18 @@ As a user, I want deleting my account (or leaving the couple) to remove my messa
 - Defined rule for the other partner: shared memories stay or are deleted by an explicit choice shown before deletion
 - "Export my data" produces a zip of my photos and messages
 - Every later DB story has a checklist line "deletion/export covered"
-- *Risk:* Play requires deletion before release
+- *Risk:* Needed before any Play release; also good practice for the APK
 
-#### X13 Play policy review and alarm Play-compatibility plan
+#### X13 Android alarm permissions review
 
 **2 pts** · Sprint 6 · labels: expansion, privacy, needs-decision · source: NEW_FEATURES §1.3, PLAY_STORE.md
 
-As the owner, I want the Play rules for alarm, full-screen intent and foreground services checked so that the alarm ships on the Play Store or degrades safely.
+As the owner, I want the Android alarm permissions understood so that the alarm works on the APK and the Play limits are known for later.
 
-- Written findings: SCHEDULE_EXACT_ALARM (user-granted) vs USE_EXACT_ALARM, USE_FULL_SCREEN_INTENT declaration, foreground-service types
-- Decision: ship the alarm with user-granted exact alarms; if Play restricts it, fall back to a high-priority alarm notification
-- Recorded in docs/DECISIONS.md; Play Console declarations list prepared
-- *Risk:* Play is the chosen route (Q2), so a rejection forces the fallback
+- Written findings: SCHEDULE_EXACT_ALARM (user-granted) vs USE_EXACT_ALARM, USE_FULL_SCREEN_INTENT, foreground-service types
+- Decision for the APK: use user-granted exact alarms with a permission screen; Play-compatible fallback (high-priority alarm notification) documented for later
+- Recorded in docs/DECISIONS.md
+- *Risk:* Play review only matters when Play is chosen
 
 #### X14 Free-tier health and backup routine
 
@@ -404,16 +401,16 @@ As the owner, I want to know when the free plan is close to a limit so that the 
 - Warning threshold written in docs/DATABASE.md
 - *Risk:* Backups are not included on the free plan (verify)
 
-#### X15 Play compliance for the expansion
+#### X15 Play compliance for the expansion (when Play is chosen)
 
-**5 pts** · Sprint 8 · labels: expansion, privacy, technical · source: Decision Q2 (Play Store) · depends on: X1, X13, X12
+**5 pts** · backlog · labels: expansion, privacy, technical · source: Decision Q2 (Play Store) · depends on: X1, X13, X12
 
-As the owner, I want the Play Store forms and in-app rules updated for chat and photos so that the app can be released.
+As the owner, I want the Play Store forms and in-app rules updated for chat and photos so that the app can be released on Play later.
 
 - Data safety, content rating (user-generated content) and permission justifications updated for messages, photos, voice and alarms
 - In-app way to block or leave the room and a contact for reports (private two-person room; confirm what Play requires)
 - Closed-test plan for the 12-tester, 14-day rule; linked to MA3-46 (P10) and MA3-150 (F22)
-- *Risk:* Play rules change; verify at submission
+- *Risk:* Not needed for the APK; do it before MA3-46 (P10)
 
 ### E9 Messages: the Room
 
@@ -588,7 +585,7 @@ As a partner, I want to search the room so that I can find something we said.
 
 #### SM8 Room wallpaper and bubble colours
 
-**2 pts** · Sprint 15 · labels: expansion, messages, mobile, design · source: C23 · depends on: MS2
+**2 pts** · Sprint 12 · labels: expansion, messages, mobile, design · source: C23 · depends on: MS2
 
 As a partner, I want to choose the room look so that it feels like ours.
 
@@ -629,26 +626,6 @@ As a partner, I want a reminder before and on a special day so that I never forg
 - Reminders on chosen days before and on the day, for both partners, through the job runner
 - Themed home banner on the day (rings, cake)
 
-#### CP4 Daily question
-
-**8 pts** · Sprint 12 · labels: expansion, couple-hub, backend, mobile, privacy, couple-only · source: C4 · depends on: X6, MS1
-
-As a couple, I want one question a day that we both answer so that we learn something new about each other.
-
-- Server returns the partner's answer only after both have answered (the blur is decoration; the text is not sent earlier)
-- Question bank of at least 100 questions in ar and en, in Egyptian-neutral Arabic (decision Q10); rendered in each viewer's language
-- Answers kept as a journal; feeds the memory timeline
-- *Risk:* Content authoring is the real cost
-
-#### CP5 Question bank content (ar and en)
-
-**3 pts** · Sprint 12 · labels: expansion, couple-hub, content · source: C4 · depends on: CP4
-
-As the owner, I want a reviewed bank of questions so that the daily question has good content on day one.
-
-- 100 questions per language reviewed by the owner; categories and tone (no pressure, no scoring)
-- Shipped as a seed migration
-
 #### CP6 Mood history
 
 **3 pts** · Sprint 11 · labels: expansion, couple-hub, mobile · source: C2 · depends on: MS5
@@ -682,7 +659,7 @@ As a user, I want my alarms to fire at the exact minute even after a reboot so t
 - BOOT_COMPLETED and TIMEZONE_CHANGED receivers reschedule everything
 - Exact-alarm permission flow for Android 12-14
 - Verified on emulator and both real phones
-- *Risk:* Play route: user-granted exact alarms; OEM battery management can still delay alarms
+- *Risk:* User-granted exact alarms; OEM battery management can still delay alarms
 
 #### AL3 Ringing screen and audio
 
@@ -693,7 +670,7 @@ As a user, I want a full-screen ringing screen with sound and vibration so that 
 - Full-screen activity over the lock screen with time, label, Dismiss (swipe) and Snooze; an accessible button alternative to the swipe
 - Sound loops on the alarm stream at the alarm's volume even when media volume is 0; vibration pattern works with sound off
 - Foreground service with the correct type; stops cleanly
-- *Risk:* Full-screen intent needs a Play declaration; fall back to a high-priority notification (X13)
+- *Risk:* Full-screen intent may be revoked by the user or restricted on Play later; fall back to a high-priority notification (X13)
 
 #### AL4 Alarm list and editor
 
@@ -882,11 +859,11 @@ As a couple, I want a private album so that our photos are in one safe place.
 
 #### ME2 Memory timeline and On this day
 
-**5 pts** · Sprint 13 · labels: expansion, couple-hub, mobile · source: C13, C14 · depends on: ME1, PL8, CP4
+**5 pts** · Sprint 13 · labels: expansion, couple-hub, mobile · source: C13, C14 · depends on: ME1, PL8
 
 As a couple, I want a timeline of our story so that we can look back.
 
-- Derived feed (album, done plans, answered questions, letters), scrollable by year and month, no new table
+- Derived feed (album, done plans, letters, special dates), scrollable by year and month, no new table
 - On this day appears only when there is something to show
 
 #### ME3 Letters (open-when, dated, long-form)
@@ -964,7 +941,7 @@ As a member, I want weekly, monthly and yearly stats so that I see how we are do
 
 #### HB2 Pause and vacation mode
 
-**5 pts** · Sprint 14 · labels: expansion, mobile, backend · source: H3
+**5 pts** · Sprint 12 · labels: expansion, mobile, backend · source: H3
 
 As a member, I want to pause a habit or space so that travel or illness does not break the streak.
 
@@ -973,7 +950,7 @@ As a member, I want to pause a habit or space so that travel or illness does not
 
 #### HB3 Archive habit
 
-**3 pts** · Sprint 14 · labels: expansion, mobile, backend · source: H4
+**3 pts** · Sprint 12 · labels: expansion, mobile, backend · source: H4
 
 As a member, I want to archive a habit so that its history stays.
 
@@ -1121,12 +1098,12 @@ As a couple, I want something that grows when we both show up so that we are rew
 
 #### LC3 Couple games and quizzes
 
-**8 pts** · backlog · labels: expansion, backlog-deferred, couple-hub, content · source: C34 · depends on: CP4
+**8 pts** · backlog · labels: expansion, backlog-deferred, couple-hub, content · source: C34
 
 As a couple, I want light quizzes so that we play together.
 
-- This or That, Would You Rather, How well do you know me; answers compared, never scored as a relationship test; built on the daily-question engine
-- *Risk:* Content cost
+- This or That, Would You Rather, How well do you know me; answers compared, never scored as a relationship test; needs its own small question engine now that the daily question is dropped
+- *Risk:* Content cost; needs a new engine (daily question was dropped)
 
 #### LC4 Date ideas library
 
@@ -1138,12 +1115,12 @@ As a couple, I want date ideas so that we never run out.
 
 #### LC5 Love languages quiz
 
-**5 pts** · backlog · labels: expansion, backlog-deferred, content · source: C39 · depends on: CP4
+**5 pts** · backlog · labels: expansion, backlog-deferred, content · source: C39
 
 As a partner, I want suggestions in my partner's love language so that I act in ways they feel.
 
 - Short quiz each; small suggested actions
-- *Risk:* Content cost, thin evidence base
+- *Risk:* Content cost, weak evidence; needs a question engine
 
 #### LC6 Custom app theme from a photo
 
@@ -1245,22 +1222,23 @@ As a couple, I want points and levels so that effort is acknowledged.
 
 | # | Story | Points | Why deferred |
 | --- | --- | --- | --- |
-| 1 | LC8 Secret photos and voice (source M8) | 5 | Needs the secret-message state machine and short-lived media; deletion proof for files is harder than for text. |
-| 2 | LC10 Reservations with attachments (source C42) | 5 | Useful for trips; needs attachments and a plans feature that does not exist yet. |
-| 3 | LC9 Offline plans (source C44) | 5 | Needs a generic offline cache that is not built; low value until plans are used abroad. |
-| 4 | LC13 Weekly couple recap (source H6) | 5 | Needs statistics first and a native image-capture module for the shareable image. |
-| 5 | LC14 Check-in notes and photos (source H2) | 5 | Extends the history screen; wait for HB1 and media. |
-| 6 | LC4 Date ideas library (source C35) | 3 | Content authoring only; trivial once plans exist. |
-| 7 | LC12 Prayer alarm presets (source A25) | 5 | Prayer times are explicitly out of scope in REQUIREMENTS; decide that first. |
-| 8 | LC11 Sleep sounds (source A24) | 5 | Adds a second foreground-service type and audio licensing; not needed to wake up. |
-| 9 | LC1 Live location (opt-in) (source C6) | 13 | Most sensitive data and strictest Play review; the owner's own rollout puts it last. |
-| 10 | LC3 Couple games and quizzes (source C34) | 8 | Content cost; reuses the daily-question engine, so cheap only after CP4. |
-| 11 | LC7 Photo stickers (source M15) | 8 | Needs an on-device segmentation model (native, large); novelty over daily value. |
-| 12 | LC5 Love languages quiz (source C39) | 5 | Content cost and weak evidence; low priority. |
-| 13 | LC6 Custom app theme from a photo (source C36) | 5 | Conflicts with mood themes (two competing theming systems). |
-| 14 | LC15 Free/busy view (source C38) | 5 | Overlaps the shared calendar; add only if the couple asks. |
-| 15 | LC2 Shared plant or pet (source C33) | 8 | Scope creep; the brand is "calm, not a game". |
-| 16 | LC16 Rewards and levels (source H5) | 5 | Conflicts with the design brief (no game mechanics); recommended to drop. |
+| 1 | X15 Play compliance for the expansion (when Play is chosen) (source Decision Q2 (Play Store)) | 5 | Play Store is postponed (no testers); needed before MA3-46. |
+| 2 | LC8 Secret photos and voice (source M8) | 5 | Needs the secret-message state machine and short-lived media; deletion proof for files is harder than for text. |
+| 3 | LC10 Reservations with attachments (source C42) | 5 | Useful for trips; needs attachments and a plans feature that does not exist yet. |
+| 4 | LC9 Offline plans (source C44) | 5 | Needs a generic offline cache that is not built; low value until plans are used abroad. |
+| 5 | LC13 Weekly couple recap (source H6) | 5 | Needs statistics first and a native image-capture module for the shareable image. |
+| 6 | LC14 Check-in notes and photos (source H2) | 5 | Extends the history screen; wait for HB1 and media. |
+| 7 | LC4 Date ideas library (source C35) | 3 | Content authoring only; trivial once plans exist. |
+| 8 | LC12 Prayer alarm presets (source A25) | 5 | Prayer times are explicitly out of scope in REQUIREMENTS; decide that first. |
+| 9 | LC11 Sleep sounds (source A24) | 5 | Adds a second foreground-service type and audio licensing; not needed to wake up. |
+| 10 | LC1 Live location (opt-in) (source C6) | 13 | Most sensitive data and strictest Play review; the owner's own rollout puts it last. |
+| 11 | LC3 Couple games and quizzes (source C34) | 8 | Content cost; reuses the daily-question engine, so cheap only after CP4. |
+| 12 | LC7 Photo stickers (source M15) | 8 | Needs an on-device segmentation model (native, large); novelty over daily value. |
+| 13 | LC5 Love languages quiz (source C39) | 5 | Content cost and weak evidence; low priority. |
+| 14 | LC6 Custom app theme from a photo (source C36) | 5 | Conflicts with mood themes (two competing theming systems). |
+| 15 | LC15 Free/busy view (source C38) | 5 | Overlaps the shared calendar; add only if the couple asks. |
+| 16 | LC2 Shared plant or pet (source C33) | 8 | Scope creep; the brand is "calm, not a game". |
+| 17 | LC16 Rewards and levels (source H5) | 5 | Conflicts with the design brief (no game mechanics); recommended to drop. |
 
 ## 8. Dropped or merged from the source documents (not created in Jira)
 
@@ -1277,6 +1255,7 @@ As a couple, I want points and levels so that effort is acknowledged.
 | C10 shared lists, C28 plan checklist, C11 wedding list | Merged into PL3 + PL5 | One list model; a plan checklist is a list attached to a plan; templates unify C11 and C30. |
 | C9 events | Merged into PL6 | An event is a plan without steps; no separate table. |
 | C15 open-when letters, M14 love letters | Merged into ME3 | One letters feature with three unlock modes. |
+| C4 daily question, C5-style question bank | Removed by the owner (2026-12-16) | Not needed any more. |
 | C13 timeline, C14 on this day | Merged into ME2 | A derived feed over existing tables. |
 | C23 room wallpaper | Reduced to SM8 | Reuses the space background (F17). |
 | C20 photos and voice, M6 sound | Split into SM3 and SM4 | Different permissions and storage cost. |
@@ -1294,7 +1273,8 @@ The questions of the first plan were answered. The full record is in [DECISIONS.
 | # | Decision | Effect on the plan |
 | --- | --- | --- |
 | Q1 | Messages for couples only | MS1 enforces `type = couple`; no group chat anywhere in the plan. |
-| Q2 | The app goes to the Play Store | New X15 (Play compliance) in Sprint 8; X13 (policy review) gates the alarm; deletion (MA3-150, X12) and the 12-tester closed test become release blockers. Sideload-only assumptions in NEW_FEATURES §0 no longer apply. |
+| Q2 | APK for now (revised): no testers, so no Play Store yet | Sideload-first. X15 (Play compliance) and MA3-46 stay in the backlog; X13 is a 2-point permission review; the alarm can use user-granted exact alarms without a Play review. |
+| Daily question | Feature dropped (C4) | CP4 and CP5 deleted; the timeline no longer lists answered questions; quizzes (LC3) would need their own engine. |
 | Q15 | Accept that the server can read messages for now | Stated plainly in the privacy centre and policy; no end-to-end encryption story. |
 | Q3 | Do what is possible now, with good modern animation and design | Open-licence assets plus effects drawn in code (Skia, Reanimated); no paid art; X11 licence file still required. |
 | Q4 | Stickers like WhatsApp, owned by no one | MS4 uses open-licence emoji stickers (licence checked per pack); user-made photo stickers stay in the backlog (LC7). |
@@ -1303,7 +1283,7 @@ The questions of the first plan were answered. The full record is in [DECISIONS.
 | Q8 | Scheduled messages: send once by default, with an option to repeat | MS7 is 8 points: one-time by default, optional daily/weekly repeat with caps. |
 | Q11 | Default: Room, header and a light tint on Today; effects play once when first seen | MO1 and MO5 as written. |
 | Q6, Q12 | Partner alarm removed from the features; other defaults for voice length | The partner-alarm, voice-note alarm sound and wake-up confirmation stories were deleted and the remaining E13 stories renumbered PA1-PA4; epic E13 renamed "Alarm: challenges and extras"; the consent model for partner alarms is no longer needed. Voice notes 2 minutes, clips 10 seconds. |
-| Q10 | Default: neutral Egyptian-friendly Arabic plus English | CP4/CP5 as written. |
+| Q10 | Moot: no daily question | Dialect still matters for stickers, templates and pings; keep neutral Egyptian-friendly Arabic. |
 | Q7 | Separate widgets | WG2-WG4 as separate widgets. |
 | Q13 | Owner leaves ordering to the plan ("make what is right") | Plan order kept: dependencies first, then daily-use value. |
 | Q14 | Live location: build only what is needed | Not needed now: LC1 stays in the backlog; Play review of location is avoided. |
