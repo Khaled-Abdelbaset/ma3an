@@ -6,7 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
 import { spaceAccent } from '@/lib/space-accent';
 
-import { firstName, partnerOf, spaceStatus } from '../home-groups';
+import { firstName, partnerOf, partnerToday, spaceStatus } from '../home-groups';
 import { progressFraction } from '../home';
 import type { SpaceSummary } from '../types';
 
@@ -54,9 +54,17 @@ export function HomeSpaceRow({
 
   if (space.type === 'couple') {
     const partner = partnerOf(space, myId);
-    const subtitle = partner?.name
-      ? `${t('homeR5.coupleWith', { name: firstName(partner.name) })} · ${statusText}`
-      : statusText;
+    const partnerName = partner?.nickname || firstName(partner?.name ?? '');
+    const today = partnerToday(space, myId);
+    const partnerLine = today
+      ? t(today.done ? 'homeR5.partnerDone' : 'homeR5.partnerWaiting', { name: today.name })
+      : null;
+    const parts = [
+      partnerName ? t('homeR5.coupleWith', { name: partnerName }) : null,
+      statusText,
+      partnerLine,
+    ];
+    const subtitle = parts.filter(Boolean).join(' · ');
     return (
       <ListRow
         height={Sizes.coupleTile}

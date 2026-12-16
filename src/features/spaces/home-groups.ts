@@ -95,3 +95,21 @@ export function partnerOf(
 ): SpaceSummary['members'][number] | undefined {
   return space.members.find((m) => m.userId !== myId);
 }
+
+/**
+ * How the partner is doing today, for the couple tile: their name (MY private nickname first,
+ * then their first name) and whether they finished everything due today. Null while waiting
+ * for a partner or when there is nothing to do yet.
+ */
+export function partnerToday(
+  space: SpaceSummary,
+  myId: string | undefined,
+): { name: string; done: boolean } | null {
+  const partner = partnerOf(space, myId);
+  const total = space.progress.total;
+  if (!partner || total === 0) return null;
+  return {
+    name: partner.nickname || firstName(partner.name),
+    done: partner.doneToday >= total,
+  };
+}

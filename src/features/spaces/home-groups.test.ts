@@ -6,6 +6,7 @@ import {
   isGroupCollapsed,
   parseCollapsedChoices,
   partnerOf,
+  partnerToday,
   spaceStatus,
 } from './home-groups';
 import type { SpaceSummary, SpaceType } from './types';
@@ -118,11 +119,35 @@ describe('names', () => {
     expect(firstName('')).toBe('');
     const space = make('c', 'couple', {
       members: [
-        { userId: 'me', name: 'Khaled' },
-        { userId: 'her', name: 'Sara' },
+        { userId: 'me', name: 'Khaled', nickname: '', doneToday: 0 },
+        { userId: 'her', name: 'Sara', nickname: '', doneToday: 0 },
       ],
     });
     expect(partnerOf(space, 'me')?.name).toBe('Sara');
     expect(partnerOf(make('c', 'couple'), 'me')).toBeUndefined();
+  });
+});
+
+describe('partnerToday', () => {
+  const couple = (nickname: string, doneToday: number, total: number) =>
+    make('c', 'couple', {
+      progress: { done: 0, total },
+      members: [
+        { userId: 'me', name: 'Khaled', nickname: '', doneToday: 0 },
+        { userId: 'her', name: 'Sara Ali', nickname, doneToday },
+      ],
+    });
+
+  it('prefers my private nickname, then the first name', () => {
+    expect(partnerToday(couple('Habibti', 0, 2), 'me')?.name).toBe('Habibti');
+    expect(partnerToday(couple('', 0, 2), 'me')?.name).toBe('Sara');
+  });
+  it('is done only when she finished everything due today', () => {
+    expect(partnerToday(couple('', 2, 2), 'me')?.done).toBe(true);
+    expect(partnerToday(couple('', 1, 2), 'me')?.done).toBe(false);
+  });
+  it('is null with nothing to do or while waiting for a partner', () => {
+    expect(partnerToday(couple('', 0, 0), 'me')).toBeNull();
+    expect(partnerToday(make('c', 'couple'), 'me')).toBeNull();
   });
 });
