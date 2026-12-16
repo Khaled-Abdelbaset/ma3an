@@ -1,33 +1,52 @@
 import { Stack, useRouter, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   AppText,
   Avatar,
   Banner,
-  Button,
-  Card,
+  BottomSheet,
+  CoupleTileSkeleton,
   EmptyState,
   Icon,
-  ProgressRing,
-  Skeleton,
+  IconButton,
+  ListRow,
+  SkeletonList,
+  SpaceRowSkeleton,
+  type IconName,
 } from '@/components/ui';
-import { MinTarget, Spacing } from '@/constants/theme';
-import { signOut } from '@/features/auth/api';
+import { MinTarget, Radius, Sizes, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { greetingName } from '@/features/profile/logic';
 import { useMyAvatarUrl, useMyProfileName } from '@/features/profile/use-my-profile';
-import { SpaceCard } from '@/features/spaces/components/space-card';
-import { homeTotals, progressFraction } from '@/features/spaces/home';
+import { HomeSpaceRow } from '@/features/spaces/components/home-space-row';
+import {
+  dayPart,
+  groupSpaces,
+  homeSummary,
+  isGroupCollapsed,
+  spaceStatus,
+} from '@/features/spaces/home-groups';
+import type { SpaceType } from '@/features/spaces/types';
+import { useHomeCollapsed } from '@/features/spaces/use-home-collapsed';
 import { useSpaces } from '@/features/spaces/use-spaces';
+import { useKeepPrevious } from '@/hooks/use-keep-previous';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
+import { loadState } from '@/lib/loading';
+
+const GROUP_ICON: Record<SpaceType, IconName> = {
+  couple: 'heart',
+  group: 'account-group-outline',
+  personal: 'account-outline',
+};
 
 /**
- * My spaces (F8, R4): greeting with a profile avatar, today's summary, one card per space with
- * a progress ring, and a floating "new space" button. Pull down to refresh.
+ * Home (R11): a greeting and one quiet line, then spaces grouped by type (couple, group,
+ * personal) as compact rows that fold. One [+] opens "new space / join with a code"; the same two
+ * actions repeat at the end of the list. Sign out lives in the profile.
  */
 export default function SpacesScreen() {
   const router = useRouter();
@@ -35,12 +54,22 @@ export default function SpacesScreen() {
   const insets = useSafeAreaInsets();
   const { t, formatNumber } = useTranslation();
   const { session } = useSession();
+  const myId = session?.user.id;
   const profileName = useMyProfileName();
-  const avatarUrl = useMyAvatarUrl();
-  const name = greetingName(profileName, session?.user.user_metadata?.name as string | undefined);
+  const avatarUrl = useKeepPrevious(useMyAvatarUrl());
+  const name = useKeepPrevious(
+    greetingName(profileName, session?.user.user_metadata?.name as string | undefined),
+  );
   const { spaces, loading, error, reload } = useSpaces();
+  const { choices, set: setCollapsed } = useHomeCollapsed();
   const [refreshing, setRefreshing] = useState(false);
-  const totals = homeTotals(spaces);
+  const [addOpen, setAddOpen] = useState(false);
+
+  const state = loadState({ hasData: spaces.length > 0, loading, error: error !== null });
+  const loaded = !loading && spaces.length === 0 && error === null;
+  const groups = groupSpaces(spaces);
+  const summary = homeSummary(spaces);
+  const morning = dayPart(new Date().getHours()) === 'morning';
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -48,95 +77,54 @@ export default function SpacesScreen() {
     setRefreshing(false);
   }, [reload]);
 
-  function confirmSignOut() {
-    Alert.alert(t('home.signOut'), t('home.signOutConfirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.leave'),
-        style: 'destructive',
-        onPress: async () => {
-          const { error: signOutError } = await signOut();
-          if (signOutError) Alert.alert(t('home.signOutFailed'), signOutError);
-        },
-      },
-    ]);
+  function go(path: string) {
+    setAddOpen(false);
+    router.push(path as Href);
   }
 
-  const header = (
-    <View style={styles.headerWrap}>
-      <View style={styles.header}>
-        <View style={styles.headerText}>
-          <AppText variant="title" accessibilityRole="header" numberOfLines={1}>
-            {name ? t('homeR4.hello', { name }) : t('homeR4.helloAnon')}
-          </AppText>
-          <AppText variant="caption" color="textSecondary">
-            {t('homeR4.subtitle')}
-          </AppText>
-        </View>
-        <Pressable
-          onPress={() => router.push('/profile' as Href)}
-          accessibilityRole="button"
-          accessibilityLabel={t('homeR4.profileA11y')}
-          style={styles.profile}
-        >
-          <Avatar name={name ?? t('common.member')} uri={avatarUrl} size={44} />
-        </Pressable>
-      </View>
-
-      {spaces.length > 0 ? (
-        <Card variant="soft" style={styles.summary}>
-          <ProgressRing
-            progress={progressFraction(totals.done, totals.total)}
-            size={56}
-            strokeWidth={6}
-            accessibilityLabel={t('homeR4.progressA11y', {
-              done: totals.done,
-              total: totals.total,
-            })}
-          >
-            <Icon name="check" size={22} color="primaryText" />
-          </ProgressRing>
-          <View style={styles.headerText}>
-            <AppText variant="label" color="textSecondary">
-              {t('homeR4.summaryTitle')}
-            </AppText>
-            <AppText variant="heading">
-              {totals.total === 0
-                ? t('homeR4.summaryNone')
-                : t('homeR4.summary', { done: totals.done, total: totals.total })}
-            </AppText>
-          </View>
-          {totals.bestStreak > 0 ? (
-            <View style={[styles.streak, { backgroundColor: theme.streakSoft }]}>
-              <Icon name="fire" size={18} color="streak" />
-              <AppText variant="label" color="streak">
-                {formatNumber(totals.bestStreak)}
-              </AppText>
-            </View>
-          ) : null}
-        </Card>
-      ) : null}
-
-      {error && spaces.length > 0 ? (
-        <Banner tone="error" message={`${t('homeR4.loadFailed')}: ${error}`} />
-      ) : null}
-
-      {spaces.length > 0 ? (
-        <AppText variant="heading" style={styles.sectionTitle}>
-          {t('homeR4.sectionTitle')}
-        </AppText>
-      ) : null}
-    </View>
-  );
+  const greeting = name
+    ? t(morning ? 'homeR5.greetingMorning' : 'homeR5.greetingEvening', { name })
+    : t(morning ? 'homeR5.greetingMorningAnon' : 'homeR5.greetingEveningAnon');
+  const line =
+    summary.total === 0
+      ? t('homeR5.lineNone')
+      : summary.bestStreak > 0
+        ? `${t('homeR5.line', { done: summary.done, total: summary.total })} · ${t('streak.days', { count: summary.bestStreak })}`
+        : t('homeR5.line', { done: summary.done, total: summary.total });
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background, paddingTop: insets.top }]}>
       <Stack.Screen options={{ headerShown: false }} />
-      <FlatList
-        data={loading ? [] : spaces}
-        keyExtractor={(space) => space.id}
-        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 120 }]}
-        ItemSeparatorComponent={Separator}
+
+      <View style={styles.topBar}>
+        <View style={styles.greeting}>
+          <AppText variant="heading" accessibilityRole="header" numberOfLines={1}>
+            {greeting}
+          </AppText>
+          {state === 'skeleton' ? null : (
+            <AppText variant="caption" color="textSecondary" numberOfLines={1}>
+              {line}
+            </AppText>
+          )}
+        </View>
+        <IconButton
+          icon="plus"
+          tone="primary"
+          accessibilityLabel={t('homeR5.addA11y')}
+          onPress={() => setAddOpen(true)}
+        />
+        <Pressable
+          onPress={() => router.push('/profile' as Href)}
+          accessibilityRole="button"
+          accessibilityLabel={t('homeR5.profileA11y')}
+          style={styles.profile}
+        >
+          <Avatar name={name ?? t('common.member')} uri={avatarUrl} size={36} />
+        </Pressable>
+      </View>
+
+      <ScrollView
+        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + Spacing.five }]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -145,130 +133,182 @@ export default function SpacesScreen() {
             progressBackgroundColor={theme.surface}
           />
         }
-        ListHeaderComponent={header}
-        ListEmptyComponent={
-          loading ? (
-            <View
-              style={styles.skeletons}
-              accessible
-              accessibilityLabel={t('homeR4.loading')}
-              accessibilityLiveRegion="polite"
-            >
-              <SkeletonCard />
-              <SkeletonCard />
-            </View>
-          ) : error ? (
-            <EmptyState
-              icon="cloud-off-outline"
-              title={t('polish.spacesLoadFailed')}
-              message={`${t('polish.loadFailedHint')} (${error})`}
-              actionLabel={t('common.retry')}
-              onAction={reload}
-            />
-          ) : (
-            <EmptyState
-              icon="account-group-outline"
-              title={t('homeR4.emptyTitle')}
-              message={t('homeR4.emptyMessage')}
-              actionLabel={t('homeR4.emptyCreate')}
-              onAction={() => router.push('/spaces/new' as Href)}
-            />
-          )
-        }
-        ListFooterComponent={
-          <View style={styles.footer}>
-            {!loading && !error && spaces.length === 0 ? (
-              <Button
-                title={t('homeR4.emptyJoin')}
-                variant="ghost"
-                onPress={() => router.push('/spaces/join' as Href)}
-              />
-            ) : null}
-            <Button title={t('home.signOut')} variant="ghost" onPress={confirmSignOut} />
+      >
+        {error && spaces.length > 0 ? (
+          <Banner tone="error" message={`${t('homeR4.loadFailed')}: ${error}`} />
+        ) : null}
+
+        {state === 'skeleton' && !loaded ? (
+          <View
+            style={styles.group}
+            accessible
+            accessibilityLabel={t('homeR4.loading')}
+            accessibilityLiveRegion="polite"
+          >
+            <CoupleTileSkeleton />
+            <SkeletonList count={3}>{() => <SpaceRowSkeleton />}</SkeletonList>
           </View>
-        }
-        renderItem={({ item }) => (
-          <SpaceCard
-            space={item}
-            onOpen={() => router.push(`/spaces/${item.id}` as Href)}
-            onInvite={() => router.push(`/spaces/${item.id}/invite` as Href)}
-          />
-        )}
-      />
+        ) : null}
 
-      {!loading && spaces.length > 0 ? (
-        <View
-          style={[styles.fab, { bottom: insets.bottom + Spacing.three }]}
-          pointerEvents="box-none"
-        >
-          <Button
-            title={t('homeR4.fabJoin')}
-            icon="key-variant"
-            variant="secondary"
-            size="lg"
-            onPress={() => router.push('/spaces/join' as Href)}
+        {state === 'error' ? (
+          <EmptyState
+            icon="cloud-off-outline"
+            title={t('polish.spacesLoadFailed')}
+            message={`${t('polish.loadFailedHint')} (${error})`}
+            actionLabel={t('common.retry')}
+            onAction={reload}
           />
-          <Button
-            title={t('homeR4.fabCreate')}
-            icon="plus"
-            size="lg"
-            onPress={() => router.push('/spaces/new' as Href)}
+        ) : null}
+
+        {loaded ? (
+          <EmptyState
+            icon="heart-outline"
+            title={t('homeR5.emptyTitle')}
+            message={t('homeR5.emptyMessage')}
+            actionLabel={t('homeR5.emptyStart')}
+            onAction={() => go('/spaces/new')}
           />
-        </View>
-      ) : null}
+        ) : null}
+        {loaded ? (
+          <Pressable
+            onPress={() => go('/spaces/join')}
+            accessibilityRole="button"
+            style={styles.textRow}
+          >
+            <AppText color="primaryText" variant="label">
+              {t('homeR5.emptyJoin')}
+            </AppText>
+          </Pressable>
+        ) : null}
+
+        {groups.map((group) => {
+          const title = t(`homeR5.group.${group.type}`);
+          const collapsed = isGroupCollapsed(group.type, group.spaces.length, choices);
+          return (
+            <View key={group.type} style={styles.group}>
+              <Pressable
+                onPress={() => setCollapsed(group.type, !collapsed)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: !collapsed }}
+                accessibilityLabel={t('homeR5.group.toggleA11y', {
+                  title,
+                  count: group.spaces.length,
+                })}
+                style={styles.groupHeader}
+              >
+                <Icon name={GROUP_ICON[group.type]} size={16} color={group.type} />
+                <AppText variant="label" color="textSecondary" style={styles.groupTitle}>
+                  {title}
+                </AppText>
+                <AppText variant="label" color="textSecondary">
+                  {formatNumber(group.spaces.length)}
+                </AppText>
+                <Icon
+                  name={collapsed ? 'chevron-down' : 'chevron-up'}
+                  size={18}
+                  color="textSecondary"
+                />
+              </Pressable>
+              {collapsed
+                ? null
+                : group.spaces.map((space) => (
+                    <HomeSpaceRow
+                      key={space.id}
+                      space={space}
+                      myId={myId}
+                      onOpen={() =>
+                        router.push(
+                          (spaceStatus(space) === 'waiting' && space.isOwner
+                            ? `/spaces/${space.id}/invite`
+                            : `/spaces/${space.id}`) as Href,
+                        )
+                      }
+                    />
+                  ))}
+            </View>
+          );
+        })}
+
+        {groups.length > 0 ? (
+          <View style={styles.endRow}>
+            <Pressable
+              onPress={() => go('/spaces/new')}
+              accessibilityRole="button"
+              style={styles.textRow}
+            >
+              <AppText color="primaryText" variant="label">
+                {t('homeR5.endNew')}
+              </AppText>
+            </Pressable>
+            <AppText color="textSecondary">·</AppText>
+            <Pressable
+              onPress={() => go('/spaces/join')}
+              accessibilityRole="button"
+              style={styles.textRow}
+            >
+              <AppText color="primaryText" variant="label">
+                {t('homeR5.endJoin')}
+              </AppText>
+            </Pressable>
+          </View>
+        ) : null}
+      </ScrollView>
+
+      <BottomSheet
+        visible={addOpen}
+        onDismiss={() => setAddOpen(false)}
+        accessibilityLabel={t('homeR5.addSheetTitle')}
+      >
+        <AppText variant="heading">{t('homeR5.addSheetTitle')}</AppText>
+        <ListRow
+          accent="couple"
+          title={t('homeR5.addNew')}
+          subtitle={t('homeR5.addNewHint')}
+          onPress={() => go('/spaces/new')}
+          leading={<Icon name="heart-outline" size={24} color="coupleText" />}
+        />
+        <ListRow
+          title={t('homeR5.addJoin')}
+          subtitle={t('homeR5.addJoinHint')}
+          onPress={() => go('/spaces/join')}
+          leading={<Icon name="key-variant" size={24} color="primaryText" />}
+        />
+      </BottomSheet>
     </View>
-  );
-}
-
-function Separator() {
-  return <View style={styles.separator} />;
-}
-
-function SkeletonCard() {
-  return (
-    <Card variant="outlined" style={styles.skeletonCard}>
-      <Skeleton width={68} height={68} radius={34} />
-      <View style={styles.headerText}>
-        <Skeleton width="60%" height={20} />
-        <Skeleton width="40%" height={14} />
-        <Skeleton width="50%" height={14} />
-      </View>
-    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  list: { paddingHorizontal: Spacing.three },
-  headerWrap: { gap: Spacing.three, paddingTop: Spacing.three, paddingBottom: Spacing.three },
-  header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  headerText: { flex: 1, gap: Spacing.half },
+  topBar: {
+    minHeight: Sizes.topBar,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.three,
+  },
+  greeting: { flex: 1 },
   profile: {
     width: MinTarget,
     height: MinTarget,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: Radius.lg,
   },
-  summary: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  streak: {
+  list: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, gap: Sizes.sectionGap },
+  group: { gap: Sizes.rowGap },
+  groupHeader: {
+    minHeight: MinTarget,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.one,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-    borderRadius: 999,
-  },
-  sectionTitle: { marginTop: Spacing.one },
-  separator: { height: Spacing.three },
-  skeletons: { gap: Spacing.three },
-  skeletonCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  footer: { alignItems: 'center', marginTop: Spacing.three },
-  fab: {
-    position: 'absolute',
-    start: Spacing.three,
-    end: Spacing.three,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
     gap: Spacing.two,
   },
+  groupTitle: { flex: 1 },
+  endRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.two,
+  },
+  textRow: { minHeight: MinTarget, justifyContent: 'center', paddingHorizontal: Spacing.two },
 });
