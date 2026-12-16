@@ -10,7 +10,7 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 | `spaces` | personal, couple or group space | `type` fixes `max_members` (1, 2, 10). `invite_code` is unique, 6 characters, null for personal. Members may change only `title`, `background_color`, `background_path`. |
 | `space_members` | who is in which space | PK `(space_id, user_id)`; `role` owner or member; exactly one owner per space (partial unique index). |
 | `sections` | ordered groups of habits | Each new space gets a default section «عام» through a trigger. |
-| `habits` | check or counter habit | `check` has target 1, `counter` 2 to 100,000. The section must belong to the same space (composite foreign key). `remind_at` is a `time`. |
+| `habits` | check or counter habit | `check` has target 1, `counter` 2 to 100,000. The section must belong to the same space (composite foreign key). `remind_at` is a `time`. `days` is a weekday bitmask (bit 0 Sunday to bit 6 Saturday, 1..127, default 127 = every day); `days_from` is the first local day the schedule counts from (null = always). |
 | `checkins` | one row per habit, user and day | PK `(habit_id, user_id, day)`; `completed_at` is set when the count first reaches the target and cleared if it drops. |
 | `nicknames` | private nickname for another user | Readable and writable only by `owner_id`; the target must share a space with the owner. |
 | `push_tokens` | Expo push token per device | PK `(user_id, token)`; `language` (`ar`/`en`) is the phone's app language. Each user manages only their own rows; the app saves a token through `register_push_token()`, which also removes the same token from any other account. |
@@ -71,4 +71,5 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 | File | Covers |
 | --- | --- |
 | `rls_and_checkins.sql` | profile trigger, nobody reads a space they are not in, direct check-in writes denied, `bump_checkin` clamping and `completed_at`, habit constraints, nicknames, push tokens, RLS and Realtime present |
+| `habit_days.sql` | `habits.days` default, range check and client updates of the schedule columns |
 | `space_functions.sql` | `create_space`, every `join_space` error, code renewal, `remove_member`, `leave_space` and owner transfer |
