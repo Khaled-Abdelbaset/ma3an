@@ -1,0 +1,82 @@
+import type { Language } from '@/i18n/types';
+
+/**
+ * The text of docs/PRIVACY_POLICY.md, shown inside the app (MA3-172). The text is copied word for
+ * word, minus the markdown; `policy.test.ts` fails when this file and the document drift apart, so
+ * change both together. The document is still a draft: its date and contact are placeholders, and
+ * the screen says so instead of hiding it.
+ */
+export type PolicySection = { heading?: string; items: string[] };
+
+export type PolicyText = { title: string; sections: PolicySection[] };
+
+export const POLICY: Record<Language, PolicyText> = {
+  en: {
+    title: 'Ma3an privacy policy',
+    sections: [
+      {
+        heading: 'What we collect',
+        items: [
+          'Account data: your email address and display name, or the name and email from your Google account if you sign in with Google.',
+          'What you create: spaces, habits, sections, nicknames you give other members, your check-ins and counts, and a space background photo if you add one.',
+          'Notification data: a push token for your device, so we can send you reminders and notify you about new habits.',
+          'Private room (couple spaces only, when released): the messages you send, stickers, your status and mood, photos, and voice notes or short sounds you record and send. Scheduled messages are stored until they are delivered.',
+          'We do not collect your location.',
+        ],
+      },
+      {
+        heading: 'Who can see it',
+        items: [
+          "Members of a space can see the space, its habits, and each member's name, check-ins and the time they finished.",
+          'In a couple space, only the two of you can see its messages, status, mood, photos and voice notes.',
+          'Our servers can technically read message text. Messages are not end-to-end encrypted. Secret messages are removed from the server after they are viewed, but another phone can still photograph a screen.',
+          'A nickname you give someone is private. Only you can see it.',
+          'We do not sell your data and we do not show ads.',
+        ],
+      },
+      {
+        heading: 'Where it is stored and who processes it',
+        items: [
+          'Supabase stores your account and app data (region: Europe, Frankfurt).',
+          'Google processes sign-in if you choose "Continue with Google".',
+          'Expo and Google Firebase Cloud Messaging deliver push notifications.',
+          'Data is sent over encrypted connections.',
+        ],
+      },
+      {
+        heading: 'Your choices',
+        items: [
+          'You can change your name and nicknames in the app and leave any space.',
+          'You can ask for your account and data to be deleted by writing to the contact email above (the in-app deletion option is planned).',
+          "You can turn notifications off in your phone's settings, and mute categories inside the app.",
+          'You can delete a message for yourself, or unsend it for the other person within 15 minutes.',
+          'When the in-app account deletion is released, it will also remove your messages, photos and voice notes, and you will be able to export your photos and messages first.',
+          'We keep text messages until you delete them or delete the space or account. Voice notes may be removed earlier when storage is nearly full.',
+          'We use no analytics or advertising SDK. We count actions such as pings and uploads only to limit abuse.',
+        ],
+      },
+      {
+        heading: 'Children',
+        items: ['The app is not directed at children under 13.'],
+      },
+      {
+        heading: 'Changes',
+        items: ['We will update this page and its date when the policy changes.'],
+      },
+    ],
+  },
+  ar: {
+    title: 'سياسة الخصوصية لتطبيق معًا',
+    sections: [
+      {
+        items: [
+          'ما نجمعه: بريدك الإلكتروني واسمك (أو الاسم والبريد من حساب Google)، وما تنشئه من مساحات وعادات وأقسام وإنجازات وعدّادات، وألقاب خاصة تضعها للأعضاء، وصورة خلفية المساحة إن أضفتها، ورمز الإشعارات لجهازك. وفي مساحة الزوجين (عند إطلاقها): الرسائل والملصقات والحالة والمزاج والصور والملاحظات الصوتية. لا نجمع موقعك.',
+          'من يرى بياناتك: أعضاء المساحة يرون المساحة وعاداتها واسم كل عضو وإنجازاته ووقت إنهائه. اللقب الذي تضعه لشخص خاص بك وحدك. لا نبيع بياناتك ولا نعرض إعلانات. في مساحة الزوجين لا يرى الرسائل والصور إلا الطرفان، لكن خوادمنا تستطيع تقنيًا قراءة نص الرسائل (غير مشفّرة من طرف إلى طرف).',
+          'أين تُخزَّن: Supabase (أوروبا، فرانكفورت)، وGoogle لتسجيل الدخول، وExpo وFirebase لإرسال الإشعارات. الاتصال مشفّر.',
+          'خياراتك: يمكنك تعديل اسمك وألقابك ومغادرة أي مساحة، وطلب حذف حسابك وبياناتك عبر البريد المذكور (خيار الحذف داخل التطبيق قيد الإضافة)، وإيقاف الإشعارات من إعدادات الهاتف.',
+          'الأطفال: التطبيق غير موجّه للأطفال دون ١٣ سنة.',
+        ],
+      },
+    ],
+  },
+};
