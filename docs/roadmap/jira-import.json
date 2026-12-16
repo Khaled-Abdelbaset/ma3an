@@ -1,0 +1,2074 @@
+{
+  "_readme": "Draft for owner approval. Do not import before approval. Local ids (E8, X1, MS2...) are placeholders; dependsOn may also hold existing Jira keys (MA3-nn). Create epics first, then stories, then link dependsOn as Jira issue links (blocks). Sprints 6-16 do not exist in Jira yet; \"backlog\" means no sprint. Placeholder key MA3-151 is reserved for the analysis work itself.",
+  "jiraProject": "MA3",
+  "cloudId": "fb778d33-b16d-4df7-9d27-e38e6d265159",
+  "items": [
+    {
+      "id": "E8",
+      "type": "Epic",
+      "summary": "E8 Expansion foundation",
+      "description": "Shared layers every new module needs, built once: native dev-build batch, motion and haptics tokens, push channels, scheduled jobs, media storage, privacy and consent, test harness. Goal: no feature invents its own plumbing.",
+      "labels": [
+        "expansion",
+        "technical"
+      ]
+    },
+    {
+      "id": "E9",
+      "type": "Epic",
+      "summary": "E9 Messages: the Room",
+      "description": "A private room for a couple space: text, stickers, status, pings (thinking of you and nudge), unsend and scheduled messages. Goal: the couple stops using WhatsApp for small daily messages.",
+      "labels": [
+        "expansion",
+        "messages",
+        "couple-only"
+      ]
+    },
+    {
+      "id": "E10",
+      "type": "Epic",
+      "summary": "E10 Messages: secret, media and effects",
+      "description": "Secret messages, photos, voice notes, replies, reactions, pins, presence, search. Goal: the rich half of the Room, built on the media pipeline and privacy rules.",
+      "labels": [
+        "expansion",
+        "messages",
+        "couple-only"
+      ]
+    },
+    {
+      "id": "E11",
+      "type": "Epic",
+      "summary": "E11 Couple hub: connection and special dates",
+      "description": "Reactions, one table of special dates (countdowns, anniversaries, days together), daily question, mood history. Goal: small daily reasons to open the app together.",
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "couple-only"
+      ]
+    },
+    {
+      "id": "E12",
+      "type": "Epic",
+      "summary": "E12 Alarm: core and groups",
+      "description": "A reliable native alarm clock with groups. Goal: rings with the app closed, phone locked and after a reboot, on the two real phones.",
+      "labels": [
+        "expansion",
+        "alarm",
+        "native"
+      ]
+    },
+    {
+      "id": "E13",
+      "type": "Epic",
+      "summary": "E13 Alarm: couple edition and missions",
+      "description": "Partner alarm with consent, voice-note sound, wake-up confirmation and dismiss challenges. Goal: wake your partner kindly, never abusively.",
+      "labels": [
+        "expansion",
+        "alarm",
+        "couple-only",
+        "native"
+      ]
+    },
+    {
+      "id": "E14",
+      "type": "Epic",
+      "summary": "E14 Plans, lists and calendar",
+      "description": "Plans by category with timeline, checklists, budget, templates and one shared calendar. Goal: prepare dates, trips and the wedding in one place.",
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "couple-only"
+      ]
+    },
+    {
+      "id": "E15",
+      "type": "Epic",
+      "summary": "E15 Memories",
+      "description": "Shared album, timeline, On this day and letters. Goal: a private keepsake the two of you build over time.",
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "couple-only",
+        "media"
+      ]
+    },
+    {
+      "id": "E16",
+      "type": "Epic",
+      "summary": "E16 Widgets",
+      "description": "Android home-screen widgets: one shared foundation, then partner status, countdowns and the canvas. Goal: see your partner without opening the app.",
+      "labels": [
+        "expansion",
+        "native",
+        "mobile"
+      ]
+    },
+    {
+      "id": "E17",
+      "type": "Epic",
+      "summary": "E17 Habits and misbaha extras",
+      "description": "Statistics, pause, archive, saved counters, laps, history. Goal: the original habit loop stays the best part of the app.",
+      "labels": [
+        "expansion",
+        "mobile"
+      ]
+    },
+    {
+      "id": "E18",
+      "type": "Epic",
+      "summary": "E18 Motion, mood themes and assets",
+      "description": "The animation spec delivered in layers: tokens first, then mood themes, Lottie stickers, Skia effects, per-feature motion. Goal: calm, consistent motion that respects reduced-motion and mid-range phones.",
+      "labels": [
+        "expansion",
+        "motion",
+        "design"
+      ]
+    },
+    {
+      "id": "E19",
+      "type": "Epic",
+      "summary": "E19 Later ideas and live location",
+      "description": "Everything valuable but not yet justified: live location, shared pet, quizzes, date ideas, love languages, photo themes, photo stickers. Goal: keep them visible without paying for them now.",
+      "labels": [
+        "expansion",
+        "backlog-deferred"
+      ]
+    },
+    {
+      "id": "X1",
+      "type": "Story",
+      "summary": "X1 Decision records and document amendments",
+      "description": "As the owner, I want the open product decisions written into the requirements so that every later story builds on one agreed scope.\n\nAcceptance criteria:\n- Answers to the owner questions Q1-Q12 recorded in docs/DECISIONS.md\n- REQUIREMENTS \"Out of scope\" (chat), \"Distribution\" and Privacy rows amended to match\n- PRIVACY_POLICY and PLAY_STORE data-safety/content-rating sections list the new data (messages, photos, voice, location=none for now)\n\nRisk / note: Blocks MS1 if Q1 (couple-only) is unanswered\n\nSource: NEW_FEATURES §0, §6",
+      "epic": "E8",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "technical",
+        "needs-decision"
+      ],
+      "sprint": "Sprint 6",
+      "dependsOn": [],
+      "source": "NEW_FEATURES §0, §6"
+    },
+    {
+      "id": "X2",
+      "type": "Story",
+      "summary": "X2 Native dev-build batch #1",
+      "description": "As a developer, I want every new native module installed in one development build so that I do not rebuild for each feature.\n\nAcceptance criteria:\n- expo-haptics, expo-audio, expo-screen-capture, expo-task-manager, expo-sensors, lottie-react-native and @shopify/react-native-skia added and verified on SDK 58 / RN 0.88 (Skia version compatible with Reanimated 4.7)\n- Smoke screen under /design renders one Lottie, one Skia canvas, one haptic and one sound\n- Build route documented for Windows (EAS cloud, or expo prebuild + Android Studio; eas build --local is not supported on Windows)\n- APK size before/after recorded; budget agreed\n\nRisk / note: Library/RN-version mismatch; build minutes on the free EAS tier\n\nSource: DESIGN_AND_ANIMATIONS §1.1",
+      "epic": "E8",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "technical",
+        "native",
+        "mobile"
+      ],
+      "sprint": "Sprint 6",
+      "dependsOn": [],
+      "source": "DESIGN_AND_ANIMATIONS §1.1"
+    },
+    {
+      "id": "X3",
+      "type": "Story",
+      "summary": "X3 Motion and haptics foundation (tokens)",
+      "description": "As a developer, I want one motion, spring and haptic token set so that every effect feels the same and honours reduced motion.\n\nAcceptance criteria:\n- src/constants/motion.ts exports motion.fast/base/slow/celebrate, spring.soft/bouncy, haptic.tap/success/heavy as in DESIGN_AND_ANIMATIONS §1.2\n- useMotion() returns reduced-motion-safe values; RTL helper mirrors direction-based motion\n- Settings switches: haptics on/off, UI sounds (default off)\n- Misbaha moves from Vibration to expo-haptics; docs/DESIGN.md §7 updated to the merged values (conflicts resolved, see analysis A2)\n\nRisk / note: Token values clash with DESIGN.md §7; decide once\n\nSource: DESIGN_AND_ANIMATIONS §1",
+      "epic": "E8",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "motion",
+        "mobile"
+      ],
+      "sprint": "Sprint 6",
+      "dependsOn": [
+        "X2"
+      ],
+      "source": "DESIGN_AND_ANIMATIONS §1"
+    },
+    {
+      "id": "X4",
+      "type": "Story",
+      "summary": "X4 Native alarm spike (timeboxed)",
+      "description": "As a developer, I want a throwaway proof that a native alarm rings so that the biggest technical risk is known before any alarm UI is built.\n\nAcceptance criteria:\n- Local Expo module in Kotlin schedules AlarmManager.setAlarmClock and shows a full-screen activity with looping sound on the alarm stream\n- Verified: app closed, phone locked, silent mode, after reboot (BOOT_COMPLETED) on an emulator and on both real phones\n- Written go/no-go note with permission findings for Android 14+ (exact alarm, full-screen intent, foreground-service type)\n- Timebox: 5 points; if it fails, AL2a/AL2b are re-estimated\n\nRisk / note: Highest technical risk in the expansion\n\nSource: NEW_FEATURES §1.3",
+      "epic": "E8",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "alarm",
+        "native",
+        "risk-high"
+      ],
+      "sprint": "Sprint 6",
+      "dependsOn": [
+        "X2"
+      ],
+      "source": "NEW_FEATURES §1.3"
+    },
+    {
+      "id": "X5",
+      "type": "Story",
+      "summary": "X5 Push channels registry and notification preferences",
+      "description": "As a user, I want to control which kinds of pushes I get so that the new features do not become noise.\n\nAcceptance criteria:\n- Versioned registry of Android channels (messages, ping, nudge patterns, countdown, mood, partner alarm...) created at app start; channel ids carry a version because sound/vibration cannot change after creation\n- Per-category mute and quiet hours in settings; reuses/merges MA3-38 (P2 per-space settings)\n- send-push Edge Function shared helper: receiver language (push_tokens.language), channel id, no-content mode\n- Total channels capped at about 12\n\nRisk / note: Channels are immutable; wrong first design costs a reinstall\n\nSource: NEW_FEATURES §2.2",
+      "epic": "E8",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "notifications",
+        "backend",
+        "mobile"
+      ],
+      "sprint": "Sprint 6",
+      "dependsOn": [
+        "MA3-38"
+      ],
+      "source": "NEW_FEATURES §2.2"
+    },
+    {
+      "id": "X6",
+      "type": "Story",
+      "summary": "X6 Scheduled jobs framework (pg_cron + pg_net)",
+      "description": "As a developer, I want one safe pattern for server-side timed work so that scheduled messages, letters and wipes share one job runner.\n\nAcceptance criteria:\n- pg_cron job each minute checks a due-queue in SQL and calls the Edge Function only when rows are due (protects Edge Function quota)\n- Idempotent processing (a row is claimed once), retry limit, dead-letter marker\n- Secret kept in Vault; a monitoring query shows last run and failures\n- Documented in docs/DATABASE.md\n\nRisk / note: pg_cron/pg_net availability and limits on the free plan must be verified first\n\nSource: NEW_FEATURES §2.2 (M7)",
+      "epic": "E8",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "backend",
+        "technical"
+      ],
+      "sprint": "Sprint 7",
+      "dependsOn": [],
+      "source": "NEW_FEATURES §2.2 (M7)"
+    },
+    {
+      "id": "X7",
+      "type": "Story",
+      "summary": "X7 Media pipeline and storage",
+      "description": "As a developer, I want one way to upload, protect and clean up media so that photos and voice notes cannot leak or fill storage.\n\nAcceptance criteria:\n- Private bucket with path {space_id}/{kind}/{uuid}; storage RLS checks space membership\n- On-device compression (photo 200-400 KB plus a small thumbnail; voice m4a at low bitrate) with hard size limits enforced in the policy\n- Signed-URL cache so a photo is not re-downloaded on every view\n- Orphan-cleanup job; deletion cascades when a message or space is deleted\n\nRisk / note: Storage egress (5 GB) and 1 GB cap on the free plan\n\nSource: NEW_FEATURES §0, C20",
+      "epic": "E8",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "media",
+        "backend",
+        "mobile"
+      ],
+      "sprint": "Sprint 10",
+      "dependsOn": [
+        "X6"
+      ],
+      "source": "NEW_FEATURES §0, C20"
+    },
+    {
+      "id": "X8",
+      "type": "Story",
+      "summary": "X8 Storage budget screen",
+      "description": "As a user, I want to see how much storage we used so that we are warned before the free limit is reached.\n\nAcceptance criteria:\n- Settings shows used bytes per kind (photos, voice, backgrounds) for each space\n- Warning banner at 80 %; one-tap clean-up of old voice notes\n- Upload refused with a clear message at 100 %\n\nSource: NEW_FEATURES §0 storage budget",
+      "epic": "E8",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "media",
+        "mobile"
+      ],
+      "sprint": "Sprint 11",
+      "dependsOn": [
+        "X7"
+      ],
+      "source": "NEW_FEATURES §0 storage budget"
+    },
+    {
+      "id": "X9",
+      "type": "Story",
+      "summary": "X9 Privacy centre and consent flags",
+      "description": "As a user, I want to see and switch off every sensitive thing the app does so that I stay in control.\n\nAcceptance criteria:\n- Privacy screen lists: partner alarms allowed, location sharing, presence/typing visible, push previews\n- Consent flags live server-side in profiles and are checked in RPCs, never only in the client\n- Every change writes a row to consent_log (who, what, when)\n- Defaults are the most private option\n\nSource: NEW_FEATURES §3.6, C16",
+      "epic": "E8",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "privacy",
+        "backend",
+        "mobile"
+      ],
+      "sprint": "Sprint 6",
+      "dependsOn": [],
+      "source": "NEW_FEATURES §3.6, C16"
+    },
+    {
+      "id": "X10",
+      "type": "Story",
+      "summary": "X10 Test strategy for two-phone scenarios",
+      "description": "As a developer, I want repeatable tests for shared features so that regressions are caught without two people and two phones every time.\n\nAcceptance criteria:\n- SQL test template (3 users, set role authenticated) copied for each new table, as in supabase/tests\n- docs/TEST_TWO_PHONE.md with scripted scenarios and the alarm device matrix (Pixel emulator, Samsung, Xiaomi; Doze; reboot; adb dumpsys alarm)\n- Pure-logic modules (next ring time, repeat rules, secret-message state machine, due selection) built so Jest covers them\n- CI runs the new Jest tests\n\nSource: NEW_FEATURES §1.3",
+      "epic": "E8",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "technical"
+      ],
+      "sprint": "Sprint 6",
+      "dependsOn": [],
+      "source": "NEW_FEATURES §1.3"
+    },
+    {
+      "id": "X11",
+      "type": "Story",
+      "summary": "X11 Lottie and Skia asset pipeline and licences",
+      "description": "As a developer, I want every animation asset tracked with its licence so that we never ship something we may not use.\n\nAcceptance criteria:\n- assets/LICENSES.md with source, licence and modification rights per asset; a script fails CI if an asset has no entry\n- Size budget per Lottie file (target < 100 KB) and a poster-frame fallback for reduced motion\n- Naming and folder convention; loader hook that plays once and freezes on the last frame\n\nRisk / note: Depends on Q: who designs the assets\n\nSource: DESIGN_AND_ANIMATIONS §7",
+      "epic": "E8",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "motion",
+        "design",
+        "needs-decision"
+      ],
+      "sprint": "Sprint 6",
+      "dependsOn": [],
+      "source": "DESIGN_AND_ANIMATIONS §7"
+    },
+    {
+      "id": "X12",
+      "type": "Story",
+      "summary": "X12 Account deletion and data export coverage",
+      "description": "As a user, I want deleting my account (or leaving the couple) to remove my messages, photos, voice notes and alarms so that nothing is left behind.\n\nAcceptance criteria:\n- Extends MA3-150 (F22): deletion removes storage objects and every new table row of the user\n- Defined rule for the other partner: shared memories stay or are deleted by an explicit choice shown before deletion\n- \"Export my data\" produces a zip of my photos and messages\n- Every later DB story has a checklist line \"deletion/export covered\"\n\nRisk / note: Play requires deletion before release\n\nSource: PLAY_STORE.md known gaps",
+      "epic": "E8",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "privacy",
+        "backend",
+        "mobile"
+      ],
+      "sprint": "Sprint 8",
+      "dependsOn": [
+        "MA3-150",
+        "MS1"
+      ],
+      "source": "PLAY_STORE.md known gaps"
+    },
+    {
+      "id": "X13",
+      "type": "Story",
+      "summary": "X13 Play policy review for alarm, full-screen intent and location",
+      "description": "As the owner, I want the Play rules for the new permissions checked so that we know whether the alarm can ship on Play at all.\n\nAcceptance criteria:\n- Written findings: USE_EXACT_ALARM vs SCHEDULE_EXACT_ALARM, USE_FULL_SCREEN_INTENT declaration, foreground-service types, background location\n- Recommendation: sideload-only, Play-compatible subset, or separate flavour\n- Recorded in docs/DECISIONS.md\n\nRisk / note: Policies change; verify at the time\n\nSource: NEW_FEATURES §1.3, PLAY_STORE.md",
+      "epic": "E8",
+      "points": 2,
+      "labels": [
+        "expansion",
+        "privacy",
+        "needs-decision"
+      ],
+      "sprint": "Sprint 6",
+      "dependsOn": [],
+      "source": "NEW_FEATURES §1.3, PLAY_STORE.md"
+    },
+    {
+      "id": "X14",
+      "type": "Story",
+      "summary": "X14 Free-tier health and backup routine",
+      "description": "As the owner, I want to know when the free plan is close to a limit so that the project never pauses or fills up by surprise.\n\nAcceptance criteria:\n- SQL view/queries: database size, storage size, rows per table; weekly keep-alive so the project is never idle for 7 days\n- Documented manual export (pg_dump or supabase db dump) and a restore rehearsal\n- Warning threshold written in docs/DATABASE.md\n\nRisk / note: Backups are not included on the free plan (verify)\n\nSource: NEW_FEATURES §0",
+      "epic": "E8",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "backend",
+        "technical"
+      ],
+      "sprint": "Sprint 7",
+      "dependsOn": [],
+      "source": "NEW_FEATURES §0"
+    },
+    {
+      "id": "MS1",
+      "type": "Story",
+      "summary": "MS1 Room data model and RLS",
+      "description": "As a partner, I want my room readable only by the two of us so that private messages stay private.\n\nAcceptance criteria:\n- Tables messages, statuses with space_id on every row; RLS: member of the space and space.type = couple (or decision Q1)\n- Send goes through an RPC that enforces rate limits and kind rules; no direct client insert\n- Realtime on messages filtered by space_id\n- SQL test with 3 users: outsider reads nothing; non-couple space is rejected\n\nRisk / note: Realtime channel reuse bug seen in Metro log (spaces-list) must be fixed in the shared subscribe helper first\n\nSource: M1, §2.2",
+      "epic": "E9",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "messages",
+        "backend",
+        "couple-only",
+        "privacy"
+      ],
+      "sprint": "Sprint 7",
+      "dependsOn": [
+        "X1"
+      ],
+      "source": "M1, §2.2"
+    },
+    {
+      "id": "MS2",
+      "type": "Story",
+      "summary": "MS2 Room screen and text messages",
+      "description": "As a partner, I want to send and read text messages in real time so that I can talk to my partner inside the app.\n\nAcceptance criteria:\n- Room opens from the space and from the Messages tab; header shows partner name/nickname, photo and status\n- Real-time text with sent, delivered, read ticks\n- Push when the app is closed; setting to hide the text in the preview\n- Arabic RTL and English; accessible labels; reduced-motion safe\n\nSource: M1, M2",
+      "epic": "E9",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "messages",
+        "mobile",
+        "notifications",
+        "couple-only"
+      ],
+      "sprint": "Sprint 7",
+      "dependsOn": [
+        "MS1",
+        "X5"
+      ],
+      "source": "M1, M2"
+    },
+    {
+      "id": "MS3",
+      "type": "Story",
+      "summary": "MS3 Delete and unsend",
+      "description": "As a partner, I want to delete a message for me or unsend it for both within a time limit so that I can fix a mistake.\n\nAcceptance criteria:\n- Delete for me; unsend for both within a time limit (default 15 min, decision Q9)\n- Unsent shows \"message deleted\" on both sides; media removed from storage\n- Server enforces the limit\n\nSource: M11",
+      "epic": "E9",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "messages",
+        "backend",
+        "mobile"
+      ],
+      "sprint": "Sprint 7",
+      "dependsOn": [
+        "MS2"
+      ],
+      "source": "M11"
+    },
+    {
+      "id": "MS4",
+      "type": "Story",
+      "summary": "MS4 Stickers v1 (static packs)",
+      "description": "As a partner, I want to send stickers so that I can say something without typing.\n\nAcceptance criteria:\n- Picker with built-in packs of our own designs or licensed free assets; sticker shows large, not in a bubble\n- Sticker ids stored, not images; works offline from bundled assets\n- Animated Lottie versions arrive later in MO2\n\nRisk / note: Depends on who designs stickers (Q4)\n\nSource: M3",
+      "epic": "E9",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "messages",
+        "mobile",
+        "needs-assets"
+      ],
+      "sprint": "Sprint 7",
+      "dependsOn": [
+        "MS2",
+        "X11"
+      ],
+      "source": "M3"
+    },
+    {
+      "id": "MS5",
+      "type": "Story",
+      "summary": "MS5 Status: set, send and expire (includes daily mood)",
+      "description": "As a partner, I want to set how I feel and see how my partner feels so that we understand each other at a glance.\n\nAcceptance criteria:\n- Nine preset statuses plus custom emoji + text; two modes: set (shown on top of the room and home) or send (sticker message)\n- Optional expiry; latest unexpired status wins, then the other partner's, then default (see DESIGN_AND_ANIMATIONS §2)\n- Setting a status once a day also counts as the daily mood check-in (C2 merged into M4); history kept as a log\n- Status chip on home and My spaces\n\nRisk / note: Merges C2 and M4; reminder to set a mood belongs to the notification settings\n\nSource: M4, C2",
+      "epic": "E9",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "messages",
+        "couple-hub",
+        "mobile",
+        "backend",
+        "couple-only"
+      ],
+      "sprint": "Sprint 7",
+      "dependsOn": [
+        "MS1"
+      ],
+      "source": "M4, C2"
+    },
+    {
+      "id": "MS6",
+      "type": "Story",
+      "summary": "MS6 Pings: thinking of you and nudge",
+      "description": "As a partner, I want to send a tiny signal so that my partner knows I am thinking of them.\n\nAcceptance criteria:\n- One feature, three kinds: thinking of you (heart), nudge (vibration pattern), habit reminder (P3 for groups)\n- Server-side rate limit (for example 5 per minute, 30 per day), not only in the client\n- Each nudge pattern has its own channel from X5; daily count shown\n- Closes MA3-39 (P3) as superseded or links it\n\nRisk / note: Channel design must be right the first time\n\nSource: M5, C1, P3",
+      "epic": "E9",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "messages",
+        "couple-hub",
+        "notifications",
+        "backend"
+      ],
+      "sprint": "Sprint 7",
+      "dependsOn": [
+        "X5",
+        "MS1"
+      ],
+      "source": "M5, C1, P3"
+    },
+    {
+      "id": "MS7",
+      "type": "Story",
+      "summary": "MS7 Scheduled messages",
+      "description": "As a partner, I want to write a message now and have it delivered later so that my partner wakes up to it.\n\nAcceptance criteria:\n- Choose date and time; server delivers even if the sender's phone is off; sender can edit or cancel until then\n- Shown as scheduled for the sender only; delivery sends the push\n- Optional repeat (daily) only if decision Q8 says yes; otherwise one-time\n\nSource: M7",
+      "epic": "E9",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "messages",
+        "backend",
+        "mobile"
+      ],
+      "sprint": "Sprint 8",
+      "dependsOn": [
+        "X6",
+        "MS2"
+      ],
+      "source": "M7"
+    },
+    {
+      "id": "MS8",
+      "type": "Story",
+      "summary": "MS8 Offline outbox for messages",
+      "description": "As a partner, I want messages written without internet to be sent when I am back online so that nothing is lost.\n\nAcceptance criteria:\n- Pending messages stay visible with a clock icon and send in order when the connection returns; no duplicates (client message id)\n- Builds on the generic offline queue (MA3-43 / P7); if P7 is not done, this story delivers the shared queue\n\nRisk / note: MA3-43 is unestimated; may add points\n\nSource: M2, P7",
+      "epic": "E9",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "messages",
+        "mobile"
+      ],
+      "sprint": "Sprint 8",
+      "dependsOn": [
+        "MS2",
+        "MA3-43"
+      ],
+      "source": "M2, P7"
+    },
+    {
+      "id": "SM1",
+      "type": "Story",
+      "summary": "SM1 Secret messages: view once and timer",
+      "description": "As a partner, I want to send a message that disappears after my partner reads it so that private things do not stay in the chat.\n\nAcceptance criteria:\n- Sealed bubble; opening calls an RPC that returns the body once and records viewed_at; timer mode 3-10 s starts at open\n- Server wipes the body after viewing or when the timer ends; client never caches it\n- State machine (sent, opened, expired, wiped) is a pure function with Jest tests\n- A crash after the RPC but before display is handled (message is not silently lost without trace)\n\nRisk / note: Hardest privacy logic; own review\n\nSource: M8, M9",
+      "epic": "E10",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "messages",
+        "privacy",
+        "backend",
+        "mobile",
+        "couple-only"
+      ],
+      "sprint": "Sprint 11",
+      "dependsOn": [
+        "X6",
+        "MS2"
+      ],
+      "source": "M8, M9"
+    },
+    {
+      "id": "SM2",
+      "type": "Story",
+      "summary": "SM2 Secret message protection",
+      "description": "As a partner, I want secret messages protected from casual copying so that I can trust them a little more.\n\nAcceptance criteria:\n- Screenshots/recording blocked on the open secret message (expo-screen-capture / FLAG_SECURE)\n- No content in push preview; no copy or forward; excluded from search and Android backup\n- UI states honestly that another phone can still photograph the screen\n\nSource: M10",
+      "epic": "E10",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "messages",
+        "privacy",
+        "mobile"
+      ],
+      "sprint": "Sprint 11",
+      "dependsOn": [
+        "SM1",
+        "X2"
+      ],
+      "source": "M10"
+    },
+    {
+      "id": "SM3",
+      "type": "Story",
+      "summary": "SM3 Photos in the room",
+      "description": "As a partner, I want to send photos so that I can share what I see.\n\nAcceptance criteria:\n- Photo compressed on the phone (about 200-400 KB) plus thumbnail before upload\n- Private storage via X7; viewer with pinch-zoom; save to phone is optional\n- Upload progress and retry; offline outbox aware\n\nSource: C20",
+      "epic": "E10",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "messages",
+        "media",
+        "mobile"
+      ],
+      "sprint": "Sprint 11",
+      "dependsOn": [
+        "X7",
+        "MS2"
+      ],
+      "source": "C20"
+    },
+    {
+      "id": "SM4",
+      "type": "Story",
+      "summary": "SM4 Sounds and voice notes",
+      "description": "As a partner, I want to send a short sound or a voice note so that my partner hears me.\n\nAcceptance criteria:\n- Built-in sound set plus recorded voice clip; length limit per decision Q6 (proposed 2 min notes, 10 s clips)\n- Waveform, playback speed chip; clip plays on open, not as the notification sound\n- Compressed m4a; counts toward the storage budget\n\nRisk / note: Recording permission and background audio focus\n\nSource: M6, C20",
+      "epic": "E10",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "messages",
+        "media",
+        "mobile"
+      ],
+      "sprint": "Sprint 11",
+      "dependsOn": [
+        "X7",
+        "X2"
+      ],
+      "source": "M6, C20"
+    },
+    {
+      "id": "SM5",
+      "type": "Story",
+      "summary": "SM5 Reply, react and pin",
+      "description": "As a partner, I want to reply to, react to and pin messages so that the conversation stays organised.\n\nAcceptance criteria:\n- Swipe to reply with quote preview; long-press reactions; pinned list on the room info screen\n- Reactions use the shared reactions table from CP1\n\nSource: C21",
+      "epic": "E10",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "messages",
+        "mobile",
+        "backend"
+      ],
+      "sprint": "Sprint 11",
+      "dependsOn": [
+        "MS2",
+        "CP1"
+      ],
+      "source": "C21"
+    },
+    {
+      "id": "SM6",
+      "type": "Story",
+      "summary": "SM6 Typing and presence",
+      "description": "As a partner, I want to see when my partner is typing so that the chat feels alive.\n\nAcceptance criteria:\n- Uses Realtime Broadcast/Presence, not database writes, throttled to protect the Realtime message quota\n- Each partner can hide presence (X9 setting)\n\nRisk / note: Counts against the free Realtime message quota\n\nSource: C22",
+      "epic": "E10",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "messages",
+        "mobile",
+        "privacy"
+      ],
+      "sprint": "Sprint 12",
+      "dependsOn": [
+        "MS2",
+        "X9"
+      ],
+      "source": "C22"
+    },
+    {
+      "id": "SM7",
+      "type": "Story",
+      "summary": "SM7 Message search",
+      "description": "As a partner, I want to search the room so that I can find something we said.\n\nAcceptance criteria:\n- Server-side search over text only; secret and deleted messages never appear\n- Results jump to the message in context\n\nSource: C24",
+      "epic": "E10",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "messages",
+        "backend",
+        "mobile"
+      ],
+      "sprint": "Sprint 13",
+      "dependsOn": [
+        "MS2"
+      ],
+      "source": "C24"
+    },
+    {
+      "id": "SM8",
+      "type": "Story",
+      "summary": "SM8 Room wallpaper and bubble colours",
+      "description": "As a partner, I want to choose the room look so that it feels like ours.\n\nAcceptance criteria:\n- Reuses the space background (F17) for the wallpaper; bubble colour chosen from the design tokens (contrast-checked)\n- Applies to both partners\n\nSource: C23",
+      "epic": "E10",
+      "points": 2,
+      "labels": [
+        "expansion",
+        "messages",
+        "mobile",
+        "design"
+      ],
+      "sprint": "Sprint 15",
+      "dependsOn": [
+        "MS2"
+      ],
+      "source": "C23"
+    },
+    {
+      "id": "CP1",
+      "type": "Story",
+      "summary": "CP1 Reactions and cheers",
+      "description": "As a partner, I want to react to my partner's finished habit, mood, message or photo so that effort is noticed.\n\nAcceptance criteria:\n- One reactions table (target_type, target_id, emoji) with RLS by space\n- Reaction sends a push with the sender's nickname rules (private nicknames respected)\n- Rate-limited; reactions can be removed\n\nSource: C5",
+      "epic": "E11",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "backend",
+        "mobile",
+        "notifications"
+      ],
+      "sprint": "Sprint 8",
+      "dependsOn": [
+        "X5",
+        "MS1"
+      ],
+      "source": "C5"
+    },
+    {
+      "id": "CP2",
+      "type": "Story",
+      "summary": "CP2 Special dates: countdowns, anniversaries, days together",
+      "description": "As a couple, I want to save important dates so that we count down to them and celebrate them.\n\nAcceptance criteria:\n- One special_dates table: title, date, repeat (none or yearly), direction (until or since), reminder offsets, show on home\n- Countdown = until, days together = since, anniversary = yearly; milestones at 100, 365, 500, 1000 days\n- Home card and list screen; either partner can edit\n- Replaces separate C7, C8 and C32 stories\n\nSource: C7, C8, C32",
+      "epic": "E11",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "backend",
+        "mobile",
+        "couple-only"
+      ],
+      "sprint": "Sprint 8",
+      "dependsOn": [
+        "MS1"
+      ],
+      "source": "C7, C8, C32"
+    },
+    {
+      "id": "CP3",
+      "type": "Story",
+      "summary": "CP3 Special-date reminders and home banner",
+      "description": "As a partner, I want a reminder before and on a special day so that I never forget it.\n\nAcceptance criteria:\n- Reminders on chosen days before and on the day, for both partners, through the job runner\n- Themed home banner on the day (rings, cake)\n\nSource: C7, C8",
+      "epic": "E11",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "notifications",
+        "backend"
+      ],
+      "sprint": "Sprint 8",
+      "dependsOn": [
+        "CP2",
+        "X6",
+        "X5"
+      ],
+      "source": "C7, C8"
+    },
+    {
+      "id": "CP4",
+      "type": "Story",
+      "summary": "CP4 Daily question",
+      "description": "As a couple, I want one question a day that we both answer so that we learn something new about each other.\n\nAcceptance criteria:\n- Server returns the partner's answer only after both have answered (the blur is decoration; the text is not sent earlier)\n- Question bank of at least 100 questions in ar and en, in Egyptian-neutral Arabic (decision Q10); rendered in each viewer's language\n- Answers kept as a journal; feeds the memory timeline\n\nRisk / note: Content authoring is the real cost\n\nSource: C4",
+      "epic": "E11",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "backend",
+        "mobile",
+        "privacy",
+        "couple-only"
+      ],
+      "sprint": "Sprint 12",
+      "dependsOn": [
+        "X6",
+        "MS1"
+      ],
+      "source": "C4"
+    },
+    {
+      "id": "CP5",
+      "type": "Story",
+      "summary": "CP5 Question bank content (ar and en)",
+      "description": "As the owner, I want a reviewed bank of questions so that the daily question has good content on day one.\n\nAcceptance criteria:\n- 100 questions per language reviewed by the owner; categories and tone (no pressure, no scoring)\n- Shipped as a seed migration\n\nSource: C4",
+      "epic": "E11",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "content"
+      ],
+      "sprint": "Sprint 12",
+      "dependsOn": [
+        "CP4"
+      ],
+      "source": "C4"
+    },
+    {
+      "id": "CP6",
+      "type": "Story",
+      "summary": "CP6 Mood history",
+      "description": "As a partner, I want a monthly view of our moods so that I see how we have been.\n\nAcceptance criteria:\n- Monthly calendar of both statuses from the status log\n- No scores or judgement language\n\nSource: C2",
+      "epic": "E11",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "mobile"
+      ],
+      "sprint": "Sprint 13",
+      "dependsOn": [
+        "MS5"
+      ],
+      "source": "C2"
+    },
+    {
+      "id": "AL1",
+      "type": "Story",
+      "summary": "AL1 Alarm rules engine",
+      "description": "As a user, I want the app to know exactly when each alarm rings next so that repeats, dates and skips are correct.\n\nAcceptance criteria:\n- Pure TypeScript module: next ring from time, weekdays (Sat-Fri), specific date, one-time auto-off, skip-next, snooze\n- Handles DST and device time-zone change; stores wall-clock time\n- Jest tests for at least 30 cases\n\nSource: A2, A11",
+      "epic": "E12",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "alarm",
+        "mobile"
+      ],
+      "sprint": "Sprint 6",
+      "dependsOn": [],
+      "source": "A2, A11"
+    },
+    {
+      "id": "AL2",
+      "type": "Story",
+      "summary": "AL2 Native scheduling and reboot recovery",
+      "description": "As a user, I want my alarms to fire at the exact minute even after a reboot so that I can trust them.\n\nAcceptance criteria:\n- Expo local module schedules AlarmManager.setAlarmClock from the rules engine; local SQLite/AsyncStorage store is the source on the phone\n- BOOT_COMPLETED and TIMEZONE_CHANGED receivers reschedule everything\n- Exact-alarm permission flow for Android 12-14\n- Verified on emulator and both real phones\n\nRisk / note: OEM battery management can still delay alarms\n\nSource: A1",
+      "epic": "E12",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "alarm",
+        "native",
+        "risk-high"
+      ],
+      "sprint": "Sprint 9",
+      "dependsOn": [
+        "X4",
+        "AL1"
+      ],
+      "source": "A1"
+    },
+    {
+      "id": "AL3",
+      "type": "Story",
+      "summary": "AL3 Ringing screen and audio",
+      "description": "As a user, I want a full-screen ringing screen with sound and vibration so that I wake up.\n\nAcceptance criteria:\n- Full-screen activity over the lock screen with time, label, Dismiss (swipe) and Snooze; an accessible button alternative to the swipe\n- Sound loops on the alarm stream at the alarm's volume even when media volume is 0; vibration pattern works with sound off\n- Foreground service with the correct type; stops cleanly\n\nRisk / note: Full-screen intent rules on Android 14+\n\nSource: A6, A8",
+      "epic": "E12",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "alarm",
+        "native",
+        "risk-high"
+      ],
+      "sprint": "Sprint 9",
+      "dependsOn": [
+        "AL2"
+      ],
+      "source": "A6, A8"
+    },
+    {
+      "id": "AL4",
+      "type": "Story",
+      "summary": "AL4 Alarm list and editor",
+      "description": "As a user, I want to create, edit, duplicate, switch and delete alarms so that I can manage them quickly.\n\nAcceptance criteria:\n- List sorted by next ring with the next alarm highlighted and a live countdown\n- Editor for time, repeat, label, sound, volume, vibration, snooze; duplicate; multi-select delete with confirmation\n- On/off switch keeps settings\n- ar and en, RTL, 48 dp targets\n\nSource: A3, A9, A10, A12",
+      "epic": "E12",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "alarm",
+        "mobile"
+      ],
+      "sprint": "Sprint 9",
+      "dependsOn": [
+        "AL1"
+      ],
+      "source": "A3, A9, A10, A12"
+    },
+    {
+      "id": "AL5",
+      "type": "Story",
+      "summary": "AL5 Sound, volume and fade-in",
+      "description": "As a user, I want to pick a tone and have it rise gently so that I am not shocked awake.\n\nAcceptance criteria:\n- Built-in tones (free-licence files recorded in LICENSES.md) or a file from the phone; preview before saving\n- Fade-in 30 s, 1 min or 2 min; optional escalating volume while ringing (A5 and A22 merged)\n\nSource: A4, A5, A22",
+      "epic": "E12",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "alarm",
+        "native",
+        "mobile"
+      ],
+      "sprint": "Sprint 9",
+      "dependsOn": [
+        "AL3"
+      ],
+      "source": "A4, A5, A22"
+    },
+    {
+      "id": "AL6",
+      "type": "Story",
+      "summary": "AL6 Snooze and skip next",
+      "description": "As a user, I want to snooze and to skip just tomorrow's ring so that the alarm fits my day.\n\nAcceptance criteria:\n- Snooze interval 5/10/15/30 min and count 3/5/unlimited; after the last snooze only Dismiss shows\n- Skip next for repeating alarms; resumes afterwards\n\nSource: A7, A11",
+      "epic": "E12",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "alarm",
+        "native",
+        "mobile"
+      ],
+      "sprint": "Sprint 9",
+      "dependsOn": [
+        "AL3",
+        "AL1"
+      ],
+      "source": "A7, A11"
+    },
+    {
+      "id": "AL7",
+      "type": "Story",
+      "summary": "AL7 Permissions, battery and reliability self-check",
+      "description": "As a user, I want the app to tell me if my phone may block alarms so that I fix it before it matters.\n\nAcceptance criteria:\n- Check screen: exact-alarm allowed, full-screen intent allowed, notifications allowed, battery optimisation, OEM autostart hint; each with a fix button\n- One-time prompt on first alarm; \"last scheduled / next fire\" diagnostic with a copyable log (no analytics)\n\nSource: A (technical notes)",
+      "epic": "E12",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "alarm",
+        "native",
+        "mobile"
+      ],
+      "sprint": "Sprint 9",
+      "dependsOn": [
+        "AL2"
+      ],
+      "source": "A (technical notes)"
+    },
+    {
+      "id": "AL8",
+      "type": "Story",
+      "summary": "AL8 Alarm backup and restore",
+      "description": "As a user, I want my alarms to come back after reinstalling so that I do not set them again.\n\nAcceptance criteria:\n- alarms and alarm_groups tables with RLS (owner only); synced from the phone\n- Sign-out cancels all local alarms; sign-in restores them; two devices do not ring twice\n\nSource: A (storage)",
+      "epic": "E12",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "alarm",
+        "backend",
+        "mobile"
+      ],
+      "sprint": "Sprint 9",
+      "dependsOn": [
+        "AL4"
+      ],
+      "source": "A (storage)"
+    },
+    {
+      "id": "AL9",
+      "type": "Story",
+      "summary": "AL9 Alarm groups",
+      "description": "As a user, I want groups such as Work, Prayer and Gym so that I can switch many alarms at once.\n\nAcceptance criteria:\n- Create, rename, recolour, reorder, delete group (delete asks: delete or ungroup alarms); ungrouped block\n- Move via long-press menu; group switch turns all off and restores each alarm's own state\n- Group defaults for sound/vibration/snooze; changing them asks to apply to existing\n\nSource: A13-A18",
+      "epic": "E12",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "alarm",
+        "mobile"
+      ],
+      "sprint": "Sprint 10",
+      "dependsOn": [
+        "AL4",
+        "AL8"
+      ],
+      "source": "A13-A18"
+    },
+    {
+      "id": "PA1",
+      "type": "Story",
+      "summary": "PA1 Partner alarm: consent and data model",
+      "description": "As a partner, I want to decide who may set alarms on my phone so that I am never woken without agreeing.\n\nAcceptance criteria:\n- Consent default is off; the partner enables it once and can switch it off any time; per-alarm approval option (decision Q12)\n- Server-checked: quiet hours, maximum per day, mute for N days\n- Partner sees who set each alarm and can edit or remove it; RLS and tests\n\nRisk / note: Abuse and trust: highest-risk consent design\n\nSource: C16",
+      "epic": "E13",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "alarm",
+        "couple-only",
+        "privacy",
+        "backend"
+      ],
+      "sprint": "Sprint 10",
+      "dependsOn": [
+        "X9",
+        "AL8"
+      ],
+      "source": "C16"
+    },
+    {
+      "id": "PA2",
+      "type": "Story",
+      "summary": "PA2 Partner alarm delivery and ringing",
+      "description": "As a partner, I want to set an alarm on my partner's phone so that I can wake them kindly.\n\nAcceptance criteria:\n- High-priority data push schedules the alarm locally on the partner's phone; if the push is missed, the alarm is also fetched on app open and a visible notification is the fallback\n- Rings like a normal alarm, with the setter's photo and name\n- Delivery log visible to the setter (scheduled, received, rang)\n\nRisk / note: Data pushes are unreliable under Doze and on some OEMs\n\nSource: C16",
+      "epic": "E13",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "alarm",
+        "native",
+        "notifications",
+        "couple-only",
+        "risk-high"
+      ],
+      "sprint": "Sprint 10",
+      "dependsOn": [
+        "PA1",
+        "AL3",
+        "X5"
+      ],
+      "source": "C16"
+    },
+    {
+      "id": "PA3",
+      "type": "Story",
+      "summary": "PA3 Voice note as alarm sound",
+      "description": "As a partner, I want my voice to be the wake-up sound so that waking up feels warm.\n\nAcceptance criteria:\n- Record up to 30 s; played looped on the alarm stream after a short tone\n- File downloaded to the partner's phone ahead of time (not streamed at ring time)\n\nSource: C17",
+      "epic": "E13",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "alarm",
+        "media",
+        "native"
+      ],
+      "sprint": "Sprint 11",
+      "dependsOn": [
+        "PA2",
+        "X7"
+      ],
+      "source": "C17"
+    },
+    {
+      "id": "PA4",
+      "type": "Story",
+      "summary": "PA4 Wake-up confirmation",
+      "description": "As a partner, I want to know when my partner got up so that I can stop worrying.\n\nAcceptance criteria:\n- Push \"صحيت\" with the time when a partner alarm is dismissed; also shows late dismiss or many snoozes\n- Only for partner alarms\n\nSource: C18",
+      "epic": "E13",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "alarm",
+        "notifications",
+        "couple-only"
+      ],
+      "sprint": "Sprint 10",
+      "dependsOn": [
+        "PA2"
+      ],
+      "source": "C18"
+    },
+    {
+      "id": "PA5",
+      "type": "Story",
+      "summary": "PA5 Dismiss challenges",
+      "description": "As a user, I want a challenge to turn the alarm off so that I do not fall back asleep.\n\nAcceptance criteria:\n- Math, shake and type-a-phrase challenges, set per alarm; chain of up to 3 (A19/A20 merged)\n- Cannot be bypassed by swiping away; an accessible alternative exists (setting) and a safe emergency exit after N minutes\n\nRisk / note: Exact behaviour under accessibility rules\n\nSource: C19, A19, A20",
+      "epic": "E13",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "alarm",
+        "native",
+        "mobile"
+      ],
+      "sprint": "Sprint 10",
+      "dependsOn": [
+        "AL3",
+        "X2"
+      ],
+      "source": "C19, A19, A20"
+    },
+    {
+      "id": "PA6",
+      "type": "Story",
+      "summary": "PA6 Wake-up check",
+      "description": "As a user, I want the app to ask if I am awake a few minutes after dismissing so that I do not oversleep.\n\nAcceptance criteria:\n- Second ring if no answer within the set minutes; configurable per alarm\n\nSource: A21",
+      "epic": "E13",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "alarm",
+        "native"
+      ],
+      "sprint": "Sprint 16",
+      "dependsOn": [
+        "AL6"
+      ],
+      "source": "A21"
+    },
+    {
+      "id": "PA7",
+      "type": "Story",
+      "summary": "PA7 More missions: steps and barcode",
+      "description": "As a user, I want to walk some steps or scan a barcode to dismiss so that I truly get up.\n\nAcceptance criteria:\n- Step count mission (ACTIVITY_RECOGNITION permission asked in context); barcode mission (camera permission)\n\nRisk / note: Adds camera and activity-recognition permissions to review\n\nSource: A19",
+      "epic": "E13",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "alarm",
+        "native"
+      ],
+      "sprint": "Sprint 16",
+      "dependsOn": [
+        "PA5"
+      ],
+      "source": "A19"
+    },
+    {
+      "id": "PA8",
+      "type": "Story",
+      "summary": "PA8 Bedtime reminder",
+      "description": "As a user, I want a reminder to sleep based on my next alarm so that I get enough rest.\n\nAcceptance criteria:\n- Target sleep length setting; local notification before bedtime\n\nSource: A23",
+      "epic": "E13",
+      "points": 2,
+      "labels": [
+        "expansion",
+        "alarm",
+        "notifications"
+      ],
+      "sprint": "Sprint 16",
+      "dependsOn": [
+        "AL4"
+      ],
+      "source": "A23"
+    },
+    {
+      "id": "PL1",
+      "type": "Story",
+      "summary": "PL1 Plans and categories",
+      "description": "As a couple, I want plans by category so that dates, trips and the wedding each have a place.\n\nAcceptance criteria:\n- Built-in categories (Date, Travel, Vacation, Wedding, Home) and custom ones; plan has title, category, date or range, time, place text/link, budget, notes, cover photo\n- Status Idea, Planned, Done; ideas without a date\n- RLS by space; either partner can edit\n\nSource: C25, C26, C31",
+      "epic": "E14",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "backend",
+        "mobile"
+      ],
+      "sprint": "Sprint 12",
+      "dependsOn": [
+        "MS1"
+      ],
+      "source": "C25, C26, C31"
+    },
+    {
+      "id": "PL2",
+      "type": "Story",
+      "summary": "PL2 Plan timeline and step reminders",
+      "description": "As a couple, I want timed steps inside a plan so that the day runs smoothly.\n\nAcceptance criteria:\n- Steps sorted by time with place, cost, note; a reminder per step for both partners\n\nSource: C27",
+      "epic": "E14",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "notifications",
+        "mobile"
+      ],
+      "sprint": "Sprint 12",
+      "dependsOn": [
+        "PL1",
+        "X6"
+      ],
+      "source": "C27"
+    },
+    {
+      "id": "PL3",
+      "type": "Story",
+      "summary": "PL3 Shared lists and plan checklists",
+      "description": "As a couple, I want shared checklists so that we prepare things together.\n\nAcceptance criteria:\n- One lists/list_items model; a plan checklist is a list attached to a plan; items have assignee, due date, price, link, photo\n- Ticking shows who and when; totals of prices; progress bar\n- Boundary with habits written in the UI help: habits repeat daily, lists happen once\n\nRisk / note: Overlap with habits must stay clear\n\nSource: C10, C28",
+      "epic": "E14",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "backend",
+        "mobile"
+      ],
+      "sprint": "Sprint 12",
+      "dependsOn": [
+        "PL1"
+      ],
+      "source": "C10, C28"
+    },
+    {
+      "id": "PL4",
+      "type": "Story",
+      "summary": "PL4 Budget and expenses",
+      "description": "As a couple, I want expected and actual cost per plan so that we stay within budget.\n\nAcceptance criteria:\n- Expected vs actual per step and item; totals per plan and category; who paid and who owes whom\n\nSource: C29, C43",
+      "epic": "E14",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "mobile",
+        "backend"
+      ],
+      "sprint": "Sprint 13",
+      "dependsOn": [
+        "PL3"
+      ],
+      "source": "C29, C43"
+    },
+    {
+      "id": "PL5",
+      "type": "Story",
+      "summary": "PL5 Templates (including wedding preparation)",
+      "description": "As a couple, I want to start from a template so that we do not begin from empty.\n\nAcceptance criteria:\n- Templates: date night, weekend trip, beach vacation, wedding preparation, apartment setup; save my own plan as a template\n- Template copies steps and checklist\n\nRisk / note: Content authoring in ar and en\n\nSource: C11, C30",
+      "epic": "E14",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "content",
+        "mobile"
+      ],
+      "sprint": "Sprint 13",
+      "dependsOn": [
+        "PL2",
+        "PL3"
+      ],
+      "source": "C11, C30"
+    },
+    {
+      "id": "PL6",
+      "type": "Story",
+      "summary": "PL6 Shared calendar",
+      "description": "As a couple, I want one calendar of plans and special dates so that we see what is coming.\n\nAcceptance criteria:\n- Month and agenda views fed from plans and special dates; no separate events table (an event is a plan without steps)\n- Reminder per item through the shared job runner\n\nSource: C9",
+      "epic": "E14",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "mobile"
+      ],
+      "sprint": "Sprint 12",
+      "dependsOn": [
+        "PL1",
+        "CP2"
+      ],
+      "source": "C9"
+    },
+    {
+      "id": "PL7",
+      "type": "Story",
+      "summary": "PL7 Places by Google Maps link",
+      "description": "As a couple, I want places to open in Google Maps so that we can navigate.\n\nAcceptance criteria:\n- A place is a name plus a Maps link or coordinates; tapping opens the Maps app; no in-app map or API key\n\nSource: C41",
+      "epic": "E14",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "mobile"
+      ],
+      "sprint": "Sprint 12",
+      "dependsOn": [
+        "PL1"
+      ],
+      "source": "C41"
+    },
+    {
+      "id": "PL8",
+      "type": "Story",
+      "summary": "PL8 Plan done, trip journal and move to Memories",
+      "description": "As a couple, I want a finished plan to become a memory so that the story is kept.\n\nAcceptance criteria:\n- Marking Done asks for photos and a short note; per-day journal notes during a trip; the plan appears in the memory timeline\n\nSource: C31, C45",
+      "epic": "E14",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "media",
+        "mobile"
+      ],
+      "sprint": "Sprint 13",
+      "dependsOn": [
+        "PL1",
+        "ME1"
+      ],
+      "source": "C31, C45"
+    },
+    {
+      "id": "ME1",
+      "type": "Story",
+      "summary": "ME1 Shared photo album",
+      "description": "As a couple, I want a private album so that our photos are in one safe place.\n\nAcceptance criteria:\n- Upload with caption and date; compressed on the phone; private bucket; only the two of us can read\n- Grid with shared-element zoom (motion later); delete own photos; counts toward storage budget\n\nSource: C12",
+      "epic": "E15",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "media",
+        "mobile",
+        "couple-only"
+      ],
+      "sprint": "Sprint 13",
+      "dependsOn": [
+        "X7"
+      ],
+      "source": "C12"
+    },
+    {
+      "id": "ME2",
+      "type": "Story",
+      "summary": "ME2 Memory timeline and On this day",
+      "description": "As a couple, I want a timeline of our story so that we can look back.\n\nAcceptance criteria:\n- Derived feed (album, done plans, answered questions, letters), scrollable by year and month, no new table\n- On this day appears only when there is something to show\n\nSource: C13, C14",
+      "epic": "E15",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "mobile"
+      ],
+      "sprint": "Sprint 13",
+      "dependsOn": [
+        "ME1",
+        "PL8",
+        "CP4"
+      ],
+      "source": "C13, C14"
+    },
+    {
+      "id": "ME3",
+      "type": "Story",
+      "summary": "ME3 Letters (open-when, dated, long-form)",
+      "description": "As a partner, I want to write letters my partner opens later so that they have words for the right moment.\n\nAcceptance criteria:\n- One letters feature: open-when conditions, unlock on a date (through the job runner), or a long-form letter with paper style\n- Locked content is not readable by the partner before it unlocks (server-side); writer sees when it was opened\n- Merges C15 and M14\n\nSource: C15, M14",
+      "epic": "E15",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "couple-hub",
+        "messages",
+        "backend",
+        "mobile",
+        "couple-only"
+      ],
+      "sprint": "Sprint 13",
+      "dependsOn": [
+        "X6",
+        "MS1"
+      ],
+      "source": "C15, M14"
+    },
+    {
+      "id": "ME4",
+      "type": "Story",
+      "summary": "ME4 Auto-save room photos to the album",
+      "description": "As a partner, I want photos sent in the room to be saved to the album if I choose so that I do not copy them by hand.\n\nAcceptance criteria:\n- Per-room setting; copies a reference, not a second file\n\nSource: M13",
+      "epic": "E15",
+      "points": 2,
+      "labels": [
+        "expansion",
+        "media",
+        "mobile"
+      ],
+      "sprint": "Sprint 16",
+      "dependsOn": [
+        "ME1",
+        "SM3"
+      ],
+      "source": "M13"
+    },
+    {
+      "id": "WG1",
+      "type": "Story",
+      "summary": "WG1 Widget foundation",
+      "description": "As a developer, I want one widget stack so that every widget shares updates and rendering.\n\nAcceptance criteria:\n- Spike and decision between react-native-android-widget (JS widgets, config plugin) and a Kotlin AppWidgetProvider; verified on SDK 58\n- Update path: push or foreground refresh writes data, widget redraws; documented limits\n- Habit widget MA3-44 (P8) planned on top\n\nRisk / note: Library compatibility with RN 0.88\n\nSource: C3, C37, P8",
+      "epic": "E16",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "widget",
+        "native",
+        "mobile",
+        "risk-high"
+      ],
+      "sprint": "Sprint 14",
+      "dependsOn": [
+        "X2"
+      ],
+      "source": "C3, C37, P8"
+    },
+    {
+      "id": "WG2",
+      "type": "Story",
+      "summary": "WG2 Partner status, days together and countdown widgets",
+      "description": "As a partner, I want my partner's mood and our next date on my home screen so that I feel connected.\n\nAcceptance criteria:\n- Widgets for partner status, days together, next countdown; refreshed on change\n- Tapping opens the app on the right screen; privacy: no secret content\n\nSource: C37",
+      "epic": "E16",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "widget",
+        "couple-hub",
+        "mobile"
+      ],
+      "sprint": "Sprint 14",
+      "dependsOn": [
+        "WG1",
+        "MS5",
+        "CP2"
+      ],
+      "source": "C37"
+    },
+    {
+      "id": "WG3",
+      "type": "Story",
+      "summary": "WG3 Canvas: draw and send",
+      "description": "As a partner, I want to draw a note for my partner so that it appears on their home screen.\n\nAcceptance criteria:\n- Drawing canvas (Skia) with colours, brush sizes, undo; save history of drawings\n- Drawing stored as a compressed image through X7\n\nSource: C3",
+      "epic": "E16",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "widget",
+        "media",
+        "mobile"
+      ],
+      "sprint": "Sprint 14",
+      "dependsOn": [
+        "X7",
+        "X2"
+      ],
+      "source": "C3"
+    },
+    {
+      "id": "WG4",
+      "type": "Story",
+      "summary": "WG4 Canvas widget refresh and replay",
+      "description": "As a partner, I want my partner's drawing to appear on my widget within seconds so that it feels instant.\n\nAcceptance criteria:\n- Push triggers download and widget update; replay animation on first app open; photo can be sent to the widget too\n\nRisk / note: Background execution limits\n\nSource: C3",
+      "epic": "E16",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "widget",
+        "native",
+        "notifications",
+        "risk-high"
+      ],
+      "sprint": "Sprint 14",
+      "dependsOn": [
+        "WG1",
+        "WG3"
+      ],
+      "source": "C3"
+    },
+    {
+      "id": "HB1",
+      "type": "Story",
+      "summary": "HB1 Habit statistics and heatmap",
+      "description": "As a member, I want weekly, monthly and yearly stats so that I see how we are doing.\n\nAcceptance criteria:\n- Completion rate, best streak, calendar heatmap per habit and per member; merges P5 (MA3-41) history screen\n- Computed server-side from checkins (no space_id on checkins: join through habits)\n\nSource: H1, P5",
+      "epic": "E17",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "mobile",
+        "backend"
+      ],
+      "sprint": "Sprint 14",
+      "dependsOn": [
+        "MA3-41"
+      ],
+      "source": "H1, P5"
+    },
+    {
+      "id": "HB2",
+      "type": "Story",
+      "summary": "HB2 Pause and vacation mode",
+      "description": "As a member, I want to pause a habit or space so that travel or illness does not break the streak.\n\nAcceptance criteria:\n- Pause a habit or the whole space for a date range; the streak skips paused days; every member sees it\n\nRisk / note: Changes streak maths; needs tests\n\nSource: H3",
+      "epic": "E17",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "mobile",
+        "backend"
+      ],
+      "sprint": "Sprint 14",
+      "dependsOn": [],
+      "source": "H3"
+    },
+    {
+      "id": "HB3",
+      "type": "Story",
+      "summary": "HB3 Archive habit",
+      "description": "As a member, I want to archive a habit so that its history stays.\n\nAcceptance criteria:\n- Archived habits leave Today and keep history; restore possible\n\nSource: H4",
+      "epic": "E17",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "mobile",
+        "backend"
+      ],
+      "sprint": "Sprint 14",
+      "dependsOn": [],
+      "source": "H4"
+    },
+    {
+      "id": "HB4",
+      "type": "Story",
+      "summary": "HB4 Misbaha: saved counters, laps, resume and history",
+      "description": "As a user, I want free-count dhikr counters with laps and history so that I use the misbaha outside habits.\n\nAcceptance criteria:\n- List of saved counters with target; laps of 33/100; session time; auto-save on leaving; daily totals history (H7-H9 merged)\n\nSource: H7, H8, H9",
+      "epic": "E17",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "mobile",
+        "backend"
+      ],
+      "sprint": "Sprint 16",
+      "dependsOn": [
+        "X3"
+      ],
+      "source": "H7, H8, H9"
+    },
+    {
+      "id": "HB5",
+      "type": "Story",
+      "summary": "HB5 Misbaha themes and full-screen mode",
+      "description": "As a user, I want bead styles and a large tap mode so that counting feels right.\n\nAcceptance criteria:\n- Bead styles, colours, large-tap full screen; builds on MO8\n\nSource: H11",
+      "epic": "E17",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "mobile",
+        "design"
+      ],
+      "sprint": "Sprint 16",
+      "dependsOn": [
+        "MO8"
+      ],
+      "source": "H11"
+    },
+    {
+      "id": "MO1",
+      "type": "Story",
+      "summary": "MO1 Mood theme engine and palettes",
+      "description": "As a partner, I want the app to take on our mood so that the room feels alive.\n\nAcceptance criteria:\n- 10 palettes in light and dark added to theme.ts; the existing contrast test must pass for every text pair\n- Winning-status rule from DESIGN_AND_ANIMATIONS §2; crossfade over motion.slow; light tint on Today only (decision Q11)\n\nRisk / note: Contrast-test failures are likely; budget time\n\nSource: DESIGN §2",
+      "epic": "E18",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "motion",
+        "design",
+        "mobile"
+      ],
+      "sprint": "Sprint 8",
+      "dependsOn": [
+        "X3",
+        "MS5"
+      ],
+      "source": "DESIGN §2"
+    },
+    {
+      "id": "MO2",
+      "type": "Story",
+      "summary": "MO2 Animated status stickers (Lottie)",
+      "description": "As a partner, I want status stickers that move so that they feel expressive.\n\nAcceptance criteria:\n- 9 + custom emoji frame; plays once then rests on the last frame; static poster when reduced motion is on\n- Only visible items animate in a list\n\nRisk / note: Needs assets (Q4)\n\nSource: DESIGN §2, §7",
+      "epic": "E18",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "motion",
+        "design",
+        "needs-assets"
+      ],
+      "sprint": "Sprint 15",
+      "dependsOn": [
+        "X11",
+        "MS5",
+        "MS4"
+      ],
+      "source": "DESIGN §2, §7"
+    },
+    {
+      "id": "MO3",
+      "type": "Story",
+      "summary": "MO3 Ambient effects (Skia)",
+      "description": "As a partner, I want gentle background effects so that moods are felt, not only seen.\n\nAcceptance criteria:\n- Hearts, rain, sparkles, stars, shimmer; at most 60 particles, stop after their duration, pause in background, off with reduced motion\n- Frame-rate check on a mid-range phone recorded\n\nRisk / note: Performance on mid-range Android\n\nSource: DESIGN §2, §1.3",
+      "epic": "E18",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "motion",
+        "mobile"
+      ],
+      "sprint": "Sprint 15",
+      "dependsOn": [
+        "X2",
+        "MO1"
+      ],
+      "source": "DESIGN §2, §1.3"
+    },
+    {
+      "id": "MO4",
+      "type": "Story",
+      "summary": "MO4 Message motion",
+      "description": "As a partner, I want bubbles, ticks and reactions to move softly so that chat feels polished.\n\nAcceptance criteria:\n- Bubble spring, tick animation, reaction fan and swipe-to-reply, mirrored for RTL, tap to skip\n\nSource: DESIGN §3.1",
+      "epic": "E18",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "motion",
+        "messages",
+        "mobile"
+      ],
+      "sprint": "Sprint 13",
+      "dependsOn": [
+        "X3",
+        "SM5"
+      ],
+      "source": "DESIGN §3.1"
+    },
+    {
+      "id": "MO5",
+      "type": "Story",
+      "summary": "MO5 Send with effect",
+      "description": "As a partner, I want to send a message with a full-screen effect so that it feels special.\n\nAcceptance criteria:\n- Long-press send to choose one of 7 effects; plays once when the partner first sees it (decision Q11b); skippable by tap\n\nRisk / note: Not listed in NEW_FEATURES.md; needs an ID and AC (proposed here)\n\nSource: DESIGN §3.1",
+      "epic": "E18",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "motion",
+        "messages",
+        "needs-assets"
+      ],
+      "sprint": "Sprint 15",
+      "dependsOn": [
+        "MS2",
+        "MO3",
+        "X11"
+      ],
+      "source": "DESIGN §3.1"
+    },
+    {
+      "id": "MO6",
+      "type": "Story",
+      "summary": "MO6 Secret envelope seal and dissolve",
+      "description": "As a partner, I want secret messages to feel different so that opening one is an event.\n\nAcceptance criteria:\n- Envelope with wax seal, press-and-hold to open (with tap-to-confirm alternative), timer ring, Skia dissolve about 600 ms\n\nSource: DESIGN §3.2",
+      "epic": "E18",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "motion",
+        "messages",
+        "needs-assets"
+      ],
+      "sprint": "Sprint 11",
+      "dependsOn": [
+        "SM1",
+        "X11"
+      ],
+      "source": "DESIGN §3.2"
+    },
+    {
+      "id": "MO7",
+      "type": "Story",
+      "summary": "MO7 Habit motion",
+      "description": "As a member, I want a quiet but rewarding check animation so that finishing feels good.\n\nAcceptance criteria:\n- Check stroke, done-together flip, all-done celebration once per day, streak flame sizes at 7/30/100, smoke on break without shame copy\n- Respects the design rule: celebrate milestones, quiet on ordinary taps (DESIGN.md §7)\n\nRisk / note: Tension with \"calm, never a game\" brand\n\nSource: DESIGN §4",
+      "epic": "E18",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "motion",
+        "mobile",
+        "design"
+      ],
+      "sprint": "Sprint 15",
+      "dependsOn": [
+        "X3",
+        "X11"
+      ],
+      "source": "DESIGN §4"
+    },
+    {
+      "id": "MO8",
+      "type": "Story",
+      "summary": "MO8 Misbaha beads and ring (Skia)",
+      "description": "As a user, I want beads sliding on a string so that counting feels physical.\n\nAcceptance criteria:\n- Ripple from touch point, bead on a curved string, ring pulse + heavy haptic every 33, glow and confetti at target\n\nSource: DESIGN §4 F13",
+      "epic": "E18",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "motion",
+        "mobile"
+      ],
+      "sprint": "Sprint 15",
+      "dependsOn": [
+        "X2",
+        "X3"
+      ],
+      "source": "DESIGN §4 F13"
+    },
+    {
+      "id": "MO9",
+      "type": "Story",
+      "summary": "MO9 Couple hub motion",
+      "description": "As a couple, I want countdown flips, polaroid develop and shared-element transitions so that the hub feels crafted.\n\nAcceptance criteria:\n- Flip-clock days, gold shimmer 7 days before, polaroid develop on On this day, plan card to category transition\n\nSource: DESIGN §5",
+      "epic": "E18",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "motion",
+        "mobile"
+      ],
+      "sprint": "Sprint 16",
+      "dependsOn": [
+        "CP2",
+        "ME2",
+        "PL1",
+        "X3"
+      ],
+      "source": "DESIGN §5"
+    },
+    {
+      "id": "MO10",
+      "type": "Story",
+      "summary": "MO10 Alarm motion",
+      "description": "As a user, I want the ringing screen and alarm list to move gracefully so that waking up is calm.\n\nAcceptance criteria:\n- Pulsing ring, lift-away dismiss, domino group toggle, drag-and-drop between groups with lift and bounce\n\nSource: DESIGN §6, A15",
+      "epic": "E18",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "motion",
+        "alarm",
+        "mobile"
+      ],
+      "sprint": "Sprint 15",
+      "dependsOn": [
+        "AL3",
+        "AL9",
+        "X3"
+      ],
+      "source": "DESIGN §6, A15"
+    },
+    {
+      "id": "MO11",
+      "type": "Story",
+      "summary": "MO11 UI sounds and settings switch",
+      "description": "As a user, I want optional soft sounds so that the app can be heard as well as seen.\n\nAcceptance criteria:\n- 4-6 short free-licence sounds (send, chime, nudge, celebrate); default off; one switch\n\nSource: DESIGN §1.3, §7",
+      "epic": "E18",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "motion",
+        "mobile"
+      ],
+      "sprint": "Sprint 8",
+      "dependsOn": [
+        "X3",
+        "X11"
+      ],
+      "source": "DESIGN §1.3, §7"
+    },
+    {
+      "id": "LC1",
+      "type": "Story",
+      "summary": "LC1 Live location (opt-in)",
+      "description": "As a partner, I want to share my location with my partner when I choose so that we can find each other.\n\nAcceptance criteria:\n- Foreground-only by default with a persistent notification; latest point only, no history; one-tap stop; never outside the couple space\n- Play review of foreground-service-location (and background location if ever added)\n\nRisk / note: Most sensitive data and strictest policy\n\nSource: C6",
+      "epic": "E19",
+      "points": 13,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "privacy",
+        "native",
+        "couple-only"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "X9",
+        "X13"
+      ],
+      "source": "C6"
+    },
+    {
+      "id": "LC2",
+      "type": "Story",
+      "summary": "LC2 Shared plant or pet",
+      "description": "As a couple, I want something that grows when we both show up so that we are rewarded gently.\n\nAcceptance criteria:\n- Grows from habits, taps and mood; wilts gently, never punishes\n\nRisk / note: Scope creep; brand tension\n\nSource: C33",
+      "epic": "E19",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "couple-hub"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "CP2",
+        "MO3"
+      ],
+      "source": "C33"
+    },
+    {
+      "id": "LC3",
+      "type": "Story",
+      "summary": "LC3 Couple games and quizzes",
+      "description": "As a couple, I want light quizzes so that we play together.\n\nAcceptance criteria:\n- This or That, Would You Rather, How well do you know me; answers compared, never scored as a relationship test; built on the daily-question engine\n\nRisk / note: Content cost\n\nSource: C34",
+      "epic": "E19",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "couple-hub",
+        "content"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "CP4"
+      ],
+      "source": "C34"
+    },
+    {
+      "id": "LC4",
+      "type": "Story",
+      "summary": "LC4 Date ideas library",
+      "description": "As a couple, I want date ideas so that we never run out.\n\nAcceptance criteria:\n- Ideas by budget, place and season; one tap creates a Date plan\n\nSource: C35",
+      "epic": "E19",
+      "points": 3,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "content"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "PL1"
+      ],
+      "source": "C35"
+    },
+    {
+      "id": "LC5",
+      "type": "Story",
+      "summary": "LC5 Love languages quiz",
+      "description": "As a partner, I want suggestions in my partner's love language so that I act in ways they feel.\n\nAcceptance criteria:\n- Short quiz each; small suggested actions\n\nRisk / note: Content cost, thin evidence base\n\nSource: C39",
+      "epic": "E19",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "content"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "CP4"
+      ],
+      "source": "C39"
+    },
+    {
+      "id": "LC6",
+      "type": "Story",
+      "summary": "LC6 Custom app theme from a photo",
+      "description": "As a couple, I want a theme from our photo so that the app looks like us.\n\nAcceptance criteria:\n- Accent colour extracted from a photo, contrast-checked; whole-app theme separate from mood themes\n\nRisk / note: Conflicts with mood-theme engine\n\nSource: C36",
+      "epic": "E19",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "design"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "MO1"
+      ],
+      "source": "C36"
+    },
+    {
+      "id": "LC7",
+      "type": "Story",
+      "summary": "LC7 Photo stickers",
+      "description": "As a partner, I want to turn a photo into a sticker so that I can send something personal.\n\nAcceptance criteria:\n- Background cut out on the phone with on-device ML; stored as a sticker pack\n\nRisk / note: Needs an on-device segmentation model\n\nSource: M15",
+      "epic": "E19",
+      "points": 8,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "media",
+        "native"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "MS4",
+        "X7"
+      ],
+      "source": "M15"
+    },
+    {
+      "id": "LC8",
+      "type": "Story",
+      "summary": "LC8 Secret photos and voice",
+      "description": "As a partner, I want secret photo and voice messages so that secrecy covers everything I can send.\n\nAcceptance criteria:\n- Secret mode for photo and voice using the SM1 state machine and a short-lived storage object\n\nRisk / note: Media deletion proof is harder than text\n\nSource: M8",
+      "epic": "E19",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "messages",
+        "privacy"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "SM1",
+        "SM3",
+        "SM4"
+      ],
+      "source": "M8"
+    },
+    {
+      "id": "LC9",
+      "type": "Story",
+      "summary": "LC9 Offline plans",
+      "description": "As a couple, I want to open plans without internet so that a trip works abroad.\n\nAcceptance criteria:\n- Cached plans readable offline; edits queue and sync\n\nSource: C44",
+      "epic": "E19",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "mobile"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "PL1",
+        "MA3-43"
+      ],
+      "source": "C44"
+    },
+    {
+      "id": "LC10",
+      "type": "Story",
+      "summary": "LC10 Reservations with attachments",
+      "description": "As a couple, I want tickets and bookings saved in a plan so that everything is together.\n\nAcceptance criteria:\n- Flight, hotel, ticket details with attachments through X7\n\nSource: C42",
+      "epic": "E19",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "media"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "PL1",
+        "X7"
+      ],
+      "source": "C42"
+    },
+    {
+      "id": "LC11",
+      "type": "Story",
+      "summary": "LC11 Sleep sounds",
+      "description": "As a user, I want calm sounds and a sleep timer so that I fall asleep.\n\nAcceptance criteria:\n- Free-licence rain, white noise, waves; plays with the screen off through a media foreground service\n\nRisk / note: Another foreground-service type to review\n\nSource: A24",
+      "epic": "E19",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "alarm",
+        "native"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "AL5"
+      ],
+      "source": "A24"
+    },
+    {
+      "id": "LC12",
+      "type": "Story",
+      "summary": "LC12 Prayer alarm presets",
+      "description": "As a user, I want alarms relative to prayer times so that I wake for Fajr.\n\nAcceptance criteria:\n- Needs prayer times (out of scope in REQUIREMENTS); until then manual times in a Prayer group\n\nRisk / note: Prayer times are explicitly out of scope today\n\nSource: A25",
+      "epic": "E19",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "alarm"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "AL9"
+      ],
+      "source": "A25"
+    },
+    {
+      "id": "LC13",
+      "type": "Story",
+      "summary": "LC13 Weekly couple recap",
+      "description": "As a couple, I want a Friday recap so that we celebrate the week.\n\nAcceptance criteria:\n- Finished together, longest streak, a highlight; shared via the Android share sheet as an image\n\nRisk / note: Needs view-shot native module for the image\n\nSource: H6",
+      "epic": "E19",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "couple-hub"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "HB1"
+      ],
+      "source": "H6"
+    },
+    {
+      "id": "LC14",
+      "type": "Story",
+      "summary": "LC14 Check-in notes and photos",
+      "description": "As a member, I want a note or photo on a check-in so that a day has context.\n\nAcceptance criteria:\n- Short note or photo per check-in; browse past days (extends P5)\n\nSource: H2",
+      "epic": "E19",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "media"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "HB1",
+        "X7"
+      ],
+      "source": "H2"
+    },
+    {
+      "id": "LC15",
+      "type": "Story",
+      "summary": "LC15 Free/busy view",
+      "description": "As a couple, I want to mark busy times so that we see when we are both free.\n\nAcceptance criteria:\n- Busy blocks per partner on the shared calendar\n\nRisk / note: Overlaps calendar; low evidence of use\n\nSource: C38",
+      "epic": "E19",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "couple-hub"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "PL6"
+      ],
+      "source": "C38"
+    },
+    {
+      "id": "LC16",
+      "type": "Story",
+      "summary": "LC16 Rewards and levels",
+      "description": "As a couple, I want points and levels so that effort is acknowledged.\n\nAcceptance criteria:\n- Cosmetic only; never paid. Recommended: drop unless usage shows a need\n\nRisk / note: Conflicts with \"calm, not a game\" brand direction\n\nSource: H5",
+      "epic": "E19",
+      "points": 5,
+      "labels": [
+        "expansion",
+        "backlog-deferred",
+        "design"
+      ],
+      "sprint": "backlog",
+      "dependsOn": [
+        "HB1"
+      ],
+      "source": "H5"
+    }
+  ]
+}
