@@ -67,8 +67,10 @@ Label `qa-2026-12` on every item. Epic E7 (MA3-141) unless noted.
 
 | Sprint | Stories |
 |--------|---------|
-| Sprint 6 (id 8) | R9 MA3-272 (brief, owner gate), R15 MA3-278 (RTL audit), B1 MA3-279 (Google picker, E2), B2 MA3-280 (done-together label, E5), B3 MA3-281 (profile photo, E2) |
-| Sprint 7 (id 9) | R10 MA3-273 (design system, theme switch), R11 MA3-274 (home), R13 MA3-276 (add-habit form), MA3-40 (habit schedule, moved here) |
-| Sprint 8 (id 10) | R12 MA3-275 (space screen), R14 MA3-277 (copy), D1 MA3-282 (data layer, caching), D2 MA3-283 (docs, E1) |
+| Sprint 6 (id 8) | R9 MA3-260 (brief, owner gate), R15 MA3-266 (RTL audit), B1 MA3-269 (Google picker, E2), B2 MA3-270 (done-together label, E5), B3 MA3-271 (profile photo, E2) |
+| Sprint 7 (id 9) | R10 MA3-261 (design system, theme switch), R11 MA3-262 (home), R13 MA3-264 (add-habit form), MA3-40 (habit schedule, moved here) |
+| Sprint 8 (id 10) | R12 MA3-263 (space screen), R14 MA3-265 (copy), D1 MA3-267 (data layer, caching), D2 MA3-268 (docs, E1) |
 
-Comments added on MA3-12, MA3-23, MA3-24, MA3-32 and MA3-40. The existing expansion stories still sit in Sprints 6-16 until the roadmap session shifts them two sprints later.
+These are the roadmap session's keys. The QA session first created a second set (MA3-272 to MA3-283) by mistake; those are labelled `duplicate`, sit in the backlog and are to be deleted in Jira.
+
+Comments added on MA3-12, MA3-23, MA3-24, MA3-32 and MA3-40.
