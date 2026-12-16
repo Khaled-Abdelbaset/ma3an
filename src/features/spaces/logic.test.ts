@@ -1,4 +1,5 @@
 import {
+  canDeleteSpace,
   computeProgress,
   formatInviteCode,
   hasMissingMembers,
@@ -147,5 +148,12 @@ describe('computeProgress with repeat days (P4)', () => {
       done: 0,
       total: 2,
     });
+  });
+});
+
+describe('canDeleteSpace', () => {
+  it('lets only the owner delete the space', () => {
+    expect(canDeleteSpace(true)).toBe(true);
+    expect(canDeleteSpace(false)).toBe(false);
   });
 });

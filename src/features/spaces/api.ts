@@ -78,6 +78,30 @@ export async function removeMember(spaceId: string, userId: string): Promise<Res
   }
 }
 
+/**
+ * F16: owner only. One DELETE on `spaces`; RLS (`spaces_delete_owner`) lets only the owner
+ * through and foreign keys remove members, sections, habits and check-ins. Nothing else is
+ * touched: accounts, profiles and other spaces stay. The background photo is removed first
+ * because the storage policy needs the membership the delete takes away.
+ */
+export async function deleteSpace(
+  spaceId: string,
+  photoPath: string | null,
+): Promise<Result<null>> {
+  try {
+    if (photoPath) await removePhoto(photoPath);
+    // .select() shows a delete RLS silently ignored (not the owner) as an empty result.
+    const { data, error } = await supabase.from('spaces').delete().eq('id', spaceId).select('id');
+    if (error) return fail(error);
+    if (data.length === 0)
+      return { data: null, error: spaceErrorMessage({ message: 'not_owner' }) };
+    requestReminderSync(); // drop the reminders of the deleted space
+    return { data: null, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
 /** F16: the members of a space, owner first. Names are looked up separately (nicknames are private). */
 export async function listMembers(spaceId: string): Promise<Result<SpaceMember[]>> {
   try {
