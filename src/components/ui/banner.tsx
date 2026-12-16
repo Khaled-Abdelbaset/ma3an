@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    padding: Spacing.three,
+    padding: Spacing.snug,
     borderRadius: Radius.md,
   },
   text: { flex: 1 },
@@ -71,6 +71,6 @@ const styles = StyleSheet.create({
     height: MinTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    margin: -Spacing.three,
+    margin: -Spacing.snug,
   },
 });

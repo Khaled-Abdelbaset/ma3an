@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet } from 'react-native';
 
-import { MinTarget, Radius, Spacing } from '@/constants/theme';
+import { Radius, Sizes, Spacing, hitSlopFor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Icon, type IconName } from './icon';
@@ -13,7 +13,7 @@ export type ChipProps = {
   icon?: IconName;
 };
 
-/** A pill filter/option. Looks 40dp tall; hitSlop brings the touch target to 48dp. */
+/** A pill filter/option. Looks 32dp tall; hitSlop brings the touch target to 48dp. */
 export function Chip({ label, selected = false, onPress, icon }: ChipProps) {
   const theme = useTheme();
   const fg = selected ? theme.onPrimary : theme.text;
@@ -21,7 +21,7 @@ export function Chip({ label, selected = false, onPress, icon }: ChipProps) {
     <Pressable
       onPress={onPress}
       disabled={!onPress}
-      hitSlop={(MinTarget - 40) / 2}
+      hitSlop={hitSlopFor(Sizes.chip)}
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityLabel={label}
       accessibilityState={{ selected }}
@@ -33,7 +33,7 @@ export function Chip({ label, selected = false, onPress, icon }: ChipProps) {
         },
       ]}
     >
-      {icon ? <Icon name={icon} size={18} color={fg} /> : null}
+      {icon ? <Icon name={icon} size={16} color={fg} /> : null}
       <AppText variant="label" style={{ color: fg }}>
         {label}
       </AppText>
@@ -47,8 +47,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: Spacing.one,
-    height: 40,
-    paddingHorizontal: Spacing.three,
+    height: Sizes.chip,
+    paddingHorizontal: Spacing.snug,
     borderRadius: Radius.pill,
     borderWidth: 1,
   },

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { MinTarget, Radius, Spacing } from '@/constants/theme';
+import { Radius, Sizes, Spacing, hitSlopFor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Icon, type IconName } from './icon';
@@ -45,6 +45,7 @@ export function SegmentedControl<T extends string>({
             accessibilityLabel={option.label}
             accessibilityState={{ selected, disabled }}
             disabled={disabled}
+            hitSlop={{ top: hitSlopFor(Sizes.button), bottom: hitSlopFor(Sizes.button) }}
             onPress={() => onChange(option.value)}
             style={[
               styles.segment,
@@ -52,7 +53,7 @@ export function SegmentedControl<T extends string>({
               disabled && styles.disabled,
             ]}
           >
-            {option.icon ? <Icon name={option.icon} size={18} color={fg} /> : null}
+            {option.icon ? <Icon name={option.icon} size={16} color={fg} /> : null}
             <AppText variant="label" style={{ color: fg }}>
               {option.label}
             </AppText>
@@ -73,7 +74,7 @@ const styles = StyleSheet.create({
   },
   segment: {
     flex: 1,
-    minHeight: MinTarget - Spacing.one,
+    minHeight: Sizes.button - Spacing.one,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -421,4 +421,13 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'profile.photo.remove': 'Remove photo',
   'profile.photo.saved': 'Photo updated',
   'profile.photo.removed': 'Photo removed',
+
+  // Theme switch and sheets (MA3-261)
+  'forms.profile.appearance': 'Appearance',
+  'theme.title': 'Appearance',
+  'theme.system': 'Phone',
+  'theme.light': 'Light',
+  'theme.dark': 'Dark',
+  'theme.hint': 'Your choice is saved on this phone and applies right away.',
+  'ui.sheet.close': 'Close sheet',
 };

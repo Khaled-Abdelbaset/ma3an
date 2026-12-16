@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'rea
 import type { ReactNode } from 'react';
 
 import { elevation, Radius, Spacing } from '@/constants/theme';
+import { spaceAccent } from '@/lib/space-accent';
+import type { SpaceType } from '@/features/spaces/types';
 import { useTheme } from '@/hooks/use-theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -9,6 +11,8 @@ export type CardProps = {
   children: ReactNode;
   variant?: 'elevated' | 'outlined' | 'soft';
   /** Makes the whole card tappable. Then give it a label for screen readers. */
+  /** Tints the card with a space type's soft accent (couple rose, group gold, personal blue). */
+  accent?: SpaceType;
   onPress?: () => void;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
@@ -17,6 +21,7 @@ export type CardProps = {
 export function Card({
   children,
   variant = 'elevated',
+  accent,
   onPress,
   accessibilityLabel,
   style,
@@ -25,7 +30,11 @@ export function Card({
   const dark = useColorScheme() === 'dark';
 
   const base: ViewStyle = {
-    backgroundColor: variant === 'soft' ? theme.backgroundElement : theme.surface,
+    backgroundColor: accent
+      ? spaceAccent(accent, theme).soft
+      : variant === 'soft'
+        ? theme.surfaceSoft
+        : theme.surface,
     borderColor: theme.border,
     // In dark mode shadows disappear, so elevated cards get a hairline border instead.
     borderWidth: variant === 'outlined' || (variant === 'elevated' && dark) ? 1 : 0,
@@ -48,5 +57,5 @@ export function Card({
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: Radius.lg, padding: Spacing.three },
+  card: { borderRadius: Radius.lg, padding: Spacing.snug },
 });

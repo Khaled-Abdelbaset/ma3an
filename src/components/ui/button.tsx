@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { MinTarget, Radius, Spacing, Typography } from '@/constants/theme';
+import { Radius, Sizes, Spacing, Typography, hitSlopFor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { AppText } from './text';
@@ -20,6 +20,7 @@ export type ButtonProps = {
   title: string;
   onPress: () => void;
   variant?: ButtonVariant;
+  /** `md` is 40dp (48dp touch area); `lg` is 48dp, for the one main action of a screen. */
   size?: 'md' | 'lg';
   icon?: IconName;
   /** Custom element before the title (for example a brand logo). Shown instead of `icon`. */
@@ -60,6 +61,7 @@ export function Button({
     <Pressable
       onPress={onPress}
       disabled={inactive}
+      hitSlop={hitSlopFor(size === 'lg' ? Sizes.buttonPrimary : Sizes.button)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: inactive, busy: loading }}
@@ -67,7 +69,7 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         {
-          minHeight: size === 'lg' ? 56 : MinTarget,
+          minHeight: size === 'lg' ? Sizes.buttonPrimary : Sizes.button,
           backgroundColor: palette.bg,
           borderColor: palette.border,
           opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
@@ -99,7 +101,7 @@ const styles = StyleSheet.create({
   base: {
     borderRadius: Radius.md,
     borderWidth: 1,
-    paddingHorizontal: Spacing.four,
+    paddingHorizontal: Spacing.three,
     justifyContent: 'center',
     alignSelf: 'flex-start',
     overflow: 'hidden',

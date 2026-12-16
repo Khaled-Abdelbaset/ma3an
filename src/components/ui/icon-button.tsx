@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet } from 'react-native';
 
-import { MinTarget, Radius } from '@/constants/theme';
+import { Radius, Sizes, hitSlopFor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Icon, type IconName } from './icon';
@@ -15,14 +15,14 @@ export type IconButtonProps = {
   size?: number;
 };
 
-/** A 48dp round icon-only button (reorder arrows, rename, delete). */
+/** A 40dp round (48dp touch area) icon-only button (reorder arrows, rename, delete). */
 export function IconButton({
   icon,
   accessibilityLabel,
   onPress,
   tone = 'default',
   disabled = false,
-  size = 22,
+  size = 20,
 }: IconButtonProps) {
   const theme = useTheme();
   const fg = tone === 'danger' ? 'error' : tone === 'primary' ? 'primaryText' : 'text';
@@ -30,10 +30,11 @@ export function IconButton({
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      hitSlop={hitSlopFor(Sizes.iconButton)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
-      android_ripple={{ color: theme.backgroundSelected, radius: MinTarget / 2 }}
+      android_ripple={{ color: theme.backgroundSelected, radius: Sizes.iconButton / 2 }}
       style={({ pressed }) => [
         styles.base,
         pressed && { backgroundColor: theme.backgroundElement },
@@ -47,8 +48,8 @@ export function IconButton({
 
 const styles = StyleSheet.create({
   base: {
-    width: MinTarget,
-    height: MinTarget,
+    width: Sizes.iconButton,
+    height: Sizes.iconButton,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Radius.pill,

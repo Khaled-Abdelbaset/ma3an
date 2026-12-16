@@ -1,7 +1,7 @@
 import { useState, type ComponentRef, type Ref } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { FontFamily, Radius, Spacing, Typography } from '@/constants/theme';
+import { FontFamily, Radius, Sizes, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { isLatinInput } from '@/lib/direction';
@@ -102,12 +102,12 @@ const styles = StyleSheet.create({
   box: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 52,
+    minHeight: Sizes.field,
     borderRadius: Radius.md,
   },
   input: {
     flex: 1,
-    minHeight: 52,
+    minHeight: Sizes.field,
     fontFamily: FontFamily.regular,
     fontSize: Typography.body.fontSize,
     // Padding lives on the input itself (both sides), not on the box: in right-to-left the

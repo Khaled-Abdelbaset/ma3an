@@ -2,8 +2,9 @@
 
 Source of truth for how the app looks and feels.
 
-> **Next direction (draft, awaiting the owner's approval):** [DESIGN_BRIEF_COUPLE.md](DESIGN_BRIEF_COUPLE.md) (couple-first redesign, MA3-260) proposes a warmer palette, a compact size scale and per-space-type looks. Until it is approved and implemented in R10 (MA3-261), the tokens below stay current. Mockup: [mockups/couple-first.html](mockups/couple-first.html).
- Tokens live in `src/constants/theme.ts`, components in `src/components/ui/`. Open the route `/design` in a dev build to see everything at once (it follows the phone's light/dark setting).
+> **Direction:** the couple-first brief ([DESIGN_BRIEF_COUPLE.md](DESIGN_BRIEF_COUPLE.md), approved 2026-12-16) is implemented here by MA3-261 (R10): warm palette, per-space-type accents, compact sizes, theme switch, skeletons. Mockup: [mockups/couple-first.html](mockups/couple-first.html). Screens move to it story by story (R11 home, R12 space screen, R13 add-habit form).
+
+Tokens live in `src/constants/theme.ts`, components in `src/components/ui/`. Open the route `/design` in a dev build to see everything at once (it follows the in-app theme choice).
 
 ## 1. What we looked at
 
@@ -22,56 +23,77 @@ Font comparison ([Google Fonts specimen](https://fonts.google.com/specimen/IBM%2
 
 ## 2. Brand direction
 
-**Calm, warm, trustworthy.** A deep teal-green (not the usual bright "Islamic green") with sand-colored surfaces and a muted gold accent. The app is a shared quiet routine, not a game: celebrate gently, never shame. Cards are soft and roomy, numbers are large and clear, and color carries meaning only (progress, streak, errors).
+**Warm, calm, for two.** Teal stays the brand and the check color; neutrals are cream and brown-black (light) or warm charcoal (dark) instead of green-grey. Each space type has its own accent that marks *which kind of space it is* (or that both finished), never decoration. The app is a shared quiet routine, not a game: celebrate gently, never shame. A habit is one obvious circle to tap, not a card of fields.
 
 ## 3. Color
 
-All text pairs below meet WCAG AA (4.5:1). `src/constants/theme.test.ts` checks every pair, so a palette change that breaks contrast fails the tests.
+All text pairs meet WCAG AA (4.5:1) and `src/constants/theme.test.ts` checks every pair in both modes (it fails the build if a palette change breaks one). `scripts/design-brief-contrast.js` prints the ratios. Borders are hairlines, not text; they only need to be visible (at least 1.2:1 on the background, tested).
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `background` | `#FAF7F2` | `#0D1412` | Screen |
-| `surface` | `#FFFFFF` | `#16201D` | Cards, fields |
-| `backgroundElement` | `#F1ECE3` | `#16201D` | Soft cards, chips |
-| `backgroundSelected` | `#E6DFD2` | `#22302B` | Pressed, ring track, skeleton |
-| `border` | `#E2DACB` | `#2A3A35` | Hairlines |
-| `text` | `#1B2421` | `#EEF3F0` | Body (14.9:1 / 16.6:1 on background) |
-| `textSecondary` | `#556560` | `#A3B2AC` | Captions (5.8:1 / 8.5:1) |
-| `primary` | `#0F6B5C` | `#4FC3A7` | Main actions, ring (6.0:1 / 8.6:1) |
-| `onPrimary` | `#FFFFFF` | `#06241E` | Text on primary (6.4:1 / 7.6:1) |
-| `primarySoft` / `primaryText` | `#DCEFE9` / `#0B5246` | `#1C3B33` / `#8FE0CB` | Tonal buttons, banners (7.6:1 / 8.0:1) |
-| `accent` / `accentSoft` | `#8A5A00` / `#F6E8C8` | `#E3B04B` / `#3A2F14` | Gold highlights (5.9:1 / 8.4:1 on surface) |
-| `success` | `#1E7A3C` | `#5FD18A` | Done (5.4:1 / 8.7:1) |
-| `warning` | `#8F5400` | `#F0B24A` | Careful (6.1:1 / 8.9:1) |
-| `error` | `#B3261E` | `#FF8A80` | Errors (6.5:1 / 7.3:1) |
-| `streak` / `streakSoft` | `#A34A00` / `#FDE6D0` | `#FF9A3D` / `#40250F` | Flame and streak counts (5.9:1 / 7.9:1 on surface) |
+| `background` | `#FBF6EF` | `#15110F` | Screen |
+| `surface` | `#FFFDF9` | `#201A17` | Cards, sheets, fields |
+| `surfaceSoft` (= `backgroundElement`) | `#F4ECE1` | `#2A2320` | Chips, soft tiles, skeleton base |
+| `backgroundSelected` | `#EADFD0` | `#352C27` | Pressed, ring track |
+| `border` | `#E6DACB` | `#3A312C` | Hairlines, skeleton pulse |
+| `text` | `#2B211B` | `#F5EDE5` | Body |
+| `textSecondary` | `#64564D` | `#BDAEA2` | Captions |
+| `primary` / `onPrimary` | `#0F6B5C` / `#FFFFFF` | `#4FC3A7` / `#06241E` | Check circle, main button |
+| `primarySoft` / `primaryText` | `#DDEFE9` / `#0B5246` | `#1C3B33` / `#8FE0CB` | Tonal buttons, info banners |
+| `couple` / `coupleSoft` / `coupleText` | `#A63D4F` / `#F8E2E0` / `#8C2F40` | `#F28C9B` / `#3E2328` / `#F7A8B3` | Couple spaces, "both done" tint |
+| `group` / `groupSoft` | `#8A5A00` / `#F6E8C8` | `#E3B04B` / `#3A2F14` | Group spaces (gold) |
+| `personal` / `personalSoft` | `#2F6B8A` / `#DEEBF2` | `#7FC0E0` / `#1B3140` | Personal spaces |
+| `success`, `warning`, `error` (+ `Soft`) | unchanged | unchanged | Done, careful, errors |
+| `streak` / `streakSoft` | `#A34A00` / `#FDE6D0` | `#FF9A3D` / `#40250F` | Flame and streak counts |
+| `overlay` | warm 45% | black 60% | Dim behind dialogs and sheets |
 
-The five original keys (`text`, `background`, `backgroundElement`, `backgroundSelected`, `textSecondary`) keep their names, so existing screens pick up the new palette without edits. `useTheme()` returns the full set for the current system scheme.
+**Old names still work.** `backgroundElement` has the value of `surfaceSoft`; `accent` / `accentSoft` have the values of `group` / `groupSoft`. New code should use the new names. `useTheme()` returns the full set for the scheme being drawn.
+
+**Space-type accents.** Use `spaceAccent(type, theme)` (`src/lib/space-accent.ts`) to get `{ main, soft, text }` for `'couple' | 'group' | 'personal'`; every pair is AA-tested. Rule: accents tint tiles, rows and small marks; teal stays the check color. Text over a photo or gradient sits on a `surface` layer, never straight on the image.
+
+## 3a. Theme switch (Light, Dark, Follow phone)
+
+- Setting: `ThemePreference` = `'system' | 'light' | 'dark'` (`src/lib/theme-preference.ts`, pure and tested). Default `system`. Saved in AsyncStorage under `ma3an.theme`, so it survives closing the app.
+- `AppThemeProvider` (`src/components/theme-provider.tsx`) wraps the app in `src/app/_layout.tsx`. It reads the saved value before the first render (the splash screen is still showing, so there is no flash), applies it with `Appearance.setColorScheme` (so native dialogs and the status bar follow too) and exposes (from `src/hooks/theme-context.ts`) `useThemePreference()` → `{ preference, scheme, setPreference }`.
+- `useColorScheme()` (`src/hooks/use-color-scheme.ts`) now returns the scheme being drawn (the choice, or the phone's), so `useTheme()` and every component follow the choice with no changes. **Never import `useColorScheme` from `react-native` in app code**; use `@/hooks/use-color-scheme`.
+- The control is `<ThemeSwitch />` (`src/components/theme-switch.tsx`), in the profile screen under "Appearance". It applies at once, no restart (unlike language).
 
 ## 4. Typography
 
-**IBM Plex Sans Arabic** (Arabic and Latin in one family, so mixed text such as "٣ days" keeps one voice). Package `@expo-google-fonts/ibm-plex-sans-arabic`, weights 400, 500, 600, 700. It loads through `expo-font` (already installed), so it needs **no new native build**. Call `useBrandFonts()` once near the root (see Open items).
+**IBM Plex Sans Arabic** (Arabic and Latin in one family, so mixed text such as "٣ days" keeps one voice). Package `@expo-google-fonts/ibm-plex-sans-arabic`, weights 400, 500, 600, 700, loaded with `useBrandFonts()` (no native build needed). On Android each weight is its own font file: components choose a family from `FontFamily`; never set `fontWeight` on `AppText`.
 
-On Android each weight is its own font file: components choose a family from `FontFamily`; never set `fontWeight` on `AppText`.
+| Variant | Size / line (Arabic) | Size / line (Latin) | Weight | Use |
+| --- | --- | --- | --- | --- |
+| `display` | 28 / 44 | 28 / 38 | Bold | Big numbers, hero titles |
+| `title` | 22 / 34 | 22 / 30 | Bold | Screen titles |
+| `heading` | 17 / 28 | 17 / 24 | SemiBold | Section and sheet titles |
+| `body` | 15 / 25 | 15 / 22 | Regular | Text |
+| `bodyStrong` | 15 / 25 | 15 / 22 | Medium | Row titles, emphasis |
+| `caption` | 13 / 22 | 13 / 18 | Regular | Secondary info |
+| `label` | 13 / 20 | 13 / 18 | SemiBold | Buttons, chips |
 
-| Variant | Size / line height | Weight | Use |
-| --- | --- | --- | --- |
-| `display` | 32 / 48 | Bold | Big numbers, hero titles |
-| `title` | 24 / 36 | Bold | Screen titles |
-| `heading` | 18 / 28 | SemiBold | Section and card titles |
-| `body` | 16 / 26 | Regular | Text |
-| `bodyStrong` | 16 / 26 | Medium | Emphasis |
-| `caption` | 14 / 22 | Regular | Secondary info |
-| `label` | 14 / 20 | SemiBold | Buttons, chips |
+`AppText` picks the line height by the app language through `typeStyle(variant, language)`; `Typography` is the Arabic scale and `TypographyLatin` the English one. The smallest text is 13dp. Respect the phone's font scale: `AppText` caps it at 1.3 (display, title) and 1.6 (the rest), so rows grow instead of clipping. Numbers go through `formatNumber()` (see docs/I18N.md).
 
-Line height is at least 1.4x because Arabic marks need vertical room. Numbers go through `formatNumber()` (Arabic-Indic digits in Arabic, Latin in English; see docs/I18N.md).
+## 5. Shape, size, space, elevation
 
-## 5. Shape, space, elevation
+**Compact scale** (`Sizes` in `theme.ts`). The visible control is small; the touch target stays 48dp (`MinTarget`) through `hitSlop`. Use `hitSlopFor(size)` on any control under 48dp.
 
-- **Radius** `sm 8`, `md 12` (buttons, fields), `lg 16` (cards), `xl 24` (sheets), `pill`.
-- **Spacing** the existing scale: 2, 4, 8, 16, 24, 32, 64.
-- **Touch target** at least 48dp (`MinTarget`).
-- **Elevation** `elevation('low' | 'mid' | 'high', isDark)`. Light mode uses soft warm shadows; dark mode has no shadows, so cards get a 1dp border.
+| Element | Size (dp) | Constant |
+| --- | --- | --- |
+| Primary button (one per screen, sticky bar) | 48 | `Sizes.buttonPrimary` (`Button size="lg"`) |
+| Button | 40 (+4 hit area each side) | `Sizes.button` |
+| Chip | 32 (+8) | `Sizes.chip` |
+| Icon button | 40 (+4) | `Sizes.iconButton` |
+| Text field | 48 | `Sizes.field` |
+| Habit row / check circle / partner avatar | 60 / 40 / 28 | `Sizes.habitRow`, `habitCheck`, `partnerAvatar` |
+| Space row (group / personal), couple tile | 56 / 48, 72 | `Sizes.spaceRow`, `personalRow`, `coupleTile` |
+| Top bar, 7-day circle | 56, 36 | `Sizes.topBar`, `dayCircle` |
+| Card padding, sheet padding | 12, 16 | `Sizes.cardPadding`, `sheetPadding` |
+| Section gap, row gap | 16, 8 | `Sizes.sectionGap`, `rowGap` |
+
+- **Radius** `sm 8`, `md 12` (buttons, fields), `row 14` (habit rows), `lg 16` (cards), `xl 24` (sheets), `pill` (chips, avatars).
+- **Spacing** `half 2`, `one 4`, `two 8`, `snug 12` (new), `three 16`, `four 24`, `five 32`, `six 64`.
+- **Elevation** `elevation('low' | 'mid' | 'high', isDark)`. Light mode uses a soft warm shadow (`#2B211B`); dark mode has no shadows, so cards get a 1dp border.
 
 ## 6. Iconography
 
@@ -81,32 +103,47 @@ Line height is at least 1.4x because Arabic marks need vertical room. Numbers go
 
 - Durations: 120ms (press), 200ms (state change), 350ms (entrance), 600ms (ring fill). Ease-out, no bounce on everyday taps.
 - Celebrate only milestones (first time everyone is done, streak 7/30/100). Ordinary taps get a quiet count update.
-- Respect reduced motion (`AccessibilityInfo.isReduceMotionEnabled`): skip celebrations and loops.
+- Sheets slide in 350ms and out in 200ms; skeletons pulse 1.2s. Respect reduced motion (`AccessibilityInfo.isReduceMotionEnabled`): skip celebrations and loops.
 - Haptics: **`expo-haptics` is a native module and is not in the current dev build.** Until a new dev build includes it, keep using `Vibration` from React Native for the misbaha counter. Light tap on a check, medium at each 33 and at the target, none on errors.
 
 ## 8. Components (`@/components/ui`)
 
-All RTL-safe (only `start`/`end` properties, `I18nManager`-aware back arrow), min 48dp targets, typed props, and take colors from `useTheme()`.
+All RTL-safe (only `start`/`end`, `I18nManager`-aware back arrow), 48dp touch targets (compact visuals use `hitSlop`), typed props, colors from `useTheme()`.
 
 | Component | Usage |
 | --- | --- |
 | `AppText` | `<AppText variant="title" color="textSecondary">…</AppText>` |
-| `Button` | `<Button title="حفظ" onPress={…} variant="primary\|secondary\|outline\|ghost\|danger" size="md\|lg" icon="check" loading fullWidth />`. `loading` disables and announces busy |
-| `TextField` | `<TextField label="الاسم" value onChangeText helper error secureTextEntry />`. Label above, show/hide eye for passwords, `error` is announced |
-| `Card` | `<Card variant="elevated\|outlined\|soft" onPress? accessibilityLabel?>`. With `onPress` it is one button |
-| `Chip` | `<Chip label selected onPress icon />` filters and options; 40dp visual, 48dp hit area |
-| `ProgressRing` | `<ProgressRing progress={0.66} size={72} strokeWidth={8} color?>children</ProgressRing>`; built from Views (react-native-svg is native and not installed), clockwise in RTL too, 1/72 resolution |
-| `Avatar` | `<Avatar name uri? size? />` initials on a stable color from the name |
+| `Button` | `<Button title onPress variant="primary\|secondary\|outline\|ghost\|danger" size="md\|lg" icon="check" loading fullWidth />`. `md` 40dp, `lg` 48dp (the one main action). `loading` disables and announces busy |
+| `TextField` | `<TextField label value onChangeText helper error secureTextEntry />`. 48dp, label above, `error` is announced |
+| `Card` | `<Card variant="elevated\|outlined\|soft" accent?="couple\|group\|personal" onPress? accessibilityLabel?>`. 12dp padding; `accent` tints with the type's soft color |
+| `ListRow` | `<ListRow leading title subtitle? trailing height?={60} accent? onPress? onLongPress? />` the one row shape (radius 14). Habit 60, space 56, personal 48. Keep it calm: title on one line |
+| `Chip` | `<Chip label selected onPress icon />` filters and options; 32dp, 48dp touch |
+| `ProgressRing` | `<ProgressRing progress size strokeWidth color?>children</ProgressRing>`; Views only (no SVG), clockwise in RTL |
+| `Avatar` | `<Avatar name uri? size?={40} done? />` initials on a stable color; `done` adds a tick badge |
+| `AvatarStack` | `<AvatarStack people={[{name, uri?, done?}]} size?={28} max?={5} accessibilityLabel? />` overlapping faces and "+n"; `splitStack(total, max)` is the pure part |
+| `BottomSheet` | `<BottomSheet visible onDismiss accessibilityLabel?>…</BottomSheet>` rises from the bottom: 24dp top radius, drag handle (drag down to close), 16dp padding, scrolls past 85% height, fades under reduced motion. For habit details, the member sheet, missed days, pickers |
 | `ScreenHeader` | `<ScreenHeader title subtitle? onBack? trailing? />` |
 | `EmptyState` | `<EmptyState icon title message actionLabel onAction />` say what is missing and offer one next step |
-| `Banner` | `<Banner tone="info\|success\|warning\|error" message onDismiss? />` inline message; errors are announced |
-| `Skeleton` | `<Skeleton width height radius />` loading placeholder |
+| `Banner` | `<Banner tone="info\|success\|warning\|error" message onDismiss? />` |
+| `Skeleton` | `<Skeleton width height radius />` 1.2s pulse between `surfaceSoft` and `border`; static under reduced motion |
+| `HabitRowSkeleton`, `SpaceRowSkeleton`, `CoupleTileSkeleton`, `SkeletonList` | Placeholders with the real sizes (60, 56/48, 72). `<SkeletonList count={3}>{() => <HabitRowSkeleton />}</SkeletonList>` |
 | `Icon` | `<Icon name="fire" size color="streak" />` decorative |
-| `SegmentedControl` | `<SegmentedControl options={[{ value, label, icon? }]} value onChange accessibilityLabel />` two to four exclusive options (kind, language) |
-| `Stepper` | `<Stepper onIncrement onDecrement incrementLabel decrementLabel>value</Stepper>` minus, your own value, plus |
-| `IconButton` | `<IconButton icon accessibilityLabel onPress tone="default\|primary\|danger" />` 48dp icon-only button |
-| `FormSection` | `<FormSection title description tone="default\|danger">…</FormSection>` titled card for settings groups; `danger` outlines it in red |
-| `Dialog` | `<Dialog visible title message actions onDismiss>` themed confirmation sheet; destructive action uses `variant: 'danger'` |
+| `SegmentedControl` | `<SegmentedControl options value onChange accessibilityLabel />` two to four exclusive options (kind, language, theme) |
+| `Stepper` | `<Stepper onIncrement onDecrement incrementLabel decrementLabel>value</Stepper>` |
+| `IconButton` | `<IconButton icon accessibilityLabel onPress tone />` 40dp, 48dp touch |
+| `FormSection` | `<FormSection title description tone="default\|danger">…</FormSection>` titled card for settings groups |
+| `Dialog` | `<Dialog visible title message actions onDismiss>` themed confirmation; destructive action uses `variant: 'danger'` |
+
+Outside `ui/`: `ThemeSwitch`, `LanguageSwitch` (`src/components/`).
+
+### Loading: skeletons and "keep previous content"
+
+Rule: **a screen never goes blank while it reloads.** The first load shows skeletons with the sizes of the real content (home: one couple tile + three rows; space: avatars, strip, four rows); every later reload keeps the old content on screen.
+
+- `loadState({ hasData, loading, error? })` (`src/lib/loading.ts`) returns `'skeleton' | 'content' | 'refreshing' | 'error'`; draw skeletons only for `'skeleton'`.
+- `useKeepPrevious(value)` (`src/hooks/use-keep-previous.ts`) returns the last non-empty value while the new one is `undefined`/`null`.
+- Caching and the data layer itself are story D1 (MA3-267); these are only the shared helpers.
+- `useReducedMotion()` (`src/hooks/use-reduced-motion.ts`) tells components to skip scale, pulse and slide.
 
 ## 9. Right-to-left (RTL) rules
 
@@ -123,6 +160,7 @@ Arabic is the default, so every screen is built RTL-first. React Native flips `f
 
 ## 10. Open items
 
-- Root layout wiring: call `useBrandFonts()` in `src/app/_layout.tsx` and keep the splash screen until it returns true. Not done here because other branches edit that file. Until then only the `/design` route loads the font; other screens show the system font on Android.
+- Root layout wiring of `useBrandFonts()` is done in `src/app/_layout.tsx`; the splash screen waits for fonts, language and theme.
 - `expo-haptics` and `react-native-svg` need a new dev build if we want them later.
-- Dark/light follows the system only; no in-app switch.
+- Existing screens still use the old layout (big cards, many stacked sections); R11 (home), R12 (space screen) and R13 (add-habit form) rebuild them with the pieces above.
+- The avatar tints in `Avatar` are not part of the AA table (initials sit on a mid tone, per name).
