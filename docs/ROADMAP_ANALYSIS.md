@@ -6,6 +6,8 @@ Reviewed: [NEW_FEATURES.md](NEW_FEATURES.md) and [DESIGN_AND_ANIMATIONS.md](DESI
 
 Statements about platform limits (Supabase free plan, Android permissions, Play policy, library versions) come from the owner's documents and general knowledge and **must be verified at build time**; they are marked *verify*. Nothing here was tested on a device.
 
+> **Update 2026-12-16.** The owner answered the open questions (see [DECISIONS.md](DECISIONS.md)): couples only, **Play Store** release, partner alarms **removed** (C16-C18), stickers from open-licence emoji, scheduled messages with an optional repeat. Parts of this analysis that assume sideload-only distribution (§1.3) or discuss partner-alarm consent and delivery (§1.6, §1.7, §2.1, the PA nodes of the dependency graph) are kept as background and are superseded by that file. Because Play is now the target, the alarm permissions review (X13) and Play compliance (X15) are release gates.
+
 ## 0. The ten findings that matter most
 
 | # | Finding | Why it matters | Where |
