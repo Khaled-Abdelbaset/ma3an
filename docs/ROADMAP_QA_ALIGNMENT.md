@@ -93,3 +93,9 @@ The owner removed all alarm work. See [DECISIONS.md](DECISIONS.md). AL1 (MA3-198
 ## Update: Sprint 12 filled (2026-12-16)
 
 Sprint 12 "Notifications and design polish" now holds: P1 push when a member finishes a habit (MA3-37, 3 pts), P3 nudge button (MA3-39, 3 pts), LC6 custom theme from a photo (MA3-248), MO2 animated status stickers (MA3-233), MO7 habit motion (MA3-238), MO8 misbaha beads and ring (MA3-239), HB5 misbaha themes (MA3-231), MO11 UI sounds (MA3-242): about 35 points. P2 notification settings per space (MA3-38, 5 pts) went to Sprint 8 because the push-channels story X5 depends on it. P1, P2 and P3 had no estimate; the points are mine and can be changed.
+
+## Final state in Jira (2026-12-16)
+
+The owner confirmed again that there is no alarm feature (the alarm issues stay marked `[Removed]`, not deleted). Points per sprint (from Jira): 6 Brief and fixes 32; 7 Redesign I 32 (+MA3-40); 8 Redesign II 39 (+MA3-38, 5); 9 The Room 34; 10 Release A 42; 11 Media and Room extras 16; 12 Notifications and design polish 29 (+MA3-37 and MA3-39, 3 each); 13 Secret and media 41; 14 Plans 39; 15 Memories 39; 16 Widgets and stats 37; 17 Motion polish 16; 18 Tail 15.
+
+The "Plan: Sprint N" line inside each story description still shows the original numbering; the Sprint field in Jira is the source of truth.
