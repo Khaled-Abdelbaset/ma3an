@@ -19,6 +19,7 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   ref?: Ref<ComponentRef<typeof TextInput>>;
 };
 
+/** A labelled single-field input with helper and error text; Latin fields (email, password) stay left-to-right. */
 export function TextField({
   label,
   helper,

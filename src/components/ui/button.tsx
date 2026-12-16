@@ -33,6 +33,7 @@ export type ButtonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+/** The app's button: five variants, two sizes, a loading state that disables and announces busy. */
 export function Button({
   title,
   onPress,
