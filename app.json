@@ -43,6 +43,12 @@
         {
           "photosPermission": "Ma3an needs access to your photos to set a space background."
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Ma3an needs the microphone to record voice notes for your partner."
+        }
       ]
     ],
     "experiments": {
