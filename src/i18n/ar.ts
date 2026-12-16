@@ -570,4 +570,51 @@ export const ar = {
   'notif.space.openGeneral': 'الإعدادات العامة',
   'notif.loadFailed': 'تعذّر تحميل إعدادات الإشعارات. تحقق من الاتصال وحاول مرة أخرى.',
   'notif.saveFailed': 'تعذّر حفظ التغيير، وأعدنا الإعداد السابق. حاول مرة أخرى.',
+
+  // Privacy centre (MA3-172)
+  'privacy.title': 'الخصوصية',
+  'privacy.profileRow': 'الخصوصية',
+  'privacy.profileRowHint': 'ما نحتفظ به عنك وما تسمح بمشاركته',
+  'privacy.data.title': 'ما الذي يحتفظ به التطبيق عنك',
+  'privacy.data.account': 'حسابك',
+  'privacy.data.accountBody': 'بريدك واسمك، وصورتك إن أضفتها.',
+  'privacy.data.habits': 'ما تنشئه',
+  'privacy.data.habitsBody':
+    'مساحاتك وعاداتك وإنجازاتك وعدّاداتك، وصورة خلفية المساحة إن أضفتها. يراها أعضاء المساحة نفسها فقط.',
+  'privacy.data.nicknames': 'ألقابك',
+  'privacy.data.nicknamesBody': 'الألقاب التي تضعها للآخرين. لا يراها غيرك.',
+  'privacy.data.push': 'إشعاراتك',
+  'privacy.data.pushBody': 'رمز جهازك لإرسال التذكيرات، واختياراتك للإشعارات وساعات الهدوء.',
+  'privacy.data.room': 'الغرفة الخاصة (قريبًا)',
+  'privacy.data.roomBody':
+    'في مساحة الزوجين: الرسائل والحالة والمزاج والصور والملاحظات الصوتية. يراها الطرفان فقط.',
+  'privacy.data.never': 'ما لا نفعله',
+  'privacy.data.neverBody':
+    'لا نجمع موقعك، ولا نبيع بياناتك، ولا نعرض إعلانات، ولا نستخدم أدوات تحليل.',
+  'privacy.consent.title': 'ما تسمح بمشاركته',
+  'privacy.consent.hint':
+    'كلها مطفأة في البداية. يُحفظ اختيارك على الخادم ويُسجَّل وقت كل تغيير. تعمل هذه الخيارات حين تصل ميزات الغرفة الخاصة.',
+  'privacy.flag.presence_visible': 'ظهور حضورك وكتابتك',
+  'privacy.flag.presence_visible.hint': 'يرى شريكك أنك متصل أو تكتب الآن',
+  'privacy.flag.read_receipts': 'علامة القراءة',
+  'privacy.flag.read_receipts.hint': 'يرى الطرف الآخر متى قرأت رسالته',
+  'privacy.flag.push_previews': 'نص الرسائل في الإشعار',
+  'privacy.flag.push_previews.hint':
+    'تظهر الرسائل الخاصة نفسها في الإشعار بدل نص عام. إشعارات عادات المساحة لا تتأثر.',
+  'privacy.flag.mood_sharing': 'مشاركة مزاجك',
+  'privacy.flag.mood_sharing.hint': 'يرى شريكك مزاجك الذي تختاره',
+  'privacy.flag.photo_sharing': 'مشاركة الصور',
+  'privacy.flag.photo_sharing.hint': 'تسمح بإرسال صورك إلى شريكك',
+  'privacy.policy.row': 'سياسة الخصوصية',
+  'privacy.policy.rowHint': 'اقرأ النص الكامل',
+  'privacy.policy.draft': 'هذه مسودة: تاريخها وبريد التواصل لم يُحدَّدا بعد.',
+  'privacy.delete.title': 'حذف حسابي',
+  'privacy.delete.hint': 'يزيل حسابك وبياناتك.',
+  'privacy.delete.button': 'طلب حذف الحساب',
+  'privacy.delete.dialogTitle': 'حذف الحساب',
+  'privacy.delete.dialogMessage':
+    'الحذف من داخل التطبيق قيد الإضافة. إلى حين ذلك اكتب إلى بريد التواصل المذكور في سياسة الخصوصية، ونحذف حسابك وبياناتك.',
+  'privacy.delete.readPolicy': 'قراءة سياسة الخصوصية',
+  'privacy.loadFailed': 'تعذّر تحميل إعدادات الخصوصية. تحقق من الاتصال وحاول مرة أخرى.',
+  'privacy.saveFailed': 'تعذّر حفظ التغيير، وأعدنا الاختيار السابق. حاول مرة أخرى.',
 } satisfies Record<string, MessageValue>;

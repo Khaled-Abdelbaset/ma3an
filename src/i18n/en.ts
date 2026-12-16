@@ -549,4 +549,52 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'notif.space.openGeneral': 'General settings',
   'notif.loadFailed': 'Could not load notification settings. Check your connection and try again.',
   'notif.saveFailed': 'Could not save the change, so the previous setting is back. Try again.',
+
+  // Privacy centre (MA3-172)
+  'privacy.title': 'Privacy',
+  'privacy.profileRow': 'Privacy',
+  'privacy.profileRowHint': 'What we keep about you and what you let others see',
+  'privacy.data.title': 'What the app keeps about you',
+  'privacy.data.account': 'Your account',
+  'privacy.data.accountBody': 'Your email and name, and your photo if you add one.',
+  'privacy.data.habits': 'What you create',
+  'privacy.data.habitsBody':
+    "Your spaces, habits, check-ins and counters, and a space background photo if you add one. Only that space's members see them.",
+  'privacy.data.nicknames': 'Your nicknames',
+  'privacy.data.nicknamesBody': 'The nicknames you give others. Nobody else sees them.',
+  'privacy.data.push': 'Your notifications',
+  'privacy.data.pushBody':
+    "Your device's push token to send reminders, and your notification choices and quiet hours.",
+  'privacy.data.room': 'The private room (coming soon)',
+  'privacy.data.roomBody':
+    'In a couple space: messages, status, mood, photos and voice notes. Only the two of you see them.',
+  'privacy.data.never': 'What we never do',
+  'privacy.data.neverBody':
+    'We do not collect your location, sell your data, show ads or use analytics tools.',
+  'privacy.consent.title': 'What you let others see',
+  'privacy.consent.hint':
+    'Everything starts off. Your choice is saved on the server and every change is logged with its time. These choices take effect when the private room features arrive.',
+  'privacy.flag.presence_visible': 'Show when you are online or typing',
+  'privacy.flag.presence_visible.hint': 'Your partner sees that you are here or typing now',
+  'privacy.flag.read_receipts': 'Read receipts',
+  'privacy.flag.read_receipts.hint': 'The other person sees when you read their message',
+  'privacy.flag.push_previews': 'Message text in notifications',
+  'privacy.flag.push_previews.hint':
+    'Private messages show their text in the notification instead of a generic line. Habit notifications are not affected.',
+  'privacy.flag.mood_sharing': 'Share your mood',
+  'privacy.flag.mood_sharing.hint': 'Your partner sees the mood you choose',
+  'privacy.flag.photo_sharing': 'Share photos',
+  'privacy.flag.photo_sharing.hint': 'You may send your photos to your partner',
+  'privacy.policy.row': 'Privacy policy',
+  'privacy.policy.rowHint': 'Read the full text',
+  'privacy.policy.draft': 'This is a draft: its date and contact email are not set yet.',
+  'privacy.delete.title': 'Delete my account',
+  'privacy.delete.hint': 'Removes your account and your data.',
+  'privacy.delete.button': 'Request account deletion',
+  'privacy.delete.dialogTitle': 'Delete account',
+  'privacy.delete.dialogMessage':
+    'Deleting from inside the app is coming. Until then, write to the contact email in the privacy policy and we will delete your account and data.',
+  'privacy.delete.readPolicy': 'Read the privacy policy',
+  'privacy.loadFailed': 'Could not load privacy settings. Check your connection and try again.',
+  'privacy.saveFailed': 'Could not save the change, so the previous choice is back. Try again.',
 };
