@@ -21,6 +21,7 @@ import { removeMyAvatar, resolveAvatarUrl, setMyAvatar } from '@/features/profil
 import { isPhotoPickerAvailable, pickAvatarPhoto } from '@/features/spaces/photo-picker';
 import { NicknameRow } from '@/features/profile/components/nickname-row';
 import { LanguageSwitch } from '@/components/language-switch';
+import { ThemeSwitch } from '@/components/theme-switch';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
 import { START_ALIGN } from '@/lib/rtl';
@@ -216,6 +217,10 @@ export default function ProfileScreen() {
               disabled={!isTextChanged(name, savedName)}
               onPress={saveName}
             />
+          </FormSection>
+
+          <FormSection title={t('forms.profile.appearance')}>
+            <ThemeSwitch />
           </FormSection>
 
           <FormSection title={t('forms.profile.language')}>

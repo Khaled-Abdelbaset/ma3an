@@ -435,4 +435,13 @@ export const ar = {
   'profile.photo.remove': 'حذف الصورة',
   'profile.photo.saved': 'تم تحديث الصورة',
   'profile.photo.removed': 'تم حذف الصورة',
+
+  // Theme switch and sheets (MA3-261)
+  'forms.profile.appearance': 'المظهر',
+  'theme.title': 'المظهر',
+  'theme.system': 'مثل الهاتف',
+  'theme.light': 'فاتح',
+  'theme.dark': 'داكن',
+  'theme.hint': 'يُحفظ اختيارك على هذا الهاتف ويُطبَّق فورًا.',
+  'ui.sheet.close': 'إغلاق النافذة',
 } satisfies Record<string, MessageValue>;

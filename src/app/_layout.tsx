@@ -1,10 +1,11 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
-import { useColorScheme } from 'react-native';
 
+import { AppThemeProvider } from '@/components/theme-provider';
 import { SessionProvider, useSession } from '@/features/auth/session-provider';
 import { useBrandFonts } from '@/hooks/use-brand-fonts';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { setActiveLanguage } from '@/i18n';
 import { loadLanguage } from '@/i18n/storage';
 import { applyDirection } from '@/lib/rtl';
@@ -34,8 +35,18 @@ function RootStack() {
   );
 }
 
-export default function RootLayout() {
+function ThemedApp() {
   const colorScheme = useColorScheme();
+  return (
+    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <SessionProvider>
+        <RootStack />
+      </SessionProvider>
+    </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
   const fontsReady = useBrandFonts();
   const [languageReady, setLanguageReady] = useState(false);
 
@@ -59,10 +70,8 @@ export default function RootLayout() {
   if (!fontsReady || !languageReady) return null;
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <SessionProvider>
-        <RootStack />
-      </SessionProvider>
-    </ThemeProvider>
+    <AppThemeProvider>
+      <ThemedApp />
+    </AppThemeProvider>
   );
 }
