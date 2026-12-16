@@ -8,7 +8,14 @@ describe('isMirroredIcon', () => {
   });
 
   it('keeps symmetric and vertical icons as they are', () => {
-    for (const name of ['plus', 'check', 'chevron-up', 'chevron-down', 'google', 'trash-can-outline']) {
+    for (const name of [
+      'plus',
+      'check',
+      'chevron-up',
+      'chevron-down',
+      'google',
+      'trash-can-outline',
+    ]) {
       expect(isMirroredIcon(name)).toBe(false);
     }
   });

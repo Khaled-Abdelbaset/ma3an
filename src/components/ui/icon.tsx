@@ -28,7 +28,9 @@ export function Icon({ name, size = 24, color = 'text' }: Props) {
       name={name}
       size={size}
       color={resolved}
-      style={I18nManager.isRTL && isMirroredIcon(name) ? { transform: [{ scaleX: -1 }] } : undefined}
+      style={
+        I18nManager.isRTL && isMirroredIcon(name) ? { transform: [{ scaleX: -1 }] } : undefined
+      }
       accessibilityElementsHidden
       importantForAccessibility="no"
     />
