@@ -16,6 +16,8 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 | `push_tokens` | Expo push token per device | PK `(user_id, token)`; `language` (`ar`/`en`) is the phone's app language. Each user manages only their own rows; the app saves a token through `register_push_token()`, which also removes the same token from any other account. |
 | `notification_preferences` | which push categories a person wants (MA3-168) | One row per user, category and scope: `space_id` null is "all my spaces", otherwise that space. The most specific row wins and no row means on. Own rows only; a space switch needs membership. Categories are the ids of `supabase/functions/_shared/channels.ts`. |
 | `notification_quiet_hours` | quiet hours per person (MA3-168) | Minutes after local midnight (22:00 to 07:00 by default, off) plus the phone's IANA time zone, so the server can tell whether it is quiet where the receiver is. A push inside the window is not sent; the data stays. Own row only. |
+| `profile_consents` | what a person lets others see (MA3-172) | One row per person, one boolean per planned feature: `presence_visible`, `read_receipts`, `push_previews`, `mood_sharing`, `photo_sharing`. Every default is off (most private) and no row means the defaults. Clients only read their own row; `set_consent()` is the only write path. Kept apart from `profiles` because that table is readable by everyone who shares a space. |
+| `consent_log` | who changed which consent flag, and when (MA3-172) | Append-only: one row per real change (setting the same value logs nothing), written by `set_consent()`. Read your own rows only. Removed with the account. |
 | `habit_push_log` | habits whose new-habit push was already sent | Service role only (RLS on, no policy). Makes the push once per habit. |
 
 ## Scheduled jobs
@@ -34,7 +36,7 @@ Warn at **80 %** of any free-plan limit (database 500 MB, storage 1 GB, egress 5
 - A user reads a space, its members, sections, habits and check-ins only if they are a member (`private.is_space_member`). Profiles are visible to people who share a space.
 - Clients have **no** insert/update/delete privilege on `checkins`, `space_members`, and cannot insert into `spaces`. Everything goes through the functions below.
 - Column-level grants stop clients editing `spaces.owner_id`, `type`, `invite_code`, and `habits.space_id`/`created_by`.
-- Helper functions live in the `private` schema, which the API does not expose.
+- Helper functions live in the `private` schema, which the API does not expose. `private.has_consent(user, flag)` is what a function calls before it shows something about a person to someone else (MA3-172).
 - Every function uses `security definer` with `set search_path = ''`.
 
 ## Functions
@@ -47,6 +49,7 @@ Call them with `supabase.rpc(name, args)` (argument names start with `p_`). Erro
 | `join_space(p_code)` | Joins by code (case and spaces ignored). Couple max 2, group max 10. | `invalid_code`, `personal_space`, `already_member`, `space_full` |
 | `renew_invite_code(p_space)` | Owner only. Returns a new code; the old one stops working. | `not_owner`, `personal_space` |
 | `bump_checkin(p_habit, p_day, p_delta)` | The only write path for check-ins. Adds `p_delta` to the caller's count, clamps to 0..target, sets or clears `completed_at`. Returns the row. | `not_member`, `invalid_day`, `invalid_input` |
+| `set_consent(p_flag, p_value)` | The only way to change a consent flag: checks the flag name, saves it and writes the `consent_log` row. Returns the person's `profile_consents` row. | `invalid_input` |
 | `leave_space(p_space)` | Caller leaves. If the owner leaves, the member with the earliest `joined_at` becomes owner. The last member leaving deletes the space. | `not_member` |
 | `remove_member(p_space, p_user)` | Owner only; cannot remove self. | `not_owner`, `cannot_remove_self`, `not_member` |
 
@@ -60,7 +63,7 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 
 ## Known advisor notes
 
-`get_advisors` reports `authenticated_security_definer_function_executable` for the six public functions. That is intended: they are the API and each checks `auth.uid()` itself; `anon` and `public` cannot execute them. Unused-index notices on a fresh database are expected.
+`get_advisors` reports `authenticated_security_definer_function_executable` for the public functions. That is intended: they are the API and each checks `auth.uid()` itself; `anon` and `public` cannot execute them. Unused-index notices on a fresh database are expected.
 
 ## Adding a migration
 
@@ -84,4 +87,5 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 | `scheduled_jobs.sql` | job runner logging, queue claim once, backoff and dead letter, cleanup job, cron registration, privileges |
 | `habit_days.sql` | `habits.days` default, range check and client updates of the schedule columns |
 | `notification_preferences.sql` | own-rows-only RLS, one switch per scope, space switch needs membership, quiet-hour ranges |
+| `consents.sql` | defaults off, `set_consent` logging and validation, no direct writes, private `has_consent` helper, own rows only, removal with the account |
 | `space_functions.sql` | `create_space`, every `join_space` error, code renewal, `remove_member`, `leave_space` and owner transfer |
