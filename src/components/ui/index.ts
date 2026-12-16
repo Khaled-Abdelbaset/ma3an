@@ -19,3 +19,4 @@ export * from './avatar-stack';
 export * from './bottom-sheet';
 export * from './list-row';
 export * from './skeletons';
+export * from './switch-row';

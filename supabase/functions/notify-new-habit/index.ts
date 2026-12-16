@@ -8,31 +8,29 @@
 // because the body is never trusted: the habit is read from the database, must have been created
 // in the last two minutes, and a habit is pushed only once (public.habit_push_log).
 //
+// Preferences (MA3-168): a receiver who switched the "habit added" category off, for all spaces
+// or for this one, or who is inside their quiet hours, gets no push. The habit itself is still
+// saved and shown; only the push is skipped. Channel ids and the decision rules live in
+// ../_shared, the same files the app uses.
+//
 // Privacy: the text holds only what every member already sees (space title, habit title, goal)
 // and the adder's name as THE RECEIVER sees it: their own nickname for the adder if they set one,
 // else the adder's own profile name. It is built per receiver, never shared.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+import { channelFor } from '../_shared/channels.ts';
+import { decidePush, type PrefRow, type QuietHours } from '../_shared/prefs.ts';
+import { buildExpoPush, pushLang, type ExpoPush } from '../_shared/push.ts';
 import {
   buildMessage,
   chunk,
   displayName,
   isFresh,
   parseHabitId,
-  type Lang,
 } from './message.ts';
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 const BATCH = 100;
-
-type PushMessage = {
-  to: string;
-  title: string;
-  body: string;
-  sound: 'default';
-  channelId: 'default';
-  data: { spaceId: string; habitId: string };
-};
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -80,7 +78,7 @@ Deno.serve(async (request) => {
   const receivers = (members ?? []).map((m) => m.user_id as string);
   if (receivers.length === 0) return json({ sent: 0 });
 
-  const [tokens, space, adder, nicknames] = await Promise.all([
+  const [tokens, space, adder, nicknames, prefs, quiet] = await Promise.all([
     admin.from('push_tokens').select('user_id, token, language').in('user_id', receivers),
     admin.from('spaces').select('title').eq('id', habit.space_id).maybeSingle(),
     admin.from('profiles').select('name').eq('id', habit.created_by).maybeSingle(),
@@ -89,13 +87,50 @@ Deno.serve(async (request) => {
       .select('owner_id, nickname')
       .eq('target_user_id', habit.created_by)
       .in('owner_id', receivers),
+    admin
+      .from('notification_preferences')
+      .select('user_id, category, space_id, enabled')
+      .eq('category', 'habit_added')
+      .in('user_id', receivers),
+    admin
+      .from('notification_quiet_hours')
+      .select('user_id, enabled, start_minute, end_minute, timezone')
+      .in('user_id', receivers),
   ]);
+  // A failed read must not turn into "everyone is on": better a missing push than ignoring a mute.
+  if (prefs.error || quiet.error) return json({ error: 'preferences_lookup_failed' }, 500);
+
+  const prefsBy = new Map<string, PrefRow[]>();
+  for (const row of prefs.data ?? []) {
+    const list = prefsBy.get(row.user_id as string) ?? [];
+    list.push(row as PrefRow);
+    prefsBy.set(row.user_id as string, list);
+  }
+  const quietBy = new Map<string, QuietHours>(
+    (quiet.data ?? []).map((row) => [row.user_id as string, row as QuietHours]),
+  );
+  const now = new Date();
+  const channelId = channelFor('habit_added').androidId;
+  let skipped = 0;
   const nicknameBy = new Map<string, string>(
     (nicknames.data ?? []).map((n) => [n.owner_id as string, n.nickname as string]),
   );
 
-  const messages: PushMessage[] = (tokens.data ?? []).map((row) => {
-    const lang: Lang = row.language === 'en' ? 'en' : 'ar';
+  const messages: ExpoPush[] = [];
+  for (const row of tokens.data ?? []) {
+    const userId = row.user_id as string;
+    const decision = decidePush({
+      prefs: prefsBy.get(userId) ?? [],
+      quiet: quietBy.get(userId),
+      category: 'habit_added',
+      spaceId: habit.space_id,
+      now,
+    });
+    if (decision !== 'send') {
+      skipped++;
+      continue;
+    }
+    const lang = pushLang(row.language);
     const { title, body } = buildMessage({
       lang,
       adderName: displayName(nicknameBy.get(row.user_id as string), adder.data?.name, lang),
@@ -104,15 +139,17 @@ Deno.serve(async (request) => {
       target: habit.target,
       spaceTitle: space.data?.title ?? '',
     });
-    return {
-      to: row.token as string,
-      title,
-      body,
-      sound: 'default',
-      channelId: 'default',
-      data: { spaceId: habit.space_id, habitId: habit.id },
-    };
-  });
+    messages.push(
+      buildExpoPush({
+        to: row.token as string,
+        channelId,
+        lang,
+        title,
+        body,
+        data: { spaceId: habit.space_id, habitId: habit.id },
+      }),
+    );
+  }
 
   let sent = 0;
   const dead: string[] = [];
@@ -140,5 +177,5 @@ Deno.serve(async (request) => {
   // The phone no longer has the app: forget its token so it is not tried again.
   if (dead.length > 0) await admin.from('push_tokens').delete().in('token', dead);
 
-  return json({ sent, removed: dead.length });
+  return json({ sent, skipped, removed: dead.length });
 });

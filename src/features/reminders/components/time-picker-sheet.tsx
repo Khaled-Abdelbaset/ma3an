@@ -30,6 +30,10 @@ type Props = {
   /** Called with the chosen time, or null for "no reminder". */
   onChange: (value: ReminderTime | null) => void;
   onDismiss: () => void;
+  /** Heading of the sheet; the reminder title by default. */
+  title?: string;
+  /** Show the "no reminder" button. Off when a time is required (quiet hours). */
+  allowNone?: boolean;
 };
 
 type PartProps = {
@@ -75,7 +79,14 @@ function TimePart({ shown, accessibilityLabel, onCommit }: PartProps) {
  * − / + (hour by 1, minutes by 5), an AM/PM switch on a 12-hour clock, and the clock setting
  * (phone, 12h or 24h). Changes apply when "Done" is tapped.
  */
-export function TimePickerSheet({ visible, value, onChange, onDismiss }: Props) {
+export function TimePickerSheet({
+  visible,
+  value,
+  onChange,
+  onDismiss,
+  title,
+  allowNone = true,
+}: Props) {
   const { t, formatNumber } = useTranslation();
   const { preference, clock } = useTimeFormat();
   const [draft, setDraft] = useState<ReminderTime>(value ?? DEFAULT_REMINDER);
@@ -115,10 +126,10 @@ export function TimePickerSheet({ visible, value, onChange, onDismiss }: Props) 
     <BottomSheet
       visible={visible}
       onDismiss={onDismiss}
-      accessibilityLabel={t('formR13.timeTitle')}
+      accessibilityLabel={title ?? t('formR13.timeTitle')}
     >
       <AppText variant="heading" accessibilityRole="header">
-        {t('formR13.timeTitle')}
+        {title ?? t('formR13.timeTitle')}
       </AppText>
 
       <ScrollView
@@ -215,16 +226,18 @@ export function TimePickerSheet({ visible, value, onChange, onDismiss }: Props) 
           onDismiss();
         }}
       />
-      <Button
-        title={t('formR13.timeNone')}
-        icon="bell-off-outline"
-        variant="ghost"
-        fullWidth
-        onPress={() => {
-          onChange(null);
-          onDismiss();
-        }}
-      />
+      {allowNone ? (
+        <Button
+          title={t('formR13.timeNone')}
+          icon="bell-off-outline"
+          variant="ghost"
+          fullWidth
+          onPress={() => {
+            onChange(null);
+            onDismiss();
+          }}
+        />
+      ) : null}
     </BottomSheet>
   );
 }

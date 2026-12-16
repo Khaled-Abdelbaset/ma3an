@@ -10,7 +10,9 @@ import {
   Button,
   Dialog,
   FormSection,
+  Icon,
   IconButton,
+  ListRow,
   ScreenHeader,
   Skeleton,
 } from '@/components/ui';
@@ -142,6 +144,17 @@ export default function SpaceSettingsScreen() {
               onChanged={reloadAppearance}
             />
           </FormSection>
+        ) : null}
+
+        {isMember ? (
+          <ListRow
+            title={t('notif.spaceRow')}
+            subtitle={t('notif.spaceRowHint')}
+            height={64}
+            leading={<Icon name="bell-outline" color="primary" />}
+            trailing={<Icon name="chevron-right" color="textSecondary" />}
+            onPress={() => router.push(`/spaces/${id}/notifications` as Href)}
+          />
         ) : null}
 
         {/* A couple has no member list (brief 4.2): the partner opens from the space screen. */}
