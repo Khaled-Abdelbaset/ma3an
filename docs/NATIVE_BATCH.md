@@ -65,3 +65,9 @@ Do not change `eas.json`: the `development` profile already builds an APK dev cl
 5. Skia: a `Canvas` draws and animates with a Reanimated shared value, without a crash on a mid-range phone.
 6. `usePreventScreenCapture` blocks a screenshot on the secret-message screen.
 7. APK size recorded and compared with the budget.
+
+## Skia removed from the dev build (2026-12-16)
+
+Two EAS development builds failed with "Gradle build daemon disappeared unexpectedly": the build worker ran out of memory while compiling native code (first with four ABIs, then still with arm64 only). The last build that passed was before `@shopify/react-native-skia` was added. Nothing in the app uses Skia yet (its first users are the ambient effects, misbaha beads and the drawing canvas, around Sprint 15-17), so it was removed from `package.json` to keep builds green.
+
+To bring it back, add it again with `npx expo install @shopify/react-native-skia` in the story that first needs it, and build on a larger worker (an EAS `resourceClass: "large"` Android profile, if the plan allows) or locally with Android Studio. Check the build before merging that story.
