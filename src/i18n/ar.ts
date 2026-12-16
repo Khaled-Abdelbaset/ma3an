@@ -514,4 +514,13 @@ export const ar = {
     many: '{count} عادة ليست مجدولة اليوم',
     other: '{count} عادة ليست مجدولة اليوم',
   },
+
+  // Notification channels (MA3-168)
+  'notifChannels.habit_added': 'عادة جديدة',
+  'notifChannels.habit_finished': 'عادة أنجزها شريكك',
+  'notifChannels.reminders': 'تذكير العادات',
+  'notifChannels.message': 'الرسائل',
+  'notifChannels.ping': 'التنبيهات الخفيفة',
+  'notifChannels.special_date': 'المناسبات',
+  'notifChannels.mood': 'المزاج',
 } satisfies Record<string, MessageValue>;

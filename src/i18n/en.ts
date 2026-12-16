@@ -496,4 +496,13 @@ export const en: Record<keyof typeof ar, MessageValue> = {
     one: '1 habit is not scheduled today',
     other: '{count} habits are not scheduled today',
   },
+
+  // Notification channels (MA3-168)
+  'notifChannels.habit_added': 'New habit',
+  'notifChannels.habit_finished': 'Habit finished by your partner',
+  'notifChannels.reminders': 'Habit reminders',
+  'notifChannels.message': 'Messages',
+  'notifChannels.ping': 'Pings',
+  'notifChannels.special_date': 'Special dates',
+  'notifChannels.mood': 'Mood',
 };
