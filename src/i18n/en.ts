@@ -534,4 +534,11 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'motionP5.hapticsHint': 'A light vibration on taps, milestones and when a habit is done.',
   'motionP5.sounds': 'UI sounds',
   'motionP5.soundsHint': 'Short sounds for taps and celebrations. Off by default.',
+  'deleteSpace.hint': 'Delete this space for everyone. This cannot be undone.',
+  'deleteSpace.button': 'Delete the space',
+  'deleteSpace.title': 'Delete this space?',
+  'deleteSpace.message':
+    'This deletes the space for everyone. All members lose access at once, and every habit, section and check-in history in it is deleted for good. This cannot be undone.',
+  'deleteSpace.confirm': 'Delete for everyone',
+  'deleteSpace.failed': 'Could not delete the space',
 };
