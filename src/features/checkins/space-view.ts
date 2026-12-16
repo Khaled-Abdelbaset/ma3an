@@ -135,6 +135,22 @@ export function spaceHeroPalette(
   };
 }
 
+/**
+ * The default background of a space with no color or photo: a soft tint of its type fading to
+ * the page background (couple rose, group gold, personal blue). Null once the people chose
+ * something of their own.
+ */
+export function defaultGradient(
+  background: SpaceBackground,
+  type: SpaceType,
+  theme: ThemeColors,
+): readonly [string, string] | null {
+  if (background.kind !== 'none') return null;
+  const tint =
+    type === 'couple' ? theme.coupleSoft : type === 'group' ? theme.groupSoft : theme.personalSoft;
+  return [tint, theme.background];
+}
+
 /** Joined with a comma that fits the language ("A, B" or "أ، ب"). */
 export function joinNames(names: string[], arabic: boolean): string {
   return names.join(arabic ? '، ' : ', ');
