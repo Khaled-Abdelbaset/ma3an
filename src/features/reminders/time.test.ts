@@ -7,6 +7,11 @@ import {
   stepMinute,
   toRemindAt,
   formatReminderTime,
+  from12Hour,
+  parseTimePart,
+  to12Hour,
+  togglePeriod,
+  withMinute,
 } from './time';
 
 describe('parseRemindAt', () => {
@@ -72,5 +77,49 @@ describe('formatReminderTime', () => {
   it('shows Arabic digits and ص/م in Arabic', () => {
     setActiveLanguage('ar');
     expect(formatReminderTime({ hour: 9, minute: 0 })).toBe('٩:٠٠ ص');
+  });
+});
+
+describe('typed time parts', () => {
+  it('accepts Arabic and Latin digits inside the range', () => {
+    expect(parseTimePart('7', 0, 59)).toBe(7);
+    expect(parseTimePart('٤٥', 0, 59)).toBe(45);
+    expect(parseTimePart('59', 0, 59)).toBe(59);
+  });
+  it('rejects empty, out of range and non-numbers', () => {
+    expect(parseTimePart('', 0, 59)).toBeNull();
+    expect(parseTimePart('60', 0, 59)).toBeNull();
+    expect(parseTimePart('0', 1, 12)).toBeNull();
+    expect(parseTimePart('1a', 0, 59)).toBeNull();
+    expect(parseTimePart('123', 0, 999)).toBeNull();
+  });
+  it('sets any minute, not only multiples of 5', () => {
+    expect(withMinute({ hour: 8, minute: 0 }, 17)).toEqual({ hour: 8, minute: 17 });
+    expect(withMinute({ hour: 8, minute: 0 }, 99)).toEqual({ hour: 8, minute: 59 });
+  });
+  it('then steps by 5 from a typed minute', () => {
+    expect(stepMinute({ hour: 8, minute: 17 }, 1)).toEqual({ hour: 8, minute: 20 });
+  });
+});
+
+describe('12-hour reading', () => {
+  it('maps 24h to 12h and back', () => {
+    expect(to12Hour(0)).toEqual({ hour12: 12, pm: false });
+    expect(to12Hour(12)).toEqual({ hour12: 12, pm: true });
+    expect(to12Hour(21)).toEqual({ hour12: 9, pm: true });
+    for (let h = 0; h < 24; h++) {
+      const { hour12, pm } = to12Hour(h);
+      expect(from12Hour(hour12, pm)).toBe(h);
+    }
+  });
+  it('toggles AM/PM without changing the minute', () => {
+    expect(togglePeriod({ hour: 9, minute: 30 })).toEqual({ hour: 21, minute: 30 });
+    expect(togglePeriod({ hour: 21, minute: 30 })).toEqual({ hour: 9, minute: 30 });
+  });
+  it('formats on a 24-hour clock', () => {
+    expect(formatReminderTime({ hour: 9, minute: 5 }, '24h')).toBe('٠٩:٠٥');
+    setActiveLanguage('en');
+    expect(formatReminderTime({ hour: 9, minute: 5 }, '24h')).toBe('09:05');
+    setActiveLanguage('ar');
   });
 });

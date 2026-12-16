@@ -1,6 +1,7 @@
 import { t } from '@/i18n/core';
 
 import { formatNumber } from './format';
+import { currentClock, type ClockFormat } from './time-format';
 
 /**
  * A day in Ma3an is the phone's local calendar day, stored as `YYYY-MM-DD`
@@ -15,14 +16,18 @@ export function toLocalDateString(date: Date = new Date()): string {
 }
 
 /**
- * Time of day like "7:40 ص" in Arabic or "7:40 AM" in English, from a timestamp, in the
- * phone's local time. Built by hand so it never depends on the engine's Intl locale data.
+ * Time of day like "7:40 ص" in Arabic or "7:40 AM" in English, or "19:40" on a 24-hour clock
+ * (the phone's choice, or the app override in `time-format.ts`), in the phone's local time.
+ * Built by hand so it never depends on the engine's Intl locale data.
  */
-export function formatClockTime(iso: string | Date): string {
+export function formatClockTime(iso: string | Date, clock: ClockFormat = currentClock()): string {
   const date = typeof iso === 'string' ? new Date(iso) : iso;
   const hours = date.getHours();
   const minutes = date.getMinutes();
-  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
   const mm = `${formatNumber(Math.floor(minutes / 10))}${formatNumber(minutes % 10)}`;
+  if (clock === '24h') {
+    return `${formatNumber(Math.floor(hours / 10))}${formatNumber(hours % 10)}:${mm}`;
+  }
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
   return `${formatNumber(hour12)}:${mm} ${t(hours < 12 ? 'time.am' : 'time.pm')}`;
 }
