@@ -205,6 +205,8 @@ The first phase 2 feature is a built-in **Adhkar section**, a personal adhkar re
 | P9 | Join by invite link (deep link) | Faster than typing a code |
 | P10 | Play Store release | Store listing, privacy policy, signed app bundle, Google sign-in on the release key |
 
+Where they sit now (2026-12-16): P4 habit schedule in Sprint 7, P2 notification settings in Sprint 8, P1 and P3 in Sprint 12, P5 history merged into habit statistics, P7 offline queue and P9 invite link in the backlog, P8 habit widget on the widget foundation, P10 Play release in the backlog until there are testers. See [Sprint plan summary](#sprint-plan-summary-sprints-6-18).
+
 ## Out of scope
 
 These are deliberately left out so the MVP can ship in weeks rather than months.
@@ -436,7 +438,18 @@ The biggest risk is the routine itself, not the tech: if the habit list is too l
 - A habit added today, or a member who joins mid-day, counts from the next day (MA3-16).
 - When the owner leaves a group, the member who joined earliest becomes the owner (MA3-17).
 
+**Decisions (2026-12-16)**, recorded in [DECISIONS.md](DECISIONS.md):
+
+- The Room is for couple spaces only (Q1). Text is kept (Q5). Unsend window is 15 minutes (Q9). The server can read messages (Q15).
+- APK first; the Play release waits for testers (Q2, revised). Assets are open-licence or drawn in code (Q3, Q4).
+- The alarm module is removed. The daily question is dropped. Live location stays in the backlog (Q14).
+- Redesign comes before the expansion: Sprints 6-8 are the redesign, the Room starts in Sprint 9.
+
 **Open questions**
 
+- Retention after a breakup or account deletion: does the person who leaves choose what happens to shared memories (proposed in Retention and account deletion), or does everything of theirs go?
+- What does a new partner see in a couple space after the old one left: nothing from before, or the shared history?
+- Rate limits for pings, nudges and uploads (proposed numbers are in Notification rules): confirm or change them.
+- Export format for "Export my data": a zip of photos and a text file of messages is proposed.
 - Do counter habits need a free-type number field (for counting with a misbaha) in addition to the buttons?
 - Phase 2: which source will the adhkar texts and repeat counts come from, and does its license allow shipping them in the app?
