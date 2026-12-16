@@ -481,4 +481,37 @@ export const ar = {
   'homeR5.signOutTitle': 'تسجيل الخروج؟',
   'homeR5.signOutMessage': 'ستحتاج إلى تسجيل الدخول مرة أخرى لترى مساحاتك.',
   'homeR5.signOutStay': 'البقاء',
+
+  // Add-habit form (MA3-264)
+  'formR13.addButton': 'أضف العادة',
+  'formR13.quickPick': 'اختيار سريع',
+  'formR13.goal': 'الهدف',
+  'formR13.sectionAdd': 'قسم جديد',
+  'formR13.sectionAddHint': 'سيُضاف إلى هذه المساحة ويُختار لهذه العادة.',
+  'formR13.remind': 'ذكّرني',
+  'formR13.remindOff': 'بدون',
+  'formR13.timeTitle': 'وقت التذكير',
+  'formR13.timeNone': 'بدون تذكير',
+  'formR13.clock': 'الساعة',
+  'formR13.clockSystem': 'مثل الهاتف',
+  'formR13.clock12': '١٢ ساعة',
+  'formR13.clock24': '٢٤ ساعة',
+  'formR13.period': 'صباحًا أو مساءً',
+  'formR13.hourField': 'الساعة، اكتب رقمًا',
+  'formR13.minuteField': 'الدقائق، اكتب أي رقم من ٠ إلى ٥٩',
+
+  // Repeat days (MA3-40)
+  'scheduleP4.repeat': 'التكرار',
+  'scheduleP4.everyDay': 'كل يوم',
+  'scheduleP4.chooseDays': 'أيام محددة',
+  'scheduleP4.startsTomorrow': 'يبدأ الجدول الجديد من الغد.',
+  'scheduleP4.nothingToday': 'لا عادات مجدولة اليوم. استمتعوا بيوم هادئ.',
+  'scheduleP4.resting': {
+    zero: '{count} عادة ليست مجدولة اليوم',
+    one: 'عادة واحدة ليست مجدولة اليوم',
+    two: 'عادتان ليستا مجدولتين اليوم',
+    few: '{count} عادات ليست مجدولة اليوم',
+    many: '{count} عادة ليست مجدولة اليوم',
+    other: '{count} عادة ليست مجدولة اليوم',
+  },
 } satisfies Record<string, MessageValue>;

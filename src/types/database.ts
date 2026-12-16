@@ -47,6 +47,8 @@ export type Database = {
         Row: {
           created_at: string;
           created_by: string | null;
+          days: number;
+          days_from: string | null;
           id: string;
           kind: string;
           position: number;
@@ -60,6 +62,8 @@ export type Database = {
         Insert: {
           created_at?: string;
           created_by?: string | null;
+          days?: number;
+          days_from?: string | null;
           id?: string;
           kind: string;
           position?: number;
@@ -72,6 +76,8 @@ export type Database = {
         Update: {
           created_at?: string;
           created_by?: string | null;
+          days?: number;
+          days_from?: string | null;
           id?: string;
           kind?: string;
           position?: number;

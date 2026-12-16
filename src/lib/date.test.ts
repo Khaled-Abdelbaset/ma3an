@@ -33,4 +33,11 @@ describe('formatClockTime', () => {
     expect(formatClockTime(new Date(2026, 0, 5, 7, 40))).toBe('7:40 AM');
     expect(formatClockTime(new Date(2026, 0, 5, 12, 0))).toBe('12:00 PM');
   });
+
+  it('writes a padded 24-hour time without AM/PM when asked', () => {
+    expect(formatClockTime(new Date(2026, 0, 5, 7, 40), '24h')).toBe('٠٧:٤٠');
+    setActiveLanguage('en');
+    expect(formatClockTime(new Date(2026, 0, 5, 19, 5), '24h')).toBe('19:05');
+    expect(formatClockTime(new Date(2026, 0, 5, 0, 0), '24h')).toBe('00:00');
+  });
 });

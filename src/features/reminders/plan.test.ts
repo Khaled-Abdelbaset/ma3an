@@ -94,3 +94,52 @@ describe('buildReminderPlan', () => {
     expect(p.body).not.toMatch(/\{/);
   });
 });
+
+describe('buildReminderPlan with repeat days (P4)', () => {
+  // base.now is Tuesday 2026-12-15 08:00; 2026-12-18 is a Friday.
+  it('keeps one daily reminder for an every-day habit, old or new', () => {
+    for (const days of [undefined, null, 127]) {
+      const plan = buildReminderPlan({ ...base, habits: [habit({ days })] });
+      expect(plan.map((p) => p.trigger.type)).toEqual(['daily']);
+    }
+  });
+
+  it('plans one weekly reminder per chosen weekday, numbered 1 = Sunday', () => {
+    const friday = 1 << 5;
+    const sunday = 1 << 0;
+    const plan = buildReminderPlan({ ...base, habits: [habit({ days: friday | sunday })] });
+    expect(plan.map((p) => p.identifier)).toEqual(['habit:h1:w0', 'habit:h1:w5']);
+    expect(plan.map((p) => p.trigger)).toEqual([
+      { type: 'weekly', weekday: 1, hour: 9, minute: 0 },
+      { type: 'weekly', weekday: 6, hour: 9, minute: 0 },
+    ]);
+  });
+
+  it('uses the same text on every scheduled day', () => {
+    const plan = buildReminderPlan({ ...base, habits: [habit({ days: 0b0101010 })] });
+    expect(new Set(plan.map((p) => `${p.title}|${p.body}`)).size).toBe(1);
+    expect(plan.length).toBe(3);
+  });
+
+  it('plans exact one-off days while a changed schedule has not started', () => {
+    // Friday only, starting 2026-12-18: until then it still repeats every day.
+    const plan = buildReminderPlan({
+      ...base,
+      habits: [habit({ days: 1 << 5, daysFrom: '2026-12-18' })],
+    });
+    const days = plan.map((p) => p.identifier.slice('habit:h1:'.length));
+    expect(days.slice(0, 4)).toEqual(['2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18']);
+    // after the start day only Fridays remain
+    expect(days.slice(4)).toEqual(['2026-12-25']);
+    expect(plan.every((p) => p.trigger.type === 'date')).toBe(true);
+  });
+
+  it('skips unscheduled days when I finished a weekday habit today', () => {
+    const plan = buildReminderPlan({
+      ...base,
+      habits: [habit({ days: 1 << 5 })],
+      finishedToday: new Set(['h1']),
+    });
+    expect(plan.map((p) => p.identifier)).toEqual(['habit:h1:2026-12-18']);
+  });
+});

@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Banner, Button, EmptyState } from '@/components/ui';
+import { AppText, Banner, Button, EmptyState } from '@/components/ui';
 import { FontFamily, MaxContentWidth, Spacing } from '@/constants/theme';
 import { HabitCard } from '@/features/checkins/components/habit-card';
 import {
@@ -18,6 +18,7 @@ import { sectionProgress } from '@/features/checkins/today-view';
 import { usePeople } from '@/features/checkins/use-people';
 import { useStreak } from '@/features/checkins/use-streak';
 import { useToday } from '@/features/checkins/use-today';
+import { dueHabits } from '@/features/habits/schedule';
 import { sectionLabel } from '@/features/sections/logic';
 import { useSpaceAppearance } from '@/features/spaces/use-appearance';
 import { useTheme } from '@/hooks/use-theme';
@@ -38,7 +39,9 @@ export default function TodayScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const names = usePeople(data?.members.map((m) => m.user_id) ?? [], userId);
-  const groups = data ? groupBySection(data.sections, data.habits) : [];
+  // Habits that repeat on other weekdays are not due today (P4): not listed, not counted.
+  const due = data ? dueHabits(data.habits, day) : [];
+  const groups = data ? groupBySection(data.sections, due) : [];
 
   const menu: MenuItem[] = [
     {
@@ -113,7 +116,13 @@ export default function TodayScreen() {
             />
           ) : null}
 
-          {groups.length === 0 ? (
+          {groups.length === 0 && data.habits.length > 0 ? (
+            <AppText variant="body" color="textSecondary" style={styles.rest}>
+              {t('scheduleP4.nothingToday')}
+            </AppText>
+          ) : null}
+
+          {data.habits.length === 0 ? (
             <EmptyState
               icon="playlist-plus"
               title={t('todayUi.emptyTitle')}
@@ -152,7 +161,13 @@ export default function TodayScreen() {
             );
           })}
 
-          {groups.length > 0 ? (
+          {data.habits.length > due.length && groups.length > 0 ? (
+            <AppText variant="caption" color="textSecondary" style={styles.rest}>
+              {t('scheduleP4.resting', { count: data.habits.length - due.length })}
+            </AppText>
+          ) : null}
+
+          {data.habits.length > 0 ? (
             <Button
               title={t('todayUi.addHabitCta')}
               icon="plus"
@@ -170,6 +185,7 @@ export default function TodayScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  rest: { textAlign: 'center' },
   list: {
     padding: Spacing.three,
     gap: Spacing.four,

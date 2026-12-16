@@ -467,4 +467,33 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'homeR5.signOutTitle': 'Sign out?',
   'homeR5.signOutMessage': "You'll need to sign in again to see your spaces.",
   'homeR5.signOutStay': 'Stay',
+
+  // Add-habit form (MA3-264)
+  'formR13.addButton': 'Add habit',
+  'formR13.quickPick': 'Quick pick',
+  'formR13.goal': 'Goal',
+  'formR13.sectionAdd': 'New section',
+  'formR13.sectionAddHint': 'It is added to this space and picked for this habit.',
+  'formR13.remind': 'Remind',
+  'formR13.remindOff': 'Off',
+  'formR13.timeTitle': 'Reminder time',
+  'formR13.timeNone': 'No reminder',
+  'formR13.clock': 'Clock',
+  'formR13.clockSystem': 'Phone',
+  'formR13.clock12': '12h',
+  'formR13.clock24': '24h',
+  'formR13.period': 'AM or PM',
+  'formR13.hourField': 'Hour, type a number',
+  'formR13.minuteField': 'Minutes, type any number from 0 to 59',
+
+  // Repeat days (MA3-40)
+  'scheduleP4.repeat': 'Repeat',
+  'scheduleP4.everyDay': 'Every day',
+  'scheduleP4.chooseDays': 'Chosen days',
+  'scheduleP4.startsTomorrow': 'The new schedule starts tomorrow.',
+  'scheduleP4.nothingToday': 'No habits are scheduled today. Enjoy a quiet day.',
+  'scheduleP4.resting': {
+    one: '1 habit is not scheduled today',
+    other: '{count} habits are not scheduled today',
+  },
 };

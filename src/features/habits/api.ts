@@ -14,6 +14,8 @@ export type HabitDraft = {
   targetText: string;
   /** Daily reminder as a `time` value ("09:00:00"), or null for none (F19). */
   remindAt?: string | null;
+  /** Repeat days and the day they count from (P4); left out means "every day, as before". */
+  schedule?: { days: number; days_from: string | null };
 };
 export type Result<T> = { data: T; error: null } | { data: null; error: string };
 
@@ -27,6 +29,8 @@ function toRow(draft: HabitDraft) {
     kind: draft.kind,
     target,
     remind_at: draft.remindAt ?? null,
+    // Sent only when the form chose one, so an update from elsewhere never resets the schedule.
+    ...(draft.schedule ? { days: draft.schedule.days, days_from: draft.schedule.days_from } : {}),
   };
 }
 

@@ -108,7 +108,7 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
     const today = toLocalDateString();
     const [members, habits, checkins] = await Promise.all([
       supabase.from('space_members').select('space_id, user_id, joined_at'),
-      supabase.from('habits').select('id, space_id, created_at'),
+      supabase.from('habits').select('id, space_id, created_at, days, days_from'),
       supabase.from('checkins').select('habit_id, user_id, completed_at').eq('day', today),
     ]);
     if (members.error) return fail(members.error);

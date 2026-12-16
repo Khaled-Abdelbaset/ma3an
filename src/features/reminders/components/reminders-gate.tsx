@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 import { Dialog } from '@/components/ui';
 import { useSession } from '@/features/auth/session-provider';
 import { subscribeToSpaceChanges } from '@/features/spaces/api';
+import { useTimeFormat } from '@/hooks/use-time-format';
 import { useTranslation } from '@/i18n/use-translation';
 
 import { requestPermission } from '../notifications';
@@ -21,6 +22,8 @@ export function RemindersGate() {
   const { session } = useSession();
   const userId = session?.user.id;
   const { t } = useTranslation();
+  // Loads the saved 12h/24h choice once, so times follow it everywhere.
+  useTimeFormat();
   const [asking, setAsking] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
