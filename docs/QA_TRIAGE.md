@@ -60,3 +60,15 @@ Proposed order: Sprint 6 = R9 (owner approves the brief), B1, B2, B3, R15, plus 
 - B3: the change-photo option was looked for in the user profile and is not there.
 - R9 reference: Love Canvas (couples app); the owner did not name another.
 - Jira creation of the new stories: still waiting for the owner's explicit go-ahead on the full list.
+
+## G. Jira (created 2026-12-16)
+
+Label `qa-2026-12` on every item. Epic E7 (MA3-141) unless noted.
+
+| Sprint | Stories |
+|--------|---------|
+| Sprint 6 (id 8) | R9 MA3-272 (brief, owner gate), R15 MA3-278 (RTL audit), B1 MA3-279 (Google picker, E2), B2 MA3-280 (done-together label, E5), B3 MA3-281 (profile photo, E2) |
+| Sprint 7 (id 9) | R10 MA3-273 (design system, theme switch), R11 MA3-274 (home), R13 MA3-276 (add-habit form), MA3-40 (habit schedule, moved here) |
+| Sprint 8 (id 10) | R12 MA3-275 (space screen), R14 MA3-277 (copy), D1 MA3-282 (data layer, caching), D2 MA3-283 (docs, E1) |
+
+Comments added on MA3-12, MA3-23, MA3-24, MA3-32 and MA3-40. The existing expansion stories still sit in Sprints 6-16 until the roadmap session shifts them two sprints later.
