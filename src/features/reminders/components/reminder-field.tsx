@@ -1,20 +1,14 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Chip, FormSection, SegmentedControl, Stepper } from '@/components/ui';
+import { AppText, Button, Chip } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useTimeFormat } from '@/hooks/use-time-format';
 import { useTranslation } from '@/i18n/use-translation';
 
 import { getPermissionState, openPhoneSettings, type PermissionState } from '../notifications';
-import {
-  DEFAULT_REMINDER,
-  formatReminderTime,
-  REMINDER_PRESETS,
-  sameTime,
-  stepHour,
-  stepMinute,
-  type ReminderTime,
-} from '../time';
+import { formatReminderTime, type ReminderTime } from '../time';
+import { TimePickerSheet } from './time-picker-sheet';
 
 type Props = {
   value: ReminderTime | null;
@@ -22,12 +16,14 @@ type Props = {
 };
 
 /**
- * F19: the optional daily reminder time of a habit. A segmented off/on switch, quick-time chips
- * and an hour and a minute stepper (no native time picker, so it works in every build).
+ * F19 / R13: the optional daily reminder of a habit as one compact chip. Tapping it opens the
+ * time picker sheet; "Off" is the state with no reminder.
  */
 export function ReminderField({ value, onChange }: Props) {
-  const { t, formatNumber } = useTranslation();
+  const { t } = useTranslation();
+  const { clock } = useTimeFormat();
   const [permission, setPermission] = useState<PermissionState>('granted');
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -37,91 +33,45 @@ export function ReminderField({ value, onChange }: Props) {
     };
   }, []);
 
-  const two = (n: number) => `${formatNumber(Math.floor(n / 10))}${formatNumber(n % 10)}`;
-
   return (
-    <FormSection title={t('reminders.section')} description={t('reminders.sectionHint')}>
-      <SegmentedControl
-        accessibilityLabel={t('reminders.section')}
-        value={value ? 'on' : 'off'}
-        onChange={(next) => onChange(next === 'on' ? (value ?? DEFAULT_REMINDER) : null)}
-        options={[
-          { value: 'off', label: t('reminders.off'), icon: 'bell-off-outline' },
-          { value: 'on', label: t('reminders.on'), icon: 'bell-outline' },
-        ]}
-      />
-
-      {value ? (
-        <>
-          <AppText variant="display" color="primaryText" style={styles.center}>
-            {formatReminderTime(value)}
+    <View style={styles.wrap}>
+      <View style={styles.row}>
+        <AppText variant="label" color="textSecondary" style={styles.label}>
+          {t('formR13.remind')}
+        </AppText>
+        <Chip
+          icon={value ? 'clock-outline' : 'bell-off-outline'}
+          label={value ? formatReminderTime(value, clock) : t('formR13.remindOff')}
+          selected={!!value}
+          onPress={() => setOpen(true)}
+        />
+      </View>
+      {value && permission === 'denied' ? (
+        <View style={styles.hint}>
+          <AppText variant="caption" color="error">
+            {t('reminders.deniedHint')}
           </AppText>
-
-          <View style={styles.group}>
-            <AppText variant="label" color="textSecondary">
-              {t('reminders.hour')}
-            </AppText>
-            <Stepper
-              incrementLabel={t('reminders.hourUp')}
-              decrementLabel={t('reminders.hourDown')}
-              onIncrement={() => onChange(stepHour(value, 1))}
-              onDecrement={() => onChange(stepHour(value, -1))}
-            >
-              <AppText variant="title">{two(value.hour)}</AppText>
-            </Stepper>
-          </View>
-
-          <View style={styles.group}>
-            <AppText variant="label" color="textSecondary">
-              {t('reminders.minute')}
-            </AppText>
-            <Stepper
-              incrementLabel={t('reminders.minuteUp')}
-              decrementLabel={t('reminders.minuteDown')}
-              onIncrement={() => onChange(stepMinute(value, 1))}
-              onDecrement={() => onChange(stepMinute(value, -1))}
-            >
-              <AppText variant="title">{two(value.minute)}</AppText>
-            </Stepper>
-          </View>
-
-          <View style={styles.group}>
-            <AppText variant="label" color="textSecondary">
-              {t('reminders.quickTimes')}
-            </AppText>
-            <View style={styles.chips}>
-              {REMINDER_PRESETS.map((preset) => (
-                <Chip
-                  key={`${preset.hour}:${preset.minute}`}
-                  label={formatReminderTime(preset)}
-                  selected={sameTime(value, preset)}
-                  onPress={() => onChange(preset)}
-                />
-              ))}
-            </View>
-          </View>
-
-          {permission === 'denied' ? (
-            <View style={styles.group}>
-              <AppText variant="caption" color="error">
-                {t('reminders.deniedHint')}
-              </AppText>
-              <Button
-                title={t('reminders.openSettings')}
-                icon="cog-outline"
-                variant="outline"
-                onPress={openPhoneSettings}
-              />
-            </View>
-          ) : null}
-        </>
+          <Button
+            title={t('reminders.openSettings')}
+            icon="cog-outline"
+            variant="outline"
+            onPress={openPhoneSettings}
+          />
+        </View>
       ) : null}
-    </FormSection>
+      <TimePickerSheet
+        visible={open}
+        value={value}
+        onChange={onChange}
+        onDismiss={() => setOpen(false)}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  group: { gap: Spacing.two },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  center: { textAlign: 'center' },
+  wrap: { gap: Spacing.two },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  label: { width: 72 },
+  hint: { gap: Spacing.two },
 });

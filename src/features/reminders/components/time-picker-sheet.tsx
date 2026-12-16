@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppText, BottomSheet, Button, Chip, SegmentedControl, Stepper } from '@/components/ui';
@@ -81,11 +81,11 @@ export function TimePickerSheet({ visible, value, onChange, onDismiss }: Props) 
   const [draft, setDraft] = useState<ReminderTime>(value ?? DEFAULT_REMINDER);
 
   // Each time the sheet opens it starts from the habit's current time.
-  useEffect(() => {
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
     if (visible) setDraft(value ?? DEFAULT_REMINDER);
-    // `value` is read when opening only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible]);
+  }
 
   const two = (n: number) => `${formatNumber(Math.floor(n / 10))}${formatNumber(n % 10)}`;
   const twelve = clock === '12h';
