@@ -1,6 +1,9 @@
 # Ma3an design system
 
-Source of truth for how the app looks and feels. Tokens live in `src/constants/theme.ts`, components in `src/components/ui/`. Open the route `/design` in a dev build to see everything at once (it follows the phone's light/dark setting).
+Source of truth for how the app looks and feels.
+
+> **Next direction (draft, awaiting the owner's approval):** [DESIGN_BRIEF_COUPLE.md](DESIGN_BRIEF_COUPLE.md) (couple-first redesign, MA3-260) proposes a warmer palette, a compact size scale and per-space-type looks. Until it is approved and implemented in R10 (MA3-261), the tokens below stay current. Mockup: [mockups/couple-first.html](mockups/couple-first.html).
+ Tokens live in `src/constants/theme.ts`, components in `src/components/ui/`. Open the route `/design` in a dev build to see everything at once (it follows the phone's light/dark setting).
 
 ## 1. What we looked at
 

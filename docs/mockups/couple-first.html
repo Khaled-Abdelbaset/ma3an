@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma3an couple-first mockup (MA3-260)</title>
+<style>
+  :root {
+    --bg: #FBF6EF; --surface: #FFFDF9; --soft: #F4ECE1; --border: #E6DACB;
+    --text: #2B211B; --text2: #64564D;
+    --primary: #0F6B5C; --on-primary: #FFFFFF; --primary-soft: #DDEFE9; --primary-text: #0B5246;
+    --couple: #A63D4F; --couple-soft: #F8E2E0; --couple-text: #8C2F40;
+    --group: #8A5A00; --group-soft: #F6E8C8;
+    --personal: #2F6B8A; --personal-soft: #DEEBF2;
+    --streak: #A34A00; --streak-soft: #FDE6D0;
+    --shadow: 0 1px 3px rgba(43, 33, 27, .08);
+    --page: #E9E1D6;
+    --bgimg: linear-gradient(170deg, #F6D5D3 0%, #FBE9DC 55%, #FBF6EF 100%);
+  }
+  body.dark {
+    --bg: #15110F; --surface: #201A17; --soft: #2A2320; --border: #3A312C;
+    --text: #F5EDE5; --text2: #BDAEA2;
+    --primary: #4FC3A7; --on-primary: #06241E; --primary-soft: #1C3B33; --primary-text: #8FE0CB;
+    --couple: #F28C9B; --couple-soft: #3E2328; --couple-text: #F7A8B3;
+    --group: #E3B04B; --group-soft: #3A2F14;
+    --personal: #7FC0E0; --personal-soft: #1B3140;
+    --streak: #FF9A3D; --streak-soft: #40250F;
+    --shadow: none; --page: #0B0908;
+    --bgimg: linear-gradient(170deg, #4A2830 0%, #2E1F22 55%, #15110F 100%);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; background: var(--page); color: var(--text); }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .bar b { margin-inline-end: auto; font-size: 14px; }
+  .bar button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--soft); color: var(--text); cursor: pointer; }
+  .stage { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; padding: 24px 12px 48px; }
+  figure { margin: 0; }
+  figcaption { text-align: center; font-size: 13px; color: var(--text2); margin-top: 8px; }
+  .phone { width: 360px; height: 720px; background: var(--bg); border-radius: 28px; border: 6px solid #2B211B; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .status { height: 24px; font-size: 11px; color: var(--text2); display: flex; justify-content: space-between; padding: 6px 16px 0; }
+  .ar-only, .en-only { display: none; }
+  html[lang="ar"] .ar-only { display: inline; }
+  html[lang="en"] .en-only { display: inline; }
+  html[lang="ar"] div.ar-only, html[lang="ar"] span.block.ar-only { display: block; }
+  html[lang="en"] div.en-only { display: block; }
+
+  /* Home */
+  .top { display: flex; align-items: center; gap: 8px; padding: 8px 16px 4px; }
+  .top .g { flex: 1; min-width: 0; }
+  .top h1 { margin: 0; font-size: 22px; line-height: 1.5; }
+  .top p { margin: 0; font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .iconbtn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--soft); color: var(--text); font-size: 20px; display: grid; place-items: center; }
+  .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; border: 2px solid var(--surface); flex: none; }
+  .av.l { width: 56px; height: 56px; font-size: 20px; border-width: 3px; }
+  .a1 { background: #0F6B5C; } .a2 { background: #A63D4F; } .a3 { background: #8A5A00; } .a4 { background: #2F6B8A; } .a5 { background: #6B4E8A; }
+  .stack { display: flex; }
+  .stack .av + .av { margin-inline-start: -10px; }
+  .sec { font-size: 13px; color: var(--text2); padding: 14px 16px 6px; display: flex; align-items: center; gap: 6px; }
+  .sec i { margin-inline-start: auto; font-style: normal; }
+  .tile { margin: 0 16px; border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 12px; height: 72px; background: var(--couple-soft); color: var(--text); }
+  .tile .t, .row .t { flex: 1; min-width: 0; }
+  .tile .t b, .row .t b { display: block; font-size: 15px; line-height: 1.6; }
+  .tile .t small, .row .t small { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .flame { font-size: 13px; background: var(--streak-soft); color: var(--streak); border-radius: 999px; padding: 2px 8px; font-weight: 600; }
+  .row { margin: 6px 16px 0; border-radius: 14px; padding: 8px 12px; display: flex; align-items: center; gap: 12px; height: 56px; background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .row.p { height: 48px; }
+  .ring { width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(var(--primary) calc(var(--p) * 1%), var(--soft) 0); display: grid; place-items: center; flex: none; }
+  .ring::after { content: ""; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); }
+  .cnt { font-size: 13px; color: var(--text2); }
+  .more { margin: 14px 16px 0; font-size: 14px; color: var(--primary); display: flex; gap: 8px; align-items: center; }
+  .more span.dot { color: var(--text2); }
+
+  /* Couple screen */
+  .couple { background: var(--bgimg); }
+  .couple .nav { display: flex; justify-content: space-between; padding: 8px 16px 0; }
+  .hero { text-align: center; padding: 4px 16px 8px; }
+  .hero .pair { display: flex; justify-content: center; }
+  .hero .pair .av + .av { margin-inline-start: -14px; }
+  .hero h2 { margin: 6px 0 2px; font-size: 17px; line-height: 1.6; }
+  .week { display: flex; justify-content: center; gap: 8px; padding: 10px 0 14px; }
+  .day { width: 36px; text-align: center; font-size: 12px; color: var(--text2); }
+  .day s { display: grid; place-items: center; width: 32px; height: 32px; margin: 2px auto 0; border-radius: 50%; text-decoration: none; font-size: 14px; background: var(--surface); border: 1px solid var(--border); }
+  .day.ok s { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .day.half s { background: var(--primary-soft); color: var(--primary-text); }
+  .day.miss s { background: var(--couple-soft); color: var(--couple-text); border-color: var(--couple); }
+  .day.today s { outline: 2px solid var(--couple); outline-offset: 2px; }
+  .sheet { flex: 1; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 12px; position: relative; }
+  .sheet .sec { padding: 8px 4px 4px; }
+  .habit { display: flex; align-items: center; gap: 12px; height: 60px; border-radius: 16px; padding: 10px 12px; background: var(--bg); margin-bottom: 8px; }
+  .habit.both { background: var(--couple-soft); }
+  .chk { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border); flex: none; display: grid; place-items: center; font-size: 18px; color: var(--on-primary); background: var(--surface); }
+  .chk.on { background: var(--primary); border-color: var(--primary); }
+  .chk.cn { border-color: var(--primary); color: var(--primary-text); font-size: 12px; font-weight: 700; background: var(--primary-soft); }
+  .habit .t { flex: 1; min-width: 0; font-size: 15px; line-height: 1.6; }
+  .habit .t small { display: block; font-size: 13px; color: var(--text2); line-height: 1.3; }
+  .partner { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); }
+  .partner .av { border: 2px dashed var(--border); background: var(--soft); color: var(--text2); }
+  .partner.done .av { border: 2px solid var(--couple); background: var(--couple); color: #fff; }
+  .fab { position: absolute; inset-inline-end: 16px; bottom: 16px; width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: grid; place-items: center; font-size: 24px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .note { max-width: 760px; margin: 0 auto; padding: 0 16px 24px; font-size: 13px; color: var(--text2); line-height: 1.7; text-align: center; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <b><span class="ar-only">معًا · نموذج التصميم (MA3-260)</span><span class="en-only">Ma3an · design mockup (MA3-260)</span></b>
+  <button id="lang"><span class="ar-only">English</span><span class="en-only">العربية</span></button>
+  <button id="theme"><span class="ar-only">الوضع الداكن</span><span class="en-only">Dark mode</span></button>
+</div>
+<p class="note">
+  <span class="ar-only">نموذج ثابت للموافقة على الاتجاه، وليس التطبيق نفسه. الألوان والأحجام من docs/DESIGN_BRIEF_COUPLE.md.</span>
+  <span class="en-only">A static mockup to approve the direction, not the app. Colours and sizes come from docs/DESIGN_BRIEF_COUPLE.md.</span>
+</p>
+<div class="stage">
+
+  <figure>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="top">
+        <div class="g">
+          <h1><span class="ar-only">مساء الخير يا خالد</span><span class="en-only">Good evening, Khaled</span></h1>
+          <p><span class="ar-only">٥ من ٨ اليوم · 🔥 ١٢</span><span class="en-only">5 of 8 today · 🔥 12</span></p>
+        </div>
+        <button class="iconbtn" aria-label="+">+</button>
+        <div class="av a1" style="width:40px;height:40px;font-size:16px">K</div>
+      </div>
+
+      <div class="sec">♥ <span class="ar-only">لنا نحن الاثنين</span><span class="en-only">Just the two of us</span></div>
+      <div class="tile">
+        <div class="stack"><div class="av a1 l" style="width:40px;height:40px;font-size:16px;border-color:var(--couple-soft)">K</div><div class="av a2 l" style="width:40px;height:40px;font-size:16px;border-color:var(--couple-soft)">S</div></div>
+        <div class="t"><b><span class="ar-only">نحن</span><span class="en-only">Us</span></b><small><span class="ar-only">٣ من ٤ اليوم · سارة أنجزت</span><span class="en-only">3 of 4 today · Sara is done</span></small></div>
+        <span class="flame">🔥 <span class="ar-only">١٢</span><span class="en-only">12</span></span>
+      </div>
+
+      <div class="sec">◎ <span class="ar-only">لمّتنا</span><span class="en-only">Our circles</span><i>⌄</i></div>
+      <div class="row">
+        <div class="stack"><div class="av a3">A</div><div class="av a4">B</div><div class="av a5">C</div></div>
+        <div class="t"><b><span class="ar-only">العيلة</span><span class="en-only">Family</span></b></div>
+        <span class="cnt"><span class="ar-only">٤ من ٦</span><span class="en-only">4 of 6</span></span>
+      </div>
+      <div class="row">
+        <div class="stack"><div class="av a4">D</div><div class="av a2">E</div></div>
+        <div class="t"><b><span class="ar-only">الأصحاب</span><span class="en-only">Friends</span></b></div>
+        <span class="cnt"><span class="ar-only">٢ من ٣</span><span class="en-only">2 of 3</span></span>
+      </div>
+
+      <div class="sec">○ <span class="ar-only">لي وحدي</span><span class="en-only">Just me</span><i>⌄</i></div>
+      <div class="row p">
+        <div class="ring" style="--p:66"></div>
+        <div class="t"><b><span class="ar-only">روتين الصباح</span><span class="en-only">Morning routine</span></b></div>
+        <span class="cnt"><span class="ar-only">٢ من ٣</span><span class="en-only">2 of 3</span></span>
+      </div>
+
+      <div class="more"><span><span class="ar-only">ابدأ مساحة جديدة</span><span class="en-only">Start something new</span></span><span class="dot">·</span><span><span class="ar-only">انضم بكود</span><span class="en-only">Join with a code</span></span></div>
+    </div>
+    <figcaption><span class="ar-only">الرئيسية: مجمّعة حسب النوع، بدون تسجيل خروج</span><span class="en-only">Home: grouped by type, no sign out</span></figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone couple">
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="nav"><button class="iconbtn" style="background:var(--surface)">‹</button><button class="iconbtn" style="background:var(--surface)">⋯</button></div>
+      <div class="hero">
+        <div class="pair"><div class="av a1 l">K</div><div class="av a2 l">S</div></div>
+        <h2><span class="ar-only">خالد وسارة</span><span class="en-only">Khaled &amp; Sara</span></h2>
+        <span class="flame">🔥 <span class="ar-only">١٢ يومًا معًا</span><span class="en-only">12 days together</span></span>
+        <div class="week">
+          <div class="day ok"><span class="ar-only">ح</span><span class="en-only">S</span><s>✓</s></div>
+          <div class="day ok"><span class="ar-only">ن</span><span class="en-only">M</span><s>✓</s></div>
+          <div class="day miss"><span class="ar-only">ث</span><span class="en-only">T</span><s>٣</s></div>
+          <div class="day ok"><span class="ar-only">ر</span><span class="en-only">W</span><s>✓</s></div>
+          <div class="day half"><span class="ar-only">خ</span><span class="en-only">T</span><s>◐</s></div>
+          <div class="day ok"><span class="ar-only">ج</span><span class="en-only">F</span><s>✓</s></div>
+          <div class="day today"><span class="ar-only">س</span><span class="en-only">S</span><s></s></div>
+        </div>
+      </div>
+      <div class="sheet">
+        <div class="sec"><span class="ar-only">الصباح</span><span class="en-only">Morning</span><i style="font-style:normal"><span class="ar-only">٢ من ٣</span><span class="en-only">2 of 3</span></i></div>
+        <div class="habit both">
+          <div class="chk on">✓</div>
+          <div class="t"><span class="ar-only">أذكار الصباح</span><span class="en-only">Morning adhkar</span></div>
+          <div class="partner done"><span>7:40</span><div class="av">S</div></div>
+        </div>
+        <div class="habit">
+          <div class="chk cn">٣٣</div>
+          <div class="t"><span class="ar-only">سبحان الله</span><span class="en-only">Subhan Allah</span><small><span class="ar-only">٣٣ من ١٠٠</span><span class="en-only">33 of 100</span></small></div>
+          <div class="partner"><div class="av">S</div></div>
+        </div>
+        <div class="habit">
+          <div class="chk"></div>
+          <div class="t"><span class="ar-only">نقرأ معًا</span><span class="en-only">Read together</span></div>
+          <div class="partner done"><span>8:05</span><div class="av">S</div></div>
+        </div>
+        <div class="sec"><span class="ar-only">المساء</span><span class="en-only">Evening</span><i style="font-style:normal"><span class="ar-only">٠ من ١</span><span class="en-only">0 of 1</span></i></div>
+        <div class="habit">
+          <div class="chk"></div>
+          <div class="t"><span class="ar-only">مشي بعد العشاء</span><span class="en-only">Walk after dinner</span></div>
+          <div class="partner"><div class="av">S</div></div>
+        </div>
+        <div class="fab">+</div>
+      </div>
+    </div>
+    <figcaption><span class="ar-only">مساحة الثنائي: خلفية كاملة، صفوف صغيرة، وجه الشريك</span><span class="en-only">Couple space: full background, compact rows, partner's face</span></figcaption>
+  </figure>
+
+</div>
+<script>
+  var root = document.documentElement;
+  document.getElementById('lang').onclick = function () {
+    var ar = root.lang === 'ar';
+    root.lang = ar ? 'en' : 'ar';
+    root.dir = ar ? 'ltr' : 'rtl';
+  };
+  document.getElementById('theme').onclick = function () { document.body.classList.toggle('dark'); };
+</script>
+</body>
+</html>
