@@ -140,6 +140,7 @@ export default function TodayScreen() {
                     members={data.members}
                     checkins={data.checkins}
                     together={shared?.together.has(habit.id) ?? false}
+                    waiting={shared?.waiting.has(habit.id) ?? false}
                     userId={userId}
                     names={names}
                     onBump={bump}

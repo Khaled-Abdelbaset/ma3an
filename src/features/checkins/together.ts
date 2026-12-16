@@ -61,6 +61,24 @@ export function habitDoneTogether(
   return counted.every((m) => finished.has(m.user_id));
 }
 
+export type TogetherState = 'together' | 'waiting' | null;
+
+/**
+ * What the card shows for one habit today. `waiting` means every counted member finished but
+ * someone joined today and does not count yet, so "done together" would be misleading (MA3-270).
+ * The counting itself (streak, summaries) is unchanged.
+ */
+export function habitTogetherState(
+  habit: HabitLike,
+  day: string,
+  members: MemberLike[],
+  finishes: FinishRow[],
+): TogetherState {
+  if (habitDoneTogether(habit, day, members, finishes) !== true) return null;
+  const anyNotCounted = members.some((m) => !memberCountsOn(m.joined_at, day));
+  return anyNotCounted ? 'waiting' : 'together';
+}
+
 export function summarizeDay(
   day: string,
   habits: HabitLike[],

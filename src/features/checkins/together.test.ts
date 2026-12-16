@@ -2,6 +2,7 @@ import {
   addDays,
   computeStreak,
   habitDoneTogether,
+  habitTogetherState,
   lastDays,
   memberCountsOn,
   summarizeDay,
@@ -77,6 +78,31 @@ describe('habitDoneTogether', () => {
   });
   it('works for a personal space', () => {
     expect(habitDoneTogether(habit, day, [members[0]], [done('a', day)])).toBe(true);
+  });
+});
+
+describe('habitTogetherState', () => {
+  const members = [
+    { user_id: 'a', joined_at: old },
+    { user_id: 'b', joined_at: '2026-12-15T07:00:00' },
+  ];
+  const day = '2026-12-15';
+  const next = '2026-12-16';
+  it('is waiting when the counted members finished but a member joined today', () => {
+    expect(habitTogetherState(habit, day, members, [done('a', day)])).toBe('waiting');
+  });
+  it('is together once nobody is waiting to start counting', () => {
+    const rows = [done('a', next), done('b', next)];
+    expect(habitTogetherState(habit, next, members, rows)).toBe('together');
+  });
+  it('is null while a counted member has not finished', () => {
+    expect(habitTogetherState(habit, day, members, [])).toBeNull();
+  });
+  it('is together for a personal space', () => {
+    expect(habitTogetherState(habit, day, [members[0]], [done('a', day)])).toBe('together');
+  });
+  it('is null when nobody counts yet', () => {
+    expect(habitTogetherState(habit, day, [members[1]], [done('b', day)])).toBeNull();
   });
 });
 
