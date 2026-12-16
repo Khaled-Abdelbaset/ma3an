@@ -551,4 +551,9 @@ export const ar = {
   'spaceR12.dayOpen': '{day}: اضغط لترى ما فاتكم',
   'spaceR12.finishedState': 'أنجز',
   'spaceR12.slippedState': 'لم ينجز',
+  // الاهتزاز والأصوات (MA3-166)
+  'motionP5.haptics': 'الاهتزاز عند اللمس',
+  'motionP5.hapticsHint': 'اهتزاز خفيف عند اللمس وعند كل علامة وعند إتمام العادة.',
+  'motionP5.sounds': 'أصوات التطبيق',
+  'motionP5.soundsHint': 'أصوات قصيرة عند اللمس والاحتفال. متوقفة افتراضيًا.',
 } satisfies Record<string, MessageValue>;

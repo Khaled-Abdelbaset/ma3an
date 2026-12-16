@@ -6,7 +6,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Vibration,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -18,16 +17,17 @@ import {
   dhikrTypography,
   effectiveDelta,
   feedbackFor,
+  hapticFor,
   misbahaProgress,
   remaining,
   shownCount,
-  vibrationPattern,
 } from '@/features/checkins/misbaha';
 import { usePop } from '@/features/checkins/use-pop';
 import { useToday } from '@/features/checkins/use-today';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import { haptic } from '@/lib/motion/haptics';
 
 /** Taps are saved together after this quiet time, so a fast dhikr is one request, not hundreds. */
 const FLUSH_AFTER_MS = 500;
@@ -100,7 +100,7 @@ export default function MisbahaScreen() {
       unsentRef.current += change;
       setUnsent(unsentRef.current);
       const feedback = feedbackFor(before, before + change, current.target);
-      if (feedback) Vibration.vibrate(vibrationPattern(feedback));
+      if (feedback) haptic[hapticFor(feedback)]();
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(flush, FLUSH_AFTER_MS);
     },

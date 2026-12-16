@@ -23,6 +23,7 @@ import { removeMyAvatar, resolveAvatarUrl, setMyAvatar } from '@/features/profil
 import { isPhotoPickerAvailable, pickAvatarPhoto } from '@/features/spaces/photo-picker';
 import { NicknameRow } from '@/features/profile/components/nickname-row';
 import { LanguageSwitch } from '@/components/language-switch';
+import { MotionSwitch } from '@/components/motion-switch';
 import { ThemeSwitch } from '@/components/theme-switch';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
@@ -234,6 +235,7 @@ export default function ProfileScreen() {
 
           <FormSection title={t('forms.profile.appearance')}>
             <ThemeSwitch />
+            <MotionSwitch />
           </FormSection>
 
           <FormSection title={t('forms.profile.language')}>

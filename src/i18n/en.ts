@@ -529,4 +529,9 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'spaceR12.dayOpen': '{day}: tap to see what slipped by',
   'spaceR12.finishedState': 'finished',
   'spaceR12.slippedState': 'not finished',
+  // Haptics and sounds (MA3-166)
+  'motionP5.haptics': 'Haptic feedback',
+  'motionP5.hapticsHint': 'A light vibration on taps, milestones and when a habit is done.',
+  'motionP5.sounds': 'UI sounds',
+  'motionP5.soundsHint': 'Short sounds for taps and celebrations. Off by default.',
 };

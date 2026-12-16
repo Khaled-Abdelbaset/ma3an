@@ -5,6 +5,7 @@ import {
   misbahaProgress,
   remaining,
   shownCount,
+  hapticFor,
   vibrationPattern,
 } from './misbaha';
 
@@ -47,6 +48,19 @@ describe('vibrationPattern', () => {
   it('gets longer with importance', () => {
     expect(vibrationPattern('light')).toBeLessThan(vibrationPattern('milestone') as number);
     expect(Array.isArray(vibrationPattern('target'))).toBe(true);
+  });
+  it('keeps the original patterns when the haptics module is missing', () => {
+    expect(vibrationPattern('light')).toBe(12);
+    expect(vibrationPattern('milestone')).toBe(70);
+    expect(vibrationPattern('target')).toEqual([0, 120, 80, 220]);
+  });
+});
+
+describe('hapticFor', () => {
+  it('maps light, milestone and target to tap, heavy and success', () => {
+    expect(hapticFor('light')).toBe('tap');
+    expect(hapticFor('milestone')).toBe('heavy');
+    expect(hapticFor('target')).toBe('success');
   });
 });
 
