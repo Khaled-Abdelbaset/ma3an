@@ -54,7 +54,10 @@ Category: Lifestyle (or Productivity). Contains ads: no. In-app purchases: no.
 | Other user-generated content | Yes | With members of your spaces | App functionality | Habits, nicknames, space titles and photos |
 | App activity (check-ins, counts) | Yes | With members of your spaces | App functionality | |
 | Device or other IDs | Yes | No | App functionality | Push token for notifications |
-| Photos | Optional | With members of your spaces | App functionality | Space background |
+| Photos | Optional | With members of your spaces | App functionality | Space background; photos sent in a couple room (when released) |
+| Messages | Yes (when the Room is released) | With the other member of the couple space | App functionality | Text, stickers, status and mood; readable by the server, not end-to-end encrypted |
+| Audio files | Optional (when released) | With the other member of the couple space | App functionality | Voice notes and short sounds, 2 minutes at most |
+| Location | **No** | n/a | n/a | Live location is backlog; update this table first if it is built |
 
 - Data is encrypted in transit (HTTPS). Users can request deletion (see "Account deletion" above).
 - No data is sold, and no advertising or analytics SDK is included.
@@ -62,4 +65,6 @@ Category: Lifestyle (or Productivity). Contains ads: no. In-app purchases: no.
 
 ## Content rating
 
-Everyone. No violence, no user-to-user free-text chat. Users can see each other's names and the habits in shared spaces.
+Re-answer the questionnaire when the Room is released. Today's answer (before the Room): Everyone, no user-to-user free-text chat.
+
+Once the Room exists the app contains **user-generated content**: private text, photo and voice messages between the two members of a couple space. There is no public posting, no public discovery and no stranger-to-stranger contact. Answer the user-interaction questions honestly ("users can interact", "shares user-generated content" within a private two-person space) and expect a rating higher than the habits-only app. Play expects a way to report or block: in a private two-person room "leave the space" is the planned answer; X15 (Play compliance) confirms what Play requires before the release. The Play release itself waits for testers (see [REQUIREMENTS.md](REQUIREMENTS.md) § Distribution and cost rule).

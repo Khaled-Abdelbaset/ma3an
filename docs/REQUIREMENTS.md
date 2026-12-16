@@ -1,6 +1,20 @@
 # Ma3an (معًا) app requirements and features
 
-Last updated: 2026-12-15 · Owner: Khaled
+Last updated: 2026-12-16 · Owner: Khaled
+
+## Changelog
+
+**2026-12-16 · MA3-164 (X1): amendments for the expansion.** Nothing in F1-F21, P1-P10 or the data model was rewritten. The changes below are the whole diff, for review:
+
+1. **Out of scope:** "Chat or messaging inside the app" removed. Replaced by a list of what stays out (alarm module, daily question, calls, in-app map, video, GIF search, paid services, location for now).
+2. **Non-functional table:** the Privacy and Distribution rows now describe messages, photos, voice and the APK-first release. Two rows added: Retention and deletion, Free tier.
+3. **Decisions:** the 2026-12-16 product decisions are added under Risks and open questions. The full list is in [DECISIONS.md](DECISIONS.md).
+4. **New section "Expansion scope (amendments of 2026-12-16)"** with the sub-sections: modules (in, later, out), scope per space type, distribution and cost rule, privacy and policy rules, retention and account deletion, the "counts from the next day" rule for new features, notification rules, storage budget and free-tier limits, and the sprint plan summary (Sprints 6-18).
+5. **Phase 2 table:** unchanged; a note says where P1-P4, P7, P8 and P10 now sit in the sprint plan.
+6. **Open questions:** four new questions at the end (retention after a breakup, rate limits, export format, what a new partner sees).
+7. Related policy files updated in the same story: [PRIVACY_POLICY.md](PRIVACY_POLICY.md), [PLAY_STORE.md](PLAY_STORE.md) and the scope and sprint lines of [README.md](../README.md).
+
+Where this file and an older document disagree (NEW_FEATURES.md, ROADMAP_PLAN.md, ROADMAP_ANALYSIS.md), the order is: this file, then [DECISIONS.md](DECISIONS.md), then [ROADMAP_QA_ALIGNMENT.md](ROADMAP_QA_ALIGNMENT.md) for the sprint order, then the rest.
 
 ## Overview
 
@@ -90,9 +104,11 @@ The server, not the app, guarantees data correctness and privacy. A modified cli
 | Day boundary | A day = the phone's local calendar day; the app rolls over to the new day when it returns to the foreground |
 | Language | Arabic UI with right-to-left layout; Arabic numerals for counts |
 | Offline | MVP needs a connection to save; no crash when offline. A queued offline mode is phase 2 |
-| Privacy | Only name, email, spaces, habits and counts are stored; no analytics in the MVP |
+| Privacy | No analytics or crash-reporting SDK. Stored: name, email, spaces, habits, counts and nicknames (MVP), plus, once built, messages, status and mood, photos and voice notes of couple spaces. No location (backlog). The server can read message text; the app and policy say so plainly. Details: [Privacy and policy rules](#privacy-and-policy-rules) |
 | Secrets | Supabase keys and the Google client ID come from environment variables, never committed to git |
-| Distribution | Installable APK through EAS Build; Play Store release is phase 2 |
+| Distribution | Installable APK (EAS Build or a local build) is the release channel for now. The Play Store release (P10) stays in the backlog until there are testers; Play compliance work (X15) is done before it, not before. Details: [Distribution and cost rule](#distribution-and-cost-rule) |
+| Retention and deletion | Every new table and storage path is covered by account deletion and data export. Details: [Retention and account deletion](#retention-and-account-deletion) |
+| Free tier | Every feature must run on the free plans (Supabase Free, FCM, Expo push). A feature that needs a paid service is out. Limits: [Storage budget and free-tier limits](#storage-budget-and-free-tier-limits) |
 
 ## Screens
 
@@ -189,17 +205,175 @@ The first phase 2 feature is a built-in **Adhkar section**, a personal adhkar re
 | P9 | Join by invite link (deep link) | Faster than typing a code |
 | P10 | Play Store release | Store listing, privacy policy, signed app bundle, Google sign-in on the release key |
 
+Where they sit now (2026-12-16): P4 habit schedule in Sprint 7, P2 notification settings in Sprint 8, P1 and P3 in Sprint 12, P5 history merged into habit statistics, P7 offline queue and P9 invite link in the backlog, P8 habit widget on the widget foundation, P10 Play release in the backlog until there are testers. See [Sprint plan summary](#sprint-plan-summary-sprints-6-18).
+
 ## Out of scope
 
 These are deliberately left out so the MVP can ship in weeks rather than months.
 
 - Groups above the member limit.
-- Chat or messaging inside the app (WhatsApp already covers this).
+- Group chat. The Room (private messages) exists for **couple spaces only**; see [Expansion scope](#expansion-scope-amendments-of-2026-12-16). (Chat in general was removed from this list on 2026-12-16.)
+- An alarm clock module (personal alarms, alarm groups, partner alarms, dismiss challenges, wake-up check, bedtime reminder, sleep sounds, prayer presets). Removed by the owner on 2026-12-16; the Jira issues are kept marked `[Removed]`.
+- The daily question for couples (CP4, CP5). Dropped by the owner.
+- Voice or video calls, an in-app map, video messages, GIF search, AI features, paid fonts, paid animation packs: they need paid services or too much storage.
+- Live location: not needed now, kept in the backlog (LC1).
 - Sign-in with Apple, Facebook or phone number; Google and email only.
 - Prayer times, a Quran reader, or adhkar beyond morning and evening (sleep, after prayer, etc.).
 - iOS release (the code supports it, but it isn't tested or published).
 - Web version.
 - Payments or ads.
+
+## Expansion scope (amendments of 2026-12-16)
+
+After phone testing of the MVP the owner changed the order: **redesign first, expansion later**, APK first, no alarm module, no daily question. This section is the agreed scope for everything built after Sprint 5. Feature ids (MS, SM, CP, PL, ME, WG, HB, MO, LC, X, R) are the Jira story ids; the older `A`, `M`, `C`, `H` ids in [NEW_FEATURES.md](NEW_FEATURES.md) appear in each story's Source line. Reasoning and the full story list: [ROADMAP_PLAN.md](ROADMAP_PLAN.md), [ROADMAP_ANALYSIS.md](ROADMAP_ANALYSIS.md), [ROADMAP_QA_ALIGNMENT.md](ROADMAP_QA_ALIGNMENT.md).
+
+### Modules: what is in, later and out
+
+| Module | Status | What it contains |
+| --- | --- | --- |
+| Habits (MVP, F1-F21) | Built | Unchanged. Gets bug fixes B1-B3 and the redesign (R9-R15) first |
+| Redesign (E7) | Next (Sprints 6-8) | Couple-first brief (R9, owner approves before any building), design system with light/dark/follow-phone (R10), home (R11), space screen (R12), add-habit form (R13), warm copy ar/en (R14), RTL audit (R15), data layer and docs (D1, D2) |
+| Foundation (E8) | Sprints 6-11 | Native dev-build batch, motion tokens, push channels, scheduled jobs, media pipeline, storage screen, privacy centre, test strategy, asset licences, account-deletion coverage, free-tier health |
+| The Room (E9) | Sprints 9-11 | Couple-space chat: text, stickers, status and mood, pings (thinking of you, nudge), unsend, scheduled messages, offline outbox, reply/react/pin, typing and presence |
+| Secret, media and effects (E10) | Sprints 11-14 | Secret messages (view once, timer), photos, voice notes and short sounds, search, room wallpaper |
+| Couple hub (E11) | Sprint 10, 13 | Reactions, special dates (countdowns, anniversaries, days together) with reminders and a home banner, mood history |
+| Plans, lists, calendar (E14) | Sprints 14-15 | Plans by category with timeline, checklist, budget, templates, shared calendar, places by Google Maps link |
+| Memories (E15) | Sprint 15 | Shared album, timeline, On this day, letters |
+| Widgets (E16) | Sprint 16 | Foundation, partner status, days together, countdown, canvas |
+| Habit and misbaha extras (E17) | Sprints 14-18 | Statistics and heatmap, pause, archive, saved counters, laps, misbaha themes |
+| Motion and mood themes (E18) | Sprints 10-17 | Mood theme engine, animated stickers, habit and misbaha motion, UI sounds |
+| Later ideas (E19) | Backlog | Live location (LC1), shared pet, quizzes, date ideas, love languages, custom theme from a photo (LC6 is scheduled in Sprint 12), photo stickers |
+| Alarm | **Removed** | All alarm work: personal alarms, groups, partner alarms, challenges, wake-up check, bedtime reminder, sleep sounds, prayer presets (source ids A1-A25, C16-C19). Issues kept as `[Removed]` and can be restored |
+| Daily question | **Dropped** | CP4, CP5. Quizzes (LC3) would need their own engine |
+| Calls, in-app map, video, GIF search, AI, paid assets | **Out** | Need paid services or too much storage |
+
+### Scope per space type
+
+| Feature family | Personal | Couple | Group (3-10) |
+| --- | --- | --- | --- |
+| Habits, misbaha, streaks, reminders, sections | Yes | Yes | Yes |
+| Statistics, pause, archive, saved counters | Yes | Yes | Yes |
+| Habit-finished push (P1), per-space notification settings (P2) | n/a | Yes | Yes |
+| Nudge button (P3) | n/a | Yes | Yes |
+| Room (messages, stickers, secret, photos, voice, sounds) | No | **Yes, couple only** | No |
+| Status, mood, pings (thinking of you, nudge) | No | Yes | No |
+| Reactions on finished habits | No | Yes | Possible later; not scheduled |
+| Special dates, mood themes, letters, album, timeline | No | Yes | No |
+| Plans, lists, calendar | No | Yes | Not scheduled (trips with friends possible later) |
+| Widgets | Habits widget (P8) | Status, countdown, canvas, habits | Habits widget |
+| Live location | No | Backlog, opt-in | No |
+
+"Couple only" is enforced in the database, not the app: every Room policy checks `spaces.type = 'couple'`, so a future group cannot inherit a room. Everything is keyed by `space_id`, so a group version stays possible without a rewrite. A person's own settings (language, theme, notification categories, privacy switches) are per user, not per space.
+
+### Distribution and cost rule
+
+- **APK first.** The app is installed from an APK built with EAS Build or locally. The Play Store release (P10, MA3-46) and the Play compliance work for the expansion (X15) are in the backlog until there are testers (Play needs a closed test with 12 testers for 14 days on a new personal account). Decision Q2, revised.
+- **Everything runs free.** Supabase Free, Firebase Cloud Messaging and Expo push, EAS Build free tier or a local build, the phone itself, deep links to the Google Maps app. A feature that needs a paid service (calls, an in-app map, video, GIF search, AI, licensed audio, paid art) is out, and paid assets are never bought: open-licence or drawn in code, each recorded in `assets/LICENSES.md`.
+- **Play compatibility is kept cheap.** No background location, no restricted permissions, no analytics SDK, so a Play build later needs only the forms and an in-app account deletion.
+
+### Privacy and policy rules
+
+These apply to every story in the expansion. The server can read what is stored (there is no end-to-end encryption, decision Q15), and the privacy centre and [PRIVACY_POLICY.md](PRIVACY_POLICY.md) say so plainly.
+
+| Area | Rule |
+| --- | --- |
+| Who sees what | Only members of a space see its data. The Room, mood, status, album, letters and plans of a couple space are visible to its two members and nobody else. A nickname stays private to the person who set it |
+| Messages | Text is kept (decision Q5). Delete for me always; unsend for the other side within **15 minutes** (Q9). Unsent messages show "message deleted" to both. Search covers the room's text, never secret messages |
+| Scheduled messages | Hidden from the recipient by row security until delivered. One time by default, with an optional repeat (daily or weekly, capped). A maximum number pending per sender, a minimum gap between repeats. Delivered by a server job, not by the sender's phone |
+| Secret messages | View once or a 3-10 second timer. The body lives in a table that is **not** in the Realtime publication and is read once through a function that records the open; the client never caches it; the bubble shows "opened" and the time. No content in the push preview. Screenshots are blocked on the open message (Android `FLAG_SECURE`), but another phone can still photograph the screen, and the app says so rather than promising secrecy. If the app dies before showing it, the message is lost by design |
+| Photos | Compressed on the phone to about 200-400 KB plus a small thumbnail before upload. Private bucket, path `{space_id}/{kind}/{uuid}`, storage policy checks membership. No public URLs; signed URLs are cached by storage path. Hard size limits live in the storage policy, not only in the app |
+| Voice notes and sounds | Voice notes up to 2 minutes, sound clips up to 10 seconds, compressed. Voice notes may expire when storage is near full (default of Q5). A voice clip plays when opened, not as a notification sound |
+| Status and mood | Visible to the other member of the couple space. A status can expire after a chosen time. Mood history is private to the couple |
+| Presence, typing, read receipts | Each user can switch them off; the default is the most private option. Consent flags are stored on the server and checked in functions, never only in the app, and every change is written to `consent_log` (who, what, when) |
+| Push content | No secret content in any payload. A setting hides message text in every push. Details under Notification rules |
+| Location | **Not collected.** Live location (LC1) is backlog. If it is ever built: opt-in, off by default, foreground only with a visible indicator, one-tap stop, only the latest point stored and expiring on the server, the policy updated first. Until then the privacy policy states that no location is collected |
+| Analytics | None. No analytics or crash-reporting SDK. Usage counters used for rate limits are not analytics and are described in the policy. Native diagnostics stay on the device |
+| Abuse | A private two-person room needs no moderation queue. It needs server-side rate limits (pings, nudges, uploads, scheduled messages), no public discovery, and "leave the space" as the way to block. Whether that satisfies Play's user-generated-content rules is checked in X15 |
+| Policy files | [PRIVACY_POLICY.md](PRIVACY_POLICY.md) lists messages, photos, voice notes and moods, and says no location. [PLAY_STORE.md](PLAY_STORE.md) data safety and content rating describe user-generated content and chat between two people |
+
+### Retention and account deletion
+
+| Data | Kept | Removed when |
+| --- | --- | --- |
+| Account, profile, push tokens | While the account exists | The user deletes the account |
+| Habits, check-ins, sections | In the space | The habit, the space or the account is deleted. A member who leaves keeps their past check-ins in the space history (F16) |
+| Text messages | Kept, no expiry | Delete for me, unsend, or the space or account is deleted |
+| Voice notes | Kept, may expire when storage is near full | Expiry, delete, or the space or account is deleted |
+| Photos, album, letters, timeline, plans | Kept | Deleted by the owner of the item, or the space or account is deleted. Locked letters are kept until opened or dated |
+| Secret messages | Never kept after viewing | Wiped on view or when the timer ends; a server job removes the body |
+| Scheduled messages | Until delivered | Delivered, cancelled, or the sender leaves the space |
+| Status | Until it expires or changes | Expiry or replacement |
+| Backgrounds and other storage objects | While referenced | The space or account is deleted. An orphan-cleanup job removes unreferenced files |
+
+**Account deletion (F22, MA3-150; extended by X12).** Required before any Play release and good practice for the APK:
+
+- An in-app "Delete my account" action, and a public web page with the same instructions once the policy is published.
+- It removes the user's profile, memberships, nicknames, push tokens, check-ins, messages, photos, voice notes and every row and storage object of every table added later. **Every later database story carries a checklist line "deletion and export covered".**
+- Spaces the user owns: personal spaces are deleted; in a group the earliest member becomes the owner (rule of MA3-17); a couple space ends, and the partner's access to shared memories follows the rule below.
+- **Shared memories after deletion or leaving a couple** (proposed, owner to confirm): the person who leaves is shown, before they confirm, a choice to delete the shared memories or leave them with the partner. Their own messages and photos are removed in either case unless they choose otherwise.
+- "Export my data" produces a zip of my photos and messages.
+- Leaving a space and deleting a space (F16) follow the same cleanup for storage objects.
+
+### Counts from the next day, for new features
+
+The MVP rule (MA3-16: a habit added today, or a member who joins today, counts toward "done together" and the streak from the next day) is the general rule for anything that feeds the shared habit state:
+
+- A habit's repeat schedule (P4, MA3-40): a new or changed schedule counts from the next day, and only on scheduled days. A day that is not scheduled never breaks the streak.
+- Un-pausing a habit (HB2) or restoring an archived one (HB3): counts from the next day. While paused or archived the habit is not counted and the streak is not broken.
+- A member who joins mid-day, or a new partner after the old one left, is not counted until the next day. The Today screen must not show "done together" misleadingly on that day (bug B2).
+- Editing a habit's target keeps the F10 rule: past check-ins stay, today's count is capped.
+- **Not covered by this rule:** the Room, status, plans, lists, calendar, album, letters and special dates are not daily shared state. They apply immediately to everyone in the space.
+- Special dates and reminders use the phone's local calendar day, like check-ins, with the time-zone name stored for repeating server jobs.
+
+### Notification rules
+
+- **Channels.** A versioned registry of Android channels (for example `messages_v1`, `ping_thinking_v1`, `ping_nudge_soft_v1`, `ping_nudge_long_v1`, `countdown_v1`, `mood_v1`, `habit_v1`), created at app start and capped at about 12, because channel sound and vibration cannot change after creation. Release A ships three vibration patterns only.
+- **Preferences.** Per-category mute and quiet hours in settings, and per-space settings (P2, MA3-38). A muted category or quiet hour suppresses the push, not the data.
+- **Sender and receiver.** The sender never gets a push for their own action (F20). The text uses the receiver's private nickname for the sender and the receiver's language. Tapping a push opens that space or room.
+- **Content.** No secret or locked content in a payload. A setting hides message text in every push.
+- **Rate limits** live in server functions, not the client, with a counter per user and window: pings (proposed 5 a minute and 30 a day), nudges, uploads, scheduled messages pending. Errors are typed (`rate_limited`).
+- **Reminders** (F19, special dates, countdowns) are scheduled on each phone from synced data, so they work offline. Pushes that start from another person's action go through the server.
+- **Push list for the expansion:** habit added (F20, built), habit finished (P1), nudge button (P3), new message, ping, status or mood change, special-date reminder, scheduled message delivered. Anything new needs a registered channel before it ships.
+
+### Storage budget and free-tier limits
+
+Numbers come from the owner's cost rule and general knowledge of the free plans; each is verified in X14 (free-tier health) before it is relied on.
+
+| Limit (free plan) | Pressure | Rule |
+| --- | --- | --- |
+| Database 500 MB | Messages, statuses, plans, lists | Text only in the database; never store media there. A DB-size query warns early. Two people at 150 messages a day is about 25 MB a year |
+| File storage 1 GB | Photos, voice notes, backgrounds, drawings | Compress on the phone; hard size caps in the storage policy; the budget screen (X8) shows use per kind and warns at **80 %**, refuses uploads at 100 %, and offers a one-tap clean-up of old voice notes. At 5 photos and 2 voice notes a day the gigabyte lasts about a year. Videos are out |
+| Egress 5 GB a month | Album browsing, voice playback | Upload a thumbnail with each photo; cache images by storage path, not by signed URL |
+| Project pauses after about a week without activity | Holidays, a lost phone | Weekly keep-alive; documented manual dump and restore rehearsal (X14). The free plan has no downloadable backup (verify) |
+| Edge Functions about 500,000 calls a month | A minute-by-minute job | The job checks a due-queue in SQL and calls the function only when something is due (X6) |
+| Realtime about 2 million messages a month | Typing and presence | Throttle to one event per 3 seconds; one channel per space with a unique name |
+| Push (FCM, Expo) | None | Free; rate limits exist for annoyance, not cost |
+
+Every expansion story notes its free-tier impact in the PR (rows, bytes, Realtime messages, Edge Function calls).
+
+### Sprint plan summary (Sprints 6-18)
+
+The Jira Sprint field is the source of truth; [ROADMAP_QA_ALIGNMENT.md](ROADMAP_QA_ALIGNMENT.md) records the order and the points (from Jira on 2026-12-16). The "Plan: Sprint N" lines inside older story descriptions use the earlier numbering and are superseded. Sprints 1-5 are the MVP and the first redesign pass (README).
+
+| Sprint | Name | Goal and main stories | Points |
+| --- | --- | --- | --- |
+| 6 | Brief and fixes | Couple-first brief approved (R9, the gate), bugs B1-B3, RTL audit (R15), native dev-build batch (X2), test strategy (X10), asset licences (X11), these requirements (X1) | 32 |
+| 7 | Redesign I | Design system and theme switch (R10), home (R11), add-habit form (R13), habit schedule (P4, MA3-40), scheduled-jobs framework (X6), free-tier health (X14) | 32 + P4 |
+| 8 | Redesign II | Space screen (R12), warm copy (R14), data layer (D1), docs (D2), motion tokens (X3), push channels (X5), privacy centre (X9), per-space notification settings (P2) | 39 + P2 |
+| 9 | The Room | Room data model, screen, text, unsend, stickers, status and mood, pings (MS1-MS6) | 34 |
+| 10 | Release A | Scheduled and offline messages, reactions, special dates and reminders, mood themes, account-deletion coverage (X12). Tag `expansion-a`, APK, two weeks of daily use | 42 |
+| 11 | Media and Room extras | Media pipeline (X7), reply/react/pin, typing and presence | 16 |
+| 12 | Notifications and design polish | Habit-finished push (P1), nudge button (P3), custom theme from a photo, animated stickers, habit and misbaha motion, misbaha themes, UI sounds | 29 + P1, P3 |
+| 13 | Secret and media | Storage budget screen, secret messages and their protection, photos, voice notes and sounds, message search, mood history | 41 |
+| 14 | Plans | Room wallpaper, plans and categories, timeline, lists, shared calendar, places, pause and archive for habits | 39 |
+| 15 | Memories | Budget, templates, trip journal, album, timeline, letters | 39 |
+| 16 | Widgets and stats | Widget foundation, partner widgets, canvas, habit statistics | 37 |
+| 17 | Motion polish | (indicative) Ambient effects, message motion, send effects, couple-hub motion | 16 |
+| 18 | Tail | (indicative) Misbaha extras, album auto-save, buffer | 15 |
+
+Backlog (no sprint): live location and the other later ideas (E19), offline queue (P7), history screen (merged into habit statistics), habit widget (P8, built on the widget foundation), join by invite link (P9), Play compliance (X15) and the Play release (P10).
+
+Rules for every expansion story: strings in `ar.ts` and `en.ts`; RTL and 48 dp targets checked; new tables have RLS, a SQL test with three users and deletion/export coverage; push uses a registered channel; two-phone scenarios from [TEST_STRATEGY.md](TEST_STRATEGY.md) are run before In Review.
 
 ## Milestones and tasks
 
@@ -264,7 +438,18 @@ The biggest risk is the routine itself, not the tech: if the habit list is too l
 - A habit added today, or a member who joins mid-day, counts from the next day (MA3-16).
 - When the owner leaves a group, the member who joined earliest becomes the owner (MA3-17).
 
+**Decisions (2026-12-16)**, recorded in [DECISIONS.md](DECISIONS.md):
+
+- The Room is for couple spaces only (Q1). Text is kept (Q5). Unsend window is 15 minutes (Q9). The server can read messages (Q15).
+- APK first; the Play release waits for testers (Q2, revised). Assets are open-licence or drawn in code (Q3, Q4).
+- The alarm module is removed. The daily question is dropped. Live location stays in the backlog (Q14).
+- Redesign comes before the expansion: Sprints 6-8 are the redesign, the Room starts in Sprint 9.
+
 **Open questions**
 
+- Retention after a breakup or account deletion: does the person who leaves choose what happens to shared memories (proposed in Retention and account deletion), or does everything of theirs go?
+- What does a new partner see in a couple space after the old one left: nothing from before, or the shared history?
+- Rate limits for pings, nudges and uploads (proposed numbers are in Notification rules): confirm or change them.
+- Export format for "Export my data": a zip of photos and a text file of messages is proposed.
 - Do counter habits need a free-type number field (for counting with a misbaha) in addition to the buttons?
 - Phase 2: which source will the adhkar texts and repeat counts come from, and does its license allow shipping them in the app?
