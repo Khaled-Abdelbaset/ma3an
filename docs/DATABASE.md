@@ -14,6 +14,8 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 | `checkins` | one row per habit, user and day | PK `(habit_id, user_id, day)`; `completed_at` is set when the count first reaches the target and cleared if it drops. |
 | `nicknames` | private nickname for another user | Readable and writable only by `owner_id`; the target must share a space with the owner. |
 | `push_tokens` | Expo push token per device | PK `(user_id, token)`; `language` (`ar`/`en`) is the phone's app language. Each user manages only their own rows; the app saves a token through `register_push_token()`, which also removes the same token from any other account. |
+| `notification_preferences` | which push categories a person wants (MA3-168) | One row per user, category and scope: `space_id` null is "all my spaces", otherwise that space. The most specific row wins and no row means on. Own rows only; a space switch needs membership. Categories are the ids of `supabase/functions/_shared/channels.ts`. |
+| `notification_quiet_hours` | quiet hours per person (MA3-168) | Minutes after local midnight (22:00 to 07:00 by default, off) plus the phone's IANA time zone, so the server can tell whether it is quiet where the receiver is. A push inside the window is not sent; the data stays. Own row only. |
 | `habit_push_log` | habits whose new-habit push was already sent | Service role only (RLS on, no policy). Makes the push once per habit. |
 
 ## Scheduled jobs
@@ -28,7 +30,7 @@ Warn at **80 %** of any free-plan limit (database 500 MB, storage 1 GB, egress 5
 
 ## Security model
 
-- Row Level Security is on for all eight tables, and `anon` has no table privileges.
+- Row Level Security is on for every table, and `anon` has no table privileges.
 - A user reads a space, its members, sections, habits and check-ins only if they are a member (`private.is_space_member`). Profiles are visible to people who share a space.
 - Clients have **no** insert/update/delete privilege on `checkins`, `space_members`, and cannot insert into `spaces`. Everything goes through the functions below.
 - Column-level grants stop clients editing `spaces.owner_id`, `type`, `invite_code`, and `habits.space_id`/`created_by`.
@@ -81,4 +83,5 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 | `rls_and_checkins.sql` | profile trigger, nobody reads a space they are not in, direct check-in writes denied, `bump_checkin` clamping and `completed_at`, habit constraints, nicknames, push tokens, RLS and Realtime present |
 | `scheduled_jobs.sql` | job runner logging, queue claim once, backoff and dead letter, cleanup job, cron registration, privileges |
 | `habit_days.sql` | `habits.days` default, range check and client updates of the schedule columns |
+| `notification_preferences.sql` | own-rows-only RLS, one switch per scope, space switch needs membership, quiet-hour ranges |
 | `space_functions.sql` | `create_space`, every `join_space` error, code renewal, `remove_member`, `leave_space` and owner transfer |
