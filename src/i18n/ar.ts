@@ -426,4 +426,10 @@ export const ar = {
   'reminders.permissionLater': 'ليس الآن',
   'reminders.deniedHint': 'الإشعارات متوقفة لمعًا، فلن يصلك التذكير. فعّلها من إعدادات الهاتف.',
   'reminders.openSettings': 'فتح الإعدادات',
+  // Profile photo (MA3-271)
+  'profile.photo.change': 'تغيير الصورة',
+  'profile.photo.add': 'إضافة صورة',
+  'profile.photo.remove': 'حذف الصورة',
+  'profile.photo.saved': 'تم تحديث الصورة',
+  'profile.photo.removed': 'تم حذف الصورة',
 } satisfies Record<string, MessageValue>;

@@ -57,10 +57,7 @@ export async function setMyAvatar(
 }
 
 /** Removes my photo; the profile falls back to the initials. */
-export async function removeMyAvatar(
-  myId: string,
-  previous: string | null,
-): Promise<Result<null>> {
+export async function removeMyAvatar(myId: string, previous: string | null): Promise<Result<null>> {
   try {
     const { error } = await supabase.from('profiles').update({ avatar_url: null }).eq('id', myId);
     if (error) return fail(error);

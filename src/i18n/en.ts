@@ -412,4 +412,10 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'reminders.deniedHint':
     'Notifications are turned off for Ma3an, so reminders will not reach you. Turn them on in your phone settings.',
   'reminders.openSettings': 'Open settings',
+  // Profile photo (MA3-271)
+  'profile.photo.change': 'Change photo',
+  'profile.photo.add': 'Add photo',
+  'profile.photo.remove': 'Remove photo',
+  'profile.photo.saved': 'Photo updated',
+  'profile.photo.removed': 'Photo removed',
 };

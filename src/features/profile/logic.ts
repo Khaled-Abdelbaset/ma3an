@@ -69,9 +69,7 @@ export function isTextChanged(draft: string, saved: string | null | undefined): 
 export const AVATAR_BUCKET = 'avatars';
 
 export type AvatarSource =
-  | { kind: 'none' }
-  | { kind: 'url'; url: string }
-  | { kind: 'path'; path: string };
+  { kind: 'none' } | { kind: 'url'; url: string } | { kind: 'path'; path: string };
 
 /**
  * `profiles.avatar_url` is either the Google photo link (copied at first sign-in) or a path in the
