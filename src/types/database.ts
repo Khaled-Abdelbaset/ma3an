@@ -123,6 +123,70 @@ export type Database = {
         };
         Relationships: [];
       };
+      notification_preferences: {
+        Row: {
+          category: string;
+          enabled: boolean;
+          id: string;
+          space_id: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category: string;
+          enabled: boolean;
+          id?: string;
+          space_id?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          category?: string;
+          enabled?: boolean;
+          id?: string;
+          space_id?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_preferences_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notification_quiet_hours: {
+        Row: {
+          enabled: boolean;
+          end_minute: number;
+          start_minute: number;
+          timezone: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          enabled?: boolean;
+          end_minute?: number;
+          start_minute?: number;
+          timezone?: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          enabled?: boolean;
+          end_minute?: number;
+          start_minute?: number;
+          timezone?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
