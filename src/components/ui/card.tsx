@@ -18,6 +18,7 @@ export type CardProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+/** A rounded surface that groups content; tappable when `onPress` is given, tinted by `accent`. */
 export function Card({
   children,
   variant = 'elevated',

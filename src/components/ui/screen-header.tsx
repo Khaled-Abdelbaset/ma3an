@@ -16,6 +16,7 @@ export type ScreenHeaderProps = {
   trailing?: ReactNode;
 };
 
+/** The top of a screen: title, optional subtitle, a back arrow that follows the reading direction, and a trailing slot. */
 export function ScreenHeader({ title, subtitle, onBack, trailing }: ScreenHeaderProps) {
   return (
     <View style={styles.row}>

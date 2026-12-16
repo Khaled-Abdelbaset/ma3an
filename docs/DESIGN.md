@@ -136,6 +136,29 @@ All RTL-safe (only `start`/`end`, `I18nManager`-aware back arrow), 48dp touch ta
 
 Outside `ui/`: `ThemeSwitch`, `LanguageSwitch` (`src/components/`).
 
+### Feature components (`src/features/<feature>/components/`)
+
+Built from the pieces above and used by one feature only. Listed so nothing in the app is undocumented; if two features need one, move it to `ui/`.
+
+| Component | Feature | Purpose |
+| --- | --- | --- |
+| `AuthScreen`, `BrandMark` | auth | The shared sign-in and sign-up layout, and the two-circles brand mark |
+| `TodayHero` | checkins | The space header: title, background, streak, today's progress and the week strip |
+| `WeekStrip` | checkins | The last seven days as dots (done, missed, today) |
+| `SectionHeader` | checkins | Section title with my progress as a pill |
+| `HabitCard` | checkins | One habit with its check or counter button and members' status |
+| `CheckCircle` | checkins | The round check mark that shows done or not done |
+| `MemberStatusList` | checkins | Each member's avatar, name and state under a habit |
+| `OverflowMenu`, `MenuButton` | checkins | The "more" menu button and menu of the Today screen |
+| `TodaySkeleton` | checkins | Loading placeholder shaped like the Today screen |
+| `HabitForm` | habits | Add and edit form: kind, target, section, reminder, repeat days |
+| `AddSectionSheet` | sections | Small popup that adds a section from the habit form |
+| `NicknameRow` | profile | One contact with my private nickname for them |
+| `ReminderField`, `TimePickerSheet`, `RemindersGate` | reminders | Reminder time field, the picker sheet, and the gate that syncs local reminders |
+| `PushGate` | push | Registers the push token and opens the right space from a tapped notification |
+| `HomeSpaceRow`, `SpaceCard` | spaces | A space on the home screen (row and couple tile) |
+| `SpaceBackground`, `AppearanceEditor` | spaces | The space's colour or photo background, and the editor for it |
+
 ### Loading: skeletons and "keep previous content"
 
 Rule: **a screen never goes blank while it reloads.** The first load shows skeletons with the sizes of the real content (home: one couple tile + three rows; space: avatars, strip, four rows); every later reload keeps the old content on screen.

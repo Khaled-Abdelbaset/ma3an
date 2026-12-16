@@ -34,6 +34,7 @@ export function initials(name: string): string {
     .join('');
 }
 
+/** A round face: the photo when there is one, else the name's initials on a stable tint; `done` adds a tick. */
 export function Avatar({ name, uri, size = 40, done = false }: AvatarProps) {
   const theme = useTheme();
   const dark = useColorScheme() === 'dark';
