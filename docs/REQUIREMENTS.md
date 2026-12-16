@@ -1,6 +1,20 @@
 # Ma3an (معًا) app requirements and features
 
-Last updated: 2026-12-15 · Owner: Khaled
+Last updated: 2026-12-16 · Owner: Khaled
+
+## Changelog
+
+**2026-12-16 · MA3-164 (X1): amendments for the expansion.** Nothing in F1-F21, P1-P10 or the data model was rewritten. The changes below are the whole diff, for review:
+
+1. **Out of scope:** "Chat or messaging inside the app" removed. Replaced by a list of what stays out (alarm module, daily question, calls, in-app map, video, GIF search, paid services, location for now).
+2. **Non-functional table:** the Privacy and Distribution rows now describe messages, photos, voice and the APK-first release. Two rows added: Retention and deletion, Free tier.
+3. **Decisions:** the 2026-12-16 product decisions are added under Risks and open questions. The full list is in [DECISIONS.md](DECISIONS.md).
+4. **New section "Expansion scope (amendments of 2026-12-16)"** with the sub-sections: modules (in, later, out), scope per space type, distribution and cost rule, privacy and policy rules, retention and account deletion, the "counts from the next day" rule for new features, notification rules, storage budget and free-tier limits, and the sprint plan summary (Sprints 6-18).
+5. **Phase 2 table:** unchanged; a note says where P1-P4, P7, P8 and P10 now sit in the sprint plan.
+6. **Open questions:** four new questions at the end (retention after a breakup, rate limits, export format, what a new partner sees).
+7. Related policy files updated in the same story: [PRIVACY_POLICY.md](PRIVACY_POLICY.md), [PLAY_STORE.md](PLAY_STORE.md) and the scope and sprint lines of [README.md](../README.md).
+
+Where this file and an older document disagree (NEW_FEATURES.md, ROADMAP_PLAN.md, ROADMAP_ANALYSIS.md), the order is: this file, then [DECISIONS.md](DECISIONS.md), then [ROADMAP_QA_ALIGNMENT.md](ROADMAP_QA_ALIGNMENT.md) for the sprint order, then the rest.
 
 ## Overview
 
@@ -90,9 +104,11 @@ The server, not the app, guarantees data correctness and privacy. A modified cli
 | Day boundary | A day = the phone's local calendar day; the app rolls over to the new day when it returns to the foreground |
 | Language | Arabic UI with right-to-left layout; Arabic numerals for counts |
 | Offline | MVP needs a connection to save; no crash when offline. A queued offline mode is phase 2 |
-| Privacy | Only name, email, spaces, habits and counts are stored; no analytics in the MVP |
+| Privacy | No analytics or crash-reporting SDK. Stored: name, email, spaces, habits, counts and nicknames (MVP), plus, once built, messages, status and mood, photos and voice notes of couple spaces. No location (backlog). The server can read message text; the app and policy say so plainly. Details: [Privacy and policy rules](#privacy-and-policy-rules) |
 | Secrets | Supabase keys and the Google client ID come from environment variables, never committed to git |
-| Distribution | Installable APK through EAS Build; Play Store release is phase 2 |
+| Distribution | Installable APK (EAS Build or a local build) is the release channel for now. The Play Store release (P10) stays in the backlog until there are testers; Play compliance work (X15) is done before it, not before. Details: [Distribution and cost rule](#distribution-and-cost-rule) |
+| Retention and deletion | Every new table and storage path is covered by account deletion and data export. Details: [Retention and account deletion](#retention-and-account-deletion) |
+| Free tier | Every feature must run on the free plans (Supabase Free, FCM, Expo push). A feature that needs a paid service is out. Limits: [Storage budget and free-tier limits](#storage-budget-and-free-tier-limits) |
 
 ## Screens
 
@@ -194,7 +210,11 @@ The first phase 2 feature is a built-in **Adhkar section**, a personal adhkar re
 These are deliberately left out so the MVP can ship in weeks rather than months.
 
 - Groups above the member limit.
-- Chat or messaging inside the app (WhatsApp already covers this).
+- Group chat. The Room (private messages) exists for **couple spaces only**; see [Expansion scope](#expansion-scope-amendments-of-2026-12-16). (Chat in general was removed from this list on 2026-12-16.)
+- An alarm clock module (personal alarms, alarm groups, partner alarms, dismiss challenges, wake-up check, bedtime reminder, sleep sounds, prayer presets). Removed by the owner on 2026-12-16; the Jira issues are kept marked `[Removed]`.
+- The daily question for couples (CP4, CP5). Dropped by the owner.
+- Voice or video calls, an in-app map, video messages, GIF search, AI features, paid fonts, paid animation packs: they need paid services or too much storage.
+- Live location: not needed now, kept in the backlog (LC1).
 - Sign-in with Apple, Facebook or phone number; Google and email only.
 - Prayer times, a Quran reader, or adhkar beyond morning and evening (sleep, after prayer, etc.).
 - iOS release (the code supports it, but it isn't tested or published).
