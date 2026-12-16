@@ -89,3 +89,7 @@ An alternative with a smaller delay is to keep the old Sprint 6 and start the Ro
 ## Update: alarm removed
 
 The owner removed all alarm work. See [DECISIONS.md](DECISIONS.md). AL1 (MA3-198) no longer sits in Sprint 6; Sprint 11 is "Media and Room extras" and Sprint 12 is spare capacity.
+
+## Update: Sprint 12 filled (2026-12-16)
+
+Sprint 12 "Notifications and design polish" now holds: P1 push when a member finishes a habit (MA3-37, 3 pts), P3 nudge button (MA3-39, 3 pts), LC6 custom theme from a photo (MA3-248), MO2 animated status stickers (MA3-233), MO7 habit motion (MA3-238), MO8 misbaha beads and ring (MA3-239), HB5 misbaha themes (MA3-231), MO11 UI sounds (MA3-242): about 35 points. P2 notification settings per space (MA3-38, 5 pts) went to Sprint 8 because the push-channels story X5 depends on it. P1, P2 and P3 had no estimate; the points are mine and can be changed.
