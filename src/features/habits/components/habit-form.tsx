@@ -15,20 +15,22 @@ import {
   Button,
   Chip,
   Dialog,
-  FormSection,
   ScreenHeader,
   SegmentedControl,
   Stepper,
   TextField,
 } from '@/components/ui';
-import { FontFamily, Radius, Spacing, Typography } from '@/constants/theme';
+import { FontFamily, Radius, Sizes, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
 import { START_ALIGN } from '@/lib/rtl';
 import { ReminderField } from '@/features/reminders/components/reminder-field';
 import { requestReminderSync } from '@/features/reminders/sync';
 import { parseRemindAt, sameTime, toRemindAt, type ReminderTime } from '@/features/reminders/time';
+import { AddSectionSheet } from '@/features/sections/components/add-section-sheet';
 import { sectionLabel } from '@/features/sections/logic';
+
+import type { Section } from '@/features/sections/api';
 
 import { addHabit, deleteHabit, listSections, updateHabit, type Habit } from '../api';
 import { HABIT_PRESETS, presetTitle } from '../presets';
@@ -76,7 +78,8 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [sections, setSections] = useState<{ id: string; title: string }[]>([]);
+  const [addingSection, setAddingSection] = useState(false);
+  const [sections, setSections] = useState<Section[]>([]);
   const [pickedSection, setPickedSection] = useState<string | undefined>(
     habit?.section_id ?? sectionId,
   );
@@ -132,6 +135,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
   }
 
   const currentTarget = parseTarget(targetText);
+  const activeSection = pickedSection ?? sections[0]?.id;
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
@@ -139,18 +143,43 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={styles.header}>
           <ScreenHeader
             title={editing ? t('habit.editTitle') : t('habit.newTitle')}
             onBack={onBack}
+          />
+        </View>
+        {formError ? (
+          <View style={styles.banner}>
+            <Banner tone="error" message={formError} />
+          </View>
+        ) : null}
+
+        <ScrollView
+          style={styles.flex}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          <TextField
+            label={t('habit.name')}
+            value={title}
+            onChangeText={setTitle}
+            placeholder={t('habit.namePlaceholder')}
+            maxLength={100}
+            error={errors.title}
           />
 
           {!editing ? (
             <View style={styles.group}>
               <AppText variant="label" color="textSecondary">
-                {t('habit.pickPreset')}
+                {t('formR13.quickPick')}
               </AppText>
-              <View style={styles.chips}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.chipRow}
+              >
                 {HABIT_PRESETS.map((preset) => (
                   <Chip
                     key={preset.id}
@@ -168,24 +197,15 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
                     }}
                   />
                 ))}
-              </View>
+              </ScrollView>
             </View>
           ) : null}
 
-          <FormSection>
-            <TextField
-              label={t('habit.name')}
-              value={title}
-              onChangeText={setTitle}
-              placeholder={t('habit.namePlaceholder')}
-              maxLength={100}
-              error={errors.title}
-            />
-
-            <View style={styles.group}>
-              <AppText variant="label" color="textSecondary">
-                {t('habit.kind')}
-              </AppText>
+          <View style={styles.row}>
+            <AppText variant="label" color="textSecondary" style={styles.label}>
+              {t('habit.kind')}
+            </AppText>
+            <View style={styles.flex}>
               <SegmentedControl
                 accessibilityLabel={t('habit.kind')}
                 value={kind}
@@ -195,100 +215,114 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
                   { value: 'counter', label: t('forms.habit.kind.counter'), icon: 'counter' },
                 ]}
               />
-              <AppText variant="caption" color="textSecondary">
-                {kind === 'check'
-                  ? t('forms.habit.kindHint.check')
-                  : t('forms.habit.kindHint.counter')}
-              </AppText>
             </View>
-          </FormSection>
+          </View>
 
           {kind === 'counter' ? (
-            <FormSection title={t('habit.targetLabel')}>
-              <Stepper
-                incrementLabel={t('forms.stepper.increase')}
-                decrementLabel={t('forms.stepper.decrease')}
-                canIncrement={canStep(targetText, 1)}
-                canDecrement={canStep(targetText, -1)}
-                onIncrement={() => setTargetText(formatNumber(stepFromText(targetText, 1)))}
-                onDecrement={() => setTargetText(formatNumber(stepFromText(targetText, -1)))}
+            <View style={styles.group}>
+              <View style={styles.row}>
+                <AppText variant="label" color="textSecondary" style={styles.label}>
+                  {t('formR13.goal')}
+                </AppText>
+                <View style={styles.flex}>
+                  <Stepper
+                    incrementLabel={t('forms.stepper.increase')}
+                    decrementLabel={t('forms.stepper.decrease')}
+                    canIncrement={canStep(targetText, 1)}
+                    canDecrement={canStep(targetText, -1)}
+                    onIncrement={() => setTargetText(formatNumber(stepFromText(targetText, 1)))}
+                    onDecrement={() => setTargetText(formatNumber(stepFromText(targetText, -1)))}
+                  >
+                    <TextInput
+                      accessibilityLabel={t('habit.targetLabel')}
+                      value={targetText}
+                      onChangeText={(text) => setTargetText(displayTarget(text))}
+                      keyboardType="number-pad"
+                      placeholder={formatNumber(33)}
+                      placeholderTextColor={theme.textSecondary}
+                      selectionColor={theme.primary}
+                      maxLength={9}
+                      style={[
+                        styles.number,
+                        {
+                          color: theme.text,
+                          backgroundColor: theme.backgroundElement,
+                          borderColor: errors.target ? theme.error : 'transparent',
+                        },
+                      ]}
+                    />
+                  </Stepper>
+                </View>
+              </View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.chipRow}
               >
-                <TextInput
-                  accessibilityLabel={t('habit.targetLabel')}
-                  value={targetText}
-                  onChangeText={(text) => setTargetText(displayTarget(text))}
-                  keyboardType="number-pad"
-                  placeholder={formatNumber(33)}
-                  placeholderTextColor={theme.textSecondary}
-                  selectionColor={theme.primary}
-                  maxLength={9}
-                  style={[
-                    styles.bigNumber,
-                    {
-                      color: theme.text,
-                      backgroundColor: theme.backgroundElement,
-                      borderColor: errors.target ? theme.error : 'transparent',
-                    },
-                  ]}
-                />
-              </Stepper>
+                {QUICK_TARGETS.map((value) => (
+                  <Chip
+                    key={value}
+                    label={formatNumber(value)}
+                    selected={currentTarget === value}
+                    onPress={() => setTargetText(formatNumber(value))}
+                  />
+                ))}
+              </ScrollView>
               <AppText
                 variant="caption"
                 color={errors.target ? 'error' : 'textSecondary'}
                 accessibilityLiveRegion={errors.target ? 'polite' : 'none'}
-                style={styles.center}
               >
                 {errors.target ??
-                  t('forms.habit.goalRange', {
-                    min: COUNTER_MIN,
-                    max: COUNTER_MAX,
-                  })}
+                  (editing
+                    ? t('habit.targetLowered')
+                    : t('forms.habit.goalRange', { min: COUNTER_MIN, max: COUNTER_MAX }))}
               </AppText>
-              <View style={styles.group}>
-                <AppText variant="label" color="textSecondary">
-                  {t('forms.habit.quickGoals')}
-                </AppText>
-                <View style={styles.quick}>
-                  {QUICK_TARGETS.map((value) => (
-                    <Button
-                      key={value}
-                      title={formatNumber(value)}
-                      variant={currentTarget === value ? 'primary' : 'secondary'}
-                      onPress={() => setTargetText(formatNumber(value))}
-                      style={styles.quickButton}
-                    />
-                  ))}
-                </View>
-              </View>
-              {editing ? (
-                <AppText variant="caption" color="textSecondary">
-                  {t('habit.targetLowered')}
-                </AppText>
-              ) : null}
-            </FormSection>
+            </View>
           ) : null}
+
+          <View style={styles.row}>
+            <AppText variant="label" color="textSecondary" style={styles.label}>
+              {t('habit.section')}
+            </AppText>
+            <View style={[styles.flex, styles.chipWrap]}>
+              {sections.map((s) => (
+                <Chip
+                  key={s.id}
+                  label={sectionLabel(s.title)}
+                  selected={activeSection === s.id}
+                  onPress={() => setPickedSection(s.id)}
+                />
+              ))}
+              <Chip
+                icon="plus"
+                label={t('formR13.sectionAdd')}
+                onPress={() => setAddingSection(true)}
+              />
+            </View>
+          </View>
 
           <ReminderField value={reminder} onChange={setReminder} />
 
-          {sections.length > 1 ? (
-            <FormSection title={t('habit.section')}>
-              <View style={styles.chips}>
-                {sections.map((s) => (
-                  <Chip
-                    key={s.id}
-                    label={sectionLabel(s.title)}
-                    selected={(pickedSection ?? sections[0].id) === s.id}
-                    onPress={() => setPickedSection(s.id)}
-                  />
-                ))}
-              </View>
-            </FormSection>
+          {editing ? (
+            <View style={styles.delete}>
+              <Button
+                title={t('habit.delete')}
+                icon="trash-can-outline"
+                variant="danger"
+                disabled={busy}
+                onPress={() => setConfirmingDelete(true)}
+              />
+            </View>
           ) : null}
+        </ScrollView>
 
-          {formError ? <Banner tone="error" message={formError} /> : null}
-
+        <View
+          style={[styles.bar, { backgroundColor: theme.surface, borderTopColor: theme.border }]}
+        >
           <Button
-            title={editing ? t('common.save') : t('common.add')}
+            title={editing ? t('common.save') : t('formR13.addButton')}
             icon="check"
             size="lg"
             fullWidth
@@ -296,25 +330,18 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
             disabled={busy}
             onPress={save}
           />
-
-          {editing ? (
-            <FormSection
-              tone="danger"
-              title={t('forms.dangerZone')}
-              description={t('forms.habit.deleteHint')}
-            >
-              <Button
-                title={t('habit.delete')}
-                icon="trash-can-outline"
-                variant="danger"
-                fullWidth
-                disabled={busy}
-                onPress={() => setConfirmingDelete(true)}
-              />
-            </FormSection>
-          ) : null}
-        </ScrollView>
+        </View>
       </KeyboardAvoidingView>
+
+      <AddSectionSheet
+        visible={addingSection}
+        spaceId={spaceId}
+        onDismiss={() => setAddingSection(false)}
+        onAdded={(section) => {
+          setSections((current) => [...current, section]);
+          setPickedSection(section.id);
+        }}
+      />
 
       <Dialog
         visible={confirmingDelete}
@@ -336,24 +363,29 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
+  header: { paddingHorizontal: Spacing.three, paddingTop: Spacing.three },
+  banner: { paddingHorizontal: Spacing.three },
+  content: { padding: Spacing.three, gap: Spacing.three },
   group: { gap: Spacing.two },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  center: { textAlign: 'center' },
-  bigNumber: {
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  label: { width: 72 },
+  chipRow: { flexDirection: 'row', gap: Spacing.two, paddingVertical: Spacing.one },
+  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  number: {
     alignSelf: 'stretch',
     textAlign: 'center',
     fontFamily: FontFamily.bold,
-    fontSize: Typography.display.fontSize,
-    lineHeight: Typography.display.lineHeight,
-    minHeight: 64,
+    fontSize: Typography.title.fontSize,
+    height: Sizes.field,
     paddingVertical: 0,
     paddingHorizontal: Spacing.two,
     borderRadius: Radius.md,
     borderWidth: 2,
-    // Keeps the caret on the start edge consistent with the rest of the form.
     writingDirection: START_ALIGN === 'right' ? 'rtl' : 'ltr',
   },
-  quick: { flexDirection: 'row', gap: Spacing.two },
-  quickButton: { flex: 1, alignSelf: 'stretch' },
+  delete: { alignItems: 'center' },
+  bar: {
+    padding: Spacing.three,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
 });
