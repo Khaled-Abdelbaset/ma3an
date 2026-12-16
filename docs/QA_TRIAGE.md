@@ -52,3 +52,11 @@ Proposed order: Sprint 6 = R9 (owner approves the brief), B1, B2, B3, R15, plus 
 3. Say where you looked for the change-photo option (B3).
 4. Give a reference for R9: any app whose look you like, even a screenshot. None is named yet.
 5. Say yes to the Jira changes: create R9-R15, D1, D2 and B1-B3 under epic E7 (MA3-141) with a short description, acceptance criteria and a link to this file (written so a product designer can read them without explanation); move sprints; comment on MA3-40. Nothing in Jira has been changed yet.
+
+## F. Owner answers (2026-12-16)
+
+- Order approved: redesign first, expansion two sprints later.
+- B2: the partner joined the space today. So the "done together" label follows the MA3-16 rule (a member counts from the next day); the fix is the label/wording, not the counting.
+- B3: the change-photo option was looked for in the user profile and is not there.
+- R9 reference: Love Canvas (couples app); the owner did not name another.
+- Jira creation of the new stories: still waiting for the owner's explicit go-ahead on the full list.
