@@ -99,3 +99,7 @@ Sprint 12 "Notifications and design polish" now holds: P1 push when a member fin
 The owner confirmed again that there is no alarm feature (the alarm issues stay marked `[Removed]`, not deleted). Points per sprint (from Jira): 6 Brief and fixes 32; 7 Redesign I 32 (+MA3-40); 8 Redesign II 39 (+MA3-38, 5); 9 The Room 34; 10 Release A 42; 11 Media and Room extras 16; 12 Notifications and design polish 29 (+MA3-37 and MA3-39, 3 each); 13 Secret and media 41; 14 Plans 39; 15 Memories 39; 16 Widgets and stats 37; 17 Motion polish 16; 18 Tail 15.
 
 The "Plan: Sprint N" line inside each story description still shows the original numbering; the Sprint field in Jira is the source of truth.
+
+## Jira descriptions cleaned (2026-12-16)
+
+The 76 non-removed expansion stories (MA3-164 to MA3-258) no longer carry the old "Plan: Sprint N" or "planned Sprint N" line; the Sprint field in Jira is the only place that says when a story is planned. Every short id in a description or "Depends on" line (for example X2, MS1, CP2) now has its Jira key next to it, such as `X2 (MA3-165)`, so a developer can open the dependency in one click. The alarm stories keep their old text and are marked `[Removed]`.
