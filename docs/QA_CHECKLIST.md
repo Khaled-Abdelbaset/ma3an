@@ -123,6 +123,13 @@ Repeat the visual lines in light and dark, Arabic and English (see the last sect
 - [ ] Switch back to light. Expected: same.
 - [ ] Walk every screen in Arabic (RTL). Expected: icons, arrows and alignment flipped correctly.
 - [ ] Walk every screen in English (LTR). Expected: same.
+- [ ] Arabic: tap into every input (sign-in, sign-up, create space, join code, habit name, nickname, section name). Expected: typed and placeholder text has padding on both sides and never touches the border; empty and filled both checked.
+- [ ] Arabic: email and password fields. Expected: Latin text starts at the right edge, in line with the label; the eye icon sits at the left end.
+- [ ] Arabic: back arrow, logout and undo icons. Expected: they point to the right/left correctly (back arrow points right); plus, check and chevrons up/down unchanged.
+- [ ] Arabic: mixed text (a Latin nickname or habit name next to Arabic, numbers with units). Expected: reads in the right order, no clipped or reversed characters.
+- [ ] Arabic: invite code, join code and reminder time. Expected: code stays left-to-right and centered; time reads naturally.
+- [ ] Arabic: floating "add" buttons, member badges, overflow menu, steppers (minus/plus), week strip. Expected: sit at the correct edge; week strip runs oldest on the right to today on the left.
+- [ ] Arabic with largest font size on sign-in, sign-up and home. Expected: no text touches a border.
 - [ ] App icon (adaptive) and splash. Expected: new brand style.
 - [ ] Loading, empty and error states. Expected: skeleton loaders, empty states, friendly error with retry.
 - [ ] Largest system font size. Expected: nothing cut off.
