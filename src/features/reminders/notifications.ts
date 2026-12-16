@@ -91,6 +91,31 @@ export function openPhoneSettings(): void {
  * locally, so everything is cancelled first; that also removes reminders of habits that were
  * deleted, changed or left behind.
  */
+function toTrigger(
+  N: NonNullable<ReturnType<typeof loadNotifications>>,
+  trigger: PlannedReminder['trigger'],
+) {
+  const channelId = REMINDER_CHANNEL_ID;
+  if (trigger.type === 'daily') {
+    return {
+      type: N.SchedulableTriggerInputTypes.DAILY,
+      hour: trigger.hour,
+      minute: trigger.minute,
+      channelId,
+    } as const;
+  }
+  if (trigger.type === 'weekly') {
+    return {
+      type: N.SchedulableTriggerInputTypes.WEEKLY,
+      weekday: trigger.weekday,
+      hour: trigger.hour,
+      minute: trigger.minute,
+      channelId,
+    } as const;
+  }
+  return { type: N.SchedulableTriggerInputTypes.DATE, date: trigger.at, channelId } as const;
+}
+
 export async function replaceScheduledReminders(plan: PlannedReminder[]): Promise<void> {
   const N = loadNotifications();
   if (!N) return;
@@ -103,19 +128,7 @@ export async function replaceScheduledReminders(plan: PlannedReminder[]): Promis
         body: item.body,
         data: { spaceId: item.spaceId, habitId: item.habitId },
       },
-      trigger:
-        item.trigger.type === 'daily'
-          ? {
-              type: N.SchedulableTriggerInputTypes.DAILY,
-              hour: item.trigger.hour,
-              minute: item.trigger.minute,
-              channelId: REMINDER_CHANNEL_ID,
-            }
-          : {
-              type: N.SchedulableTriggerInputTypes.DATE,
-              date: item.trigger.at,
-              channelId: REMINDER_CHANNEL_ID,
-            },
+      trigger: toTrigger(N, item.trigger),
     });
   }
 }
