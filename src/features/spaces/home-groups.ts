@@ -1,12 +1,15 @@
-/** MA3-262: pure helpers for the grouped home (order, collapsing, status line, greeting). */
+/** MA3-262: pure helpers for the grouped home (order, folding of long lists, status line, greeting). */
 
 import type { SpaceSummary, SpaceType } from './types';
 
 /** Home order: the two of us first, then circles, then just me. */
 export const HOME_GROUP_ORDER: readonly SpaceType[] = ['couple', 'group', 'personal'];
 
-/** More personal spaces than this fold away on their own (brief 4.1). */
-export const PERSONAL_AUTO_COLLAPSE_OVER = 3;
+/**
+ * A group is only foldable when it is long (QA #42: no accordions for two or three rows). Up to
+ * this many spaces of one type always show in full.
+ */
+export const LONG_GROUP_OVER = 5;
 
 export type HomeGroup = { type: SpaceType; spaces: SpaceSummary[] };
 
@@ -24,11 +27,20 @@ export function groupSpaces(spaces: readonly SpaceSummary[]): HomeGroup[] {
 /** What the person chose per type: true folded, false open. Missing means "not chosen". */
 export type CollapsedChoices = Partial<Record<SpaceType, boolean>>;
 
-/** Folded or open: the saved choice wins; otherwise only a long personal list starts folded. */
+/** Only a very long list gets a fold control; short lists are always open. */
+export function isGroupFoldable(count: number): boolean {
+  return count > LONG_GROUP_OVER;
+}
+
+/**
+ * Folded or open. A short group never folds. A long one follows the saved choice; without one,
+ * only a long personal list starts folded.
+ */
 export function isGroupCollapsed(type: SpaceType, count: number, saved: CollapsedChoices): boolean {
+  if (!isGroupFoldable(count)) return false;
   const chosen = saved[type];
   if (typeof chosen === 'boolean') return chosen;
-  return type === 'personal' && count > PERSONAL_AUTO_COLLAPSE_OVER;
+  return type === 'personal';
 }
 
 /** Reads stored JSON back into choices; anything unexpected becomes "nothing chosen". */
@@ -46,23 +58,6 @@ export function parseCollapsedChoices(raw: string | null): CollapsedChoices {
   } catch {
     return {};
   }
-}
-
-/** Done and total across the spaces, and the best streak: the one quiet line under the greeting. */
-export function homeSummary(spaces: readonly SpaceSummary[]): {
-  done: number;
-  total: number;
-  bestStreak: number;
-} {
-  let done = 0;
-  let total = 0;
-  let bestStreak = 0;
-  for (const s of spaces) {
-    done += s.progress.done;
-    total += s.progress.total;
-    bestStreak = Math.max(bestStreak, s.streak);
-  }
-  return { done, total, bestStreak };
 }
 
 /** Morning until noon, evening after (the brief names only these two). */

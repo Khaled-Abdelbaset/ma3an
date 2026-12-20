@@ -1,5 +1,5 @@
-import { Stack, useRouter, type Href } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { Stack, useFocusEffect, useRouter, type Href } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -25,8 +25,8 @@ import { HomeSpaceRow } from '@/features/spaces/components/home-space-row';
 import {
   dayPart,
   groupSpaces,
-  homeSummary,
   isGroupCollapsed,
+  isGroupFoldable,
   spaceStatus,
 } from '@/features/spaces/home-groups';
 import type { SpaceType } from '@/features/spaces/types';
@@ -44,9 +44,10 @@ const GROUP_ICON: Record<SpaceType, IconName> = {
 };
 
 /**
- * Home (R11): a greeting and one quiet line, then spaces grouped by type (couple, group,
- * personal) as compact rows that fold. One [+] opens "new space / join with a code"; the same two
- * actions repeat at the end of the list. Sign out lives in the profile.
+ * Home (R11, QA #42): one short header (greeting, one [+] for "new space / join with a code",
+ * the profile photo), then the spaces in small labelled sections by type. Each row shows the
+ * space name, today's status, the people and the streak. No accordions: only a very long list
+ * gets a fold control. Sign out lives in the profile.
  */
 export default function SpacesScreen() {
   const router = useRouter();
@@ -68,8 +69,18 @@ export default function SpacesScreen() {
   const state = loadState({ hasData: spaces.length > 0, loading, error: error !== null });
   const loaded = !loading && spaces.length === 0 && error === null;
   const groups = groupSpaces(spaces);
-  const summary = homeSummary(spaces);
   const morning = dayPart(new Date().getHours()) === 'morning';
+
+  // #31: a habit added, edited or deleted on the space screen changes the counts here. The
+  // Realtime subscription may be late or down, so the list also reloads whenever the home
+  // comes back into view (the first focus is the initial load, which useSpaces already does).
+  const seenFirstFocus = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (seenFirstFocus.current) void reload();
+      seenFirstFocus.current = true;
+    }, [reload]),
+  );
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -85,12 +96,6 @@ export default function SpacesScreen() {
   const greeting = name
     ? t(morning ? 'homeR5.greetingMorning' : 'homeR5.greetingEvening', { name })
     : t(morning ? 'homeR5.greetingMorningAnon' : 'homeR5.greetingEveningAnon');
-  const line =
-    summary.total === 0
-      ? t('homeR5.lineNone')
-      : summary.bestStreak > 0
-        ? `${t('homeR5.line', { done: summary.done, total: summary.total })} · ${t('streak.days', { count: summary.bestStreak })}`
-        : t('homeR5.line', { done: summary.done, total: summary.total });
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background, paddingTop: insets.top }]}>
@@ -101,11 +106,6 @@ export default function SpacesScreen() {
           <AppText variant="heading" accessibilityRole="header" numberOfLines={1}>
             {greeting}
           </AppText>
-          {state === 'skeleton' ? null : (
-            <AppText variant="caption" color="textSecondary" numberOfLines={1}>
-              {line}
-            </AppText>
-          )}
         </View>
         <IconButton
           icon="plus"
@@ -164,51 +164,22 @@ export default function SpacesScreen() {
           <EmptyState
             icon="heart-outline"
             title={t('homeR5.emptyTitle')}
-            message={t('homeR5.emptyMessage')}
-            actionLabel={t('homeR5.emptyStart')}
-            onAction={() => go('/spaces/new')}
+            message={t('homeR6.emptyHint')}
           />
-        ) : null}
-        {loaded ? (
-          <Pressable
-            onPress={() => go('/spaces/join')}
-            accessibilityRole="button"
-            style={styles.textRow}
-          >
-            <AppText color="primaryText" variant="label">
-              {t('homeR5.emptyJoin')}
-            </AppText>
-          </Pressable>
         ) : null}
 
         {groups.map((group) => {
           const title = t(`homeR5.group.${group.type}`);
+          const foldable = isGroupFoldable(group.spaces.length);
           const collapsed = isGroupCollapsed(group.type, group.spaces.length, choices);
           return (
             <View key={group.type} style={styles.group}>
-              <Pressable
-                onPress={() => setCollapsed(group.type, !collapsed)}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: !collapsed }}
-                accessibilityLabel={t('homeR5.group.toggleA11y', {
-                  title,
-                  count: group.spaces.length,
-                })}
-                style={styles.groupHeader}
-              >
+              <View style={styles.groupHeader} accessible accessibilityRole="header">
                 <Icon name={GROUP_ICON[group.type]} size={16} color={group.type} />
                 <AppText variant="label" color="textSecondary" style={styles.groupTitle}>
-                  {title}
+                  {`${title} · ${formatNumber(group.spaces.length)}`}
                 </AppText>
-                <AppText variant="label" color="textSecondary">
-                  {formatNumber(group.spaces.length)}
-                </AppText>
-                <Icon
-                  name={collapsed ? 'chevron-down' : 'chevron-up'}
-                  size={18}
-                  color="textSecondary"
-                />
-              </Pressable>
+              </View>
               {collapsed
                 ? null
                 : group.spaces.map((space) => (
@@ -225,33 +196,20 @@ export default function SpacesScreen() {
                       }
                     />
                   ))}
+              {foldable ? (
+                <IconButton
+                  icon={collapsed ? 'chevron-down' : 'chevron-up'}
+                  accessibilityLabel={
+                    collapsed
+                      ? t('homeR6.showMore', { count: group.spaces.length })
+                      : t('homeR6.showLess')
+                  }
+                  onPress={() => setCollapsed(group.type, !collapsed)}
+                />
+              ) : null}
             </View>
           );
         })}
-
-        {groups.length > 0 ? (
-          <View style={styles.endRow}>
-            <Pressable
-              onPress={() => go('/spaces/new')}
-              accessibilityRole="button"
-              style={styles.textRow}
-            >
-              <AppText color="primaryText" variant="label">
-                {t('homeR5.endNew')}
-              </AppText>
-            </Pressable>
-            <AppText color="textSecondary">·</AppText>
-            <Pressable
-              onPress={() => go('/spaces/join')}
-              accessibilityRole="button"
-              style={styles.textRow}
-            >
-              <AppText color="primaryText" variant="label">
-                {t('homeR5.endJoin')}
-              </AppText>
-            </Pressable>
-          </View>
-        ) : null}
       </ScrollView>
 
       <BottomSheet
@@ -304,11 +262,4 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   groupTitle: { flex: 1 },
-  endRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.two,
-  },
-  textRow: { minHeight: MinTarget, justifyContent: 'center', paddingHorizontal: Spacing.two },
 });

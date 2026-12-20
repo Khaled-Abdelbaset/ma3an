@@ -627,4 +627,10 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'nicknames.spaceHint': 'Only you see this, and only in this space',
   'nicknames.profileNote':
     'Nicknames now live inside each space. Open a space and tap a member to give them a nickname only you see. It can be different in every space.',
+  'homeR6.progress': '{done} of {total} done today',
+  'homeR6.peopleA11y': 'With {names}',
+  'homeR6.streakA11y': 'Streak: {days}',
+  'homeR6.showMore': 'Show all {count}',
+  'homeR6.showLess': 'Show fewer',
+  'homeR6.emptyHint': 'Tap the + above to start your first space, or to join one with a code.',
 };

@@ -652,4 +652,10 @@ export const ar = {
   'nicknames.spaceHint': 'لا يراه أحد غيرك، ويظهر في هذه المساحة فقط',
   'nicknames.profileNote':
     'صارت الألقاب داخل كل مساحة. افتح المساحة واضغط على عضو لتضع له لقبًا لا يراه غيرك، ويمكن أن يختلف من مساحة إلى أخرى.',
+  'homeR6.progress': 'أُنجز {done} من {total} اليوم',
+  'homeR6.peopleA11y': 'مع {names}',
+  'homeR6.streakA11y': 'سلسلة {days}',
+  'homeR6.showMore': 'عرض الكل ({count})',
+  'homeR6.showLess': 'عرض أقل',
+  'homeR6.emptyHint': 'اضغط على + في الأعلى لتبدأ مساحتك الأولى، أو لتنضم إلى مساحة بكود.',
 } satisfies Record<string, MessageValue>;

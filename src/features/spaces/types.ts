@@ -23,9 +23,15 @@ export type SpaceSummary = {
   /**
    * Members in join order. `name` is empty when the profile could not be read; `nickname` is
    * MY private nickname for that person ('' when none); `doneToday` counts the habits due today
-   * that this member finished.
+   * that this member finished; `avatarUrl` is a link the Avatar can draw, or null for initials.
    */
-  members: { userId: string; name: string; nickname: string; doneToday: number }[];
+  members: {
+    userId: string;
+    name: string;
+    nickname: string;
+    avatarUrl: string | null;
+    doneToday: number;
+  }[];
 };
 
 /** One row of a space's member list. */
