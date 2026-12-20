@@ -35,3 +35,29 @@ export function forgetSpace(client: QueryClient, userId: string, spaceId: string
   client.removeQueries({ predicate: (query) => isSpaceKey(query.queryKey, userId, spaceId) });
   return client.invalidateQueries({ queryKey: queryKeys.spaces(userId) });
 }
+
+/**
+ * `forgetSpace` a moment later, for a screen that is about to close: removing the entries while
+ * the screen still observes them would make it fetch the space again.
+ */
+export function forgetSpaceLater(client: QueryClient, userId: string, spaceId: string, ms = 800) {
+  setTimeout(() => void forgetSpace(client, userId, spaceId), ms);
+}
+
+/**
+ * A habit or section of this space was added, edited or deleted here: everything that shows
+ * them refetches (Today, the sections list, the home progress). Realtime would do the same a
+ * moment later; this makes it immediate for the person who made the change.
+ */
+export function invalidateSpaceData(client: QueryClient, userId: string, spaceId: string) {
+  return Promise.all([
+    client.invalidateQueries({ queryKey: queryKeys.todayOf(userId, spaceId) }),
+    client.invalidateQueries({ queryKey: queryKeys.sections(userId, spaceId) }),
+    client.invalidateQueries({ queryKey: queryKeys.spaces(userId) }),
+  ]);
+}
+
+/** Refetches my spaces and waits for it, so a screen opened next already finds the new space. */
+export function refreshSpaces(client: QueryClient, userId: string) {
+  return client.invalidateQueries({ queryKey: queryKeys.spaces(userId) });
+}

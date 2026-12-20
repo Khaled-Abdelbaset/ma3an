@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 
-import { forgetSpace, isSpaceKey } from './invalidate';
+import { forgetSpace, forgetSpaceLater, invalidateSpaceData, isSpaceKey } from './invalidate';
 import { queryKeys } from './keys';
 
 describe('isSpaceKey', () => {
@@ -27,6 +27,39 @@ describe('forgetSpace', () => {
     expect(client.getQueryData(queryKeys.members('u', 's'))).toBeUndefined();
     expect(client.getQueryData(queryKeys.members('u', 'keep'))).toEqual([]);
     expect(client.getQueryData(queryKeys.profile('u'))).toEqual({ name: 'A' });
+    client.clear();
+  });
+});
+
+describe('invalidateSpaceData', () => {
+  it('marks today, sections and the list of that space stale, and nothing else', async () => {
+    const client = new QueryClient();
+    client.setQueryData(queryKeys.today('u', 's', 'd'), {});
+    client.setQueryData(queryKeys.sections('u', 's'), []);
+    client.setQueryData(queryKeys.spaces('u'), []);
+    client.setQueryData(queryKeys.members('u', 's'), []);
+    client.setQueryData(queryKeys.sections('u', 'other'), []);
+    await invalidateSpaceData(client, 'u', 's');
+    const stale = (key: readonly unknown[]) => client.getQueryState(key)?.isInvalidated;
+    expect(stale(queryKeys.today('u', 's', 'd'))).toBe(true);
+    expect(stale(queryKeys.sections('u', 's'))).toBe(true);
+    expect(stale(queryKeys.spaces('u'))).toBe(true);
+    expect(stale(queryKeys.members('u', 's'))).toBe(false);
+    expect(stale(queryKeys.sections('u', 'other'))).toBe(false);
+    client.clear();
+  });
+});
+
+describe('forgetSpaceLater', () => {
+  it('waits before it removes the entries', () => {
+    jest.useFakeTimers();
+    const client = new QueryClient();
+    client.setQueryData(queryKeys.members('u', 's'), []);
+    forgetSpaceLater(client, 'u', 's', 500);
+    expect(client.getQueryData(queryKeys.members('u', 's'))).toEqual([]);
+    jest.advanceTimersByTime(600);
+    expect(client.getQueryData(queryKeys.members('u', 's'))).toBeUndefined();
+    jest.useRealTimers();
     client.clear();
   });
 });
