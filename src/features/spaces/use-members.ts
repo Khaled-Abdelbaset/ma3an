@@ -1,42 +1,41 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
-import { listMembers, subscribeToMembers } from './api';
+import { useSession } from '@/features/auth/session-provider';
+import { queryKeys } from '@/lib/query/keys';
+import { cacheOptions } from '@/lib/query/policy';
+import { errorText, unwrap } from '@/lib/query/unwrap';
+
+import { listMembers } from './api';
 import type { SpaceMember } from './types';
 
+const NONE: SpaceMember[] = [];
+
 /**
- * F16: the members of one space, reloaded live when someone joins, leaves or is removed.
- * `loaded` turns true after the first answer, so a screen can tell "not loaded yet" from
- * "I am no longer in the list" (I was removed) and step away.
+ * F16: the members of one space, refreshed live by the Realtime bridge when someone joins,
+ * leaves or is removed. `loaded` is true once there is a list to draw (a saved copy counts).
+ * `confirmed` is true only after the server answered in this visit: "I am no longer in the
+ * list" (I was removed) must be decided from that answer, never from a stale copy.
  */
 export function useSpaceMembers(spaceId: string) {
-  const [members, setMembers] = useState<SpaceMember[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
+  const { session } = useSession();
+  const userId = session?.user.id;
+  const query = useQuery({
+    queryKey: queryKeys.members(userId ?? '', spaceId),
+    queryFn: async () => unwrap(await listMembers(spaceId)),
+    enabled: !!userId,
+    ...cacheOptions('members'),
+  });
+  const { refetch } = query;
   const reload = useCallback(async () => {
-    const result = await listMembers(spaceId);
-    if (result.error === null) {
-      setMembers(result.data);
-      setError(null);
-      setLoaded(true);
-    } else {
-      setError(result.error);
-    }
-  }, [spaceId]);
+    await refetch();
+  }, [refetch]);
 
-  useEffect(() => {
-    const first = setTimeout(reload, 0);
-    const unsubscribe = subscribeToMembers(spaceId, () => {
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(reload, 300);
-    });
-    return () => {
-      clearTimeout(first);
-      if (timer.current) clearTimeout(timer.current);
-      unsubscribe();
-    };
-  }, [spaceId, reload]);
-
-  return { members, loaded, error, reload };
+  return {
+    members: query.data ?? NONE,
+    loaded: query.isSuccess,
+    confirmed: query.isFetchedAfterMount && query.isSuccess,
+    error: errorText(query.error),
+    reload,
+  };
 }
