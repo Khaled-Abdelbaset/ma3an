@@ -622,4 +622,10 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'deleteSpace.failed': 'Could not delete the space',
   'homeR5.partnerDone': '{name} is done',
   'homeR5.partnerWaiting': 'Waiting for {name}',
+  'homeR6.progress': '{done} of {total} done today',
+  'homeR6.peopleA11y': 'With {names}',
+  'homeR6.streakA11y': 'Streak: {days}',
+  'homeR6.showMore': 'Show all {count}',
+  'homeR6.showLess': 'Show fewer',
+  'homeR6.emptyHint': 'Tap the + above to start your first space, or to join one with a code.',
 };

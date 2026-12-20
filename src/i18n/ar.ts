@@ -647,4 +647,10 @@ export const ar = {
   'deleteSpace.failed': 'تعذّر حذف المساحة',
   'homeR5.partnerDone': 'اكتمل يوم {name}',
   'homeR5.partnerWaiting': 'بانتظار {name}',
+  'homeR6.progress': 'أُنجز {done} من {total} اليوم',
+  'homeR6.peopleA11y': 'مع {names}',
+  'homeR6.streakA11y': 'سلسلة {days}',
+  'homeR6.showMore': 'عرض الكل ({count})',
+  'homeR6.showLess': 'عرض أقل',
+  'homeR6.emptyHint': 'اضغط على + في الأعلى لتبدأ مساحتك الأولى، أو لتنضم إلى مساحة بكود.',
 } satisfies Record<string, MessageValue>;
