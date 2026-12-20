@@ -13,6 +13,7 @@ import {
   Icon,
   IconButton,
   ListRow,
+  OfflineBanner,
   SkeletonList,
   SpaceRowSkeleton,
   type IconName,
@@ -134,6 +135,7 @@ export default function SpacesScreen() {
           />
         }
       >
+        <OfflineBanner />
         {error && spaces.length > 0 ? (
           <Banner tone="error" message={`${t('homeR4.loadFailed')}: ${error}`} />
         ) : null}

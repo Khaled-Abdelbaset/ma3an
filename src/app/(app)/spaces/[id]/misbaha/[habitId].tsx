@@ -10,7 +10,16 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
-import { AppText, Banner, Button, EmptyState, Icon, ProgressRing, Skeleton } from '@/components/ui';
+import {
+  AppText,
+  Banner,
+  Button,
+  EmptyState,
+  Icon,
+  OfflineBanner,
+  ProgressRing,
+  Skeleton,
+} from '@/components/ui';
 import { elevation, FontFamily, Radius, Spacing } from '@/constants/theme';
 import { findCheckin } from '@/features/checkins/logic';
 import {
@@ -153,6 +162,9 @@ export default function MisbahaScreen() {
           headerTitleStyle: { fontFamily: FontFamily.semibold },
         }}
       />
+      <View style={styles.banner}>
+        <OfflineBanner />
+      </View>
       {error ? (
         <View style={styles.banner}>
           <Banner tone="error" message={error} onDismiss={clearError} />

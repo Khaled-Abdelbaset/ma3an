@@ -13,6 +13,7 @@ import {
   EmptyState,
   Icon,
   ListRow,
+  OfflineBanner,
   type IconName,
 } from '@/components/ui';
 import { MaxContentWidth, Radius, Sizes, Spacing } from '@/constants/theme';
@@ -293,6 +294,7 @@ export default function SpaceScreen() {
             />
           ) : (
             <>
+              <OfflineBanner />
               {error ? <Banner tone="error" message={error} onDismiss={clearError} /> : null}
               {actionError ? (
                 <Banner tone="error" message={actionError} onDismiss={() => setActionError(null)} />

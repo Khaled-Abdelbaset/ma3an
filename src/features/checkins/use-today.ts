@@ -3,7 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { useSession } from '@/features/auth/session-provider';
+import { t } from '@/i18n';
 import { toLocalDateString } from '@/lib/date';
+import { isOnline, useIsOnline } from '@/lib/query/connectivity';
 import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions } from '@/lib/query/policy';
 import { errorText, unwrap } from '@/lib/query/unwrap';
@@ -23,6 +25,7 @@ export function useToday(spaceId: string) {
   const { session } = useSession();
   const userId = session?.user.id;
   const queryClient = useQueryClient();
+  const online = useIsOnline();
   const [day, setDay] = useState(() => toLocalDateString());
   const dayRef = useRef(day);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -78,6 +81,12 @@ export function useToday(spaceId: string) {
   const bump = useCallback(
     async (habit: HabitRow, delta: number) => {
       if (!userId) return;
+      // Check-ins stay impossible offline (owner decision 4): a queued tap could land on the
+      // wrong day or after I was removed. Say so kindly instead of showing a count that will not save.
+      if (!isOnline()) {
+        setActionError(t('offline.tapBlocked'));
+        return;
+      }
       // The error is shown from `onError`; a tap never throws into the screen.
       await mutateAsync({ habit, delta, day: dayRef.current }).catch(() => undefined);
     },
@@ -88,7 +97,8 @@ export function useToday(spaceId: string) {
     day,
     data: query.data ?? null,
     loading: query.isPending && !!userId,
-    error: actionError ?? errorText(query.error),
+    // Offline with a saved copy is not an error: the screen shows the offline banner instead.
+    error: actionError ?? (!online && query.data ? null : errorText(query.error)),
     userId,
     bump,
     reload,

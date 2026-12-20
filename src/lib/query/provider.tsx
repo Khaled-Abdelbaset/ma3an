@@ -2,10 +2,12 @@ import { useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import Constants from 'expo-constants';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { AppState } from 'react-native';
 
 import { useSession } from '@/features/auth/session-provider';
 
 import { cacheBuster } from './buster';
+import { isOnline, probeConnection, watchOffline } from './connectivity';
 import {
   PERSIST_OPTIONS,
   clearQueryCache,
@@ -44,6 +46,23 @@ export function AppQueryProvider({ children }: { children: ReactNode }) {
   }, [userId, cache]);
 
   useEffect(() => watchAppFocus(), []);
+
+  // While offline, ask the server now and then whether the network is back. When it is, every
+  // screen's data is refetched (Realtime does not replay what was missed meanwhile).
+  const client = cache.client;
+  useEffect(() => {
+    const health = `${process.env.EXPO_PUBLIC_SUPABASE_URL}/auth/v1/health`;
+    const stop = watchOffline(() => probeConnection(health), {
+      onReconnect: () => void client.invalidateQueries({ refetchType: 'active' }),
+    });
+    const foreground = AppState.addEventListener('change', (status) => {
+      if (status === 'active' && !isOnline()) void probeConnection(health);
+    });
+    return () => {
+      stop();
+      foreground.remove();
+    };
+  }, [client]);
 
   if (loading) return null;
 

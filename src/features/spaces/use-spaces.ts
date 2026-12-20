@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { useSession } from '@/features/auth/session-provider';
 import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions } from '@/lib/query/policy';
+import { useIsOnline } from '@/lib/query/connectivity';
 import { errorText, unwrap } from '@/lib/query/unwrap';
 
 import { listSpaces } from './api';
@@ -26,6 +27,7 @@ export function useSpaces() {
     enabled: !!userId,
     ...cacheOptions('spaces'),
   });
+  const online = useIsOnline();
   const { refetch } = query;
 
   const reload = useCallback(async () => {
@@ -35,7 +37,8 @@ export function useSpaces() {
   return {
     spaces: query.data ?? NONE,
     loading: query.isPending && !!userId,
-    error: errorText(query.error),
+    // Offline with a saved list is not an error: the screen shows the offline banner instead.
+    error: !online && query.data ? null : errorText(query.error),
     reload,
   };
 }
