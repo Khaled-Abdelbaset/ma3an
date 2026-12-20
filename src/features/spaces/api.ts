@@ -23,6 +23,7 @@ import {
   sortMembers,
   spaceErrorMessage,
 } from './logic';
+import { statusFromRow, type SpaceStatus } from './status';
 import type { SpaceAppearance, SpaceMember, SpaceRow, SpaceSummary, SpaceType } from './types';
 
 // Signed photo links kept between reloads, so a Realtime refresh does not reload every face.
@@ -265,13 +266,18 @@ export async function getAppearance(spaceId: string): Promise<Result<SpaceAppear
   try {
     const { data, error } = await supabase
       .from('spaces')
-      .select('title, background_color, background_path')
+      .select('title, background_color, background_path, status_text, status_icon, status_tone')
       .eq('id', spaceId)
       .maybeSingle();
     if (error) return fail(error);
     if (!data) return { data: null, error: spaceErrorMessage({ message: 'not_member' }) };
     return {
-      data: { title: data.title, color: data.background_color, path: data.background_path },
+      data: {
+        title: data.title,
+        color: data.background_color,
+        path: data.background_path,
+        status: statusFromRow(data),
+      },
       error: null,
     };
   } catch (e) {
@@ -279,10 +285,17 @@ export async function getAppearance(spaceId: string): Promise<Result<SpaceAppear
   }
 }
 
-/** Any member may update these three columns (column grant + spaces_update policy). */
+/** Any member may update these columns (column grant + spaces_update policy). */
 async function updateSpace(
   spaceId: string,
-  changes: { title?: string; background_color?: string | null; background_path?: string | null },
+  changes: {
+    title?: string;
+    background_color?: string | null;
+    background_path?: string | null;
+    status_text?: string | null;
+    status_icon?: string | null;
+    status_tone?: string | null;
+  },
 ): Promise<Result<null>> {
   try {
     // .select() returns the changed rows, so an update RLS silently ignored shows as empty.
@@ -298,6 +311,15 @@ async function updateSpace(
   } catch (e) {
     return fail(e);
   }
+}
+
+/** MA3-32: any member sets the shared status line, or passes null to return to the automatic streak. */
+export function setSpaceStatus(spaceId: string, status: SpaceStatus | null): Promise<Result<null>> {
+  return updateSpace(spaceId, {
+    status_text: status ? status.text.trim() : null,
+    status_icon: status ? status.icon : null,
+    status_tone: status ? status.tone : null,
+  });
 }
 
 export function updateTitle(spaceId: string, title: string): Promise<Result<null>> {
