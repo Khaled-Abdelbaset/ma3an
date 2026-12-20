@@ -1,6 +1,6 @@
 # Data layer and caching design (MA3-267, D1)
 
-> **DRAFT: waiting for the owner's approval.** This note is the gate for D1. Nothing in it is built yet and no dependency has been added. Implementation is a later story that starts only after the owner answers the questions in [§12](#12-questions-for-the-owner).
+> **APPROVED on 2026-12-21 and implemented (MA3-267, milestones M1 to M8).** The owner answered yes to all five questions in [§12](#12-questions-for-the-owner). §1 to §15 are the design as approved; **[§16](#16-what-was-built-and-where-it-differs) records what was built and where it differs from the plan.**
 
 Why this exists: phone testing (QA item #23) showed screens that jump and flash when they open, and nothing is kept on the phone between visits. This note describes how data loads today (read from the code), what should be cached and what must stay live, which tool to use, and how to migrate screen by screen.
 
@@ -170,6 +170,8 @@ Where the code lives after the migration: `src/lib/query-client.ts` (client, per
 
 ## 12. Questions for the owner
 
+**Answers (2026-12-21): all five yes.** (1) TanStack Query v5 with the AsyncStorage persister; (2) a copy of space data on the phone for up to 7 days, today's check-ins 24 h, cleared at sign-out; (3) a screen opened offline shows the last copy with an offline banner; (4) check-ins stay impossible offline for now; (5) private Room messages stay out of the disk cache.
+
 1. **Approve option A (TanStack Query + AsyncStorage persister) and the one new dependency?** *Recommended: yes.* It is pure JavaScript, about 13 kB, and avoids a hand-made cache.
 2. **May the phone keep a copy of space data (titles, member names, habits, check-in counts, my nicknames) on disk for up to 7 days, cleared at sign-out?** *Recommended: yes.* It is the same data the session already reads, in the same app-private storage as the sign-in token. Today's check-ins expire after 24 h.
 3. **Should a screen opened offline show the last copy with an "offline" banner?** *Recommended: yes*, with the existing Retry on screens that have nothing cached.
@@ -222,3 +224,57 @@ Also needed in M2/M4: reduce the cost of `listSpaces` (6 requests, 3 sequential)
 - npm registry metadata for `@tanstack/react-query` 5.108.7 (peer dependency `react ^18 || ^19`)
 - [Expo SQLite reference](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/)
 - [react-native-mmkv README (V4 is a Nitro module)](https://raw.githubusercontent.com/mrousavy/react-native-mmkv/main/README.md)
+
+## 16. What was built and where it differs
+
+Stacked branches `MA3-267-m1-foundation` to `MA3-267-m8-cleanup`; each milestone ended with typecheck, lint, format check and the full test suite green.
+
+### 16.1 Dependencies
+
+Pure JavaScript, no native module, no change to `app.json`, and no new dev build is forced by them.
+
+| Package | Version | Why it fits |
+| --- | --- | --- |
+| `@tanstack/react-query` | 5.108.9 | Peer dependencies `react ^18 \|\| ^19` (the app has React 19.3); built on `useSyncExternalStore`; no DOM or native API used |
+| `@tanstack/react-query-persist-client` | 5.108.9 | Provider that restores the cache before screens subscribe |
+| `@tanstack/query-async-storage-persister` | 5.108.9 | Writes to the already installed `@react-native-async-storage/async-storage` 2.2.0 |
+
+`npx expo install --check` reports "Dependencies are up to date" and `npx expo-doctor` passes 20/20 with them. `@react-native-community/netinfo` is **not** installed, so connectivity is inferred (§16.3).
+
+### 16.2 Where things live
+
+| Piece | File |
+| --- | --- |
+| Key factory (user id in every personal key) | `src/lib/query/keys.ts` |
+| `staleTime`, `gcTime`, `maxAge` per kind, the disk allowlist, `PRIVATE_META` | `src/lib/query/policy.ts` |
+| What may be written to disk and what is pruned on read, signed links stripped | `src/lib/query/disk.ts` |
+| Cache buster (app version + user id) | `src/lib/query/buster.ts` |
+| Client defaults, persister, `clearQueryCache`, foreground focus | `src/lib/query/client.ts` |
+| Provider (one client per user id, restore before the splash hides, clear on account change) | `src/lib/query/provider.tsx` |
+| Online state, request tracking, offline probe | `src/lib/query/connectivity.ts` |
+| `unwrap` (Result → query result), refresh helpers | `src/lib/query/unwrap.ts`, `invalidate.ts` |
+| Realtime bridge (event → cache action) | `src/lib/realtime.ts`, channel in `src/features/sync/api.ts` |
+| Tap mutation and pending-tap counter | `src/features/checkins/tap-mutation.ts`, `pending-taps.ts` |
+
+### 16.3 Differences from the plan
+
+- **One Realtime channel for the whole app** (`app-changes-N`) instead of "one per open space, ref-counted". It listens to the four tables unfiltered (RLS limits events to my spaces, as the old list channel already did), so Today and the Misbaha share data by sharing the query entry and no ref-counting is needed. Habit and member events carry `space_id` in the old row too (replica identity full), so a delete still targets one space. The channel name keeps its counter.
+- **Keys have the user id second** (`['today', userId, spaceId, day]`), as §9 requires, not `['today', spaceId, day]` as the §4 table shows.
+- **Nicknames are not a separate key.** `loadPeople` returns names and my nicknames for one space together, so the key is `['people', userId, spaceId, idsKey]` (nicknames stay private per space). Saving a nickname writes into that entry and refreshes the spaces list.
+- **No `netinfo`.** The Supabase client's `fetch` is wrapped: a request that cannot reach the server marks the app offline, any answer marks it online (`onlineManager` carries the value). While offline a health request to the server runs every 12 s and when the app returns to the foreground; the first answer flips the app online and refetches the open screens. Queries and mutations use `networkMode: 'always'` (they are tried and fail fast) because the app cannot know it is offline before trying.
+- **Signed links never reach the disk.** `avatarUrl` values of Storage links are replaced by null when the copy is written (the face shows initials until the next fetch signs a fresh link); plain Google photo links stay. The background photo's signed link is a memory-only entry.
+- **The streak keeps the previous history rows** while a new habit set loads (the old code dropped to "today only" for a moment), so the number does not fall and come back.
+- **Hero snapshot:** the space header waits for appearance, names and history before it draws (one skeleton, first visit only).
+- **Memory-only kinds** (not in §4): notification settings and consents (`['settings', userId]`, `['consents', userId]`), and the habit edit form (`gcTime: 0`, refetch on mount: the form fields are filled once, so they always start from the server).
+- **Check-in taps are blocked while the app looks offline** with a friendly message (owner decision 4) before anything changes on screen; a tap made just before the app noticed it was offline fails fast, is put back, and the day is refetched.
+- Not done (out of scope, as in §15): a single RPC for the spaces list, an offline write queue, image caching.
+
+### 16.4 Sign-out and account switch
+
+`signOut()` calls `clearQueryCache()` first (memory and the AsyncStorage key), before reminders, push token and the network sign-out. The provider creates one `QueryClient` per user id and also clears the previous one when the user id changes (session expiry, another account). The disk copy carries the buster `<app version>:<user id>`, so a copy from another account or another app version is dropped when read. After the copy is removed a late write by the old persister is ignored.
+
+### 16.5 Known limits
+
+- The disk copy of the spaces list holds progress from when it was written, so the first frame after a restart on a new day can show yesterday's counts for a moment until the refetch lands.
+- Cold start: a space's background photo and stored avatar photos appear after their signed links are fetched (the title, colour, names and Google photos are there at once).
+- The Realtime check-in patch finds the Today entry by habit id, so it only updates a space whose Today entry is already in the cache (an open or recently opened space); anything else refreshes when opened (`staleTime` 0).
