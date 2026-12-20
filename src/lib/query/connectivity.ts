@@ -64,3 +64,58 @@ export function resetConnectivityForTests() {
   onlineManager.setOnline(true);
   listeners.clear();
 }
+
+/**
+ * One cheap request to the server (its health endpoint) to find out whether the network is back.
+ * It goes through `trackedFetch`, so an answer marks the phone online and a failure keeps it
+ * offline. Gives up after `timeoutMs`.
+ */
+export async function probeConnection(
+  url: string,
+  fetcher: typeof fetch = trackedFetch(),
+  timeoutMs = 5000,
+): Promise<void> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    await fetcher(url, { method: 'GET', signal: controller.signal });
+  } catch {
+    // Still offline (or too slow): the state stays as it is.
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * While the phone looks offline, calls `probe` every `intervalMs` until an answer comes, and
+ * calls `onReconnect` when the state flips back to online. Returns a stop function.
+ */
+export function watchOffline(
+  probe: () => Promise<void>,
+  options: { intervalMs?: number; onReconnect?: () => void } = {},
+): () => void {
+  const intervalMs = options.intervalMs ?? 12_000;
+  let timer: ReturnType<typeof setInterval> | null = null;
+
+  function sync() {
+    if (!online && !timer) {
+      timer = setInterval(() => void probe(), intervalMs);
+    } else if (online && timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  let wasOnline = online;
+  const listener = () => {
+    sync();
+    if (online && !wasOnline) options.onReconnect?.();
+    wasOnline = online;
+  };
+  listeners.add(listener);
+  sync();
+  return () => {
+    listeners.delete(listener);
+    if (timer) clearInterval(timer);
+  };
+}

@@ -1,9 +1,11 @@
 import {
   isOnline,
+  probeConnection,
   reportOffline,
   reportOnline,
   resetConnectivityForTests,
   trackedFetch,
+  watchOffline,
 } from './connectivity';
 
 beforeEach(resetConnectivityForTests);
@@ -37,5 +39,52 @@ describe('connectivity from requests', () => {
     expect(isOnline()).toBe(false);
     reportOnline();
     expect(isOnline()).toBe(true);
+  });
+});
+
+describe('probeConnection', () => {
+  it('marks the phone online when the server answers', async () => {
+    reportOffline();
+    await probeConnection(
+      'https://x.test/health',
+      trackedFetch(jest.fn().mockResolvedValue({ status: 200 })),
+    );
+    expect(isOnline()).toBe(true);
+  });
+
+  it('stays offline and does not throw when the request fails', async () => {
+    reportOffline();
+    const failing = trackedFetch(
+      jest.fn().mockRejectedValue(new TypeError('Network request failed')),
+    );
+    await expect(probeConnection('https://x.test/health', failing)).resolves.toBeUndefined();
+    expect(isOnline()).toBe(false);
+  });
+});
+
+describe('watchOffline', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('does not probe while online', () => {
+    const probe = jest.fn().mockResolvedValue(undefined);
+    const stop = watchOffline(probe, { intervalMs: 1000 });
+    jest.advanceTimersByTime(5000);
+    expect(probe).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it('probes on an interval while offline and stops once online, then reports the reconnect', () => {
+    const probe = jest.fn().mockResolvedValue(undefined);
+    const onReconnect = jest.fn();
+    const stop = watchOffline(probe, { intervalMs: 1000, onReconnect });
+    reportOffline();
+    jest.advanceTimersByTime(3000);
+    expect(probe).toHaveBeenCalledTimes(3);
+    reportOnline();
+    expect(onReconnect).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(5000);
+    expect(probe).toHaveBeenCalledTimes(3);
+    stop();
   });
 });
