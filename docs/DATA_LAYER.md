@@ -278,3 +278,17 @@ Pure JavaScript, no native module, no change to `app.json`, and no new dev build
 - The disk copy of the spaces list holds progress from when it was written, so the first frame after a restart on a new day can show yesterday's counts for a moment until the refetch lands.
 - Cold start: a space's background photo and stored avatar photos appear after their signed links are fetched (the title, colour, names and Google photos are there at once).
 - The Realtime check-in patch finds the Today entry by habit id, so it only updates a space whose Today entry is already in the cache (an open or recently opened space); anything else refreshes when opened (`staleTime` 0).
+
+## 17. Amendments 2026-12-21
+
+From the lead's review against mobile caching practice. Code on branch `MA3-267-m9-amendments` (on top of M8, so the stacked branches stay untouched).
+
+1. **AsyncStorage size.** The whole-client persister is kept, but the payload is bounded: only allowlisted queries with `status === 'success'` are written (never errors or pending); if the serialized copy passes 1 MB (`MAX_DISK_BYTES`, Android reads at most about 2 MB per row) the largest entry of the next kind in the drop order (history, people, sections, appearance, members, today, profile, spaces) is removed until it fits, and one line with the kinds is logged. Restoring is wrapped: bad JSON, a wrong shape or a storage error discards the disk copy and the app starts empty. Tested (`disk.test.ts`, `client.test.ts`).
+2. **No flash on cold start.** Already so since M1: the splash stays up until fonts, language, session **and** the disk restore are done (`useIsRestoring`), and queries wait for the restore.
+3. **React Native managers.** `setupQueryManagers()` (`src/lib/query/client.ts`; the plan's `src/lib/query-client.ts` is this folder) sets `focusManager` from `AppState` and `onlineManager` from the app's inferred state: offline after a network-type fetch failure, online on the next answer, the offline probe or the foreground. Tested.
+4. **Retry policy.** `shouldRetryQuery` (`retry.ts`, pure, tested): up to 2 retries for network failures and 5xx; never for 401/403, 42501, PGRST3xx or other 4xx; mutations never retry. Because `api.ts` returns translated messages, a failure without a status or code is retried only when the connectivity wrapper has already marked the request as never reaching the server.
+5. **Schema versioning.** `CACHE_SCHEMA_VERSION` (`buster.ts`) is part of the buster (`v<schema>:<app version>:<user id>`). Bump it whenever the shape of a persisted query's data changes (rule added to CODING_GUIDE.md).
+6. **Day rollover and key changes.** Unchanged and confirmed: `useToday` recomputes the day on foreground and every minute, the client default is `placeholderData: keepPreviousData`, and only the current day's Today entry is written to disk and older ones are pruned when read, so yesterday's key does not stay on disk.
+7. **Logs.** The size guard and the restore failure log only kinds, sizes and an error name, never a payload (asserted in tests).
+
+Still open with the owner, not changed here: Android Auto Backup copying AsyncStorage (including this cache) to the user's Google backup; `app.json` is untouched.
