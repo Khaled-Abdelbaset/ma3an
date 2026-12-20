@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -12,6 +12,7 @@ import {
   EmptyState,
   FormSection,
   IconButton,
+  KeyboardScreen,
   ScreenHeader,
   Skeleton,
   TextField,
@@ -186,146 +187,141 @@ export default function SectionsScreen() {
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ScreenHeader
-            title={t('sections.title')}
-            subtitle={t('forms.sections.hint')}
-            onBack={() => router.back()}
-          />
+      <KeyboardScreen contentContainerStyle={styles.content}>
+        <ScreenHeader
+          title={t('sections.title')}
+          subtitle={t('forms.sections.hint')}
+          onBack={() => router.back()}
+        />
 
-          {error ? <Banner tone="error" message={error} onDismiss={() => setError(null)} /> : null}
+        {error ? <Banner tone="error" message={error} onDismiss={() => setError(null)} /> : null}
 
-          {!sections ? (
-            error ? (
-              <Button
-                title={t('common.retry')}
-                icon="refresh"
-                variant="secondary"
-                onPress={() => {
-                  setError(null);
-                  reload();
-                }}
-              />
-            ) : (
-              <View
-                style={styles.list}
-                accessible
-                accessibilityLabel={t('polish.loading')}
-                accessibilityLiveRegion="polite"
-              >
-                <Skeleton height={72} radius={16} />
-                <Skeleton height={72} radius={16} />
-                <Skeleton height={72} radius={16} />
-              </View>
-            )
+        {!sections ? (
+          error ? (
+            <Button
+              title={t('common.retry')}
+              icon="refresh"
+              variant="secondary"
+              onPress={() => {
+                setError(null);
+                reload();
+              }}
+            />
           ) : (
-            <>
-              {sections.length === 0 ? (
-                <EmptyState
-                  icon="format-list-bulleted"
-                  title={t('polish.sectionsEmptyTitle')}
-                  message={t('polish.sectionsEmptyMessage')}
-                />
-              ) : null}
-              <View style={styles.list}>
-                {sections.map((section, index) => {
-                  const label = sectionLabel(section.title);
-                  const isEditing = editing?.id === section.id;
-                  return (
-                    <Card key={section.id} style={styles.card}>
-                      {isEditing ? (
-                        <View style={styles.edit}>
-                          <TextField
-                            label={t('sections.name')}
-                            value={editing.title}
-                            onChangeText={(title) => setEditing({ id: section.id, title })}
-                            maxLength={60}
-                            autoFocus
-                            onSubmitEditing={saveRename}
-                          />
-                          <View style={styles.row}>
-                            <Button
-                              title={t('common.save')}
-                              icon="check"
-                              loading={busy}
-                              onPress={saveRename}
-                            />
-                            <Button
-                              title={t('common.cancel')}
-                              variant="ghost"
-                              onPress={() => setEditing(null)}
-                            />
-                          </View>
-                        </View>
-                      ) : (
+            <View
+              style={styles.list}
+              accessible
+              accessibilityLabel={t('polish.loading')}
+              accessibilityLiveRegion="polite"
+            >
+              <Skeleton height={72} radius={16} />
+              <Skeleton height={72} radius={16} />
+              <Skeleton height={72} radius={16} />
+            </View>
+          )
+        ) : (
+          <>
+            {sections.length === 0 ? (
+              <EmptyState
+                icon="format-list-bulleted"
+                title={t('polish.sectionsEmptyTitle')}
+                message={t('polish.sectionsEmptyMessage')}
+              />
+            ) : null}
+            <View style={styles.list}>
+              {sections.map((section, index) => {
+                const label = sectionLabel(section.title);
+                const isEditing = editing?.id === section.id;
+                return (
+                  <Card key={section.id} style={styles.card}>
+                    {isEditing ? (
+                      <View style={styles.edit}>
+                        <TextField
+                          label={t('sections.name')}
+                          value={editing.title}
+                          onChangeText={(title) => setEditing({ id: section.id, title })}
+                          maxLength={60}
+                          autoFocus
+                          onSubmitEditing={saveRename}
+                        />
                         <View style={styles.row}>
-                          <View style={[styles.number, { backgroundColor: theme.primarySoft }]}>
-                            <AppText variant="label" color="primaryText">
-                              {formatNumber(index + 1)}
-                            </AppText>
-                          </View>
-                          <AppText variant="bodyStrong" style={styles.grow} numberOfLines={2}>
-                            {label}
-                          </AppText>
-                          <IconButton
-                            icon="chevron-up"
-                            accessibilityLabel={t('forms.sections.moveUpLabel', { title: label })}
-                            disabled={busy || index === 0}
-                            onPress={() => move(section, -1)}
+                          <Button
+                            title={t('common.save')}
+                            icon="check"
+                            loading={busy}
+                            onPress={saveRename}
                           />
-                          <IconButton
-                            icon="chevron-down"
-                            accessibilityLabel={t('forms.sections.moveDownLabel', { title: label })}
-                            disabled={busy || index === sections.length - 1}
-                            onPress={() => move(section, 1)}
-                          />
-                          <IconButton
-                            icon="pencil-outline"
-                            tone="primary"
-                            accessibilityLabel={t('forms.sections.renameLabel', { title: label })}
-                            disabled={busy}
-                            onPress={() => setEditing({ id: section.id, title: section.title })}
-                          />
-                          <IconButton
-                            icon="trash-can-outline"
-                            tone="danger"
-                            accessibilityLabel={t('forms.sections.deleteLabel', { title: label })}
-                            disabled={busy}
-                            onPress={() => askDelete(section)}
+                          <Button
+                            title={t('common.cancel')}
+                            variant="ghost"
+                            onPress={() => setEditing(null)}
                           />
                         </View>
-                      )}
-                    </Card>
-                  );
-                })}
-              </View>
+                      </View>
+                    ) : (
+                      <View style={styles.row}>
+                        <View style={[styles.number, { backgroundColor: theme.primarySoft }]}>
+                          <AppText variant="label" color="primaryText">
+                            {formatNumber(index + 1)}
+                          </AppText>
+                        </View>
+                        <AppText variant="bodyStrong" style={styles.grow} numberOfLines={2}>
+                          {label}
+                        </AppText>
+                        <IconButton
+                          icon="chevron-up"
+                          accessibilityLabel={t('forms.sections.moveUpLabel', { title: label })}
+                          disabled={busy || index === 0}
+                          onPress={() => move(section, -1)}
+                        />
+                        <IconButton
+                          icon="chevron-down"
+                          accessibilityLabel={t('forms.sections.moveDownLabel', { title: label })}
+                          disabled={busy || index === sections.length - 1}
+                          onPress={() => move(section, 1)}
+                        />
+                        <IconButton
+                          icon="pencil-outline"
+                          tone="primary"
+                          accessibilityLabel={t('forms.sections.renameLabel', { title: label })}
+                          disabled={busy}
+                          onPress={() => setEditing({ id: section.id, title: section.title })}
+                        />
+                        <IconButton
+                          icon="trash-can-outline"
+                          tone="danger"
+                          accessibilityLabel={t('forms.sections.deleteLabel', { title: label })}
+                          disabled={busy}
+                          onPress={() => askDelete(section)}
+                        />
+                      </View>
+                    )}
+                  </Card>
+                );
+              })}
+            </View>
 
-              <FormSection title={t('forms.sections.add')}>
-                <TextField
-                  label={t('sections.newLabel')}
-                  accessibilityHint={t('sections.newName')}
-                  value={newTitle}
-                  onChangeText={setNewTitle}
-                  placeholder={t('sections.placeholder')}
-                  maxLength={60}
-                  onSubmitEditing={add}
-                />
-                <Button
-                  title={t('common.add')}
-                  icon="plus"
-                  loading={busy}
-                  disabled={newTitle.trim() === ''}
-                  onPress={add}
-                />
-              </FormSection>
-            </>
-          )}
-        </ScrollView>
-      </KeyboardAvoidingView>
+            <FormSection title={t('forms.sections.add')}>
+              <TextField
+                label={t('sections.newLabel')}
+                accessibilityHint={t('sections.newName')}
+                value={newTitle}
+                onChangeText={setNewTitle}
+                placeholder={t('sections.placeholder')}
+                maxLength={60}
+                onSubmitEditing={add}
+              />
+              <Button
+                title={t('common.add')}
+                icon="plus"
+                loading={busy}
+                disabled={newTitle.trim() === ''}
+                onPress={add}
+              />
+            </FormSection>
+          </>
+        )}
+      </KeyboardScreen>
 
       <Dialog
         visible={dialog !== null}

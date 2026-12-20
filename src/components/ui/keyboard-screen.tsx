@@ -6,6 +6,7 @@ import {
   StyleSheet,
   TextInput,
   View,
+  type ScrollViewInstance,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -42,7 +43,7 @@ export function KeyboardScreen({
   style,
 }: KeyboardScreenProps) {
   const theme = useTheme();
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   const offset = useRef(0);
   const viewport = useRef(0);
 
