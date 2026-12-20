@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
@@ -8,10 +8,9 @@ import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions } from '@/lib/query/policy';
 import { errorText, unwrap } from '@/lib/query/unwrap';
 
-import { bumpCheckin, loadToday } from './api';
-import { applyDelta, upsertCheckin } from './logic';
-import { tapFinished, tapStarted } from './pending-taps';
-import type { HabitRow, TodayData } from './types';
+import { loadToday } from './api';
+import { tapMutationOptions } from './tap-mutation';
+import type { HabitRow } from './types';
 
 /**
  * The Today screen's data for one space, one cache entry per local day shared by every screen
@@ -65,34 +64,24 @@ export function useToday(spaceId: string) {
     return result.status === 'success';
   }, [refetch]);
 
+  // A tap is a mutation: see `tapMutationOptions` for the optimistic update and the rollback.
+  const tap = useMutation(
+    tapMutationOptions({
+      client: queryClient,
+      userId: userId ?? '',
+      spaceId,
+      setError: setActionError,
+    }),
+  );
+  const { mutateAsync } = tap;
+
   const bump = useCallback(
     async (habit: HabitRow, delta: number) => {
       if (!userId) return;
-      const tapDay = dayRef.current;
-      const key = queryKeys.today(userId, spaceId, tapDay);
-      setActionError(null);
-      queryClient.setQueryData<TodayData>(key, (current) =>
-        current
-          ? { ...current, checkins: applyDelta(current.checkins, habit, userId, tapDay, delta) }
-          : current,
-      );
-      tapStarted(habit.id);
-      const result = await bumpCheckin(habit.id, tapDay, delta);
-      const left = tapFinished(habit.id);
-
-      if (result.error !== null) {
-        await queryClient.invalidateQueries({ queryKey: key });
-        setActionError(result.error);
-      } else if (left <= 0) {
-        // The server's row is the truth once my last tap is answered.
-        queryClient.setQueryData<TodayData>(key, (current) =>
-          current
-            ? { ...current, checkins: upsertCheckin(current.checkins, result.data) }
-            : current,
-        );
-      }
+      // The error is shown from `onError`; a tap never throws into the screen.
+      await mutateAsync({ habit, delta, day: dayRef.current }).catch(() => undefined);
     },
-    [userId, spaceId, queryClient],
+    [userId, mutateAsync],
   );
 
   return {
