@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -28,6 +29,7 @@ import { MotionSwitch } from '@/components/motion-switch';
 import { ThemeSwitch } from '@/components/theme-switch';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
+import { invalidateMyProfile } from '@/lib/query/invalidate';
 import { START_ALIGN } from '@/lib/rtl';
 import { isTextChanged, PROFILE_NAME_MAX, validateProfileName } from '@/features/profile/logic';
 
@@ -38,6 +40,7 @@ export default function ProfileScreen() {
   const { t } = useTranslation();
   const { session } = useSession();
   const myId = session?.user.id;
+  const queryClient = useQueryClient();
   const email = session?.user.email;
 
   const [name, setName] = useState('');
@@ -90,6 +93,7 @@ export default function ProfileScreen() {
     }
     setName(result.data);
     setSavedName(result.data);
+    void invalidateMyProfile(queryClient, myId);
     setMessage(t('profile.nameSaved'));
   }
 
@@ -108,6 +112,7 @@ export default function ProfileScreen() {
       }
       setAvatarValue(result.data);
       setAvatarUri(await resolveAvatarUrl(result.data));
+      void invalidateMyProfile(queryClient, myId);
       setMessage(t('profile.photo.saved'));
     } finally {
       setPhotoBusy(false);
@@ -127,6 +132,7 @@ export default function ProfileScreen() {
     }
     setAvatarValue(null);
     setAvatarUri(null);
+    void invalidateMyProfile(queryClient, myId);
     setMessage(t('profile.photo.removed'));
   }
 
