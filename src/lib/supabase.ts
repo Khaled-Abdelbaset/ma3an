@@ -4,6 +4,8 @@ import { AppState } from 'react-native';
 
 import type { Database } from '@/types/database';
 
+import { trackedFetch } from './query/connectivity';
+
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -16,6 +18,8 @@ if (!url || !anonKey) {
  * after the app is closed (F3). Only the anon key is used here; access is enforced by RLS.
  */
 export const supabase = createClient<Database>(url, anonKey, {
+  // Reports whether requests reach the server, which is how the app knows it is offline.
+  global: { fetch: trackedFetch() },
   auth: {
     storage: AsyncStorage,
     autoRefreshToken: true,
