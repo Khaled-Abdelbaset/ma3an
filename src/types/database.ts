@@ -367,6 +367,9 @@ export type Database = {
           invite_code: string | null;
           max_members: number;
           owner_id: string;
+          status_icon: string | null;
+          status_text: string | null;
+          status_tone: string | null;
           title: string;
           type: string;
         };
@@ -379,6 +382,9 @@ export type Database = {
           invite_code?: string | null;
           max_members: number;
           owner_id: string;
+          status_icon?: string | null;
+          status_text?: string | null;
+          status_tone?: string | null;
           title: string;
           type: string;
         };
@@ -390,6 +396,9 @@ export type Database = {
           invite_code?: string | null;
           max_members?: number;
           owner_id?: string;
+          status_icon?: string | null;
+          status_text?: string | null;
+          status_tone?: string | null;
           title?: string;
           type?: string;
         };
