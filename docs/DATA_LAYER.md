@@ -291,4 +291,4 @@ From the lead's review against mobile caching practice. Code on branch `MA3-267-
 6. **Day rollover and key changes.** Unchanged and confirmed: `useToday` recomputes the day on foreground and every minute, the client default is `placeholderData: keepPreviousData`, and only the current day's Today entry is written to disk and older ones are pruned when read, so yesterday's key does not stay on disk.
 7. **Logs.** The size guard and the restore failure log only kinds, sizes and an error name, never a payload (asserted in tests).
 
-Still open with the owner, not changed here: Android Auto Backup copying AsyncStorage (including this cache) to the user's Google backup; `app.json` is untouched.
+Decided by the owner on 2026-12-21: Android Auto Backup is off (`android.allowBackup: false` in `app.json`, merged separately under MA3-172), so neither the session nor this cache is copied to a Google backup. After a reinstall the user signs in again and the data comes back from Supabase.
