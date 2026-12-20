@@ -290,6 +290,7 @@ export type Database = {
       sections: {
         Row: {
           id: string;
+          is_default: boolean;
           position: number;
           space_id: string;
           title: string;
