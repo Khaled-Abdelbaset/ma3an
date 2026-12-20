@@ -59,7 +59,7 @@ import { useSpaces } from '@/features/spaces/use-spaces';
 import { useKeepPrevious } from '@/hooks/use-keep-previous';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
-import { forgetSpace } from '@/lib/query/invalidate';
+import { forgetSpaceLater } from '@/lib/query/invalidate';
 import { queryKeys } from '@/lib/query/keys';
 
 /**
@@ -94,7 +94,7 @@ export default function SpaceScreen() {
   useEffect(() => {
     if (isListed) wasListed.current = true;
     else if (wasListed.current && !spacesLoading) {
-      if (userId) void forgetSpace(queryClient, userId, id);
+      if (userId) forgetSpaceLater(queryClient, userId, id);
       router.replace('/' as Href);
     }
   }, [isListed, spacesLoading, router, queryClient, userId, id]);

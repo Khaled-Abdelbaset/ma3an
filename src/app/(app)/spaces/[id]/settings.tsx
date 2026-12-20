@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -34,6 +35,7 @@ import { useSpaceMembers } from '@/features/spaces/use-members';
 import { useSpaces } from '@/features/spaces/use-spaces';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
+import { forgetSpaceLater } from '@/lib/query/invalidate';
 
 /** F16: members of a space, leave it, and (owner only) remove a member. */
 export default function SpaceSettingsScreen() {
@@ -43,8 +45,9 @@ export default function SpaceSettingsScreen() {
   const { t } = useTranslation();
   const { session } = useSession();
   const myId = session?.user.id;
+  const queryClient = useQueryClient();
   const { spaces } = useSpaces();
-  const { members, loaded, error, reload } = useSpaceMembers(id);
+  const { members, loaded, confirmed, error, reload } = useSpaceMembers(id);
   const names = usePeople(
     members.map((m) => m.userId),
     myId,
@@ -68,8 +71,11 @@ export default function SpaceSettingsScreen() {
 
   // Removed by the owner while this screen is open: the space is gone for me, go back home.
   useEffect(() => {
-    if (loaded && myId && !isMember) router.replace('/' as Href);
-  }, [loaded, myId, isMember, router]);
+    if (confirmed && myId && !isMember) {
+      forgetSpaceLater(queryClient, myId, id);
+      router.replace('/' as Href);
+    }
+  }, [confirmed, myId, isMember, router, queryClient, id]);
 
   async function leave() {
     setBusy(true);
@@ -82,7 +88,7 @@ export default function SpaceSettingsScreen() {
       reload();
       return;
     }
-    // The spaces list reloads itself from the realtime event; just go back to it.
+    if (myId) forgetSpaceLater(queryClient, myId, id);
     router.replace('/' as Href);
   }
 
@@ -108,6 +114,7 @@ export default function SpaceSettingsScreen() {
       reloadAppearance();
       return;
     }
+    if (myId) forgetSpaceLater(queryClient, myId, id);
     router.replace('/' as Href);
   }
 
