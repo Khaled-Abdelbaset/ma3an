@@ -1,5 +1,6 @@
 export * from './avatar';
 export * from './banner';
+export * from './offline-banner';
 export * from './button';
 export * from './card';
 export * from './chip';
