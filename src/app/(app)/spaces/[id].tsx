@@ -1,6 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,6 +13,7 @@ import {
   EmptyState,
   Icon,
   ListRow,
+  OfflineBanner,
   type IconName,
 } from '@/components/ui';
 import { MaxContentWidth, Radius, Sizes, Spacing } from '@/constants/theme';
@@ -40,10 +42,10 @@ import {
 } from '@/features/checkins/section-list';
 import { sectionProgress, weekdayOf } from '@/features/checkins/today-view';
 import { useSectionChoices } from '@/features/checkins/use-section-choices';
-import { usePeople } from '@/features/checkins/use-people';
+import { usePeopleState } from '@/features/checkins/use-people';
 import { useStreak } from '@/features/checkins/use-streak';
 import { useToday } from '@/features/checkins/use-today';
-import { displayName, type PersonNames } from '@/features/checkins/people';
+import { displayName, withNickname } from '@/features/checkins/people';
 import { formatNumber } from '@/lib/format';
 import { dueHabits } from '@/features/habits/schedule';
 import { MemberSheet, type SheetMember } from '@/features/profile/components/member-sheet';
@@ -58,6 +60,8 @@ import { useSpaces } from '@/features/spaces/use-spaces';
 import { useKeepPrevious } from '@/hooks/use-keep-previous';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
+import { forgetSpaceLater } from '@/lib/query/invalidate';
+import { queryKeys } from '@/lib/query/keys';
 
 /**
  * F12 and F13, redesigned (R12): the space's own background fills the whole screen; on it the
@@ -73,8 +77,15 @@ export default function SpaceScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { day, data, loading, error, userId, bump, reload, clearError } = useToday(id);
-  const shared = useKeepPrevious(useStreak(data, day));
-  const { appearance, background, photoUrl, reload: reloadAppearance } = useSpaceAppearance(id);
+  const queryClient = useQueryClient();
+  const shared = useKeepPrevious(useStreak(data, day, id));
+  const {
+    appearance,
+    background,
+    photoUrl,
+    settled: appearanceSettled,
+    reload: reloadAppearance,
+  } = useSpaceAppearance(id);
   const title = useKeepPrevious(appearance?.title ?? null) ?? null;
   const { spaces, loading: spacesLoading } = useSpaces();
   const space = useKeepPrevious(spaces.find((s) => s.id === id));
@@ -83,8 +94,11 @@ export default function SpaceScreen() {
   const isListed = spaces.some((s) => s.id === id);
   useEffect(() => {
     if (isListed) wasListed.current = true;
-    else if (wasListed.current && !spacesLoading) router.replace('/' as Href);
-  }, [isListed, spacesLoading, router]);
+    else if (wasListed.current && !spacesLoading) {
+      if (userId) forgetSpaceLater(queryClient, userId, id);
+      router.replace('/' as Href);
+    }
+  }, [isListed, spacesLoading, router, queryClient, userId, id]);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [habitId, setHabitId] = useState<string | null>(null);
@@ -99,18 +113,28 @@ export default function SpaceScreen() {
   const [removing, setRemoving] = useState<string | null>(null);
   const [removeBusy, setRemoveBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  // Nicknames saved in the member sheet show at once, before the next load of the names.
-  const [nicknameEdits, setNicknameEdits] = useState<Record<string, string | null>>({});
 
-  const loaded = usePeople(data?.members.map((m) => m.user_id) ?? [], userId, id);
-  const names = useMemo<PersonNames>(() => {
-    const nicknames = { ...loaded.nicknames };
-    for (const [uid, nick] of Object.entries(nicknameEdits)) {
-      if (nick) nicknames[uid] = nick;
-      else delete nicknames[uid];
+  const { names, settled: namesSettled } = usePeopleState(
+    data?.members.map((m) => m.user_id) ?? [],
+    userId,
+    id,
+  );
+
+  // A nickname saved in the member sheet is written into the shared names at once; the list
+  // of spaces (Home shows nicknames too) is refreshed.
+  function nicknameSaved(uid: string, nickname: string | null) {
+    if (userId) {
+      queryClient.setQueriesData<typeof names>(
+        { queryKey: queryKeys.peopleOf(userId, id) },
+        (old) => (old ? withNickname(old, uid, nickname) : old),
+      );
+      void queryClient.invalidateQueries({ queryKey: queryKeys.spaces(userId) });
     }
-    return { ...loaded, nicknames };
-  }, [loaded, nicknameEdits]);
+  }
+
+  // The hero (title, background, faces, streak) is drawn once from one consistent snapshot:
+  // the last copy at once, or a single skeleton on the very first visit.
+  const heroReady = !!data && !!shared && shared.ready && appearanceSettled && namesSettled;
 
   const members = data?.members ?? [];
   // The space type picks the layout; until the list of spaces answers, guess from the count.
@@ -226,8 +250,8 @@ export default function SpaceScreen() {
         onLayout={(e) => setTopHeight(e.nativeEvent.layout.height)}
         style={[styles.hero, { paddingTop: insets.top + Sizes.topBar }]}
       >
-        {!data || !shared ? (
-          loading ? (
+        {!data || !shared || !heroReady ? (
+          loading || (data && !heroReady) ? (
             <SpaceTopSkeleton />
           ) : null
         ) : (
@@ -270,6 +294,7 @@ export default function SpaceScreen() {
             />
           ) : (
             <>
+              <OfflineBanner />
               {error ? <Banner tone="error" message={error} onDismiss={clearError} /> : null}
               {actionError ? (
                 <Banner tone="error" message={actionError} onDismiss={() => setActionError(null)} />
@@ -479,7 +504,7 @@ export default function SpaceScreen() {
         member={sheetMember}
         spaceId={id}
         myId={userId}
-        onSaved={(uid, nickname) => setNicknameEdits((edits) => ({ ...edits, [uid]: nickname }))}
+        onSaved={nicknameSaved}
         onRemove={
           type === 'group' && memberId && canRemoveMember(iAmOwner, userId, memberId)
             ? (uid) => {

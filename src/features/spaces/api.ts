@@ -1,5 +1,3 @@
-import type { RealtimeChannel } from '@supabase/supabase-js';
-
 import { loadFinishHistory } from '@/features/checkins/api';
 import {
   STREAK_WINDOW_DAYS,
@@ -225,42 +223,6 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
   }
 }
 
-// supabase-js hands back the existing channel for a topic that is still open, and adding
-// callbacks to a subscribed channel throws. So every subscription gets its own topic.
-let subscriptionCount = 0;
-
-/**
- * Calls `onChange` when anything that changes the list happens: someone joins, leaves or
- * removes me, or a habit or check-in changes. Returns an unsubscribe function.
- * Realtime events are already limited to my spaces by RLS.
- */
-export function subscribeToSpaceChanges(onChange: () => void): () => void {
-  const channel: RealtimeChannel = supabase
-    .channel(`spaces-list-${++subscriptionCount}`)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'space_members' }, onChange)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'habits' }, onChange)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'checkins' }, onChange)
-    .subscribe();
-  return () => {
-    supabase.removeChannel(channel);
-  };
-}
-
-/** Calls `onChange` when someone joins or leaves this one space, or when I am removed from it. */
-export function subscribeToMembers(spaceId: string, onChange: () => void): () => void {
-  const channel: RealtimeChannel = supabase
-    .channel(`space-members-${spaceId}-${++subscriptionCount}`)
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'space_members', filter: `space_id=eq.${spaceId}` },
-      onChange,
-    )
-    .subscribe();
-  return () => {
-    supabase.removeChannel(channel);
-  };
-}
-
 /** F17: title and background of one space (readable by any member through RLS). */
 export async function getAppearance(spaceId: string): Promise<Result<SpaceAppearance>> {
   try {
@@ -377,19 +339,4 @@ export async function getPhotoUrl(path: string): Promise<string | null> {
   } catch {
     return null;
   }
-}
-
-/** Calls `onChange` when this space's title or background changes. */
-export function subscribeToSpaceRow(spaceId: string, onChange: () => void): () => void {
-  const channel: RealtimeChannel = supabase
-    .channel(`space-row-${spaceId}-${++subscriptionCount}`)
-    .on(
-      'postgres_changes',
-      { event: 'UPDATE', schema: 'public', table: 'spaces', filter: `id=eq.${spaceId}` },
-      onChange,
-    )
-    .subscribe();
-  return () => {
-    supabase.removeChannel(channel);
-  };
 }

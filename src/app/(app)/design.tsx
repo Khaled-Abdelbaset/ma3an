@@ -178,6 +178,10 @@ export default function DesignPreview() {
             />
           ) : null}
           <Banner tone="success" message="تم الحفظ" />
+          <Banner
+            tone="warning"
+            message="أنت بلا اتصال الآن. نعرض لك آخر ما حفظناه، وسنحدّثه عند عودة الإنترنت"
+          />
           <Banner tone="warning" message="سلسلتك ستنقطع اليوم" />
           <Banner tone="error" message="تعذّر الاتصال، حاول مجددًا" />
         </Section>

@@ -1,60 +1,65 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useState } from 'react';
 
 import { useSession } from '@/features/auth/session-provider';
 import { t } from '@/i18n';
+import { queryKeys } from '@/lib/query/keys';
+import { cacheOptions } from '@/lib/query/policy';
 
 import { loadConsents, saveConsent } from './api';
 import { DEFAULT_CONSENTS, type ConsentFlag, type Consents } from './consents';
 
 /**
- * My consent flags for the privacy centre. A switch shows its new value at once; the server
- * answer replaces it, and on an error the screen reloads from the server and says so.
+ * My consent flags for the privacy centre, one entry kept in memory only (never on disk). A
+ * switch shows its new value at once; the server answer replaces it, and on an error the entry
+ * is reloaded from the server and the screen says so.
  */
 export function useConsents() {
   const { session } = useSession();
   const myId = session?.user.id;
-  const [consents, setConsents] = useState<Consents>(DEFAULT_CONSENTS);
-  const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const alive = useRef(true);
+  const queryClient = useQueryClient();
+  const [actionError, setActionError] = useState<string | null>(null);
+  const key = queryKeys.consents(myId ?? '');
+
+  const query = useQuery({
+    queryKey: key,
+    queryFn: async () => {
+      const result = await loadConsents();
+      if (result.error !== null) throw new Error(t('privacy.loadFailed'));
+      return result.data;
+    },
+    enabled: !!myId,
+    ...cacheOptions('consents'),
+  });
+  const { refetch } = query;
 
   const reload = useCallback(async () => {
-    if (!myId) return;
-    const result = await loadConsents();
-    if (!alive.current) return;
-    if (result.error === null) {
-      setConsents(result.data);
-      setError(null);
-    } else {
-      setError(t('privacy.loadFailed'));
-    }
-    setLoaded(true);
-  }, [myId]);
-
-  useEffect(() => {
-    alive.current = true;
-    const first = setTimeout(reload, 0);
-    return () => {
-      alive.current = false;
-      clearTimeout(first);
-    };
-  }, [reload]);
+    await refetch();
+  }, [refetch]);
 
   const change = useCallback(
     async (flag: ConsentFlag, value: boolean) => {
-      setConsents((current) => ({ ...current, [flag]: value }));
+      queryClient.setQueryData<Consents>(key, (current) => ({
+        ...(current ?? DEFAULT_CONSENTS),
+        [flag]: value,
+      }));
       const result = await saveConsent(flag, value);
-      if (!alive.current) return;
       if (result.error === null) {
-        setConsents(result.data);
-        setError(null);
+        queryClient.setQueryData<Consents>(key, result.data);
+        setActionError(null);
       } else {
-        setError(t('privacy.saveFailed'));
+        setActionError(t('privacy.saveFailed'));
         await reload();
       }
     },
-    [reload],
+    [queryClient, key, reload],
   );
 
-  return { consents, loaded, error, reload, change };
+  return {
+    consents: query.data ?? DEFAULT_CONSENTS,
+    loaded: !query.isPending,
+    error: actionError ?? (query.error ? query.error.message : null),
+    reload,
+    change,
+  };
 }

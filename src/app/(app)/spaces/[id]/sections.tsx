@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -25,11 +26,13 @@ import {
   addSection,
   countHabits,
   deleteSection,
-  listSections,
   renameSection,
   reorderSection,
   type Section,
 } from '@/features/sections/api';
+import { useSession } from '@/features/auth/session-provider';
+import { useSections } from '@/features/sections/use-sections';
+import { invalidateSpaceData } from '@/lib/query/invalidate';
 import { canDeleteSection, moveTargets, sectionLabel } from '@/features/sections/logic';
 
 type DeleteDialog = { section: Section; habits: number; step: 'choose' | 'confirm-habits' };
@@ -40,23 +43,22 @@ export default function SectionsScreen() {
   const router = useRouter();
   const theme = useTheme();
   const { t, formatNumber } = useTranslation();
-  const [sections, setSections] = useState<Section[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const myId = useSession().session?.user.id;
+  // The same cached list the habit form reads: the screen opens with it, then checks.
+  const { sections, error: loadError, reload: refetchSections } = useSections(id);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const error = actionError ?? (sections ? null : loadError);
+  const setError = setActionError;
   const [busy, setBusy] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [editing, setEditing] = useState<{ id: string; title: string } | null>(null);
   const [deleting, setDeleting] = useState<DeleteDialog | null>(null);
 
-  const reload = useCallback(async () => {
-    const result = await listSections(id);
-    if (result.error) setError(result.error);
-    else setSections(result.data);
-  }, [id]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial load
-    reload();
-  }, [reload]);
+  async function reload() {
+    await refetchSections();
+    if (myId) void invalidateSpaceData(queryClient, myId, id);
+  }
 
   /** Runs a write, then reloads from the server so the list matches what the others see. */
   async function run(action: () => Promise<{ error: string | null }>) {

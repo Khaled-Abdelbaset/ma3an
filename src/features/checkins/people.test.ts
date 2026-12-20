@@ -1,4 +1,4 @@
-import { displayName, formatFinishTime, memberStatuses, statusText } from './people';
+import { displayName, formatFinishTime, memberStatuses, statusText, withNickname } from './people';
 import type { CheckinRow } from './types';
 
 const row = (user: string, count: number, completed: string | null): CheckinRow => ({
@@ -61,5 +61,25 @@ describe('statusText', () => {
     expect(statusText({ userId: 'a', count: 0, finished: false, completedAt: null }, counter)).toBe(
       'في الطريق',
     );
+  });
+});
+
+describe('withNickname', () => {
+  const names = { profiles: { a: 'Amal' }, nicknames: { a: 'Habibti', b: 'Bo' } };
+
+  it('sets a nickname without touching the others', () => {
+    const next = withNickname(names, 'c', ' Sky ');
+    expect(next.nicknames).toEqual({ a: 'Habibti', b: 'Bo', c: 'Sky' });
+    expect(next.profiles).toEqual(names.profiles);
+  });
+
+  it('clears a nickname when blank or null', () => {
+    expect(withNickname(names, 'a', '  ').nicknames).toEqual({ b: 'Bo' });
+    expect(withNickname(names, 'a', null).nicknames).toEqual({ b: 'Bo' });
+  });
+
+  it('does not change the original', () => {
+    withNickname(names, 'a', null);
+    expect(names.nicknames.a).toBe('Habibti');
   });
 });

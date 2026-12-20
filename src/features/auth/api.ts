@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 
 import { unregisterPushToken } from '@/features/push/register';
 import { clearReminders } from '@/features/reminders/sync';
+import { clearQueryCache } from '@/lib/query/client';
 import { supabase } from '@/lib/supabase';
 
 import { authErrorMessage, googleErrorMessage } from './errors';
@@ -86,6 +87,9 @@ export async function signInWithGoogle(): Promise<AuthResult> {
 
 export async function signOut(): Promise<AuthResult> {
   try {
+    // First, before any network call that can fail: this person's cached data (memory and disk)
+    // must not stay on the phone for the next account.
+    await clearQueryCache();
     // Reminders of this account must not keep firing on a phone nobody is signed in on.
     await clearReminders().catch(() => null);
     await unregisterPushToken();

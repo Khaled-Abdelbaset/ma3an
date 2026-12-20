@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Stack, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -14,6 +15,7 @@ import {
   type IconName,
 } from '@/components/ui';
 import { MinTarget, Radius, Spacing } from '@/constants/theme';
+import { useSession } from '@/features/auth/session-provider';
 import { createSpace } from '@/features/spaces/api';
 import {
   NAME_MAX_LENGTH,
@@ -27,6 +29,7 @@ import type { SpaceType } from '@/features/spaces/types';
 import { useTheme } from '@/hooks/use-theme';
 import { spaceAccent } from '@/lib/space-accent';
 import { useTranslation } from '@/i18n/use-translation';
+import { refreshSpaces } from '@/lib/query/invalidate';
 
 const TYPE_ICONS: Record<SpaceType, IconName> = {
   personal: 'account-outline',
@@ -37,6 +40,8 @@ const TYPE_ICONS: Record<SpaceType, IconName> = {
 /** F5: pick Personal, Couple or Group (selectable cards) and a name. Others go on to the invite. */
 export default function NewSpaceScreen() {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const myId = useSession().session?.user.id;
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -54,11 +59,14 @@ export default function NewSpaceScreen() {
 
     setLoading(true);
     const result = await createSpace(name, type);
-    setLoading(false);
     if (result.error !== null) {
+      setLoading(false);
       setFormError(result.error);
       return;
     }
+    // The list is refetched before moving on, so the next screen already finds the new space.
+    if (myId) await refreshSpaces(queryClient, myId);
+    setLoading(false);
     // A personal space is ready at once; the others show their invite code first.
     if (isInvitable(type)) {
       router.replace(`/spaces/${result.data.id}/invite` as Href);

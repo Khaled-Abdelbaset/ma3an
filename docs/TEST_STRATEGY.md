@@ -181,8 +181,8 @@ Covers F16, MA3-17.
 
 Covers NFR Offline and Responsiveness; the offline outbox when built (MS8, P7).
 
-1. B: turn on airplane mode. Tap a Check habit. **Expect (MVP):** no crash; the screen reloads the true state when the save fails; no wrong count.
-2. B: turn the network back on. **Expect:** the app recovers without restart; A's changes made meanwhile appear on B (the app reloads on return to the foreground).
+1. B: turn on airplane mode, then open Home and the space. **Expect:** both open from the last saved copy with the "you're offline" banner (no red error). Tap a Check habit. **Expect:** no crash, no change of the count, and a friendly message that check-ins need a connection (owner decision: no offline check-ins yet).
+2. B: turn the network back on. **Expect:** the app recovers without restart within about 15 seconds; the banner goes and A's changes made meanwhile appear on B (the app probes the server while offline, refetches the open screens on reconnect, and the Realtime channel's re-join also refetches).
 3. A: change things while B is offline (check a habit, add a habit). B comes back. **Expect:** B sees all of it.
 4. Poor connection: switch the network on and off during a misbaha count. **Expect:** no count above the target or below zero; the final number matches on both phones.
 5. When the outbox is built: B sends three messages offline. **Expect:** they show as pending, send once on reconnect, in order, **no duplicates**.

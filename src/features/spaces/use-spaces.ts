@@ -1,49 +1,44 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import { useSession } from '@/features/auth/session-provider';
+import { queryKeys } from '@/lib/query/keys';
+import { cacheOptions } from '@/lib/query/policy';
+import { useIsOnline } from '@/lib/query/connectivity';
+import { errorText, unwrap } from '@/lib/query/unwrap';
 
-import { listSpaces, subscribeToSpaceChanges } from './api';
+import { listSpaces } from './api';
 import type { SpaceSummary } from './types';
 
+const NONE: SpaceSummary[] = [];
+
 /**
- * My spaces, kept fresh: loaded on mount, reloaded when someone joins, leaves or removes me
- * (F8), and exposed as `reload` for the screens to call after their own changes.
- * On any error the list is reloaded from the server rather than patched locally.
+ * My spaces, one shared cache entry for every screen (Home, settings, invite, notifications):
+ * shown at once from the last copy and checked in the background. Reloaded when someone
+ * joins, leaves or removes me (F8, by the Realtime bridge in `lib/realtime.ts`); `reload` is for the screens to call after their own changes.
+ * `loading` is true only while there is nothing to show yet.
  */
 export function useSpaces() {
   const { session } = useSession();
   const userId = session?.user.id;
-  const [spaces, setSpaces] = useState<SpaceSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const query = useQuery({
+    queryKey: queryKeys.spaces(userId ?? ''),
+    queryFn: async () => unwrap(await listSpaces(userId as string)),
+    enabled: !!userId,
+    ...cacheOptions('spaces'),
+  });
+  const online = useIsOnline();
+  const { refetch } = query;
 
   const reload = useCallback(async () => {
-    if (!userId) return;
-    const result = await listSpaces(userId);
-    if (result.error === null) {
-      setSpaces(result.data);
-      setError(null);
-    } else {
-      setError(result.error);
-    }
-    setLoading(false);
-  }, [userId]);
+    await refetch();
+  }, [refetch]);
 
-  useEffect(() => {
-    // Deferred one tick so the first load is not a synchronous setState inside the effect.
-    const first = setTimeout(reload, 0);
-    // A burst of events (e.g. several check-ins) triggers one reload, not many.
-    const unsubscribe = subscribeToSpaceChanges(() => {
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(reload, 400);
-    });
-    return () => {
-      clearTimeout(first);
-      if (timer.current) clearTimeout(timer.current);
-      unsubscribe();
-    };
-  }, [reload]);
-
-  return { spaces, loading, error, reload, setSpaces };
+  return {
+    spaces: query.data ?? NONE,
+    loading: query.isPending && !!userId,
+    // Offline with a saved list is not an error: the screen shows the offline banner instead.
+    error: !online && query.data ? null : errorText(query.error),
+    reload,
+  };
 }

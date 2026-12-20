@@ -151,6 +151,20 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Touch targets. Expected: at least 48dp, screen-reader labels present.
 - [ ] Toasts, buttons, inputs, cards. Expected: consistent look from `src/components/ui/`.
 
+## 12. Data cache, offline and sign-out (MA3-267) **2 accounts**
+
+- [ ] Open Home, go into a space, go back, open it again. Expected: no skeleton and no jump on the second visit; the greeting and your photo are there from the first frame.
+- [ ] Open a space you have not opened since the app started. Expected: the header (title, background, faces, streak) appears together, with no "member" names that change and no rows that move.
+- [ ] Open "add habit". Expected: the section picker is there at once.
+- [ ] Close the app completely (swipe it away) and open it again. Expected: Home and the space open with the last copy, then update quietly.
+- [ ] Turn on airplane mode, open Home and a space. Expected: both open with the last copy and a yellow "you're offline" banner; no red error banner.
+- [ ] In airplane mode, tap a check-in or the misbaha. Expected: nothing changes and a friendly message says check-ins need a connection.
+- [ ] Turn airplane mode off. Expected: within about 15 seconds the banner disappears and the data refreshes (also after your partner checked something meanwhile).
+- [ ] A taps a check-in on phone A. Expected: phone B (space open) and B's Home progress update without a pull-to-refresh.
+- [ ] Sign out, then sign in as a different account. Expected: no space, name or nickname of the first account appears, not even for a moment. Repeat after force-closing the app between the two.
+- [ ] Change your name and photo in Profile, go back. Expected: Home shows them at once, and your partner sees them in the space.
+- [ ] Remove or leave a space from another phone while this one has it open. Expected: this phone steps back to Home; the space is gone from the list.
+
 ## Rough edges found
 
 Add anything not covered above here, then report it in the QA session.

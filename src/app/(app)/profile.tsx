@@ -1,5 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, type Href } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -20,14 +21,18 @@ import {
 import { Spacing } from '@/constants/theme';
 import { signOut } from '@/features/auth/api';
 import { useSession } from '@/features/auth/session-provider';
-import { loadMyProfile, updateMyName } from '@/features/profile/api';
-import { removeMyAvatar, resolveAvatarUrl, setMyAvatar } from '@/features/profile/avatar-api';
+import { updateMyName } from '@/features/profile/api';
+import { removeMyAvatar, setMyAvatar } from '@/features/profile/avatar-api';
+import { useMyAvatarUrl, useMyProfile } from '@/features/profile/use-my-profile';
 import { isPhotoPickerAvailable, pickAvatarPhoto } from '@/features/spaces/photo-picker';
 import { LanguageSwitch } from '@/components/language-switch';
 import { MotionSwitch } from '@/components/motion-switch';
 import { ThemeSwitch } from '@/components/theme-switch';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
+import { invalidateMyProfile } from '@/lib/query/invalidate';
+import { queryKeys } from '@/lib/query/keys';
+import { errorText } from '@/lib/query/unwrap';
 import { START_ALIGN } from '@/lib/rtl';
 import { isTextChanged, PROFILE_NAME_MAX, validateProfileName } from '@/features/profile/logic';
 
@@ -38,42 +43,37 @@ export default function ProfileScreen() {
   const { t } = useTranslation();
   const { session } = useSession();
   const myId = session?.user.id;
+  const queryClient = useQueryClient();
   const email = session?.user.email;
 
-  const [name, setName] = useState('');
-  const [savedName, setSavedName] = useState('');
+  // The profile comes from the shared cache (the same entry Home reads), so the screen opens
+  // with the name and photo already there. `draft` is what I am typing; null means untouched.
+  const profileQuery = useMyProfile();
+  const profile = profileQuery.data;
+  const savedName = profile?.name ?? '';
+  const avatarValue = profile?.avatarUrl ?? null;
+  const avatarUri = useMyAvatarUrl();
+  const [draft, setDraft] = useState<string | null>(null);
+  const name = draft ?? savedName;
+  const loaded = !profileQuery.isPending;
+  const loadError = profile ? null : errorText(profileQuery.error);
   const [nameError, setNameError] = useState<string | undefined>();
   const [message, setMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [avatarValue, setAvatarValue] = useState<string | null>(null);
-  const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const canPickPhoto = isPhotoPickerAvailable();
 
-  const load = useCallback(async () => {
+  function writeProfile(change: Partial<{ name: string; avatarUrl: string | null }>) {
     if (!myId) return;
-    const profile = await loadMyProfile(myId);
-    if (profile.error === null) {
-      setName(profile.data.name);
-      setSavedName(profile.data.name);
-      setAvatarValue(profile.data.avatarUrl);
-      setAvatarUri(await resolveAvatarUrl(profile.data.avatarUrl));
-    }
-    setLoadError(profile.error);
-    setLoaded(true);
-  }, [myId]);
-
-  useEffect(() => {
-    // Deferred one tick so the first load is not a synchronous setState inside the effect.
-    const first = setTimeout(load, 0);
-    return () => clearTimeout(first);
-  }, [load]);
+    queryClient.setQueryData(queryKeys.profile(myId), (old: typeof profile) =>
+      old ? { ...old, ...change } : old,
+    );
+    void invalidateMyProfile(queryClient, myId);
+  }
 
   async function saveName() {
     const found = validateProfileName(name);
@@ -88,8 +88,8 @@ export default function ProfileScreen() {
       setFormError(result.error);
       return;
     }
-    setName(result.data);
-    setSavedName(result.data);
+    setDraft(null);
+    writeProfile({ name: result.data });
     setMessage(t('profile.nameSaved'));
   }
 
@@ -106,8 +106,7 @@ export default function ProfileScreen() {
         setFormError(result.error);
         return;
       }
-      setAvatarValue(result.data);
-      setAvatarUri(await resolveAvatarUrl(result.data));
+      writeProfile({ avatarUrl: result.data });
       setMessage(t('profile.photo.saved'));
     } finally {
       setPhotoBusy(false);
@@ -125,8 +124,7 @@ export default function ProfileScreen() {
       setFormError(result.error);
       return;
     }
-    setAvatarValue(null);
-    setAvatarUri(null);
+    writeProfile({ avatarUrl: null });
     setMessage(t('profile.photo.removed'));
   }
 
@@ -189,8 +187,7 @@ export default function ProfileScreen() {
               icon="refresh"
               variant="secondary"
               onPress={() => {
-                setLoadError(null);
-                load();
+                void profileQuery.refetch();
               }}
             />
           </>
@@ -201,7 +198,7 @@ export default function ProfileScreen() {
             label={t('profile.yourName')}
             value={name}
             onChangeText={(text) => {
-              setName(text);
+              setDraft(text);
               setMessage(null);
             }}
             error={nameError}

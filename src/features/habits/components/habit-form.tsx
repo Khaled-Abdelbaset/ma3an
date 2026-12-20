@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -27,15 +28,11 @@ import { toLocalDateString } from '@/lib/date';
 import type { MessageKey } from '@/i18n';
 
 import type { Section } from '@/features/sections/api';
+import { useSections } from '@/features/sections/use-sections';
+import { useSession } from '@/features/auth/session-provider';
+import { invalidateSpaceData } from '@/lib/query/invalidate';
 
-import {
-  addHabit,
-  deleteHabit,
-  getTodayCounts,
-  listSections,
-  updateHabit,
-  type Habit,
-} from '../api';
+import { addHabit, deleteHabit, getTodayCounts, updateHabit, type Habit } from '../api';
 import { HABIT_PRESETS, presetTitle } from '../presets';
 import {
   EVERY_DAY,
@@ -70,9 +67,13 @@ type Props = {
   onBack?: () => void;
 };
 
+const NO_SECTIONS: Section[] = [];
+
 export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) {
   const theme = useTheme();
   const { t, formatNumber } = useTranslation();
+  const queryClient = useQueryClient();
+  const myId = useSession().session?.user.id;
   const editing = !!habit;
 
   /** Shown while typing: digits as Arabic-Indic (٣٣), accepted back as either kind. */
@@ -93,20 +94,13 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
   const [busy, setBusy] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [addingSection, setAddingSection] = useState(false);
-  const [sections, setSections] = useState<Section[]>([]);
   const [pickedSection, setPickedSection] = useState<string | undefined>(
     habit?.section_id ?? sectionId,
   );
 
-  useEffect(() => {
-    let active = true;
-    listSections(spaceId).then((result) => {
-      if (active && result.error === null) setSections(result.data);
-    });
-    return () => {
-      active = false;
-    };
-  }, [spaceId]);
+  // The same sections entry the sections screen reads, so the picker is there on the first frame.
+  const sectionsQuery = useSections(spaceId);
+  const sections = sectionsQuery.sections ?? NO_SECTIONS;
 
   const [lowering, setLowering] = useState<TargetImpact | null>(null);
 
@@ -148,6 +142,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
       setFormError(result.error);
       return;
     }
+    if (myId) void invalidateSpaceData(queryClient, myId, spaceId);
     // Re-plan this phone's reminders; a newly chosen time may need the permission explained again.
     requestReminderSync({
       askAgain: !!reminder && !sameTime(reminder, parseRemindAt(habit?.remind_at)),
@@ -163,6 +158,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
     setConfirmingDelete(false);
     if (error) setFormError(error);
     else {
+      if (myId) void invalidateSpaceData(queryClient, myId, spaceId);
       requestReminderSync();
       onDone();
     }
@@ -399,8 +395,8 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
         spaceId={spaceId}
         onDismiss={() => setAddingSection(false)}
         onAdded={(section) => {
-          setSections((current) => [...current, section]);
           setPickedSection(section.id);
+          sectionsQuery.reload();
         }}
       />
 

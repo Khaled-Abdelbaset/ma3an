@@ -5,6 +5,7 @@ import {
   groupBySection,
   membersDone,
   removeCheckin,
+  rollbackCheckin,
   toggleDelta,
   upsertCheckin,
 } from './logic';
@@ -100,5 +101,21 @@ describe('checkinErrorMessage', () => {
       'الإنترنت',
     );
     expect(checkinErrorMessage(null)).toContain('لم نستطع حفظ');
+  });
+});
+
+describe('rollbackCheckin', () => {
+  it('puts my row back to what it was and leaves the others alone', () => {
+    const before = row('h1', 'me', 2);
+    const partner = row('h1', 'partner', 1);
+    const optimistic = [row('h1', 'me', 3), partner];
+    expect(rollbackCheckin(optimistic, 'h1', 'me', before)).toEqual([partner, before]);
+  });
+
+  it('removes my row when there was none before the tap', () => {
+    const partner = row('h1', 'partner', 1);
+    expect(rollbackCheckin([row('h1', 'me', 1), partner], 'h1', 'me', undefined)).toEqual([
+      partner,
+    ]);
   });
 });

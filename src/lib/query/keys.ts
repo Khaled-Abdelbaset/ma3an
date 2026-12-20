@@ -1,0 +1,54 @@
+/**
+ * One place that names every cached fact. A key is `[kind, ...parts]`; every key that holds a
+ * person's data has the signed-in user id right after the kind, so another account can never
+ * read it (MA3-267, docs/DATA_LAYER.md §4 and §9).
+ */
+export type QueryKind =
+  | 'spaces'
+  | 'today'
+  | 'history'
+  | 'appearance'
+  | 'photo'
+  | 'members'
+  | 'people'
+  | 'profile'
+  | 'avatar'
+  | 'sections'
+  | 'habit'
+  | 'settings'
+  | 'consents'
+  | 'room';
+
+export const queryKeys = {
+  /** My spaces with member faces and today's progress. */
+  spaces: (userId: string) => ['spaces', userId] as const,
+  /** One space's Today data for one local day. */
+  today: (userId: string, spaceId: string, day: string) => ['today', userId, spaceId, day] as const,
+  /** Every Today entry of a space (any day), for invalidation. */
+  todayOf: (userId: string, spaceId: string) => ['today', userId, spaceId] as const,
+  /** Finished check-ins of the past days for the streak window ending at `day`. */
+  history: (userId: string, spaceId: string, day: string, habitKey: string) =>
+    ['history', userId, spaceId, day, habitKey] as const,
+  appearance: (userId: string, spaceId: string) => ['appearance', userId, spaceId] as const,
+  /** A signed link for a private photo path. Memory only: a link expires. */
+  photo: (path: string) => ['photo', path] as const,
+  members: (userId: string, spaceId: string) => ['members', userId, spaceId] as const,
+  /** Names and MY nicknames for the given people in one space. */
+  people: (userId: string, spaceId: string, idsKey: string) =>
+    ['people', userId, spaceId, idsKey] as const,
+  peopleOf: (userId: string, spaceId: string) => ['people', userId, spaceId] as const,
+  profile: (userId: string) => ['profile', userId] as const,
+  /** A drawable link for my avatar source. Memory only. */
+  avatar: (source: string | null) => ['avatar', source] as const,
+  sections: (userId: string, spaceId: string) => ['sections', userId, spaceId] as const,
+  /** One habit for the edit form. Memory only: a form starts from the server value. */
+  habit: (habitId: string) => ['habit', habitId] as const,
+  settings: (userId: string) => ['settings', userId] as const,
+  consents: (userId: string) => ['consents', userId] as const,
+} as const;
+
+/** The kind of a key (its first element), or null when the key is not one of ours. */
+export function kindOf(queryKey: readonly unknown[]): QueryKind | null {
+  const kind = queryKey[0];
+  return typeof kind === 'string' ? (kind as QueryKind) : null;
+}

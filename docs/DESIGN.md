@@ -125,6 +125,7 @@ All RTL-safe (only `start`/`end`, `I18nManager`-aware back arrow), 48dp touch ta
 | `ScreenHeader` | `<ScreenHeader title subtitle? onBack? trailing? />` |
 | `EmptyState` | `<EmptyState icon title message actionLabel onAction />` say what is missing and offer one next step |
 | `Banner` | `<Banner tone="info\|success\|warning\|error" message onDismiss? />` |
+| `OfflineBanner` | `<OfflineBanner />` a warning banner ("you're offline, showing the last copy") that renders only while the phone cannot reach the server; put it at the top of any screen that opens from the saved copy |
 | `Skeleton` | `<Skeleton width height radius />` 1.2s pulse between `surfaceSoft` and `border`; static under reduced motion |
 | `HabitRowSkeleton`, `SpaceRowSkeleton`, `CoupleTileSkeleton`, `SkeletonList` | Placeholders with the real sizes (60, 56/48, 72). `<SkeletonList count={3}>{() => <HabitRowSkeleton />}</SkeletonList>` |
 | `Icon` | `<Icon name="fire" size color="streak" />` decorative |

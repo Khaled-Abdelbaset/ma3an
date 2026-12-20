@@ -729,4 +729,7 @@ export const ar = {
   'status.tone.success': 'أخضر فاتح',
   'status.tone.accent': 'ذهبي',
   'status.tone.personal': 'أزرق',
+  'offline.banner': 'أنت بلا اتصال الآن. نعرض لك آخر ما حفظناه، وسنحدّثه عند عودة الإنترنت',
+  'offline.tapBlocked':
+    'التسجيل يحتاج إلى إنترنت حتى يبقى إنجازكما معًا في الخطوة نفسها. جرّب بعد عودة الاتصال',
 } satisfies Record<string, MessageValue>;

@@ -54,6 +54,20 @@ export function upsertCheckin(list: CheckinRow[], row: CheckinRow): CheckinRow[]
   return list.map((c, i) => (i === index ? row : c));
 }
 
+/**
+ * Puts my row back to what it was before a failed tap (or removes it when there was none). The
+ * caller then refetches, so this only keeps the screen honest until the server's answer arrives.
+ */
+export function rollbackCheckin(
+  list: CheckinRow[],
+  habitId: string,
+  userId: string,
+  previous: CheckinRow | undefined,
+): CheckinRow[] {
+  const without = removeCheckin(list, habitId, userId);
+  return previous ? upsertCheckin(without, previous) : without;
+}
+
 export function removeCheckin(list: CheckinRow[], habitId: string, userId: string): CheckinRow[] {
   return list.filter((c) => !(c.habit_id === habitId && c.user_id === userId));
 }

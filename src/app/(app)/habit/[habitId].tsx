@@ -1,12 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Banner, Button, ScreenHeader, Skeleton } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { getHabit, type Habit } from '@/features/habits/api';
 import { HabitForm } from '@/features/habits/components/habit-form';
+import { useHabit } from '@/features/habits/use-habit';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
 
@@ -16,23 +15,7 @@ export default function EditHabitScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const { habitId } = useLocalSearchParams<{ habitId: string }>();
-  const [habit, setHabit] = useState<Habit | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    const result = await getHabit(habitId);
-    if (result.error) setError(result.error);
-    else {
-      setError(null);
-      setHabit(result.data);
-    }
-  }, [habitId]);
-
-  useEffect(() => {
-    // Deferred one tick so the first load is not a synchronous setState inside the effect.
-    const first = setTimeout(load, 0);
-    return () => clearTimeout(first);
-  }, [load]);
+  const { habit, error, reload } = useHabit(habitId);
 
   if (!habit) {
     return (
@@ -46,10 +29,7 @@ export default function EditHabitScreen() {
                 title={t('common.retry')}
                 variant="secondary"
                 icon="refresh"
-                onPress={() => {
-                  setError(null);
-                  load();
-                }}
+                onPress={reload}
               />
             </>
           ) : (

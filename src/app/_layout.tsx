@@ -8,20 +8,23 @@ import { useBrandFonts } from '@/hooks/use-brand-fonts';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { setActiveLanguage } from '@/i18n';
 import { loadLanguage } from '@/i18n/storage';
+import { AppQueryProvider, useCacheRestoring } from '@/lib/query/provider';
 import { applyDirection } from '@/lib/rtl';
 
 SplashScreen.preventAutoHideAsync();
 
 function RootStack() {
   const { session, loading } = useSession();
+  const restoring = useCacheRestoring();
+  const ready = !loading && !restoring;
 
   useEffect(() => {
-    if (!loading) SplashScreen.hideAsync();
-  }, [loading]);
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
 
-  // Keep the splash screen up until the stored session is read, so a signed-in user
-  // never sees the sign-in screen flash.
-  if (loading) return null;
+  // Keep the splash screen up until the stored session and the saved copy of the data are read,
+  // so a signed-in user never sees the sign-in screen flash and screens open with their data.
+  if (!ready) return null;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -40,7 +43,9 @@ function ThemedApp() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <SessionProvider>
-        <RootStack />
+        <AppQueryProvider>
+          <RootStack />
+        </AppQueryProvider>
       </SessionProvider>
     </ThemeProvider>
   );

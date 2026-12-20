@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
@@ -5,14 +6,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Banner, Button, Icon, KeyboardScreen, ScreenHeader } from '@/components/ui';
 import { FontFamily, Radius, Spacing } from '@/constants/theme';
+import { useSession } from '@/features/auth/session-provider';
 import { joinSpace } from '@/features/spaces/api';
 import { CODE_LENGTH, normalizeInviteCode, validateInviteCode } from '@/features/spaces/logic';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
+import { refreshSpaces } from '@/lib/query/invalidate';
 
 /** F7: enter a code. Wrong code, full space and already a member each get their own message. */
 export default function JoinSpaceScreen() {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const myId = useSession().session?.user.id;
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -30,11 +35,14 @@ export default function JoinSpaceScreen() {
 
     setLoading(true);
     const result = await joinSpace(normalizeInviteCode(code));
-    setLoading(false);
     if (result.error !== null) {
+      setLoading(false);
       setFormError(result.error);
       return;
     }
+    // The list is refetched before moving on, so the next screen already finds the new space.
+    if (myId) await refreshSpaces(queryClient, myId);
+    setLoading(false);
     router.back();
   }
 
