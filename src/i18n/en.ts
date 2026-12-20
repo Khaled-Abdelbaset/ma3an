@@ -623,8 +623,10 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'homeR5.partnerDone': '{name} is done',
   'homeR5.partnerWaiting': 'Waiting for {name}',
   'targetWarn.title': 'Lower the goal?',
-  "targetWarn.one": "Today's count of {from} will drop to {to}. Raising the goal again later won't bring it back.",
-  "targetWarn.many": "Today's counts will drop to {to} for {count} of you, the highest being {from}. Raising the goal again later won't bring them back.",
+  'targetWarn.one':
+    "Today's count of {from} will drop to {to}. Raising the goal again later won't bring it back.",
+  'targetWarn.many':
+    "Today's counts will drop to {to} for {count} of you, the highest being {from}. Raising the goal again later won't bring them back.",
   'targetWarn.keep': 'Keep my target',
   'targetWarn.lower': 'Lower it anyway',
 };
