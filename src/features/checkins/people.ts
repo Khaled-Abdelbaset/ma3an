@@ -21,6 +21,18 @@ export function displayName(userId: string, names: PersonNames): string {
   return name || t('common.member');
 }
 
+/** The names with my nickname for one person set, or cleared when `nickname` is blank (F21). */
+export function withNickname(
+  names: PersonNames,
+  userId: string,
+  nickname: string | null,
+): PersonNames {
+  const nicknames = { ...names.nicknames };
+  if (nickname?.trim()) nicknames[userId] = nickname.trim();
+  else delete nicknames[userId];
+  return { ...names, nicknames };
+}
+
 /** "7:40 ص" or "7:40 AM", from a timestamp, in the phone's local time. */
 export function formatFinishTime(iso: string): string {
   return formatClockTime(iso);
