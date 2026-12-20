@@ -8,6 +8,7 @@ import {
   moveTargets,
   nextPosition,
   sectionErrorMessage,
+  sectionLabel,
   validateSectionTitle,
 } from './logic';
 
@@ -105,5 +106,22 @@ describe('sectionErrorMessage', () => {
     expect(sectionErrorMessage({ code: '42501' })).toContain('لا يمكنك');
     expect(sectionErrorMessage({ code: '23503' })).toContain('عادات');
     expect(sectionErrorMessage({})).toContain('غير متوقع');
+  });
+});
+
+describe('sectionLabel', () => {
+  const translate = () => 'General';
+  it('shows the translated label for the default section', () => {
+    expect(sectionLabel({ title: 'عام', is_default: true }, translate)).toBe('General');
+    // The stored title is only a fallback: the flag decides.
+    expect(sectionLabel({ title: 'anything', is_default: true }, translate)).toBe('General');
+  });
+  it('shows the typed title once the default is renamed or for a user section', () => {
+    expect(sectionLabel({ title: 'الصباح', is_default: false }, translate)).toBe('الصباح');
+    expect(sectionLabel({ title: 'عام', is_default: false }, translate)).toBe('عام');
+  });
+  it('falls back to the stored word for rows without the flag', () => {
+    expect(sectionLabel({ title: 'عام' }, translate)).toBe('General');
+    expect(sectionLabel({ title: 'Morning' }, translate)).toBe('Morning');
   });
 });
