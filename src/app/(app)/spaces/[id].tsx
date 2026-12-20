@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -22,6 +22,7 @@ import { MissedDaysSheet } from '@/features/checkins/components/missed-days-shee
 import { OverflowMenu, type MenuItem } from '@/features/checkins/components/overflow-menu';
 import { SectionHeader } from '@/features/checkins/components/section-header';
 import { SpaceListSkeleton, SpaceTopSkeleton } from '@/features/checkins/components/space-skeleton';
+import { SpaceSheet } from '@/features/checkins/components/space-sheet';
 import { SpaceTop, type Face } from '@/features/checkins/components/space-top';
 import { findCheckin, groupBySection } from '@/features/checkins/logic';
 import {
@@ -31,11 +32,19 @@ import {
   defaultGradient,
   spaceHeroPalette,
 } from '@/features/checkins/space-view';
+import {
+  isSectionCollapsed,
+  moreRows,
+  notDoneFirst,
+  visibleRows,
+} from '@/features/checkins/section-list';
 import { sectionProgress, weekdayOf } from '@/features/checkins/today-view';
+import { useSectionChoices } from '@/features/checkins/use-section-choices';
 import { usePeople } from '@/features/checkins/use-people';
 import { useStreak } from '@/features/checkins/use-streak';
 import { useToday } from '@/features/checkins/use-today';
 import { displayName, type PersonNames } from '@/features/checkins/people';
+import { formatNumber } from '@/lib/format';
 import { dueHabits } from '@/features/habits/schedule';
 import { MemberSheet, type SheetMember } from '@/features/profile/components/member-sheet';
 import { sectionLabel } from '@/features/sections/logic';
@@ -81,6 +90,10 @@ export default function SpaceScreen() {
   const [memberId, setMemberId] = useState<string | null>(null);
   const [missedDay, setMissedDay] = useState<string | null>(null);
   const [restingOpen, setRestingOpen] = useState(false);
+  const [topHeight, setTopHeight] = useState(0);
+  const sections = useSectionChoices(id);
+  // Extra rows asked for with "show more", by section id (#40).
+  const [extraRows, setExtraRows] = useState<Record<string, number>>({});
   const [removing, setRemoving] = useState<string | null>(null);
   const [removeBusy, setRemoveBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -207,42 +220,40 @@ export default function SpaceScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style={palette.foreground.toUpperCase() === '#FFFFFF' ? 'light' : 'dark'} />
 
-      <ScrollView
-        contentContainerStyle={styles.scroll}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
+      <View
+        onLayout={(e) => setTopHeight(e.nativeEvent.layout.height)}
+        style={[styles.hero, { paddingTop: insets.top + Sizes.topBar }]}
       >
-        <View style={[styles.hero, { paddingTop: insets.top + Sizes.topBar }]}>
-          {!data || !shared ? (
-            loading ? (
-              <SpaceTopSkeleton />
-            ) : null
-          ) : (
-            <>
-              <SpaceTop
-                type={type}
-                title={title}
-                faces={faces}
-                streak={shared.streak}
-                streakCapped={shared.capped}
-                done={shared.today.done}
-                counted={shared.today.counted}
-                palette={palette}
-                coupleNames={coupleNames}
-                onOpenFace={setMemberId}
-                onOpenAll={openSettings}
-              />
-              <DayStrip week={shared.week} today={day} palette={palette} onOpenDay={setMissedDay} />
-            </>
-          )}
-        </View>
+        {!data || !shared ? (
+          loading ? (
+            <SpaceTopSkeleton />
+          ) : null
+        ) : (
+          <>
+            <SpaceTop
+              type={type}
+              title={title}
+              faces={faces}
+              streak={shared.streak}
+              streakCapped={shared.capped}
+              done={shared.today.done}
+              counted={shared.today.counted}
+              palette={palette}
+              coupleNames={coupleNames}
+              onOpenFace={setMemberId}
+              onOpenAll={openSettings}
+            />
+            <DayStrip week={shared.week} today={day} palette={palette} onOpenDay={setMissedDay} />
+          </>
+        )}
+      </View>
 
-        <View
-          style={[
-            styles.sheet,
-            { backgroundColor: `${theme.surface}EB`, paddingBottom: insets.bottom + Spacing.five },
-          ]}
-        >
+      <SpaceSheet
+        topBarBottom={insets.top + Sizes.topBar}
+        topHeight={topHeight}
+        bottomInset={insets.bottom}
+      >
+        <View style={styles.sheetBody}>
           {loading && !data ? (
             <SpaceListSkeleton />
           ) : !data ? (
@@ -291,16 +302,33 @@ export default function SpaceScreen() {
                 />
               ) : null}
 
-              {groups.map(({ section, habits }) => {
-                const progress = sectionProgress(habits, data.checkins, userId);
+              {groups.map(({ section, habits: sectionHabits }) => {
+                const progress = sectionProgress(sectionHabits, data.checkins, userId);
+                const doneIds = new Set(
+                  data.checkins
+                    .filter((c) => c.user_id === userId && c.completed_at !== null)
+                    .map((c) => c.habit_id),
+                );
+                const habits = notDoneFirst(sectionHabits, doneIds);
+                const extra = extraRows[section.id] ?? 0;
+                const shown = habits.slice(0, visibleRows(habits.length, extra));
+                const more = moreRows(habits.length, extra);
+                const collapsed = isSectionCollapsed(
+                  sections.choices,
+                  section.id,
+                  progress.done,
+                  progress.total,
+                );
                 return (
                   <View key={section.id} style={styles.section}>
                     <SectionHeader
                       title={sectionLabel(section.title)}
                       done={progress.done}
                       total={progress.total}
+                      collapsed={collapsed}
+                      onToggle={() => sections.set(section.id, !collapsed)}
                     />
-                    {habits.map((habit) => (
+                    {(collapsed ? [] : shown).map((habit) => (
                       <HabitRow
                         key={habit.id}
                         habit={habit}
@@ -317,6 +345,16 @@ export default function SpaceScreen() {
                         onOpenMisbaha={() => router.push(`/spaces/${id}/misbaha/${habit.id}`)}
                       />
                     ))}
+                    {!collapsed && more > 0 ? (
+                      <Button
+                        title={t('spaceSheet.showMore', { count: formatNumber(more) })}
+                        variant="ghost"
+                        size="md"
+                        onPress={() =>
+                          setExtraRows((rows) => ({ ...rows, [section.id]: extra + more }))
+                        }
+                      />
+                    ) : null}
                   </View>
                 );
               })}
@@ -371,7 +409,7 @@ export default function SpaceScreen() {
             </>
           )}
         </View>
-      </ScrollView>
+      </SpaceSheet>
 
       <View style={topBarStyle} pointerEvents="box-none">
         <Pressable
@@ -411,6 +449,9 @@ export default function SpaceScreen() {
 
       <HabitSheet
         habit={sheetHabit}
+        sectionTitle={sectionLabel(
+          data?.sections.find((x) => x.id === sheetHabit?.section_id)?.title ?? '',
+        )}
         due={sheetHabit ? due.some((h) => h.id === sheetHabit.id) : true}
         members={members}
         checkins={data?.checkins ?? []}
@@ -477,7 +518,6 @@ export default function SpaceScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scroll: { flexGrow: 1 },
   hero: {
     paddingHorizontal: Spacing.three,
     paddingBottom: Spacing.three,
@@ -486,12 +526,11 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
-  sheet: {
-    flexGrow: 1,
-    borderTopStartRadius: Radius.xl,
-    borderTopEndRadius: Radius.xl,
-    padding: Spacing.three,
+  sheetBody: {
     gap: Sizes.sectionGap,
+    maxWidth: MaxContentWidth,
+    width: '100%',
+    alignSelf: 'center',
   },
   section: { gap: Sizes.rowGap },
   grow: { flex: 1 },
