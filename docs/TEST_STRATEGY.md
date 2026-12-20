@@ -159,7 +159,7 @@ Covers F19, F20, P1/P3 when built, notification rules.
 
 Covers F21.
 
-1. A: give B the nickname `Habibi` (inside the space or in Profile).
+1. A: give B the nickname `Habibi` (tap B in the space; nicknames are per space and are no longer in Profile). In a second shared space, give B another nickname: each space shows its own.
 2. **Expect on A:** `Habibi` shows everywhere B appears: Today, members list, push text.
 3. **Expect on B:** B's own name shows everywhere; B **never** sees `Habibi`, not on Today, not in the members list, not in any push.
 4. B: give A a different nickname. **Expect:** A sees A's own name; B sees the nickname B chose; neither sees the other's.

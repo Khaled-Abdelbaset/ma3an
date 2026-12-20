@@ -23,11 +23,11 @@ Pattern everywhere: `loadX()` in the feature's `api.ts` returns `Result<T>` (nev
 | `useToday` (`checkins/use-today.ts`) | `loadToday` | `sections`, `habits`, `space_members` in parallel, then `checkins` for the day (2 round trips) | `today-<space>-N`: `checkins` unfiltered, `habits` and `space_members` filtered by space | Check-in event: patched into state with no request (good). Habit or member change: full reload after 300 ms |
 | `useSpaceMembers` (`spaces/use-members.ts`) | `listMembers` | `space_members` | `space-members-<space>-N` | Reload after 300 ms |
 | `useSpaceAppearance` (`spaces/use-appearance.ts`) | `getAppearance`, then `getPhotoUrl` (signed Storage URL) | `spaces`, Storage | `space-row-<space>-N`: `spaces` row | Reload after 300 ms; the photo URL is refetched when the path changes |
-| `usePeople` (`checkins/use-people.ts`) | `loadPeople` | `profiles`, `nicknames` | none | none; keyed by the sorted list of ids |
+| `usePeople` (`checkins/use-people.ts`) | `loadPeople` (my nicknames for this space) | `profiles`, `nicknames` | none | none; keyed by the sorted list of ids and the space |
 | `useStreak` (`checkins/use-streak.ts`) | `loadFinishHistory` | `checkins` (past days, window of `STREAK_WINDOW_DAYS`) | none (today's part comes from `useToday`) | Re-fetched when the habit set or the day changes |
 | `useMyProfileName`, `useMyAvatarUrl` (`profile/use-my-profile.ts`) | `loadMyProfile` (called **twice**, once per hook), `resolveAvatarUrl` | `profiles`, Storage | none | none |
 | `useHomeCollapsed` (`spaces/use-home-collapsed.ts`) | none (AsyncStorage `ma3an.home.collapsed`) | local | none | local write |
-| Profile screen (`app/(app)/profile.tsx`) | `loadMyProfile` + `loadContacts` in its own `load()` | `profiles`, `space_members`, `nicknames` | none | none |
+| Profile screen (`app/(app)/profile.tsx`) | `loadMyProfile` in its own `load()` | `profiles` | none | none |
 | Sections screen (`spaces/[id]/sections.tsx`) | `listSections` in its own `load()` | `sections` | none | none |
 | Habit edit (`habit/[habitId].tsx`) | `getHabit` | `habits` | none | none |
 | Reminders (`reminders/sync.ts`, `RemindersGate`) | `loadReminderSource` | habits and spaces for local notifications | none | re-synced on request (`requestReminderSync`) |
