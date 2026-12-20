@@ -698,4 +698,8 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'status.tone.success': 'Leaf green',
   'status.tone.accent': 'Gold',
   'status.tone.personal': 'Blue',
+  'offline.banner':
+    "You're offline for now. Here is what we saved last; it updates when you're back online",
+  'offline.tapBlocked':
+    "Checking in needs a connection, so the two of you stay in step. Try again when you're back online",
 };
