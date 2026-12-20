@@ -34,7 +34,14 @@ import type { MessageKey } from '@/i18n';
 
 import type { Section } from '@/features/sections/api';
 
-import { addHabit, deleteHabit, getTodayCounts, listSections, updateHabit, type Habit } from '../api';
+import {
+  addHabit,
+  deleteHabit,
+  getTodayCounts,
+  listSections,
+  updateHabit,
+  type Habit,
+} from '../api';
 import { HABIT_PRESETS, presetTitle } from '../presets';
 import {
   EVERY_DAY,
@@ -122,7 +129,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
     const newTarget = parseTarget(targetText);
     if (!confirmed && habit && habit.kind === 'counter' && kind === 'counter' && newTarget) {
       const counts = await getTodayCounts(habit.id, toLocalDateString());
-      if (counts.error) {
+      if (counts.data === null) {
         setBusy(false);
         setFormError(counts.error);
         return;
