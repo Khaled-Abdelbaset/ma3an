@@ -8,7 +8,7 @@ The rules for writing code in Ma3an. Where they are checked by a tool, the tool 
 - **Function components and hooks.** No class components.
 - **Expo Router** for navigation: a screen is a file in `src/app`.
 - **ESLint** (`expo lint`, config `eslint.config.js`) and **Prettier** (`.prettierrc.json`: single quotes, trailing commas, 100 columns; `.editorconfig`: 2 spaces, LF). Format with `npm run format`; CI runs `npm run format:check`.
-- The ESLint React rules are on: do not read a ref during render unless it is the intended "previous value" (see `useKeepPrevious`, which says why in a comment), and do not call `setState` synchronously in an effect (the existing hooks defer the first load with `setTimeout(reload, 0)`).
+- The ESLint React rules are on: do not read a ref during render unless it is the intended "previous value" (see `useKeepPrevious`, which says why in a comment), and do not call `setState` synchronously in an effect. Data is loaded with TanStack Query, so there is no load-in-an-effect pattern to write.
 - Import with the `@/` alias (`@/lib/date`), not long relative paths. Within one feature a relative `./x` is fine.
 
 ## 2. Where code goes
@@ -34,13 +34,19 @@ The rules for writing code in Ma3an. Where they are checked by a tool, the tool 
 - Security is the database's job (RLS, grants, `security definer` functions). The app may hide a button for convenience, but the rule must also hold on the server.
 - Never put a secret in the app. Only `EXPO_PUBLIC_*` variables are readable by the app, and they are public.
 
-### Hooks
+### Hooks and the data cache
 
-- Name: `use-<thing>.ts`, exported function `useThing`.
-- A data hook returns a small object: the data, `loading` (first load only), `error`, and `reload`. Keep previous data on screen while reloading (`loadState` in `src/lib/loading.ts`, `useKeepPrevious`).
-- Clean up everything in the effect's return: timers, `cancelled` flags for async work, Realtime `unsubscribe()`.
-- Optimistic UI for taps; on any error **reload from the server** and show the error, do not try to patch your way back.
-- Debounce Realtime-triggered reloads (300–400 ms) so a burst of events makes one request.
+Data is read with **TanStack Query** (docs/DATA_LAYER.md). The rules:
+
+- Name: `use-<thing>.ts`, exported function `useThing`. A data hook wraps `useQuery` and keeps a small return shape: the data, `loading` (**true only while there is nothing to show**), `error` (the translated message) and `reload`.
+- The `queryFn` calls an `api.ts` function through `unwrap(await loadX())` (`src/lib/query/unwrap.ts`), which turns a failed `Result` into a thrown `Error` carrying the message.
+- **Keys come from `queryKeys`** (`src/lib/query/keys.ts`), never typed inline. A key that holds a person's data has the user id as its second element. Options come from `cacheOptions(kind)` (`policy.ts`): add a new kind to `CACHE_POLICY` first, and decide there whether it may go to disk (`maxAge`) or must stay in memory (`null`).
+- **Never persist** anything private or expiring: signed links, forms' source values, settings, and above all the Room's messages. The disk copy is an allowlist (`isPersistable`); a query can also be marked `meta: PRIVATE_META`.
+- After your own write, refresh the cache (`invalidateSpaceData`, `invalidateMyProfile`, `refreshSpaces`) instead of reloading the screen; leaving or deleting a space also calls `forgetSpaceLater`.
+- Realtime never reloads a screen: it writes into the cache in `src/lib/realtime.ts`. Do not open a channel from a screen.
+- Taps and other optimistic changes are **mutations** (`useMutation`) with `onMutate` (show it), `onError` (put it back, then refetch the server's value and show the message) and `onSuccess` (write the server's row). `bump_checkin` stays the only check-in write.
+- Keep previous data on screen while refetching (the client keeps it by default; `loadState` and `useKeepPrevious` cover the rest). A first-ever visit shows one skeleton of the real size, never a half-drawn screen.
+- Pure parts (keys, policy, allowlist, event-to-action mapping, optimistic helpers) are tested with Jest; the hooks themselves are checked on a phone.
 
 ## 3. Naming
 

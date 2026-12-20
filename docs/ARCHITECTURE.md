@@ -103,36 +103,37 @@ A screen file in `src/app` should be thin: read route params, call hooks, compos
 ### 4.1 Reads
 
 1. A screen calls a hook (`useToday(spaceId)`).
-2. The hook calls `loadToday()` in the feature's `api.ts`, which runs `supabase.from(...).select(...)`.
+2. The hook is a TanStack Query `useQuery` whose `queryFn` calls `loadToday()` in the feature's `api.ts` (`supabase.from(...).select(...)`) through `unwrap()`. The cache key comes from `src/lib/query/keys.ts`, the freshness from `src/lib/query/policy.ts`.
 3. Postgres applies **RLS**: a person gets rows only from spaces they belong to (`private.is_space_member`). The app never filters for security, only for convenience.
-4. The hook keeps the result in React state and subscribes to Realtime.
+4. The result lives in the **query cache**, one entry per fact, shared by every screen that needs it. A screen opens with the last copy at once (memory, or the copy on the phone's disk after a restart) and the hook revalidates it in the background; the skeleton shows only when nothing is cached (first ever visit).
+5. The Realtime bridge (`src/lib/realtime.ts`) writes events into the same cache, so screens never subscribe or reload by themselves.
 
-How each screen loads today, what flashes and the plan to cache it: [DATA_LAYER.md](DATA_LAYER.md) (draft).
+The cache, the disk copy, sign-out clearing and offline behaviour: [DATA_LAYER.md](DATA_LAYER.md).
 
 ### 4.2 Check-ins
 
 ```mermaid
 sequenceDiagram
   participant U as Person A
-  participant H as useToday (A's phone)
+  participant H as useToday + tap mutation (A's phone)
   participant DB as bump_checkin() in Postgres
   participant RT as Realtime
-  participant H2 as useToday (B's phone)
+  participant H2 as Realtime bridge → cache (B's phone)
   U->>H: tap
-  H->>H: optimistic update (applyDelta)
+  H->>H: onMutate: optimistic update (applyDelta)
   H->>DB: rpc bump_checkin(habit, day, delta)
   DB->>DB: check membership, clamp 0..target, set completed_at
   DB-->>H: the row (truth)
   DB-->>RT: row event (RLS applied)
   RT-->>H2: checkin event
-  H2->>H2: upsertCheckin into state
-  Note over H: on error: reload everything from the server and show the message
+  H2->>H2: setQueryData(today) with upsertCheckin
+  Note over H: on error: put my row back, refetch the day from the server, show the message
 ```
 
 - **`checkins` is written only through `bump_checkin()`**, which checks membership and clamps the count. Clients have no insert/update privilege on the table.
 - **"Done together" is never stored.** It is derived on the phone from each member's own row for the day (`together.ts`), so it can never disagree with the rows.
 - **A day is the phone's local calendar day**, stored as `YYYY-MM-DD` (`src/lib/date.ts`). `useToday` switches day at midnight and when the app returns to the foreground.
-- Optimistic UI: the tap updates state at once, pending taps are counted per habit so a server echo does not flicker the screen, and a failure reloads from the server.
+- Optimistic UI: a tap is a mutation (`tap-mutation.ts`): it updates the cache at once, pending taps are counted per habit (`pending-taps.ts`) so a server echo does not flicker the screen, and a failure puts my row back and refetches the day from the server. A tap needs a connection: offline it shows a friendly message and changes nothing.
 
 ### 4.3 Other writes
 
@@ -140,12 +141,13 @@ Writes that need rules go through `security definer` functions called with `supa
 
 ### 4.4 Realtime
 
-Subscriptions live in `api.ts` (`subscribeToToday`, `subscribeToSpaceChanges`, `subscribeToMembers`, `subscribeToSpaceRow`) and use `postgres_changes`:
+There is **one channel for the whole signed-in app** (`subscribeToAppChanges` in `features/sync/api.ts`, started by `useRealtimeBridge()` in the `(app)` layout) and it uses `postgres_changes`:
 
-- Tables in the `supabase_realtime` publication: `checkins`, `habits`, `space_members`, `spaces` (replica identity full, so deletes carry the old row).
-- `checkins` has no `space_id`, so its channel is unfiltered; RLS limits the events to my spaces and the hook keeps only rows of the open space's habits for today.
-- Habit and member events only ask the hook to reload (debounced 300–400 ms).
-- Every subscription gets its own channel name with a counter, because supabase-js hands back an open channel for a repeated name and adding callbacks to a subscribed channel throws. Always return the unsubscribe function from the effect.
+- Tables in the `supabase_realtime` publication: `checkins`, `habits`, `space_members`, `spaces` (replica identity full, so deletes carry the old row). All four are listened to unfiltered; RLS limits the events to my spaces.
+- `src/lib/realtime.ts` turns each event into cache actions (`actionsForChange`, pure and tested): a check-in is patched into the open Today entry with no request (my own echo is ignored while my tap is pending); habit, member and space-row events invalidate what depends on them after a short pause (350 ms, one refetch for a burst); a check-in also refreshes the Home progress.
+- After the channel reconnects, every open screen's data is refetched, because Realtime does not replay what was missed.
+- `onDataChange(listener)` lets non-screen code (the reminder sync in `RemindersGate`) react to the same events without its own channel.
+- Each subscription gets its own channel name with a counter, because supabase-js hands back an open channel for a repeated name and adding callbacks to a subscribed channel throws. The bridge returns its unsubscribe function from the effect.
 
 ### 4.5 Supabase client
 
