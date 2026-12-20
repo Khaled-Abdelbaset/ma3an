@@ -4,9 +4,9 @@ import { AppState } from 'react-native';
 
 import { Dialog } from '@/components/ui';
 import { useSession } from '@/features/auth/session-provider';
-import { subscribeToSpaceChanges } from '@/features/spaces/api';
 import { useTimeFormat } from '@/hooks/use-time-format';
 import { useTranslation } from '@/i18n/use-translation';
+import { onDataChange } from '@/lib/realtime';
 
 import { requestPermission } from '../notifications';
 import { onSyncRequested, syncReminders } from '../sync';
@@ -49,7 +49,7 @@ export function RemindersGate() {
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') debounced();
     });
-    const unsubscribeChanges = subscribeToSpaceChanges(debounced);
+    const unsubscribeChanges = onDataChange(debounced);
     const unsubscribeRequests = onSyncRequested(({ askAgain }) => run(askAgain));
     return () => {
       clearTimeout(first);
