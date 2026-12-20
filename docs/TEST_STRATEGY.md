@@ -129,6 +129,7 @@ Covers F9, F12, F14, NFR Realtime.
 4. B: check `Water`. **Expect:** A sees B's check and the finish time (for example "خلّصها 7:40 ص") within a few seconds.
 5. A: open the misbaha, tap to 4. **Expect:** B sees 4 of 10 update live, without leaving the screen.
 6. A: edit the target to 3. **Expect:** today's count is capped at 3 on both phones; past days keep their counts.
+   - A: first lower the target of a counter with today's count 4 to 3. **Expect:** a warning says today's count of 4 will drop to 3 and a later raise will not bring it back. "Keep my target" saves nothing; "Lower it anyway" saves and caps. Raising the target, or lowering it to 4 or more, shows no warning; neither does a Check habit.
 7. A: delete `Water` (confirm dialog). **Expect:** gone on B as well.
 
 #### S3 Done together

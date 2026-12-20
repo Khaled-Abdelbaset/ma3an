@@ -74,7 +74,7 @@ Every habit is one of two types, chosen when it is added:
 | F7 | Join space | Enter a code to join a couple or group space | Wrong code, full space or already a member each show their own error |
 | F8 | Space list and switcher | See all your spaces with today's progress and switch between them | The list updates when someone joins, leaves or removes you |
 | F9 | Add habit | Add a habit with a title and a type: Check, or Counter with a daily target; or pick a preset | Title can't be empty; a counter target is a whole number from 2 to 100,000; appears for every member |
-| F10 | Edit habit | Any member changes a habit's title, type or target | Past check-ins stay; a lower target caps today's counts at the new target |
+| F10 | Edit habit | Any member changes a habit's title, type or target | Past check-ins stay; a lower target caps today's counts at the new target; the editor is warned first, with the numbers, and can keep the old target (a later raise does not bring a capped count back) |
 | F11 | Delete habit | Any member deletes a habit and its history | Confirmation dialog warns that it is deleted for every member |
 | F12 | Daily check | One tap checks or unchecks a Check habit for today | Saves even if the app is closed right after |
 | F13 | Misbaha counter | Opening a Counter habit shows a full-screen misbaha: tap anywhere to add 1, with the dhikr text, count and target large in the middle | Light vibration on every tap, a stronger one at every 33 and at the target; undo 1; +10 / +100 for counts done elsewhere; count stays between 0 and the target and is saved while counting |
