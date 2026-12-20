@@ -654,4 +654,11 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'spaceSheet.reminderAt': 'At {time}',
   'spaceSheet.type': 'Type',
   'spaceSheet.goal': 'Daily goal',
+  'targetWarn.title': 'Lower the goal?',
+  'targetWarn.one':
+    "Today's count of {from} will drop to {to}. Raising the goal again later won't bring it back.",
+  'targetWarn.many':
+    "Today's counts will drop to {to} for {count} of you, the highest being {from}. Raising the goal again later won't bring them back.",
+  'targetWarn.keep': 'Keep my target',
+  'targetWarn.lower': 'Lower it anyway',
 };

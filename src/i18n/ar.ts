@@ -686,4 +686,10 @@ export const ar = {
   'spaceSheet.reminderAt': 'عند {time}',
   'spaceSheet.type': 'النوع',
   'spaceSheet.goal': 'الهدف اليومي',
+  'targetWarn.title': 'نخفّض الهدف؟',
+  'targetWarn.one': 'عدّ اليوم {from} سينزل إلى {to}، ولن يعود إذا رفعتم الهدف لاحقًا.',
+  'targetWarn.many':
+    'عدّ اليوم سينزل إلى {to} عند {count} منكم، وأعلاه {from}، ولن يعود إذا رفعتم الهدف لاحقًا.',
+  'targetWarn.keep': 'أبقِ هدفي',
+  'targetWarn.lower': 'اخفضه رغم ذلك',
 } satisfies Record<string, MessageValue>;

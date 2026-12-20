@@ -135,6 +135,20 @@ export async function updateHabit(
   return { data, error: null };
 }
 
+/**
+ * Every member's count for this habit on `day` (F10 warning). RLS limits the rows to spaces I
+ * belong to; only the counts are read.
+ */
+export async function getTodayCounts(habitId: string, day: string): Promise<Result<number[]>> {
+  const { data, error } = await supabase
+    .from('checkins')
+    .select('count')
+    .eq('habit_id', habitId)
+    .eq('day', day);
+  if (error) return { data: null, error: habitErrorMessage(error) };
+  return { data: data.map((row) => row.count), error: null };
+}
+
 /** Deletes the habit and, through cascade, every member's check-ins for it (F11). */
 export async function deleteHabit(habitId: string): Promise<{ error: string | null }> {
   const { data, error } = await supabase.from('habits').delete().eq('id', habitId).select('id');
