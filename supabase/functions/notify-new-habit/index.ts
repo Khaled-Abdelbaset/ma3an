@@ -14,8 +14,8 @@
 // ../_shared, the same files the app uses.
 //
 // Privacy: the text holds only what every member already sees (space title, habit title, goal)
-// and the adder's name as THE RECEIVER sees it: their own nickname for the adder if they set one,
-// else the adder's own profile name. It is built per receiver, never shared.
+// and the adder's name as THE RECEIVER sees it: their own nickname for the adder IN THIS SPACE if
+// they set one (a nickname belongs to one space, MA3-24), else the adder's own profile name. It is built per receiver, never shared.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { channelFor } from '../_shared/channels.ts';
@@ -26,6 +26,8 @@ import {
   chunk,
   displayName,
   isFresh,
+  nicknamesForAdder,
+  type NicknameRow,
   parseHabitId,
 } from './message.ts';
 
@@ -84,8 +86,9 @@ Deno.serve(async (request) => {
     admin.from('profiles').select('name').eq('id', habit.created_by).maybeSingle(),
     admin
       .from('nicknames')
-      .select('owner_id, nickname')
+      .select('owner_id, target_user_id, space_id, nickname')
       .eq('target_user_id', habit.created_by)
+      .eq('space_id', habit.space_id)
       .in('owner_id', receivers),
     admin
       .from('notification_preferences')
@@ -112,8 +115,11 @@ Deno.serve(async (request) => {
   const now = new Date();
   const channelId = channelFor('habit_added').androidId;
   let skipped = 0;
-  const nicknameBy = new Map<string, string>(
-    (nicknames.data ?? []).map((n) => [n.owner_id as string, n.nickname as string]),
+  // A failed nickname read only means the adder's own name is used; the push is not blocked.
+  const nicknameBy = nicknamesForAdder(
+    (nicknames.data ?? []) as NicknameRow[],
+    habit.created_by,
+    habit.space_id,
   );
 
   const messages: ExpoPush[] = [];
