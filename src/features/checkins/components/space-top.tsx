@@ -2,6 +2,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Avatar, Icon, Skeleton } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
+import {
+  STATUS_ICONS,
+  STATUS_TONES,
+  shownStreakLine,
+  type SpaceStatus,
+} from '@/features/spaces/status';
 import type { SpaceType } from '@/features/spaces/types';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -28,6 +34,8 @@ export function SpaceTop({
   counted,
   palette,
   coupleNames,
+  status,
+  onEditStatus,
   onOpenFace,
   onOpenAll,
 }: {
@@ -42,6 +50,10 @@ export function SpaceTop({
   palette: HeroPalette;
   /** "Khaled & Sara", only used for a couple with a partner. */
   coupleNames: string | null;
+  /** MA3-32: the custom status line, or null to show the automatic streak. */
+  status: SpaceStatus | null;
+  /** Any member taps the line to change it. */
+  onEditStatus: () => void;
   onOpenFace: (userId: string) => void;
   /** The "+n" chip of a big group opens the full list. */
   onOpenAll: () => void;
@@ -52,6 +64,7 @@ export function SpaceTop({
   const shownFaces = type === 'group' ? faces.slice(0, GROUP_FACES) : faces;
   const hidden = type === 'group' ? Math.max(0, faces.length - GROUP_FACES) : 0;
   const size = type === 'couple' ? 56 : 44;
+  const line = shownStreakLine(status);
   const heading = type === 'couple' && coupleNames ? coupleNames : title;
 
   return (
@@ -119,18 +132,37 @@ export function SpaceTop({
       )}
 
       <View style={styles.chips}>
-        <View
-          accessible
-          accessibilityLabel={t('streak.label', { count: streak })}
-          style={[styles.chip, { backgroundColor: theme.streakSoft }]}
-        >
-          <Icon name="fire" size={18} color="streak" />
-          <AppText variant="label" color="streak">
-            {streak > 0
-              ? t(streakCapped ? 'streak.daysCapped' : 'streak.days', { count: streak })
-              : t('todayUi.streakStart')}
-          </AppText>
-        </View>
+        {line.kind === 'custom' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('status.edit', { text: line.status.text })}
+            onPress={onEditStatus}
+            style={[styles.chip, { backgroundColor: theme[STATUS_TONES[line.status.tone].soft] }]}
+          >
+            <Icon
+              name={STATUS_ICONS[line.status.icon]}
+              size={18}
+              color={STATUS_TONES[line.status.tone].color}
+            />
+            <AppText variant="label" color={STATUS_TONES[line.status.tone].color} numberOfLines={1}>
+              {line.status.text}
+            </AppText>
+          </Pressable>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t('streak.label', { count: streak })}. ${t('status.title')}`}
+            onPress={onEditStatus}
+            style={[styles.chip, { backgroundColor: theme.streakSoft }]}
+          >
+            <Icon name="fire" size={18} color="streak" />
+            <AppText variant="label" color="streak">
+              {streak > 0
+                ? t(streakCapped ? 'streak.daysCapped' : 'streak.days', { count: streak })
+                : t('todayUi.streakStart')}
+            </AppText>
+          </Pressable>
+        )}
         {counted > 0 ? (
           <View
             accessible
