@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from 'react';
-import { onlineManager } from '@tanstack/react-query';
 
 /**
  * Is the phone online? `@react-native-community/netinfo` is a native module and is not part of
  * the app (no new dev build for the data layer), so the answer is inferred from the requests
  * themselves: a fetch that throws (the platform's "network request failed") marks the phone
- * offline, the next answer from the server marks it online again. TanStack's `onlineManager`
- * carries the value, so a flip back to online refetches the stale queries on screen.
+ * offline, the next answer from the server (or the offline probe, or the app returning to the
+ * foreground) marks it online again. `setupQueryManagers()` hands the value to TanStack's
+ * `onlineManager`, so a flip back to online refetches the stale queries on screen.
  */
 let online = true;
 const listeners = new Set<() => void>();
@@ -14,7 +14,6 @@ const listeners = new Set<() => void>();
 function set(next: boolean) {
   if (next === online) return;
   online = next;
-  onlineManager.setOnline(next);
   listeners.forEach((listener) => listener());
 }
 
@@ -36,6 +35,11 @@ export function reportOffline() {
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+/** Calls `listener` whenever the online state changes. Returns an unsubscribe function. */
+export function subscribeOnline(listener: () => void): () => void {
+  return subscribe(listener);
 }
 
 /** True while the phone looks online. Re-renders when that changes. */
@@ -61,7 +65,6 @@ export function trackedFetch(base: typeof fetch = fetch): typeof fetch {
 /** Test helper: back to the initial state. */
 export function resetConnectivityForTests() {
   online = true;
-  onlineManager.setOnline(true);
   listeners.clear();
 }
 

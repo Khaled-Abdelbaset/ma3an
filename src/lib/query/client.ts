@@ -1,11 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
-import { focusManager, keepPreviousData, QueryClient } from '@tanstack/react-query';
+import { focusManager, keepPreviousData, onlineManager, QueryClient } from '@tanstack/react-query';
 import type { Persister } from '@tanstack/react-query-persist-client';
-import { AppState, Platform, type AppStateStatus } from 'react-native';
+import { AppState, type AppStateStatus } from 'react-native';
 
-import { pruneExpired, selectForDisk } from './disk';
+import { isOnline, subscribeOnline } from './connectivity';
+import { fitToSize, isPersistedClient, pruneExpired, selectForDisk } from './disk';
 import { MAX_PERSIST_AGE } from './policy';
+import { shouldRetryQuery } from './retry';
 
 /** The one AsyncStorage key of the disk copy (the session token has its own). */
 export const PERSIST_KEY = 'ma3an.query-cache.v1';
@@ -27,7 +29,7 @@ export function createAppQueryClient(): QueryClient {
     defaultOptions: {
       queries: {
         networkMode: 'always',
-        retry: 2,
+        retry: (count: number, error: Error) => shouldRetryQuery(count, error, !isOnline()),
         retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
         refetchOnReconnect: true,
         refetchOnWindowFocus: true,
@@ -45,14 +47,35 @@ export function createAppPersister(storage: Storage = AsyncStorage): Persister {
     storage,
     key: PERSIST_KEY,
     throttleTime: 2000,
-    serialize: (client) => JSON.stringify(selectForDisk(client)),
-    deserialize: (text) => pruneExpired(JSON.parse(text)),
+    serialize: (client) => {
+      const { text, dropped } = fitToSize(selectForDisk(client));
+      // Kinds and sizes only: a cached payload never goes into a log.
+      if (dropped.length > 0)
+        console.warn(`[cache] over the size limit, dropped: ${dropped.join(',')}`);
+      return text;
+    },
+    deserialize: (text) => {
+      const parsed: unknown = JSON.parse(text);
+      if (!isPersistedClient(parsed)) throw new Error('unreadable cache shape');
+      return pruneExpired(parsed);
+    },
   });
   // After the copy is removed (sign-out, account change) a late write must not bring it back.
   let closed = false;
   return {
     persistClient: (client) => (closed ? undefined : inner.persistClient(client)),
-    restoreClient: () => inner.restoreClient(),
+    // A copy that cannot be read (bad JSON, wrong shape, storage error) is discarded, not retried.
+    restoreClient: async () => {
+      try {
+        return await inner.restoreClient();
+      } catch (error) {
+        console.warn(
+          `[cache] disk copy discarded: ${error instanceof Error ? error.name : 'error'}`,
+        );
+        await Promise.resolve(inner.removeClient()).catch(() => undefined);
+        return undefined;
+      }
+    },
     removeClient: () => {
       closed = true;
       return inner.removeClient();
@@ -62,13 +85,25 @@ export function createAppPersister(storage: Storage = AsyncStorage): Persister {
 
 export const PERSIST_OPTIONS = { maxAge: MAX_PERSIST_AGE } as const;
 
-/** Tells TanStack when the app is in the foreground, so stale queries refresh on return. */
-export function watchAppFocus(): () => void {
-  if (Platform.OS === 'web') return () => undefined;
-  const subscription = AppState.addEventListener('change', (status: AppStateStatus) => {
-    focusManager.setFocused(status === 'active');
+/**
+ * TanStack's focus and reconnect refetching do nothing in React Native until they are wired:
+ *  - focus: the app being in the foreground (`AppState` "active") is "focused";
+ *  - online: the app's own inferred state (`connectivity.ts`: offline after a network-type fetch
+ *    failure, online again on the next answer, the offline probe or the foreground).
+ * Returns a function that unwires both.
+ */
+export function setupQueryManagers(): () => void {
+  focusManager.setEventListener((handleFocus) => {
+    const subscription = AppState.addEventListener('change', (status: AppStateStatus) => {
+      handleFocus(status === 'active');
+    });
+    return () => subscription.remove();
   });
-  return () => subscription.remove();
+  onlineManager.setEventListener((setOnline) => subscribeOnline(() => setOnline(isOnline())));
+  return () => {
+    focusManager.setEventListener(() => () => undefined);
+    onlineManager.setEventListener(() => () => undefined);
+  };
 }
 
 type ActiveCache = { client: QueryClient; persister: Persister };

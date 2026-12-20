@@ -14,7 +14,7 @@ import {
   createAppPersister,
   createAppQueryClient,
   setActiveCache,
-  watchAppFocus,
+  setupQueryManagers,
 } from './client';
 
 /**
@@ -45,7 +45,7 @@ export function AppQueryProvider({ children }: { children: ReactNode }) {
     if (before && before.userId !== userId) void clearQueryCache(before.cache);
   }, [userId, cache]);
 
-  useEffect(() => watchAppFocus(), []);
+  useEffect(() => setupQueryManagers(), []);
 
   // While offline, ask the server now and then whether the network is back. When it is, every
   // screen's data is refetched (Realtime does not replay what was missed meanwhile).

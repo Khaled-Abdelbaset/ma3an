@@ -3,7 +3,16 @@ import {
   persistQueryClientSave,
 } from '@tanstack/react-query-persist-client';
 
-import { PERSIST_KEY, clearQueryCache, createAppPersister, createAppQueryClient } from './client';
+import { onlineManager } from '@tanstack/react-query';
+
+import { reportOffline, reportOnline, resetConnectivityForTests } from './connectivity';
+import {
+  PERSIST_KEY,
+  clearQueryCache,
+  createAppPersister,
+  createAppQueryClient,
+  setupQueryManagers,
+} from './client';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
@@ -32,6 +41,7 @@ async function filled(userId: string) {
 const made: ReturnType<typeof createAppQueryClient>[] = [];
 
 afterEach(() => {
+  resetConnectivityForTests();
   // Clearing stops the garbage-collection timers, so Jest can exit cleanly.
   made.splice(0).forEach((c) => c.clear());
 });
@@ -110,5 +120,53 @@ describe('client defaults', () => {
     expect(client.getDefaultOptions().queries?.networkMode).toBe('always');
     expect(client.getDefaultOptions().mutations?.networkMode).toBe('always');
     expect(client.getDefaultOptions().mutations?.retry).toBe(0);
+  });
+});
+
+describe('a disk copy that cannot be read', () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  afterEach(() => warn.mockClear());
+
+  it.each([
+    ['broken JSON', '{"not json'],
+    ['the wrong shape', JSON.stringify({ hello: 'world' })],
+  ])('is discarded (%s) and never throws', async (_name, text) => {
+    const storage = memoryStorage();
+    storage.store.set(PERSIST_KEY, text);
+    const persister = createAppPersister(storage);
+    await expect(persister.restoreClient()).resolves.toBeUndefined();
+    expect(storage.store.has(PERSIST_KEY)).toBe(false);
+    // Only the error's name is logged, never the stored text.
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('hello');
+  });
+});
+
+describe('a copy over the size limit', () => {
+  it('is written smaller, and the log names kinds only', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const storage = memoryStorage();
+    const persister = createAppPersister(storage);
+    const client = createAppQueryClient();
+    made.push(client);
+    client.setQueryData(['spaces', 'u1'], [{ id: 's1' }]);
+    client.setQueryData(['history', 'u1', 's1', '2026', 'a'], 'y'.repeat(1_200_000));
+    await persistQueryClientSave({ queryClient: client, persister, buster: 'b' });
+    const text = storage.store.get(PERSIST_KEY) ?? '';
+    expect(text.length).toBeLessThan(1_000_000);
+    expect(text).toContain('spaces');
+    expect(warn).toHaveBeenCalledWith('[cache] over the size limit, dropped: history');
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('yyyy');
+    warn.mockRestore();
+  });
+});
+
+describe('query managers', () => {
+  it('feed the app online state to TanStack and unwire cleanly', () => {
+    const stop = setupQueryManagers();
+    reportOffline();
+    expect(onlineManager.isOnline()).toBe(false);
+    reportOnline();
+    expect(onlineManager.isOnline()).toBe(true);
+    stop();
   });
 });
