@@ -34,7 +34,7 @@ import type { MessageKey } from '@/i18n';
 
 import type { Section } from '@/features/sections/api';
 
-import { addHabit, deleteHabit, listSections, updateHabit, type Habit } from '../api';
+import { addHabit, deleteHabit, getTodayCounts, listSections, updateHabit, type Habit } from '../api';
 import { HABIT_PRESETS, presetTitle } from '../presets';
 import {
   EVERY_DAY,
@@ -45,6 +45,8 @@ import {
   WEEKDAYS,
 } from '../schedule';
 import { canStep, QUICK_TARGETS, stepFromText } from '../target';
+import { targetLoweringImpact, type TargetImpact } from '../target-impact';
+import { TargetLoweringDialog } from './target-lowering-dialog';
 import {
   COUNTER_MAX,
   COUNTER_MIN,
@@ -105,7 +107,9 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
     };
   }, [spaceId]);
 
-  async function save() {
+  const [lowering, setLowering] = useState<TargetImpact | null>(null);
+
+  async function save(confirmed = false) {
     const schedule = scheduleToStore(days, habit ?? null, toLocalDateString());
     const draft = { title, kind, targetText, remindAt: toRemindAt(reminder), schedule };
     const found = validateHabit(draft);
@@ -114,6 +118,22 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
     if (hasErrors(found)) return;
 
     setBusy(true);
+    // F10: a lower goal caps today's counts for good, so ask first (counter habits only).
+    const newTarget = parseTarget(targetText);
+    if (!confirmed && habit && habit.kind === 'counter' && kind === 'counter' && newTarget) {
+      const counts = await getTodayCounts(habit.id, toLocalDateString());
+      if (counts.error) {
+        setBusy(false);
+        setFormError(counts.error);
+        return;
+      }
+      const impact = targetLoweringImpact(habit.target, newTarget, counts.data);
+      if (impact.warn) {
+        setBusy(false);
+        setLowering(impact);
+        return;
+      }
+    }
     const result = habit
       ? await updateHabit(
           habit.id,
@@ -122,6 +142,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
         )
       : await addHabit(spaceId, draft, pickedSection);
     setBusy(false);
+    setLowering(null);
     if (result.error) {
       setFormError(result.error);
       return;
@@ -370,7 +391,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
             fullWidth
             loading={busy && !confirmingDelete}
             disabled={busy}
-            onPress={save}
+            onPress={() => save()}
           />
         </View>
       </KeyboardAvoidingView>
@@ -383,6 +404,13 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
           setSections((current) => [...current, section]);
           setPickedSection(section.id);
         }}
+      />
+
+      <TargetLoweringDialog
+        impact={lowering}
+        busy={busy}
+        onKeep={() => setLowering(null)}
+        onLower={() => save(true)}
       />
 
       <Dialog
