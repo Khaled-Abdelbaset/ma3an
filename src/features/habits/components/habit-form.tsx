@@ -308,7 +308,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
             {sections.map((s) => (
               <Chip
                 key={s.id}
-                label={sectionLabel(s.title)}
+                label={sectionLabel(s)}
                 selected={activeSection === s.id}
                 onPress={() => setPickedSection(s.id)}
               />

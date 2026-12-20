@@ -78,6 +78,13 @@ export default function SectionsScreen() {
   async function saveRename() {
     if (!editing) return;
     const target = editing;
+    // Saving the default section's own label unchanged is not a rename: it would turn
+    // the default into a section literally called "General".
+    const current = sections?.find((s) => s.id === target.id);
+    if (current && target.title.trim() === sectionLabel(current)) {
+      setEditing(null);
+      return;
+    }
     if (
       await run(async () =>
         renameSection(target.id, target.title).then((r) => ({ error: r.error })),
@@ -128,7 +135,7 @@ export default function SectionsScreen() {
   } | null {
     if (!deleting || !sections) return null;
     const { section, habits, step } = deleting;
-    const label = sectionLabel(section.title);
+    const label = sectionLabel(section);
     const cancel: DialogAction = {
       label: t('common.cancel'),
       variant: 'ghost',
@@ -169,7 +176,7 @@ export default function SectionsScreen() {
       message: t('sections.habitsIn', { count: habits }),
       actions: [
         ...moveTargets(sections, section.id).map((target): DialogAction => ({
-          label: t('forms.sections.moveToTarget', { title: sectionLabel(target.title) }),
+          label: t('forms.sections.moveToTarget', { title: sectionLabel(target) }),
           variant: 'secondary',
           onPress: () => confirmDelete({ type: 'move', targetId: target.id }),
         })),
@@ -230,7 +237,7 @@ export default function SectionsScreen() {
             ) : null}
             <View style={styles.list}>
               {sections.map((section, index) => {
-                const label = sectionLabel(section.title);
+                const label = sectionLabel(section);
                 const isEditing = editing?.id === section.id;
                 return (
                   <Card key={section.id} style={styles.card}>
@@ -285,7 +292,7 @@ export default function SectionsScreen() {
                           tone="primary"
                           accessibilityLabel={t('forms.sections.renameLabel', { title: label })}
                           disabled={busy}
-                          onPress={() => setEditing({ id: section.id, title: section.title })}
+                          onPress={() => setEditing({ id: section.id, title: label })}
                         />
                         <IconButton
                           icon="trash-can-outline"

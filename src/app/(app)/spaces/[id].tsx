@@ -296,7 +296,7 @@ export default function SpaceScreen() {
                 return (
                   <View key={section.id} style={styles.section}>
                     <SectionHeader
-                      title={sectionLabel(section.title)}
+                      title={sectionLabel(section)}
                       done={progress.done}
                       total={progress.total}
                     />
