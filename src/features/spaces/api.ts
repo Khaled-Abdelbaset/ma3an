@@ -8,11 +8,13 @@ import {
   lastDays,
   summarizeDay,
 } from '@/features/checkins/together';
+import { resolveAvatarUrl } from '@/features/profile/avatar-api';
 import { requestReminderSync } from '@/features/reminders/sync';
 import { toLocalDateString } from '@/lib/date';
 import { supabase } from '@/lib/supabase';
 
 import { PHOTO_BUCKET, backgroundPhotoPath } from './appearance';
+import { resolveAvatarLinks, type AvatarLinkCache } from './avatar-links';
 import {
   computeProgress,
   isSpaceType,
@@ -21,6 +23,9 @@ import {
   spaceErrorMessage,
 } from './logic';
 import type { SpaceAppearance, SpaceMember, SpaceRow, SpaceSummary, SpaceType } from './types';
+
+// Signed photo links kept between reloads, so a Realtime refresh does not reload every face.
+const avatarLinks: AvatarLinkCache = new Map();
 
 /** Every call returns an Arabic `error` instead of throwing, so screens just show it. */
 export type Result<T> = { data: T; error: null } | { data: null; error: string };
@@ -159,15 +164,23 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
     const ids = [...new Set(members.data.map((m) => m.user_id))];
     const names: Record<string, string> = {};
     const nicknames: Record<string, string> = {};
+    const stored: Record<string, string> = {};
+    let photos: Record<string, string> = {};
     if (ids.length > 0) {
       const [profiles, nicks] = await Promise.all([
-        supabase.from('profiles').select('id, name').in('id', ids),
+        supabase.from('profiles').select('id, name, avatar_url').in('id', ids),
         // RLS returns only my own nicknames; they are private to me.
         supabase.from('nicknames').select('target_user_id, nickname').eq('owner_id', userId),
       ]);
-      if (profiles.error === null) for (const p of profiles.data) names[p.id] = p.name;
+      if (profiles.error === null)
+        for (const p of profiles.data) {
+          names[p.id] = p.name;
+          if (p.avatar_url?.trim()) stored[p.id] = p.avatar_url.trim();
+        }
       if (nicks.error === null)
         for (const n of nicks.data) nicknames[n.target_user_id] = n.nickname;
+      // #26: a Google link as is, or a signed link for a photo chosen in the app.
+      photos = await resolveAvatarLinks(Object.values(stored), resolveAvatarUrl, avatarLinks);
     }
 
     const summaries: SpaceSummary[] = (rows ?? [])
@@ -194,6 +207,7 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
             userId: m.userId,
             name: names[m.userId]?.trim() ?? '',
             nickname: nicknames[m.userId]?.trim() ?? '',
+            avatarUrl: photos[stored[m.userId] ?? ''] ?? null,
             doneToday: memberDoneToday(spaceHabits, m.userId, checkins.data, today),
           })),
         };
