@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
   Dimensions,
+  Keyboard,
   Modal,
   PanResponder,
   Pressable,
@@ -22,9 +23,52 @@ export type BottomSheetProps = {
   /** Spoken name of the sheet. */
   accessibilityLabel?: string;
   children: ReactNode;
+  /**
+   * Lifts the sheet above the on-screen keyboard (for sheets with a text field). Off by default.
+   * When the system already shrank the window for the keyboard it adds nothing, so it never
+   * lifts twice.
+   */
+  keyboardAware?: boolean;
 };
 
 const DISMISS_DRAG = 80;
+
+/**
+ * Keyboard height the sheet must make room for. On Android the window often resizes by itself;
+ * then the root view gets shorter than it was and the extra padding is 0.
+ */
+function useKeyboardLift(active: boolean) {
+  const [keyboard, setKeyboard] = useState(0);
+  const [resized, setResized] = useState(false);
+  const baseline = useRef(0);
+  const height = useRef(0);
+
+  useEffect(() => {
+    if (!active) return;
+    const show = Keyboard.addListener('keyboardDidShow', (e) => {
+      setKeyboard(e.endCoordinates.height);
+      // Wait one frame for the layout that follows a system resize.
+      setTimeout(() => setResized(height.current < baseline.current - 40), 50);
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboard(0);
+      setResized(false);
+    });
+    return () => {
+      show.remove();
+      hide.remove();
+      setKeyboard(0);
+    };
+  }, [active]);
+
+  return {
+    padding: active && !resized ? keyboard : 0,
+    onLayout: (e: { nativeEvent: { layout: { height: number } } }) => {
+      height.current = e.nativeEvent.layout.height;
+      if (keyboard === 0) baseline.current = height.current;
+    },
+  };
+}
 
 /**
  * A sheet that rises from the bottom: 24dp top radius, drag handle, 16dp padding, on `surface`.
@@ -37,6 +81,7 @@ export function BottomSheet({
   onDismiss,
   accessibilityLabel,
   children,
+  keyboardAware = false,
 }: BottomSheetProps) {
   const theme = useTheme();
   const reduced = useReducedMotion();
@@ -44,6 +89,7 @@ export function BottomSheet({
   const [travel] = useState(() => new Animated.Value(Dimensions.get('window').height));
   const [fade] = useState(() => new Animated.Value(0));
   if (visible && !mounted) setMounted(true);
+  const lift = useKeyboardLift(keyboardAware && mounted);
 
   useEffect(() => {
     if (visible) {
@@ -92,7 +138,7 @@ export function BottomSheet({
       statusBarTranslucent
       onRequestClose={onDismiss}
     >
-      <View style={styles.root}>
+      <View style={[styles.root, { paddingBottom: lift.padding }]} onLayout={lift.onLayout}>
         <Animated.View
           style={[StyleSheet.absoluteFill, { backgroundColor: theme.overlay, opacity: fade }]}
         >
