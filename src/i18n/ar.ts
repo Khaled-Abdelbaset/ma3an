@@ -647,4 +647,9 @@ export const ar = {
   'deleteSpace.failed': 'تعذّر حذف المساحة',
   'homeR5.partnerDone': 'اكتمل يوم {name}',
   'homeR5.partnerWaiting': 'بانتظار {name}',
+  // MA3-24: nicknames belong to a space
+  'nicknames.err.notInSpace': 'لا يمكنك إعطاء لقب إلا لعضو في هذه المساحة',
+  'nicknames.spaceHint': 'لا يراه أحد غيرك، ويظهر في هذه المساحة فقط',
+  'nicknames.profileNote':
+    'صارت الألقاب داخل كل مساحة. افتح المساحة واضغط على عضو لتضع له لقبًا لا يراه غيرك، ويمكن أن يختلف من مساحة إلى أخرى.',
 } satisfies Record<string, MessageValue>;

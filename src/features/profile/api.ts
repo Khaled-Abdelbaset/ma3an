@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 
-import { buildContacts, profileErrorMessage, type Contact } from './logic';
+import { profileErrorMessage } from './logic';
 
 /** Every call returns an Arabic `error` instead of throwing, so screens just show it. */
 export type Result<T> = { data: T; error: null } | { data: null; error: string };
@@ -37,53 +37,24 @@ export async function updateMyName(myId: string, name: string): Promise<Result<s
   }
 }
 
-/** People who share a space with me, with my private nickname for each (RLS limits all reads). */
-export async function loadContacts(myId: string): Promise<Result<Contact[]>> {
-  try {
-    const [members, nicknames] = await Promise.all([
-      supabase.from('space_members').select('user_id'),
-      supabase.from('nicknames').select('target_user_id, nickname').eq('owner_id', myId),
-    ]);
-    if (members.error) return fail(members.error);
-    if (nicknames.error) return fail(nicknames.error);
-
-    const ids = [...new Set(members.data.map((m) => m.user_id))].filter((id) => id !== myId);
-    const names: Record<string, string> = {};
-    if (ids.length > 0) {
-      const profiles = await supabase.from('profiles').select('id, name').in('id', ids);
-      if (profiles.error) return fail(profiles.error);
-      for (const p of profiles.data) names[p.id] = p.name;
-    }
-    const nick = Object.fromEntries(nicknames.data.map((n) => [n.target_user_id, n.nickname]));
-    return { data: buildContacts(myId, ids, names, nick), error: null };
-  } catch (e) {
-    return fail(e);
-  }
-}
-
-/** Sets my private nickname for someone, or clears it when `nickname` is blank. */
+/**
+ * Sets my private nickname for someone IN ONE SPACE, or clears it when `nickname` is blank.
+ * Goes through `set_space_nickname()`: the old client-side upsert always failed with "permission
+ * denied" because PostgREST updates every column and clients may only update `nickname` (QA #29).
+ * RLS still decides: only my own rows, and both of us must be members of that space.
+ */
 export async function setNickname(
-  myId: string,
+  spaceId: string,
   targetUserId: string,
   nickname: string,
 ): Promise<Result<string | null>> {
   try {
-    const trimmed = nickname.trim();
-    if (trimmed === '') {
-      const { error } = await supabase
-        .from('nicknames')
-        .delete()
-        .eq('owner_id', myId)
-        .eq('target_user_id', targetUserId);
-      return error ? fail(error) : { data: null, error: null };
-    }
-    const { error } = await supabase
-      .from('nicknames')
-      .upsert(
-        { owner_id: myId, target_user_id: targetUserId, nickname: trimmed },
-        { onConflict: 'owner_id,target_user_id' },
-      );
-    return error ? fail(error) : { data: trimmed, error: null };
+    const { data, error } = await supabase.rpc('set_space_nickname', {
+      p_space: spaceId,
+      p_target: targetUserId,
+      p_nickname: nickname.trim(),
+    });
+    return error ? fail(error) : { data: data ?? null, error: null };
   } catch (e) {
     return fail(e);
   }

@@ -1,9 +1,11 @@
+import { t } from '@/i18n';
+
 import {
   avatarPath,
   avatarSource,
-  buildContacts,
   greetingName,
   isTextChanged,
+  nicknameKey,
   profileErrorMessage,
   validateNickname,
   validateProfileName,
@@ -39,31 +41,27 @@ describe('greetingName', () => {
   });
 });
 
-describe('buildContacts', () => {
-  it('excludes me, dedupes, and joins names and nicknames', () => {
-    const contacts = buildContacts(
-      'me',
-      ['me', 'a', 'a', 'b'],
-      { a: 'علي', b: 'بسمة' },
-      { a: 'حبيبي' },
-    );
-    expect(contacts).toEqual(
-      [
-        { userId: 'b', name: 'بسمة', nickname: null },
-        { userId: 'a', name: 'علي', nickname: 'حبيبي' },
-      ].sort((x, y) => (x.nickname ?? x.name).localeCompare(y.nickname ?? y.name, 'ar')),
-    );
-    expect(contacts.find((c) => c.userId === 'me')).toBeUndefined();
-  });
-  it('uses a placeholder for unknown names', () => {
-    expect(buildContacts('me', ['x'], {}, {})[0].name).toBe('شخص');
-  });
-});
-
 describe('profileErrorMessage', () => {
-  it('maps RLS failures', () => {
-    expect(profileErrorMessage({ message: 'new row violates row-level security policy' })).toMatch(
-      /مساحة/,
+  it('maps a row-level-security violation to "not in this space"', () => {
+    expect(
+      profileErrorMessage({
+        message: 'new row violates row-level security policy for table "nicknames"',
+      }),
+    ).toBe(t('nicknames.err.notInSpace'));
+  });
+  it('does not blame the user for a plain permission-denied error (QA #29)', () => {
+    expect(profileErrorMessage({ message: 'permission denied for table nicknames' })).toBe(
+      'حدث خطأ ما، حاول مرة أخرى بعد قليل',
+    );
+  });
+  it('maps check-constraint failures to "too long"', () => {
+    expect(
+      profileErrorMessage({ message: 'violates check constraint "nicknames_nickname_check"' }),
+    ).toBe(t('profile.err.tooLong'));
+  });
+  it('maps network failures', () => {
+    expect(profileErrorMessage({ message: 'Network request failed' })).toBe(
+      t('profile.err.network'),
     );
   });
   it('has a generic fallback', () => {
@@ -105,5 +103,14 @@ describe('avatarSource', () => {
 describe('avatarPath', () => {
   it('puts the file in the user folder with a fresh name', () => {
     expect(avatarPath('u1', 1700000000000)).toBe('u1/1700000000000.jpg');
+  });
+});
+
+describe('nicknameKey', () => {
+  it('differs per space for the same person', () => {
+    expect(nicknameKey('s1', 'u')).not.toBe(nicknameKey('s2', 'u'));
+  });
+  it('differs per person in the same space', () => {
+    expect(nicknameKey('s1', 'a')).not.toBe(nicknameKey('s1', 'b'));
   });
 });

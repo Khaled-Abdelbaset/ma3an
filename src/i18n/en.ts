@@ -622,4 +622,9 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'deleteSpace.failed': 'Could not delete the space',
   'homeR5.partnerDone': '{name} is done',
   'homeR5.partnerWaiting': 'Waiting for {name}',
+  // MA3-24: nicknames belong to a space
+  'nicknames.err.notInSpace': 'You can only give a nickname to a member of this space',
+  'nicknames.spaceHint': 'Only you see this, and only in this space',
+  'nicknames.profileNote':
+    'Nicknames now live inside each space. Open a space and tap a member to give them a nickname only you see. It can be different in every space.',
 };

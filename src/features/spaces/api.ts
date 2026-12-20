@@ -8,6 +8,7 @@ import {
   lastDays,
   summarizeDay,
 } from '@/features/checkins/together';
+import { nicknameKey } from '@/features/profile/logic';
 import { requestReminderSync } from '@/features/reminders/sync';
 import { toLocalDateString } from '@/lib/date';
 import { supabase } from '@/lib/supabase';
@@ -158,16 +159,21 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
     // Names for the member avatars (profiles are readable for people I share a space with).
     const ids = [...new Set(members.data.map((m) => m.user_id))];
     const names: Record<string, string> = {};
+    // MY nicknames per space: nicknameKey (a person can have one in each space).
     const nicknames: Record<string, string> = {};
     if (ids.length > 0) {
       const [profiles, nicks] = await Promise.all([
         supabase.from('profiles').select('id, name').in('id', ids),
         // RLS returns only my own nicknames; they are private to me.
-        supabase.from('nicknames').select('target_user_id, nickname').eq('owner_id', userId),
+        supabase
+          .from('nicknames')
+          .select('space_id, target_user_id, nickname')
+          .eq('owner_id', userId),
       ]);
       if (profiles.error === null) for (const p of profiles.data) names[p.id] = p.name;
       if (nicks.error === null)
-        for (const n of nicks.data) nicknames[n.target_user_id] = n.nickname;
+        for (const n of nicks.data)
+          nicknames[nicknameKey(n.space_id, n.target_user_id)] = n.nickname;
     }
 
     const summaries: SpaceSummary[] = (rows ?? [])
@@ -193,7 +199,7 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
           ).map((m) => ({
             userId: m.userId,
             name: names[m.userId]?.trim() ?? '',
-            nickname: nicknames[m.userId]?.trim() ?? '',
+            nickname: nicknames[nicknameKey(row.id, m.userId)]?.trim() ?? '',
             doneToday: memberDoneToday(spaceHabits, m.userId, checkins.data, today),
           })),
         };
