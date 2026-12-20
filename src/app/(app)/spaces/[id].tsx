@@ -322,7 +322,7 @@ export default function SpaceScreen() {
                 return (
                   <View key={section.id} style={styles.section}>
                     <SectionHeader
-                      title={sectionLabel(section.title)}
+                      title={sectionLabel(section)}
                       done={progress.done}
                       total={progress.total}
                       collapsed={collapsed}
@@ -450,7 +450,7 @@ export default function SpaceScreen() {
       <HabitSheet
         habit={sheetHabit}
         sectionTitle={sectionLabel(
-          data?.sections.find((x) => x.id === sheetHabit?.section_id)?.title ?? '',
+          data?.sections.find((x) => x.id === sheetHabit?.section_id) ?? { title: '' },
         )}
         due={sheetHabit ? due.some((h) => h.id === sheetHabit.id) : true}
         members={members}

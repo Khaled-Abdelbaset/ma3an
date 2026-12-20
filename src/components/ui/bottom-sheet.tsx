@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   Animated,
   Dimensions,
+  KeyboardAvoidingView,
   Modal,
   PanResponder,
   Pressable,
@@ -30,7 +31,7 @@ const DISMISS_DRAG = 80;
  * A sheet that rises from the bottom: 24dp top radius, drag handle, 16dp padding, on `surface`.
  * Used for habit details, the member sheet, the missed-days list and small pickers. Built from
  * React Native's Modal and Animated (no native module). Content scrolls if it is taller than
- * 85% of the screen. Under reduced motion it fades instead of sliding.
+ * 85% of the screen. It lifts above the keyboard, so a field inside stays visible. Under reduced motion it fades instead of sliding.
  */
 export function BottomSheet({
   visible,
@@ -92,7 +93,7 @@ export function BottomSheet({
       statusBarTranslucent
       onRequestClose={onDismiss}
     >
-      <View style={styles.root}>
+      <KeyboardAvoidingView style={styles.root} behavior="padding">
         <Animated.View
           style={[StyleSheet.absoluteFill, { backgroundColor: theme.overlay, opacity: fade }]}
         >
@@ -122,7 +123,7 @@ export function BottomSheet({
             {children}
           </ScrollView>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

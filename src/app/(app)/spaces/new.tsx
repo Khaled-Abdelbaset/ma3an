@@ -1,6 +1,6 @@
 import { Stack, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -8,6 +8,7 @@ import {
   Banner,
   Button,
   Icon,
+  KeyboardScreen,
   ScreenHeader,
   TextField,
   type IconName,
@@ -67,14 +68,13 @@ export default function NewSpaceScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={[styles.flex, { backgroundColor: theme.background }]}>
+    <>
       <Stack.Screen options={{ headerShown: false }} />
-      <ScrollView
+      <KeyboardScreen
         contentContainerStyle={[
           styles.content,
           { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
         ]}
-        keyboardShouldPersistTaps="handled"
       >
         <ScreenHeader
           title={t('homeR4.createTitle')}
@@ -152,8 +152,8 @@ export default function NewSpaceScreen() {
           loading={loading}
           onPress={submit}
         />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardScreen>
+    </>
   );
 }
 

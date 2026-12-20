@@ -28,11 +28,11 @@ describe('feature helpers follow the language', () => {
   });
 
   it('shows the default section and space types in the app language', () => {
-    expect(sectionLabel('عام')).toBe('عام');
+    expect(sectionLabel({ title: 'عام', is_default: true })).toBe('عام');
     expect(spaceTypeLabel('couple')).toBe('لنا نحن الاثنين');
     setActiveLanguage('en');
-    expect(sectionLabel('عام')).toBe('General');
-    expect(sectionLabel('Mornings')).toBe('Mornings');
+    expect(sectionLabel({ title: 'عام', is_default: true })).toBe('General');
+    expect(sectionLabel({ title: 'Mornings', is_default: false })).toBe('Mornings');
     expect(spaceTypeLabel('couple')).toBe('Just the two of us');
   });
 });

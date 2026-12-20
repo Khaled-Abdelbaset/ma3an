@@ -1,6 +1,6 @@
 import { useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -12,6 +12,7 @@ import {
   FormSection,
   Icon,
   ListRow,
+  KeyboardScreen,
   ScreenHeader,
   Skeleton,
   TextField,
@@ -141,135 +142,126 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ScreenHeader title={t('profile.title')} onBack={() => router.back()} />
+      <KeyboardScreen contentContainerStyle={styles.content}>
+        <ScreenHeader title={t('profile.title')} onBack={() => router.back()} />
 
-          <View style={styles.hero}>
-            <Avatar name={shownName || email || t('common.member')} uri={avatarUri} size={88} />
-            {shownName ? (
-              <AppText variant="title" style={styles.center}>
-                {shownName}
-              </AppText>
-            ) : !loaded ? (
-              <Skeleton width={160} height={28} />
-            ) : null}
-            {email ? (
-              <AppText color="textSecondary" style={styles.ltr}>
-                {email}
-              </AppText>
-            ) : null}
-            <View style={styles.photoActions}>
-              {canPickPhoto ? (
-                <Button
-                  title={avatarValue ? t('profile.photo.change') : t('profile.photo.add')}
-                  icon="camera-outline"
-                  variant="secondary"
-                  loading={photoBusy}
-                  onPress={changePhoto}
-                />
-              ) : null}
-              {avatarValue ? (
-                <Button
-                  title={t('profile.photo.remove')}
-                  icon="delete-outline"
-                  variant="ghost"
-                  disabled={photoBusy}
-                  onPress={removePhoto}
-                />
-              ) : null}
-            </View>
-          </View>
-
-          {loadError ? (
-            <>
-              <Banner tone="error" message={loadError} />
+        <View style={styles.hero}>
+          <Avatar name={shownName || email || t('common.member')} uri={avatarUri} size={88} />
+          {shownName ? (
+            <AppText variant="title" style={styles.center}>
+              {shownName}
+            </AppText>
+          ) : !loaded ? (
+            <Skeleton width={160} height={28} />
+          ) : null}
+          {email ? (
+            <AppText color="textSecondary" style={styles.ltr}>
+              {email}
+            </AppText>
+          ) : null}
+          <View style={styles.photoActions}>
+            {canPickPhoto ? (
               <Button
-                title={t('common.retry')}
-                icon="refresh"
+                title={avatarValue ? t('profile.photo.change') : t('profile.photo.add')}
+                icon="camera-outline"
                 variant="secondary"
-                onPress={() => {
-                  setLoadError(null);
-                  load();
-                }}
+                loading={photoBusy}
+                onPress={changePhoto}
               />
-            </>
-          ) : null}
+            ) : null}
+            {avatarValue ? (
+              <Button
+                title={t('profile.photo.remove')}
+                icon="delete-outline"
+                variant="ghost"
+                disabled={photoBusy}
+                onPress={removePhoto}
+              />
+            ) : null}
+          </View>
+        </View>
 
-          <FormSection title={t('forms.profile.account')}>
-            <TextField
-              label={t('profile.yourName')}
-              value={name}
-              onChangeText={(text) => {
-                setName(text);
-                setMessage(null);
-              }}
-              error={nameError}
-              maxLength={PROFILE_NAME_MAX + 10}
-              onSubmitEditing={saveName}
-            />
-            {formError ? <Banner tone="error" message={formError} /> : null}
-            {message ? <Banner tone="success" message={message} /> : null}
+        {loadError ? (
+          <>
+            <Banner tone="error" message={loadError} />
             <Button
-              title={t('profile.saveName')}
-              icon="check"
-              loading={saving}
-              disabled={!isTextChanged(name, savedName)}
-              onPress={saveName}
+              title={t('common.retry')}
+              icon="refresh"
+              variant="secondary"
+              onPress={() => {
+                setLoadError(null);
+                load();
+              }}
             />
-          </FormSection>
+          </>
+        ) : null}
 
-          <FormSection title={t('forms.profile.appearance')}>
-            <ThemeSwitch />
-            <MotionSwitch />
-          </FormSection>
-
-          <FormSection title={t('forms.profile.language')}>
-            <LanguageSwitch />
-          </FormSection>
-
-          <ListRow
-            title={t('notif.profileRow')}
-            subtitle={t('notif.profileRowHint')}
-            height={64}
-            leading={<Icon name="bell-outline" color="primary" />}
-            trailing={<Icon name="chevron-right" color="textSecondary" />}
-            onPress={() => router.push('/notifications' as Href)}
-          />
-
-          <ListRow
-            title={t('privacy.profileRow')}
-            subtitle={t('privacy.profileRowHint')}
-            height={64}
-            leading={<Icon name="shield-lock-outline" color="primary" />}
-            trailing={<Icon name="chevron-right" color="textSecondary" />}
-            onPress={() => router.push('/privacy' as Href)}
-          />
-
-          <FormSection
-            title={t('profile.nicknames.title')}
-            description={t('nicknames.profileNote')}
-          >
-            {null}
-          </FormSection>
-
-          {signOutError ? (
-            <Banner tone="error" message={`${t('home.signOutFailed')}: ${signOutError}`} />
-          ) : null}
-          <Button
-            title={t('home.signOut')}
-            icon="logout"
-            variant="danger"
-            onPress={() => {
-              setSignOutError(null);
-              setSignOutOpen(true);
+        <FormSection title={t('forms.profile.account')}>
+          <TextField
+            label={t('profile.yourName')}
+            value={name}
+            onChangeText={(text) => {
+              setName(text);
+              setMessage(null);
             }}
+            error={nameError}
+            maxLength={PROFILE_NAME_MAX + 10}
+            onSubmitEditing={saveName}
           />
-        </ScrollView>
+          {formError ? <Banner tone="error" message={formError} /> : null}
+          {message ? <Banner tone="success" message={message} /> : null}
+          <Button
+            title={t('profile.saveName')}
+            icon="check"
+            loading={saving}
+            disabled={!isTextChanged(name, savedName)}
+            onPress={saveName}
+          />
+        </FormSection>
 
+        <FormSection title={t('forms.profile.appearance')}>
+          <ThemeSwitch />
+          <MotionSwitch />
+        </FormSection>
+
+        <FormSection title={t('forms.profile.language')}>
+          <LanguageSwitch />
+        </FormSection>
+
+        <ListRow
+          title={t('notif.profileRow')}
+          subtitle={t('notif.profileRowHint')}
+          height={64}
+          leading={<Icon name="bell-outline" color="primary" />}
+          trailing={<Icon name="chevron-right" color="textSecondary" />}
+          onPress={() => router.push('/notifications' as Href)}
+        />
+
+        <ListRow
+          title={t('privacy.profileRow')}
+          subtitle={t('privacy.profileRowHint')}
+          height={64}
+          leading={<Icon name="shield-lock-outline" color="primary" />}
+          trailing={<Icon name="chevron-right" color="textSecondary" />}
+          onPress={() => router.push('/privacy' as Href)}
+        />
+
+        <FormSection title={t('profile.nicknames.title')} description={t('nicknames.profileNote')}>
+          {null}
+        </FormSection>
+
+        {signOutError ? (
+          <Banner tone="error" message={`${t('home.signOutFailed')}: ${signOutError}`} />
+        ) : null}
+        <Button
+          title={t('home.signOut')}
+          icon="logout"
+          variant="danger"
+          onPress={() => {
+            setSignOutError(null);
+            setSignOutOpen(true);
+          }}
+        />
         <Dialog
           visible={signOutOpen}
           title={t('homeR5.signOutTitle')}
@@ -289,7 +281,7 @@ export default function ProfileScreen() {
             },
           ]}
         />
-      </KeyboardAvoidingView>
+      </KeyboardScreen>
     </SafeAreaView>
   );
 }

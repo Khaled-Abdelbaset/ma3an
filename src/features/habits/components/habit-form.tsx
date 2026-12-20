@@ -1,12 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -15,6 +8,7 @@ import {
   Button,
   Chip,
   Dialog,
+  KeyboardScreen,
   ScreenHeader,
   SegmentedControl,
   Stepper,
@@ -179,229 +173,226 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardScreen
+        contentContainerStyle={styles.content}
+        header={
+          <>
+            <View style={styles.header}>
+              <ScreenHeader
+                title={editing ? t('habit.editTitle') : t('habit.newTitle')}
+                onBack={onBack}
+              />
+            </View>
+            {formError ? (
+              <View style={styles.banner}>
+                <Banner tone="error" message={formError} />
+              </View>
+            ) : null}
+          </>
+        }
+        footer={
+          <View
+            style={[styles.bar, { backgroundColor: theme.surface, borderTopColor: theme.border }]}
+          >
+            <Button
+              title={editing ? t('common.save') : t('formR13.addButton')}
+              icon="check"
+              size="lg"
+              fullWidth
+              loading={busy && !confirmingDelete}
+              disabled={busy}
+              onPress={() => save()}
+            />
+          </View>
+        }
       >
-        <View style={styles.header}>
-          <ScreenHeader
-            title={editing ? t('habit.editTitle') : t('habit.newTitle')}
-            onBack={onBack}
-          />
-        </View>
-        {formError ? (
-          <View style={styles.banner}>
-            <Banner tone="error" message={formError} />
+        <TextField
+          label={t('habit.name')}
+          value={title}
+          onChangeText={setTitle}
+          placeholder={t('habit.namePlaceholder')}
+          maxLength={100}
+          error={errors.title}
+        />
+
+        {!editing ? (
+          <View style={styles.group}>
+            <AppText variant="label" color="textSecondary">
+              {t('formR13.quickPick')}
+            </AppText>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.chipRow}
+            >
+              {HABIT_PRESETS.map((preset) => (
+                <Chip
+                  key={preset.id}
+                  label={`${presetTitle(preset.id)} · ${formatNumber(preset.target)}`}
+                  selected={
+                    kind === 'counter' &&
+                    title === presetTitle(preset.id) &&
+                    currentTarget === preset.target
+                  }
+                  onPress={() => {
+                    setTitle(presetTitle(preset.id));
+                    setKind('counter');
+                    setTargetText(formatNumber(preset.target));
+                    setErrors({});
+                  }}
+                />
+              ))}
+            </ScrollView>
           </View>
         ) : null}
 
-        <ScrollView
-          style={styles.flex}
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-        >
-          <TextField
-            label={t('habit.name')}
-            value={title}
-            onChangeText={setTitle}
-            placeholder={t('habit.namePlaceholder')}
-            maxLength={100}
-            error={errors.title}
-          />
-
-          {!editing ? (
-            <View style={styles.group}>
-              <AppText variant="label" color="textSecondary">
-                {t('formR13.quickPick')}
-              </AppText>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.chipRow}
-              >
-                {HABIT_PRESETS.map((preset) => (
-                  <Chip
-                    key={preset.id}
-                    label={`${presetTitle(preset.id)} · ${formatNumber(preset.target)}`}
-                    selected={
-                      kind === 'counter' &&
-                      title === presetTitle(preset.id) &&
-                      currentTarget === preset.target
-                    }
-                    onPress={() => {
-                      setTitle(presetTitle(preset.id));
-                      setKind('counter');
-                      setTargetText(formatNumber(preset.target));
-                      setErrors({});
-                    }}
-                  />
-                ))}
-              </ScrollView>
-            </View>
-          ) : null}
-
-          <View style={styles.row}>
-            <AppText variant="label" color="textSecondary" style={styles.label}>
-              {t('habit.kind')}
-            </AppText>
-            <View style={styles.flex}>
-              <SegmentedControl
-                accessibilityLabel={t('habit.kind')}
-                value={kind}
-                onChange={setKind}
-                options={[
-                  { value: 'check', label: t('forms.habit.kind.check'), icon: 'check' },
-                  { value: 'counter', label: t('forms.habit.kind.counter'), icon: 'counter' },
-                ]}
-              />
-            </View>
+        <View style={styles.row}>
+          <AppText variant="label" color="textSecondary" style={styles.label}>
+            {t('habit.kind')}
+          </AppText>
+          <View style={styles.flex}>
+            <SegmentedControl
+              accessibilityLabel={t('habit.kind')}
+              value={kind}
+              onChange={setKind}
+              options={[
+                { value: 'check', label: t('forms.habit.kind.check'), icon: 'check' },
+                { value: 'counter', label: t('forms.habit.kind.counter'), icon: 'counter' },
+              ]}
+            />
           </View>
-
-          {kind === 'counter' ? (
-            <View style={styles.group}>
-              <View style={styles.row}>
-                <AppText variant="label" color="textSecondary" style={styles.label}>
-                  {t('formR13.goal')}
-                </AppText>
-                <View style={styles.flex}>
-                  <Stepper
-                    incrementLabel={t('forms.stepper.increase')}
-                    decrementLabel={t('forms.stepper.decrease')}
-                    canIncrement={canStep(targetText, 1)}
-                    canDecrement={canStep(targetText, -1)}
-                    onIncrement={() => setTargetText(formatNumber(stepFromText(targetText, 1)))}
-                    onDecrement={() => setTargetText(formatNumber(stepFromText(targetText, -1)))}
-                  >
-                    <TextInput
-                      accessibilityLabel={t('habit.targetLabel')}
-                      value={targetText}
-                      onChangeText={(text) => setTargetText(displayTarget(text))}
-                      keyboardType="number-pad"
-                      placeholder={formatNumber(33)}
-                      placeholderTextColor={theme.textSecondary}
-                      selectionColor={theme.primary}
-                      maxLength={9}
-                      style={[
-                        styles.number,
-                        {
-                          color: theme.text,
-                          backgroundColor: theme.backgroundElement,
-                          borderColor: errors.target ? theme.error : 'transparent',
-                        },
-                      ]}
-                    />
-                  </Stepper>
-                </View>
-              </View>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.chipRow}
-              >
-                {QUICK_TARGETS.map((value) => (
-                  <Chip
-                    key={value}
-                    label={formatNumber(value)}
-                    selected={currentTarget === value}
-                    onPress={() => setTargetText(formatNumber(value))}
-                  />
-                ))}
-              </ScrollView>
-              <AppText
-                variant="caption"
-                color={errors.target ? 'error' : 'textSecondary'}
-                accessibilityLiveRegion={errors.target ? 'polite' : 'none'}
-              >
-                {errors.target ??
-                  (editing
-                    ? t('habit.targetLowered')
-                    : t('forms.habit.goalRange', { min: COUNTER_MIN, max: COUNTER_MAX }))}
-              </AppText>
-            </View>
-          ) : null}
-
-          <View style={styles.row}>
-            <AppText variant="label" color="textSecondary" style={styles.label}>
-              {t('habit.section')}
-            </AppText>
-            <View style={[styles.flex, styles.chipWrap]}>
-              {sections.map((s) => (
-                <Chip
-                  key={s.id}
-                  label={sectionLabel(s.title)}
-                  selected={activeSection === s.id}
-                  onPress={() => setPickedSection(s.id)}
-                />
-              ))}
-              <Chip
-                icon="plus"
-                label={t('formR13.sectionAdd')}
-                onPress={() => setAddingSection(true)}
-              />
-            </View>
-          </View>
-
-          <View style={styles.group}>
-            <AppText variant="label" color="textSecondary">
-              {t('scheduleP4.repeat')}
-            </AppText>
-            <View style={styles.chipWrap}>
-              <Chip
-                label={t('scheduleP4.everyDay')}
-                selected={isEveryDay(days)}
-                onPress={() => setDays(EVERY_DAY)}
-              />
-              {WEEKDAYS.map((weekday) => (
-                <Chip
-                  key={weekday}
-                  label={t(`todayUi.day.long.${weekday}` as MessageKey)}
-                  selected={!isEveryDay(days) && (days & (1 << weekday)) !== 0}
-                  onPress={() =>
-                    setDays(
-                      (current) => toggleDay(isEveryDay(current) ? 0 : current, weekday) || current,
-                    )
-                  }
-                />
-              ))}
-            </View>
-            {editing && normalizeMask(habit?.days) !== days ? (
-              <AppText variant="caption" color="textSecondary">
-                {t('scheduleP4.startsTomorrow')}
-              </AppText>
-            ) : null}
-          </View>
-
-          <ReminderField value={reminder} onChange={setReminder} />
-
-          {editing ? (
-            <View style={styles.delete}>
-              <Button
-                title={t('habit.delete')}
-                icon="trash-can-outline"
-                variant="danger"
-                disabled={busy}
-                onPress={() => setConfirmingDelete(true)}
-              />
-            </View>
-          ) : null}
-        </ScrollView>
-
-        <View
-          style={[styles.bar, { backgroundColor: theme.surface, borderTopColor: theme.border }]}
-        >
-          <Button
-            title={editing ? t('common.save') : t('formR13.addButton')}
-            icon="check"
-            size="lg"
-            fullWidth
-            loading={busy && !confirmingDelete}
-            disabled={busy}
-            onPress={() => save()}
-          />
         </View>
-      </KeyboardAvoidingView>
+
+        {kind === 'counter' ? (
+          <View style={styles.group}>
+            <View style={styles.row}>
+              <AppText variant="label" color="textSecondary" style={styles.label}>
+                {t('formR13.goal')}
+              </AppText>
+              <View style={styles.flex}>
+                <Stepper
+                  incrementLabel={t('forms.stepper.increase')}
+                  decrementLabel={t('forms.stepper.decrease')}
+                  canIncrement={canStep(targetText, 1)}
+                  canDecrement={canStep(targetText, -1)}
+                  onIncrement={() => setTargetText(formatNumber(stepFromText(targetText, 1)))}
+                  onDecrement={() => setTargetText(formatNumber(stepFromText(targetText, -1)))}
+                >
+                  <TextInput
+                    accessibilityLabel={t('habit.targetLabel')}
+                    value={targetText}
+                    onChangeText={(text) => setTargetText(displayTarget(text))}
+                    keyboardType="number-pad"
+                    placeholder={formatNumber(33)}
+                    placeholderTextColor={theme.textSecondary}
+                    selectionColor={theme.primary}
+                    maxLength={9}
+                    style={[
+                      styles.number,
+                      {
+                        color: theme.text,
+                        backgroundColor: theme.backgroundElement,
+                        borderColor: errors.target ? theme.error : 'transparent',
+                      },
+                    ]}
+                  />
+                </Stepper>
+              </View>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.chipRow}
+            >
+              {QUICK_TARGETS.map((value) => (
+                <Chip
+                  key={value}
+                  label={formatNumber(value)}
+                  selected={currentTarget === value}
+                  onPress={() => setTargetText(formatNumber(value))}
+                />
+              ))}
+            </ScrollView>
+            <AppText
+              variant="caption"
+              color={errors.target ? 'error' : 'textSecondary'}
+              accessibilityLiveRegion={errors.target ? 'polite' : 'none'}
+            >
+              {errors.target ??
+                (editing
+                  ? t('habit.targetLowered')
+                  : t('forms.habit.goalRange', { min: COUNTER_MIN, max: COUNTER_MAX }))}
+            </AppText>
+          </View>
+        ) : null}
+
+        <View style={styles.row}>
+          <AppText variant="label" color="textSecondary" style={styles.label}>
+            {t('habit.section')}
+          </AppText>
+          <View style={[styles.flex, styles.chipWrap]}>
+            {sections.map((s) => (
+              <Chip
+                key={s.id}
+                label={sectionLabel(s)}
+                selected={activeSection === s.id}
+                onPress={() => setPickedSection(s.id)}
+              />
+            ))}
+            <Chip
+              icon="plus"
+              label={t('formR13.sectionAdd')}
+              onPress={() => setAddingSection(true)}
+            />
+          </View>
+        </View>
+
+        <View style={styles.group}>
+          <AppText variant="label" color="textSecondary">
+            {t('scheduleP4.repeat')}
+          </AppText>
+          <View style={styles.chipWrap}>
+            <Chip
+              label={t('scheduleP4.everyDay')}
+              selected={isEveryDay(days)}
+              onPress={() => setDays(EVERY_DAY)}
+            />
+            {WEEKDAYS.map((weekday) => (
+              <Chip
+                key={weekday}
+                label={t(`todayUi.day.long.${weekday}` as MessageKey)}
+                selected={!isEveryDay(days) && (days & (1 << weekday)) !== 0}
+                onPress={() =>
+                  setDays(
+                    (current) => toggleDay(isEveryDay(current) ? 0 : current, weekday) || current,
+                  )
+                }
+              />
+            ))}
+          </View>
+          {editing && normalizeMask(habit?.days) !== days ? (
+            <AppText variant="caption" color="textSecondary">
+              {t('scheduleP4.startsTomorrow')}
+            </AppText>
+          ) : null}
+        </View>
+
+        <ReminderField value={reminder} onChange={setReminder} />
+
+        {editing ? (
+          <View style={styles.delete}>
+            <Button
+              title={t('habit.delete')}
+              icon="trash-can-outline"
+              variant="danger"
+              disabled={busy}
+              onPress={() => setConfirmingDelete(true)}
+            />
+          </View>
+        ) : null}
+      </KeyboardScreen>
 
       <AddSectionSheet
         visible={addingSection}

@@ -11,6 +11,7 @@ import { BACKGROUND_COLORS, readableTextColor, resolveBackground } from '../appe
 import { validateSpaceName } from '../logic';
 import { isPhotoPickerAvailable, pickBackgroundPhoto } from '../photo-picker';
 import type { SpaceAppearance } from '../types';
+import { ColorPicker } from './color-picker';
 import { SpaceBackground } from './space-background';
 
 /**
@@ -40,6 +41,8 @@ export function AppearanceEditor({
   const [busy, setBusy] = useState(false);
   const [titleError, setTitleError] = useState<string | undefined>();
   // The swatch just tapped, shown at once while the change is saved: `null` means "no background".
+  // The custom colour picker is open; the colour being dragged shows in `optimistic` until saved.
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [optimistic, setOptimistic] = useState<{ color: string | null } | null>(null);
 
   const shownColor = optimistic ? optimistic.color : appearance.color;
@@ -63,6 +66,7 @@ export function AppearanceEditor({
   }
 
   async function chooseColor(color: string | null) {
+    setPickerOpen(false);
     setOptimistic({ color });
     setBusy(true);
     const result = await setBackgroundColor(spaceId, color, appearance.path);
@@ -89,6 +93,9 @@ export function AppearanceEditor({
 
   const previewText = background.kind === 'none' ? theme.text : background.text;
   const hasBackground = !!shownColor || !!shownPath;
+  // A saved colour that is not one of the fixed swatches was picked with the wheel.
+  const isCustom =
+    !!shownColor && !shownPath && !(BACKGROUND_COLORS as readonly string[]).includes(shownColor);
 
   return (
     <View style={styles.box}>
@@ -150,7 +157,53 @@ export function AppearanceEditor({
               </Pressable>
             );
           })}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('appearance.custom')}
+            accessibilityState={{ selected: isCustom || pickerOpen, expanded: pickerOpen }}
+            disabled={busy}
+            onPress={() => setPickerOpen((open) => !open)}
+            style={[
+              styles.swatch,
+              {
+                backgroundColor: isCustom && shownColor ? shownColor : theme.backgroundElement,
+                borderColor: isCustom || pickerOpen ? theme.primary : theme.border,
+              },
+              (isCustom || pickerOpen) && styles.swatchSelected,
+            ]}
+          >
+            <Icon
+              name="palette-outline"
+              size={22}
+              color={isCustom && shownColor ? readableTextColor(shownColor) : 'text'}
+            />
+          </Pressable>
         </View>
+        {pickerOpen ? (
+          <View style={styles.picker}>
+            <ColorPicker
+              color={shownColor ?? BACKGROUND_COLORS[2]}
+              onChange={(color) => setOptimistic({ color })}
+            />
+            <View style={styles.actions}>
+              <Button
+                title={t('appearance.useColor')}
+                icon="check"
+                loading={busy}
+                onPress={() => chooseColor(optimistic?.color ?? appearance.color)}
+              />
+              <Button
+                title={t('common.cancel')}
+                variant="ghost"
+                disabled={busy}
+                onPress={() => {
+                  setOptimistic(null);
+                  setPickerOpen(false);
+                }}
+              />
+            </View>
+          </View>
+        ) : null}
       </View>
 
       <View style={styles.actions}>
@@ -197,5 +250,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   swatchSelected: { borderWidth: 3 },
+  picker: { gap: Spacing.three, marginTop: Spacing.two },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
 });

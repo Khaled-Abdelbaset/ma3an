@@ -34,7 +34,7 @@ function toRow(draft: HabitDraft) {
   };
 }
 
-/** The sections of a space in order; the first one is the default «عام». */
+/** The sections of a space in order; the one flagged `is_default` is the default. */
 export async function listSections(spaceId: string): Promise<Result<Tables<'sections'>[]>> {
   const { data, error } = await supabase
     .from('sections')

@@ -1,16 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import {
-  AccessibilityInfo,
-  Animated,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet, View } from 'react-native';
 
 import { LanguageLink } from '@/components/language-switch';
-import { AppText, Banner, Button, Icon } from '@/components/ui';
+import { AppText, Banner, Button, Icon, KeyboardScreen } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
@@ -74,7 +66,6 @@ export function AuthScreen({
   compact?: boolean;
   children: ReactNode[];
 }) {
-  const theme = useTheme();
   const [reduceMotion, setReduceMotion] = useState(false);
   useEffect(() => {
     let alive = true;
@@ -85,39 +76,29 @@ export function AuthScreen({
   }, []);
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.flex, { backgroundColor: theme.background }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.column}>
-          <View style={styles.languageRow}>
-            <LanguageLink />
-          </View>
-          <Entrance index={0} reduceMotion={reduceMotion}>
-            <BrandHeader compact={compact} />
-          </Entrance>
-          <Entrance index={1} reduceMotion={reduceMotion}>
-            <View style={styles.headingBlock}>
-              <AppText variant="title">{heading}</AppText>
-              <AppText variant="body" color="textSecondary">
-                {subheading}
-              </AppText>
-            </View>
-          </Entrance>
-          {children.map((child, i) => (
-            <Entrance key={i} index={i + 2} reduceMotion={reduceMotion}>
-              {child}
-            </Entrance>
-          ))}
+    <KeyboardScreen contentContainerStyle={styles.content}>
+      <View style={styles.column}>
+        <View style={styles.languageRow}>
+          <LanguageLink />
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        <Entrance index={0} reduceMotion={reduceMotion}>
+          <BrandHeader compact={compact} />
+        </Entrance>
+        <Entrance index={1} reduceMotion={reduceMotion}>
+          <View style={styles.headingBlock}>
+            <AppText variant="title">{heading}</AppText>
+            <AppText variant="body" color="textSecondary">
+              {subheading}
+            </AppText>
+          </View>
+        </Entrance>
+        {children.map((child, i) => (
+          <Entrance key={i} index={i + 2} reduceMotion={reduceMotion}>
+            {child}
+          </Entrance>
+        ))}
+      </View>
+    </KeyboardScreen>
   );
 }
 

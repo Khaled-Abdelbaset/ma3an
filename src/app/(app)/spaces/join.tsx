@@ -1,9 +1,9 @@
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Banner, Button, Icon, ScreenHeader } from '@/components/ui';
+import { AppText, Banner, Button, Icon, KeyboardScreen, ScreenHeader } from '@/components/ui';
 import { FontFamily, Radius, Spacing } from '@/constants/theme';
 import { joinSpace } from '@/features/spaces/api';
 import { CODE_LENGTH, normalizeInviteCode, validateInviteCode } from '@/features/spaces/logic';
@@ -41,14 +41,13 @@ export default function JoinSpaceScreen() {
   const borderColor = codeError ? theme.error : focused ? theme.primary : theme.border;
 
   return (
-    <KeyboardAvoidingView style={[styles.flex, { backgroundColor: theme.background }]}>
+    <>
       <Stack.Screen options={{ headerShown: false }} />
-      <ScrollView
+      <KeyboardScreen
         contentContainerStyle={[
           styles.content,
           { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
         ]}
-        keyboardShouldPersistTaps="handled"
       >
         <ScreenHeader
           title={t('homeR4.joinTitle')}
@@ -109,8 +108,8 @@ export default function JoinSpaceScreen() {
           loading={loading}
           onPress={submit}
         />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardScreen>
+    </>
   );
 }
 

@@ -4,10 +4,20 @@ import { t } from '@/i18n';
 
 export const SECTION_TITLE_MAX = 60;
 
-/** The database names the default section «عام». Show it in the app language; others are user text. */
+/**
+ * The database flags a space's default section (`is_default`) and stores the Arabic word «عام»
+ * in its title only as a fallback. Showing it by meaning means English users see "General".
+ * Renaming it clears the flag, so it then shows what the user typed.
+ */
 export const DEFAULT_SECTION_TITLE = 'عام';
-export function sectionLabel(title: string): string {
-  return title === DEFAULT_SECTION_TITLE ? t('sections.default') : title;
+export type LabelledSection = { title: string; is_default?: boolean };
+export function sectionLabel(
+  section: LabelledSection,
+  translate: (key: 'sections.default') => string = t,
+): string {
+  // Rows from before the flag existed have no `is_default`: fall back to the stored word.
+  const isDefault = section.is_default ?? section.title === DEFAULT_SECTION_TITLE;
+  return isDefault ? translate('sections.default') : section.title;
 }
 
 export type SectionLike = { id: string; position: number };

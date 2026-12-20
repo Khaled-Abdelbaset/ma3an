@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -13,6 +13,7 @@ import {
   Icon,
   IconButton,
   ListRow,
+  KeyboardScreen,
   ScreenHeader,
   Skeleton,
 } from '@/components/ui';
@@ -116,7 +117,7 @@ export default function SpaceSettingsScreen() {
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardScreen contentContainerStyle={styles.content}>
         <ScreenHeader
           title={t('settings.title')}
           subtitle={appearance?.title}
@@ -256,7 +257,7 @@ export default function SpaceSettingsScreen() {
             ) : null}
           </FormSection>
         ) : null}
-      </ScrollView>
+      </KeyboardScreen>
 
       <Dialog
         visible={confirmLeaving}
