@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -32,7 +32,10 @@ export function Dialog({ visible, title, message, children, actions, onDismiss }
   const theme = useTheme();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
-      <View style={[styles.overlay, { backgroundColor: theme.overlay }]}>
+      <KeyboardAvoidingView
+        style={[styles.overlay, { backgroundColor: theme.overlay }]}
+        behavior="padding"
+      >
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onDismiss}
@@ -43,7 +46,7 @@ export function Dialog({ visible, title, message, children, actions, onDismiss }
           accessibilityViewIsModal
           style={[styles.box, { backgroundColor: theme.surface, borderColor: theme.border }]}
         >
-          <ScrollView contentContainerStyle={styles.content}>
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <AppText variant="heading" accessibilityRole="header">
               {title}
             </AppText>
@@ -63,7 +66,7 @@ export function Dialog({ visible, title, message, children, actions, onDismiss }
             </View>
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
