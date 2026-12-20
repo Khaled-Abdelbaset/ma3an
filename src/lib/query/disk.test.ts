@@ -1,6 +1,13 @@
 import type { PersistedClient } from '@tanstack/react-query-persist-client';
 
-import { isSignedLink, pruneExpired, selectForDisk, stripSignedLinks } from './disk';
+import {
+  fitToSize,
+  isPersistedClient,
+  isSignedLink,
+  pruneExpired,
+  selectForDisk,
+  stripSignedLinks,
+} from './disk';
 
 const NOW = new Date(2026, 11, 21, 10, 0, 0);
 const SIGNED = 'https://x.supabase.co/storage/v1/object/sign/avatars/a.jpg?token=abc';
@@ -104,5 +111,57 @@ describe('pruneExpired', () => {
   it('drops a key that is no longer allowed even if young', () => {
     const out = pruneExpired(client([entry(['room', 'u', 's'], ['x'])]), NOW);
     expect(out.clientState.queries).toEqual([]);
+  });
+});
+
+describe('fitToSize', () => {
+  const big = (n: number) => 'x'.repeat(n);
+
+  it('leaves a small copy alone', () => {
+    const c = client([entry(['spaces', 'u1'], [1])]);
+    const out = fitToSize(c, 10_000);
+    expect(out.dropped).toEqual([]);
+    expect(out.client).toBe(c);
+  });
+
+  it('drops history before anything essential, largest first, until it fits', () => {
+    const c = client([
+      entry(['spaces', 'u1'], big(200)),
+      entry(['history', 'u1', 's1', 'd', 'a'], big(3000)),
+      entry(['history', 'u1', 's2', 'd', 'b'], big(1000)),
+    ]);
+    const out = fitToSize(c, 2500);
+    expect(out.dropped).toEqual(['history']);
+    expect(out.client.clientState.queries.map((q) => q.queryKey[0])).toEqual(['spaces', 'history']);
+    expect(out.text.length).toBeLessThanOrEqual(2500);
+  });
+
+  it('moves on to other kinds when history is not enough, and reports kinds only', () => {
+    const c = client([
+      entry(['spaces', 'u1'], big(100)),
+      entry(['people', 'u1', 's1', 'a'], big(4000)),
+      entry(['history', 'u1', 's1', 'd', 'a'], big(500)),
+    ]);
+    const out = fitToSize(c, 1000);
+    expect(out.dropped).toEqual(['history', 'people']);
+    expect(out.client.clientState.queries.map((q) => q.queryKey[0])).toEqual(['spaces']);
+    expect(JSON.stringify(out.dropped)).not.toContain('xxx');
+  });
+
+  it('gives up on what it cannot shrink instead of looping', () => {
+    const c = client([entry(['unknown-kind', 'u'], big(5000))]);
+    expect(fitToSize(c, 100).dropped).toEqual([]);
+  });
+});
+
+describe('isPersistedClient', () => {
+  it('accepts the shape and refuses anything else', () => {
+    expect(isPersistedClient(client([]))).toBe(true);
+    expect(isPersistedClient(null)).toBe(false);
+    expect(isPersistedClient({ timestamp: 1, buster: 'b' })).toBe(false);
+    expect(isPersistedClient({ timestamp: 1, buster: 'b', clientState: { queries: 'x' } })).toBe(
+      false,
+    );
+    expect(isPersistedClient('text')).toBe(false);
   });
 });
