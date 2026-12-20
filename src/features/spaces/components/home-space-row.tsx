@@ -11,9 +11,11 @@ import { progressFraction } from '../home';
 import type { SpaceSummary } from '../types';
 
 /**
- * One space on the home, shaped by its type (brief section 3): the couple is a 72dp rose tile
- * with both faces, a group is a 56dp row with an avatar stack and "3 of 5", a personal space
- * is the quietest 48dp row with a thin ring.
+ * One space on the home (QA #42). Every row says the same four things, in the same order: the
+ * SPACE NAME as the title, a status line ("2 of 5 done today"), the people as photos, and the
+ * streak at the end. Only the shape follows the type (brief section 3): a couple is a 72dp rose
+ * tile with both faces, a group a 56dp row with an avatar stack, a personal space a 56dp row with
+ * a progress ring. The spoken label names the space, so numbers never float free of it.
  */
 export function HomeSpaceRow({
   space,
@@ -30,6 +32,7 @@ export function HomeSpaceRow({
   const status = spaceStatus(space);
   const { done, total } = space.progress;
   const personal = space.type === 'personal';
+  const couple = space.type === 'couple';
 
   const statusText =
     status === 'waiting'
@@ -38,9 +41,17 @@ export function HomeSpaceRow({
         ? t(personal ? 'homeR5.status.emptyPersonal' : 'homeR5.status.empty')
         : status === 'allDone'
           ? t(personal ? 'homeR5.status.allDonePersonal' : 'homeR5.status.allDone')
-          : t('homeR5.status.progress', { done, total });
+          : t('homeR6.progress', { done, total });
 
-  const faces = space.members.map((m) => ({ name: m.name || t('common.member') }));
+  const partner = couple ? partnerOf(space, myId) : undefined;
+  const partnerState = couple ? partnerToday(space, myId) : null;
+  const faces = space.members.map((m) => ({
+    name: m.name || t('common.member'),
+    uri: m.avatarUrl,
+    // On the couple tile a tick on the partner's face says they finished today.
+    done: couple && m.userId !== myId && partnerState?.done === true,
+  }));
+
   const streak =
     space.streak > 0 ? (
       <View style={styles.streak}>
@@ -50,21 +61,36 @@ export function HomeSpaceRow({
         </AppText>
       </View>
     ) : null;
-  const a11y = t('homeR5.rowA11y', { title: space.title, status: statusText });
 
-  if (space.type === 'couple') {
-    const partner = partnerOf(space, myId);
+  const names = space.members
+    .map((m) => m.nickname || firstName(m.name))
+    .filter(Boolean)
+    .join(', ');
+  const a11y = [
+    space.title,
+    statusText,
+    couple && partnerState
+      ? t(partnerState.done ? 'homeR5.partnerDone' : 'homeR5.partnerWaiting', {
+          name: partnerState.name,
+        })
+      : null,
+    names ? t('homeR6.peopleA11y', { names }) : null,
+    space.streak > 0
+      ? t('homeR6.streakA11y', { days: t('streak.days', { count: space.streak }) })
+      : null,
+  ]
+    .filter(Boolean)
+    .join('. ');
+
+  if (couple) {
+    // The title is the space name (F17). The partner is small text and a photo, never the title.
     const partnerName = partner?.nickname || firstName(partner?.name ?? '');
-    const today = partnerToday(space, myId);
-    const partnerLine = today
-      ? t(today.done ? 'homeR5.partnerDone' : 'homeR5.partnerWaiting', { name: today.name })
-      : null;
-    const parts = [
+    const subtitle = [
       partnerName ? t('homeR5.coupleWith', { name: partnerName }) : null,
       statusText,
-      partnerLine,
-    ];
-    const subtitle = parts.filter(Boolean).join(' · ');
+    ]
+      .filter(Boolean)
+      .join(' · ');
     return (
       <ListRow
         height={Sizes.coupleTile}
@@ -84,58 +110,32 @@ export function HomeSpaceRow({
     );
   }
 
-  if (space.type === 'group') {
-    return (
-      <ListRow
-        height={Sizes.spaceRow}
-        title={space.title}
-        subtitle={status === 'progress' ? undefined : statusText}
-        accessibilityLabel={a11y}
-        onPress={onOpen}
-        leading={<AvatarStack people={faces} size={28} max={3} />}
-        trailing={
-          <View style={styles.end}>
-            {total > 0 ? (
-              <AppText variant="label" style={{ color: accent.text }}>
-                {`${formatNumber(done)}/${formatNumber(total)}`}
-              </AppText>
-            ) : null}
-            {streak}
-          </View>
-        }
-      />
-    );
-  }
-
   return (
     <ListRow
-      height={Sizes.personalRow}
+      height={Sizes.spaceRow}
       title={space.title}
+      subtitle={statusText}
       accessibilityLabel={a11y}
       onPress={onOpen}
       leading={
-        <ProgressRing
-          progress={progressFraction(done, total)}
-          size={28}
-          strokeWidth={3}
-          color={accent.main}
-        >
-          {status === 'allDone' ? <Icon name="check" size={14} color="personal" /> : null}
-        </ProgressRing>
+        personal ? (
+          <ProgressRing
+            progress={progressFraction(done, total)}
+            size={28}
+            strokeWidth={3}
+            color={accent.main}
+          >
+            {status === 'allDone' ? <Icon name="check" size={14} color="personal" /> : null}
+          </ProgressRing>
+        ) : (
+          <AvatarStack people={faces} size={28} max={3} />
+        )
       }
-      trailing={
-        <View style={styles.end}>
-          <AppText variant="label" color="textSecondary">
-            {total > 0 ? `${formatNumber(done)}/${formatNumber(total)}` : '–'}
-          </AppText>
-          {streak}
-        </View>
-      }
+      trailing={streak}
     />
   );
 }
 
 const styles = StyleSheet.create({
   streak: { flexDirection: 'row', alignItems: 'center', gap: Spacing.half },
-  end: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
 });

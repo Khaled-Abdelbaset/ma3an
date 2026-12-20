@@ -12,7 +12,7 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 | `sections` | ordered groups of habits | Each new space gets a default section through a trigger, flagged `is_default` (the app shows it as «عام» / "General" by meaning; renaming it clears the flag). |
 | `habits` | check or counter habit | `check` has target 1, `counter` 2 to 100,000. The section must belong to the same space (composite foreign key). `remind_at` is a `time`. `days` is a weekday bitmask (bit 0 Sunday to bit 6 Saturday, 1..127, default 127 = every day); `days_from` is the first local day the schedule counts from (null = always). |
 | `checkins` | one row per habit, user and day | PK `(habit_id, user_id, day)`; `completed_at` is set when the count first reaches the target and cleared if it drops. |
-| `nicknames` | private nickname for another user | Readable and writable only by `owner_id`; the target must share a space with the owner. |
+| `nicknames` | private nickname for another user, **per space** (key `owner_id, target_user_id, space_id`) | Readable and writable only by `owner_id`; owner and target must both be members of `space_id`. Clients save through `set_space_nickname()` (a plain upsert is denied: only the `nickname` column is updatable). |
 | `push_tokens` | Expo push token per device | PK `(user_id, token)`; `language` (`ar`/`en`) is the phone's app language. Each user manages only their own rows; the app saves a token through `register_push_token()`, which also removes the same token from any other account. |
 | `notification_preferences` | which push categories a person wants (MA3-168) | One row per user, category and scope: `space_id` null is "all my spaces", otherwise that space. The most specific row wins and no row means on. Own rows only; a space switch needs membership. Categories are the ids of `supabase/functions/_shared/channels.ts`. |
 | `notification_quiet_hours` | quiet hours per person (MA3-168) | Minutes after local midnight (22:00 to 07:00 by default, off) plus the phone's IANA time zone, so the server can tell whether it is quiet where the receiver is. A push inside the window is not sent; the data stays. Own row only. |
@@ -83,6 +83,7 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 
 | File | Covers |
 | --- | --- |
+| `nicknames.sql` | per-space nicknames: privacy (target and third member read nothing), membership rules, clear, cascade, grants |
 | `rls_and_checkins.sql` | profile trigger, nobody reads a space they are not in, direct check-in writes denied, `bump_checkin` clamping and `completed_at`, habit constraints, nicknames, push tokens, RLS and Realtime present |
 | `scheduled_jobs.sql` | job runner logging, queue claim once, backoff and dead letter, cleanup job, cron registration, privileges |
 | `habit_days.sql` | `habits.days` default, range check and client updates of the schedule columns |

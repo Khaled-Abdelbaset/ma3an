@@ -629,4 +629,43 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'appearance.pickerHue': 'Colour',
   'appearance.pickerSoftness': 'Softness',
   'appearance.pickerBrightness': 'Brightness',
+  // MA3-24: nicknames belong to a space
+  'nicknames.err.notInSpace': 'You can only give a nickname to a member of this space',
+  'nicknames.spaceHint': 'Only you see this, and only in this space',
+  'nicknames.profileNote':
+    'Nicknames now live inside each space. Open a space and tap a member to give them a nickname only you see. It can be different in every space.',
+  'homeR6.progress': '{done} of {total} done today',
+  'homeR6.peopleA11y': 'With {names}',
+  'homeR6.streakA11y': 'Streak: {days}',
+  'homeR6.showMore': 'Show all {count}',
+  'homeR6.showLess': 'Show fewer',
+  'homeR6.emptyHint': 'Tap the + above to start your first space, or to join one with a code.',
+
+  // Space screen sheet, sections and habit details (MA3-263)
+  'spaceSheet.open': 'Show today’s habits',
+  'spaceSheet.close': 'Tuck the habits away to see the background',
+  'spaceSheet.collapsedHint': 'Swipe up for today',
+  'spaceSheet.showMore': { one: 'Show 1 more', other: 'Show {count} more' },
+  'spaceSheet.sectionOpen': '{title}, folded. Tap to open',
+  'spaceSheet.sectionClose': '{title}. Tap to fold',
+  'spaceSheet.markDone': 'Mark as done',
+  'spaceSheet.doneAt': 'Done · {time}',
+  'spaceSheet.done': 'Done',
+  'spaceSheet.undo': 'Undo',
+  'spaceSheet.undoHint': 'Tap to undo',
+  'spaceSheet.notYet': 'Not yet',
+  'spaceSheet.detailsTitle': 'About this habit',
+  'spaceSheet.section': 'Section',
+  'spaceSheet.repeat': 'Repeats',
+  'spaceSheet.reminder': 'Reminder',
+  'spaceSheet.reminderAt': 'At {time}',
+  'spaceSheet.type': 'Type',
+  'spaceSheet.goal': 'Daily goal',
+  'targetWarn.title': 'Lower the goal?',
+  'targetWarn.one':
+    "Today's count of {from} will drop to {to}. Raising the goal again later won't bring it back.",
+  'targetWarn.many':
+    "Today's counts will drop to {to} for {count} of you, the highest being {from}. Raising the goal again later won't bring them back.",
+  'targetWarn.keep': 'Keep my target',
+  'targetWarn.lower': 'Lower it anyway',
 };

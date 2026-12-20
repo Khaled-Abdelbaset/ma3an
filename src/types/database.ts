@@ -133,20 +133,31 @@ export type Database = {
         Row: {
           nickname: string;
           owner_id: string;
+          space_id: string;
           target_user_id: string;
         };
         ComputedFields: never;
         Insert: {
           nickname: string;
           owner_id: string;
+          space_id: string;
           target_user_id: string;
         };
         Update: {
           nickname?: string;
           owner_id?: string;
+          space_id?: string;
           target_user_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'nicknames_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       notification_preferences: {
         Row: {
@@ -488,6 +499,10 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      set_space_nickname: {
+        Args: { p_nickname: string; p_space: string; p_target: string };
+        Returns: string;
       };
     };
     Enums: {

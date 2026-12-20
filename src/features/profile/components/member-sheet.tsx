@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText, Avatar, BottomSheet, Button, Icon, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -20,24 +20,26 @@ export type SheetMember = {
 
 /**
  * Photo, real name and the field for MY private nickname for this person, with the reminder
- * that only I see it. Nicknames stay private to their setter (RLS), the sheet only writes mine.
+ * that only I see it. A nickname belongs to ONE space (`spaceId`): the same person can have another
+ * one in my other spaces. Nicknames stay private to their setter (RLS), the sheet only writes mine.
  * An owner of a group also gets "Remove from the space"; a couple never does.
  */
 export function MemberSheet({
   member,
+  spaceId,
   myId,
   onSaved,
   onRemove,
-  onOpenProfile,
   onDismiss,
 }: {
   /** null closes the sheet. */
   member: SheetMember | null;
+  /** The space this sheet was opened from: the nickname is saved for this space only. */
+  spaceId: string | undefined;
   myId: string | undefined;
   onSaved: (userId: string, nickname: string | null) => void;
   /** Only passed when I may remove this person (group owner). */
   onRemove?: (userId: string) => void;
-  onOpenProfile: () => void;
   onDismiss: () => void;
 }) {
   const shown = useKeepPrevious(member);
@@ -47,13 +49,10 @@ export function MemberSheet({
         <Body
           key={shown.userId}
           member={shown}
+          spaceId={spaceId}
           myId={myId}
           onSaved={onSaved}
           onRemove={onRemove}
-          onOpenProfile={() => {
-            onDismiss();
-            onOpenProfile();
-          }}
         />
       ) : null}
     </BottomSheet>
@@ -62,16 +61,16 @@ export function MemberSheet({
 
 function Body({
   member,
+  spaceId,
   myId,
   onSaved,
   onRemove,
-  onOpenProfile,
 }: {
   member: SheetMember;
+  spaceId: string | undefined;
   myId: string | undefined;
   onSaved: (userId: string, nickname: string | null) => void;
   onRemove?: (userId: string) => void;
-  onOpenProfile: () => void;
 }) {
   const { t } = useTranslation();
   const [value, setValue] = useState(member.nickname ?? '');
@@ -84,9 +83,9 @@ function Body({
   async function save() {
     const found = validateNickname(value);
     setError(found);
-    if (found || saving || !myId) return;
+    if (found || saving || !myId || !spaceId) return;
     setSaving(true);
-    const result = await setNickname(myId, member.userId, value);
+    const result = await setNickname(spaceId, member.userId, value);
     setSaving(false);
     if (result.error !== null) {
       setError(result.error);
@@ -122,7 +121,7 @@ function Body({
         <View style={styles.hint}>
           <Icon name="lock-outline" size={14} color="textSecondary" />
           <AppText variant="caption" color="textSecondary">
-            {justSaved && !changed ? t('spaceR12.nicknameSaved') : t('spaceR12.nicknameHint')}
+            {justSaved && !changed ? t('spaceR12.nicknameSaved') : t('nicknames.spaceHint')}
           </AppText>
         </View>
       </View>
@@ -135,12 +134,6 @@ function Body({
         onPress={save}
         fullWidth
       />
-
-      <Pressable accessibilityRole="link" onPress={onOpenProfile} hitSlop={8} style={styles.link}>
-        <AppText variant="label" color="primaryText">
-          {t('spaceR12.allNicknames')}
-        </AppText>
-      </Pressable>
 
       {onRemove ? (
         <Button
@@ -159,5 +152,4 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   field: { alignSelf: 'stretch', gap: Spacing.one },
   hint: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
-  link: { minHeight: 40, justifyContent: 'center' },
 });

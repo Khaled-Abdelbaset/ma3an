@@ -74,7 +74,7 @@ Every habit is one of two types, chosen when it is added:
 | F7 | Join space | Enter a code to join a couple or group space | Wrong code, full space or already a member each show their own error |
 | F8 | Space list and switcher | See all your spaces with today's progress and switch between them | The list updates when someone joins, leaves or removes you |
 | F9 | Add habit | Add a habit with a title and a type: Check, or Counter with a daily target; or pick a preset | Title can't be empty; a counter target is a whole number from 2 to 100,000; appears for every member |
-| F10 | Edit habit | Any member changes a habit's title, type or target | Past check-ins stay; a lower target caps today's counts at the new target |
+| F10 | Edit habit | Any member changes a habit's title, type or target | Past check-ins stay; a lower target caps today's counts at the new target; the editor is warned first, with the numbers, and can keep the old target (a later raise does not bring a capped count back) |
 | F11 | Delete habit | Any member deletes a habit and its history | Confirmation dialog warns that it is deleted for every member |
 | F12 | Daily check | One tap checks or unchecks a Check habit for today | Saves even if the app is closed right after |
 | F13 | Misbaha counter | Opening a Counter habit shows a full-screen misbaha: tap anywhere to add 1, with the dhikr text, count and target large in the middle | Light vibration on every tap, a stronger one at every 33 and at the target; undo 1; +10 / +100 for counts done elsewhere; count stays between 0 and the target and is saved while counting |
@@ -136,7 +136,7 @@ Screens 3–5 are tabs inside a space; the misbaha opens on top of Today. Sign-o
 | sections | id, space\_id, title, position | Every space starts with one default section; position sets the order |
 | habits | id, space\_id, section\_id, title, kind, target, remind\_at, position, created\_by, created\_at | kind = check (target 1) or counter (target 2 to 100,000) |
 | checkins | habit\_id, user\_id, day, count, completed\_at, updated\_at | Primary key (habit\_id, user\_id, day); count between 0 and target; completed\_at is set when count first reaches the target and cleared if it drops below |
-| nicknames | owner\_id, target\_user\_id, nickname | Only the owner can read or write their own nicknames; target must share a space with the owner |
+| nicknames | owner\_id, target\_user\_id, space\_id, nickname | Only the owner can read or write their own nicknames; owner and target must both be members of that space. A nickname belongs to one space (MA3-24) |
 | push\_tokens | user\_id, token, updated\_at | One row per device; saved on sign-in, removed on sign-out |
 
 **Server functions**

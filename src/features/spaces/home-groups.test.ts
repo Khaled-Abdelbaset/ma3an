@@ -2,7 +2,7 @@ import {
   dayPart,
   firstName,
   groupSpaces,
-  homeSummary,
+  isGroupFoldable,
   isGroupCollapsed,
   parseCollapsedChoices,
   partnerOf,
@@ -47,16 +47,21 @@ describe('groupSpaces', () => {
 });
 
 describe('isGroupCollapsed', () => {
-  it('folds personal only when there are more than three', () => {
-    expect(isGroupCollapsed('personal', 3, {})).toBe(false);
-    expect(isGroupCollapsed('personal', 4, {})).toBe(true);
-    expect(isGroupCollapsed('group', 9, {})).toBe(false);
-    expect(isGroupCollapsed('couple', 1, {})).toBe(false);
+  it('never folds a short group, whatever was saved', () => {
+    expect(isGroupFoldable(5)).toBe(false);
+    expect(isGroupFoldable(6)).toBe(true);
+    expect(isGroupCollapsed('personal', 5, {})).toBe(false);
+    expect(isGroupCollapsed('group', 2, { group: true })).toBe(false);
   });
 
-  it('lets the saved choice win either way', () => {
+  it('folds a long personal list on its own, not a long group', () => {
+    expect(isGroupCollapsed('personal', 6, {})).toBe(true);
+    expect(isGroupCollapsed('group', 9, {})).toBe(false);
+  });
+
+  it('lets the saved choice win for a long group', () => {
     expect(isGroupCollapsed('personal', 9, { personal: false })).toBe(false);
-    expect(isGroupCollapsed('group', 1, { group: true })).toBe(true);
+    expect(isGroupCollapsed('group', 9, { group: true })).toBe(true);
   });
 });
 
@@ -75,18 +80,6 @@ describe('parseCollapsedChoices', () => {
     expect(parseCollapsedChoices('{')).toEqual({});
     expect(parseCollapsedChoices('5')).toEqual({});
     expect(parseCollapsedChoices('null')).toEqual({});
-  });
-});
-
-describe('homeSummary', () => {
-  it('sums progress and takes the best streak', () => {
-    expect(
-      homeSummary([
-        make('a', 'couple', { progress: { done: 3, total: 4 }, streak: 12 }),
-        make('b', 'group', { progress: { done: 2, total: 4 }, streak: 5 }),
-      ]),
-    ).toEqual({ done: 5, total: 8, bestStreak: 12 });
-    expect(homeSummary([])).toEqual({ done: 0, total: 0, bestStreak: 0 });
   });
 });
 
@@ -119,8 +112,8 @@ describe('names', () => {
     expect(firstName('')).toBe('');
     const space = make('c', 'couple', {
       members: [
-        { userId: 'me', name: 'Khaled', nickname: '', doneToday: 0 },
-        { userId: 'her', name: 'Sara', nickname: '', doneToday: 0 },
+        { userId: 'me', name: 'Khaled', nickname: '', avatarUrl: null, doneToday: 0 },
+        { userId: 'her', name: 'Sara', nickname: '', avatarUrl: null, doneToday: 0 },
       ],
     });
     expect(partnerOf(space, 'me')?.name).toBe('Sara');
@@ -133,8 +126,8 @@ describe('partnerToday', () => {
     make('c', 'couple', {
       progress: { done: 0, total },
       members: [
-        { userId: 'me', name: 'Khaled', nickname: '', doneToday: 0 },
-        { userId: 'her', name: 'Sara Ali', nickname, doneToday },
+        { userId: 'me', name: 'Khaled', nickname: '', avatarUrl: null, doneToday: 0 },
+        { userId: 'her', name: 'Sara Ali', nickname, avatarUrl: null, doneToday },
       ],
     });
 

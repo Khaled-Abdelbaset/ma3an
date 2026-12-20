@@ -81,6 +81,7 @@ export function HabitRow({
 
   return (
     <ListRow
+      height={ROW_HEIGHT}
       title={habit.title}
       subtitle={subtitle}
       accent={together ? spaceType : undefined}
@@ -101,19 +102,12 @@ export function HabitRow({
       }
       trailing={
         partner ? (
-          <View style={styles.partner}>
-            {partner.finished && partner.completedAt ? (
-              <AppText variant="caption" color="textSecondary">
-                {formatFinishTime(partner.completedAt)}
-              </AppText>
-            ) : null}
-            <Avatar
-              name={displayName(partner.userId, names)}
-              uri={names.avatars?.[partner.userId]}
-              size={Sizes.partnerAvatar}
-              done={partner.finished}
-            />
-          </View>
+          <PartnerState
+            name={displayName(partner.userId, names)}
+            uri={names.avatars?.[partner.userId]}
+            finished={partner.finished}
+            completedAt={partner.completedAt}
+          />
         ) : spaceType === 'group' && faces.length > 0 ? (
           <View style={styles.partner}>
             <AppText variant="caption" color="textSecondary">
@@ -148,12 +142,12 @@ function CheckControl({ habit, count, finished, onBump }: ControlProps) {
         accessibilityLabel={t(finished ? 'todayUi.checkDone' : 'todayUi.checkTodo', {
           title: habit.title,
         })}
-        hitSlop={hitSlopFor(Sizes.habitCheck)}
+        hitSlop={hitSlopFor(CHECK_SIZE)}
         onPress={() => onBump(habit, toggleDelta(count))}
         onPressIn={pressIn}
         onPressOut={pressOut}
       >
-        <CheckCircle done={finished} size={Sizes.habitCheck} />
+        <CheckCircle done={finished} size={CHECK_SIZE} />
       </Pressable>
     </Animated.View>
   );
@@ -179,7 +173,7 @@ function CounterControl({
           count: formatNumber(count),
           target: formatNumber(habit.target),
         })}
-        hitSlop={hitSlopFor(Sizes.habitCheck)}
+        hitSlop={hitSlopFor(CHECK_SIZE)}
         onPress={() => (atMax ? undefined : onBump(habit, 1))}
         onLongPress={onOpenMisbaha}
         onPressIn={pressIn}
@@ -187,7 +181,7 @@ function CounterControl({
       >
         <ProgressRing
           progress={habit.target > 0 ? count / habit.target : 0}
-          size={Sizes.habitCheck}
+          size={CHECK_SIZE}
           strokeWidth={4}
           color={finished ? theme.success : theme.primary}
         >
@@ -205,7 +199,41 @@ function CounterControl({
   );
 }
 
+/** Compact row (#40): 52dp instead of 60, with a 36dp check. */
+const ROW_HEIGHT = 52;
+const CHECK_SIZE = 36;
+
+/**
+ * What the other person did, as a face (#34, the F14 purpose): finished = their avatar with its
+ * check ring and the time they finished; not yet = the same face dimmed with a small "Not yet".
+ */
+function PartnerState({
+  name,
+  uri,
+  finished,
+  completedAt,
+}: {
+  name: string;
+  uri?: string | null;
+  finished: boolean;
+  completedAt: string | null;
+}) {
+  const { t } = useTranslation();
+  const label = finished && completedAt ? formatFinishTime(completedAt) : t('spaceSheet.notYet');
+  return (
+    <View style={styles.partner}>
+      <AppText variant="caption" color={finished ? 'success' : 'textSecondary'} numberOfLines={1}>
+        {label}
+      </AppText>
+      <View style={finished ? undefined : styles.dim}>
+        <Avatar name={name} uri={uri} size={Sizes.partnerAvatar} done={finished} />
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  dim: { opacity: 0.45 },
   partner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one + 2 },
   ringText: { fontSize: 12, lineHeight: 16 },
 });

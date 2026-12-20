@@ -1,15 +1,7 @@
-import { getLanguage, t } from '@/i18n';
+import { t } from '@/i18n';
 
 export const PROFILE_NAME_MAX = 60;
 export const NICKNAME_MAX = 40;
-
-export type Contact = {
-  userId: string;
-  /** The person's own name from their profile. */
-  name: string;
-  /** MY private nickname for them, or null. */
-  nickname: string | null;
-};
 
 /** Own display name: required, at most 60 characters (the `profiles.name` check). */
 export function validateProfileName(input: string): string | undefined {
@@ -17,6 +9,11 @@ export function validateProfileName(input: string): string | undefined {
   if (trimmed.length === 0) return t('auth.val.name');
   if (trimmed.length > PROFILE_NAME_MAX) return t('profile.nameTooLong', { max: PROFILE_NAME_MAX });
   return undefined;
+}
+
+/** Key of MY nickname for a person in one space (a person can have one per space). */
+export function nicknameKey(spaceId: string, userId: string): string {
+  return `${spaceId}:${userId}`;
 }
 
 /** A nickname may be empty (that clears it); otherwise at most 40 characters. */
@@ -34,29 +31,16 @@ export function greetingName(
   return profileName?.trim() || metadataName?.trim() || undefined;
 }
 
-/** Everyone who shares a space with me (not me), nickname-first order is applied by the UI. */
-export function buildContacts(
-  myId: string,
-  memberIds: string[],
-  names: Record<string, string>,
-  nicknames: Record<string, string>,
-): Contact[] {
-  const unique = [...new Set(memberIds)].filter((id) => id !== myId);
-  return unique
-    .map((userId) => ({
-      userId,
-      name: names[userId]?.trim() || t('common.member'),
-      nickname: nicknames[userId]?.trim() || null,
-    }))
-    .sort((a, b) => (a.nickname ?? a.name).localeCompare(b.nickname ?? b.name, getLanguage()));
-}
-
+/**
+ * A short Arabic/English message for a failed profile or nickname call.
+ * Only a row-level-security violation means "that person is not in this space" (a real rule,
+ * MA3-24). A plain "permission denied" is a server setup problem (QA #29 was one), so it must
+ * not be blamed on the user: it falls through to the generic message.
+ */
 export function profileErrorMessage(error: { message?: string } | null | undefined): string {
   const message = error?.message ?? '';
   if (/violates check constraint|too long/i.test(message)) return t('profile.err.tooLong');
-  if (/row-level security|permission denied/i.test(message)) {
-    return t('profile.err.notShared');
-  }
+  if (/row-level security/i.test(message)) return t('nicknames.err.notInSpace');
   if (/network|fetch|timeout/i.test(message)) return t('profile.err.network');
   return t('profile.err.generic');
 }

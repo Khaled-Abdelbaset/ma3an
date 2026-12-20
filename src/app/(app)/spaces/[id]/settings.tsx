@@ -48,6 +48,7 @@ export default function SpaceSettingsScreen() {
   const names = usePeople(
     members.map((m) => m.userId),
     myId,
+    id,
   );
   const {
     appearance,

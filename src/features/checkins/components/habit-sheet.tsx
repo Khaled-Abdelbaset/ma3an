@@ -1,14 +1,22 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, Avatar, BottomSheet, Button, Icon, IconButton } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { daysFromMask, isEveryDay } from '@/features/habits/schedule';
+import { formatReminderTime, parseRemindAt } from '@/features/reminders/time';
 import { useKeepPrevious } from '@/hooks/use-keep-previous';
 import { useTheme } from '@/hooks/use-theme';
-import { useTranslation } from '@/i18n';
+import { useTranslation, type MessageKey } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 
 import { toggleDelta } from '../logic';
-import { displayName, memberStatuses, statusText, type PersonNames } from '../people';
+import {
+  displayName,
+  formatFinishTime,
+  memberStatuses,
+  statusText,
+  type PersonNames,
+} from '../people';
 import { sortByFinish } from '../space-view';
 import type { CheckinRow, HabitRow, MemberRow } from '../types';
 
@@ -19,6 +27,7 @@ import type { CheckinRow, HabitRow, MemberRow } from '../types';
  */
 export function HabitSheet({
   habit,
+  sectionTitle,
   due,
   members,
   checkins,
@@ -33,6 +42,8 @@ export function HabitSheet({
 }: {
   /** null closes the sheet. */
   habit: HabitRow | null;
+  /** Title of the habit's section, already worded for the screen (default-section label). */
+  sectionTitle: string;
   /** The habit is scheduled today. A resting one shows no controls, only its details. */
   due: boolean;
   members: MemberRow[];
@@ -53,6 +64,7 @@ export function HabitSheet({
   const statuses = shown ? sortByFinish(memberStatuses(shown.id, members, checkins, userId)) : [];
   const mine = statuses.find((s) => s.userId === userId);
   const isCounter = shown?.kind === 'counter';
+  const reminder = parseRemindAt(shown?.remind_at);
 
   return (
     <BottomSheet visible={habit !== null} onDismiss={onDismiss} accessibilityLabel={shown?.title}>
@@ -114,13 +126,73 @@ export function HabitSheet({
             </View>
           ) : null}
           {due && !isCounter ? (
-            <Button
-              title={mine?.finished ? t('habitCard.finished') : t('habitCard.markDone')}
-              variant={mine?.finished ? 'outline' : 'primary'}
-              icon={mine?.finished ? 'undo' : 'check'}
-              onPress={() => onBump(shown, toggleDelta(mine?.count ?? 0))}
-            />
+            mine?.finished ? (
+              <View style={[styles.doneBox, { backgroundColor: theme.successSoft }]}>
+                <View style={styles.doneState}>
+                  <Icon name="check-circle" size={26} color="success" />
+                  <AppText variant="bodyStrong" color="success" style={styles.grow}>
+                    {mine.completedAt
+                      ? t('spaceSheet.doneAt', { time: formatFinishTime(mine.completedAt) })
+                      : t('spaceSheet.done')}
+                  </AppText>
+                </View>
+                <Button
+                  title={t('spaceSheet.undo')}
+                  variant="ghost"
+                  size="md"
+                  onPress={() => onBump(shown, toggleDelta(mine.count))}
+                />
+              </View>
+            ) : (
+              <Button
+                title={t('spaceSheet.markDone')}
+                variant="primary"
+                icon="check"
+                onPress={() => onBump(shown, toggleDelta(mine?.count ?? 0))}
+              />
+            )
           ) : null}
+          {due && isCounter && mine?.finished ? (
+            <View style={[styles.doneBox, { backgroundColor: theme.successSoft }]}>
+              <View style={styles.doneState}>
+                <Icon name="check-circle" size={26} color="success" />
+                <AppText variant="bodyStrong" color="success">
+                  {mine.completedAt
+                    ? t('spaceSheet.doneAt', { time: formatFinishTime(mine.completedAt) })
+                    : t('spaceSheet.done')}
+                </AppText>
+              </View>
+            </View>
+          ) : null}
+
+          <View style={styles.details} accessibilityLabel={t('spaceSheet.detailsTitle')}>
+            <Fact label={t('spaceSheet.section')} value={sectionTitle} />
+            <Fact
+              label={t('spaceSheet.repeat')}
+              value={
+                isEveryDay(shown.days)
+                  ? t('scheduleP4.everyDay')
+                  : daysFromMask(shown.days)
+                      .map((d) => t(`todayUi.day.long.${d}` as MessageKey))
+                      .join(' · ')
+              }
+            />
+            <Fact
+              label={t('spaceSheet.reminder')}
+              value={
+                reminder
+                  ? t('spaceSheet.reminderAt', { time: formatReminderTime(reminder) })
+                  : t('formR13.timeNone')
+              }
+            />
+            <Fact
+              label={t('spaceSheet.type')}
+              value={t(isCounter ? 'forms.habit.kind.counter' : 'forms.habit.kind.check')}
+            />
+            {isCounter ? (
+              <Fact label={t('spaceSheet.goal')} value={formatNumber(shown.target)} />
+            ) : null}
+          </View>
 
           {statuses.length > 0 ? (
             <View style={styles.people}>
@@ -183,7 +255,35 @@ export function HabitSheet({
   );
 }
 
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <View accessible accessibilityLabel={`${label}: ${value}`} style={styles.fact}>
+      <AppText variant="caption" color="textSecondary">
+        {label}
+      </AppText>
+      <AppText variant="body" style={styles.factValue}>
+        {value}
+      </AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  doneBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.two,
+    borderRadius: Radius.lg,
+    paddingStart: Spacing.three,
+    paddingEnd: Spacing.one,
+    paddingVertical: Spacing.one,
+    minHeight: 52,
+  },
+  doneState: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexShrink: 1 },
+  details: { gap: Spacing.two },
+  fact: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  factValue: { flexShrink: 1, textAlign: 'right' },
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   grow: { flex: 1 },
   line: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },

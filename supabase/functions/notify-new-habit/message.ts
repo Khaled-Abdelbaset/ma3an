@@ -27,9 +27,35 @@ export function formatCount(value: number, lang: Lang): string {
     : grouped;
 }
 
+export type NicknameRow = {
+  owner_id: string;
+  target_user_id: string;
+  space_id: string;
+  nickname: string;
+};
+
+/**
+ * Each receiver's own nickname for the adder, for THIS space only. A nickname belongs to one space
+ * (MA3-24), so a row about the same person from another space must never reach this push, even
+ * if the query returned it.
+ */
+export function nicknamesForAdder(
+  rows: NicknameRow[],
+  adderId: string,
+  spaceId: string,
+): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const row of rows) {
+    if (row.target_user_id !== adderId || row.space_id !== spaceId) continue;
+    const nickname = row.nickname?.trim();
+    if (nickname) out.set(row.owner_id, nickname);
+  }
+  return out;
+}
+
 /**
  * Who the receiver sees as the adder: the receiver's OWN nickname for them if they set one
- * (nicknames are private to whoever set them), else the adder's own name, else a neutral word.
+ * (nicknames are private to whoever set them, and belong to one space), else the adder's own name, else a neutral word.
  */
 export function displayName(
   nickname: string | null | undefined,

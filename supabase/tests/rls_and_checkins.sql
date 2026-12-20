@@ -206,13 +206,15 @@ begin
   perform pg_temp.check_('habit: capped count at new target gets completed_at', r.completed_at is not null);
 
   -- nicknames
-  insert into public.nicknames values (a, b, 'Bassoum');
-  perform pg_temp.check_('nickname: a can nickname fellow member b',
-    (select nickname = 'Bassoum' from public.nicknames where owner_id = a and target_user_id = b));
-  perform pg_temp.check_('nickname: cannot nickname someone with no shared space',
-    pg_temp.throws(format($q$insert into public.nicknames values (%L,%L,'Cee')$q$, a, c), 'row-level security'));
+  -- (per space since MA3-24; the full set of cases is in nicknames.sql)
+  perform pg_temp.act(a);
+  insert into public.nicknames (owner_id, target_user_id, space_id, nickname) values (a, b, g, 'Bassoum');
+  perform pg_temp.check_('nickname: a can nickname fellow member b in their space',
+    (select nickname = 'Bassoum' from public.nicknames where owner_id = a and target_user_id = b and space_id = g));
+  perform pg_temp.check_('nickname: cannot nickname someone who is not in that space',
+    pg_temp.throws(format($q$insert into public.nicknames (owner_id, target_user_id, space_id, nickname) values (%L,%L,%L,'Cee')$q$, a, c, g), 'row-level security'));
   perform pg_temp.check_('nickname: cannot write as another owner',
-    pg_temp.throws(format($q$insert into public.nicknames values (%L,%L,'Ali!')$q$, b, a), 'row-level security'));
+    pg_temp.throws(format($q$insert into public.nicknames (owner_id, target_user_id, space_id, nickname) values (%L,%L,%L,'Ali!')$q$, b, a, g), 'row-level security'));
   perform pg_temp.check_('nickname: owner reads it', (select count(*) = 1 from public.nicknames));
   perform pg_temp.act(b);
   perform pg_temp.check_('nickname: target cannot read it', (select count(*) = 0 from public.nicknames));
