@@ -622,4 +622,11 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'deleteSpace.failed': 'Could not delete the space',
   'homeR5.partnerDone': '{name} is done',
   'homeR5.partnerWaiting': 'Waiting for {name}',
+  // MA3-23: pick any background colour
+  'appearance.custom': 'Pick your own colour',
+  'appearance.useColor': 'Use this colour',
+  'appearance.pickerLabel': 'Colour picker',
+  'appearance.pickerHue': 'Colour',
+  'appearance.pickerSoftness': 'Softness',
+  'appearance.pickerBrightness': 'Brightness',
 };

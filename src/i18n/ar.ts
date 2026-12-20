@@ -647,4 +647,11 @@ export const ar = {
   'deleteSpace.failed': 'تعذّر حذف المساحة',
   'homeR5.partnerDone': 'اكتمل يوم {name}',
   'homeR5.partnerWaiting': 'بانتظار {name}',
+  // MA3-23: pick any background colour
+  'appearance.custom': 'اختاروا لونكم الخاص',
+  'appearance.useColor': 'استخدموا هذا اللون',
+  'appearance.pickerLabel': 'منتقي الألوان',
+  'appearance.pickerHue': 'اللون',
+  'appearance.pickerSoftness': 'النعومة',
+  'appearance.pickerBrightness': 'الإضاءة',
 } satisfies Record<string, MessageValue>;
