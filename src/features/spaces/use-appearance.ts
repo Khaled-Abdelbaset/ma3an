@@ -1,56 +1,51 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
+
+import { useSession } from '@/features/auth/session-provider';
+import { queryKeys } from '@/lib/query/keys';
+import { cacheOptions } from '@/lib/query/policy';
+import { errorText, unwrap } from '@/lib/query/unwrap';
 
 import { resolveBackground } from './appearance';
-import { getAppearance, getPhotoUrl, subscribeToSpaceRow } from './api';
-import type { SpaceAppearance } from './types';
+import { getAppearance, getPhotoUrl } from './api';
 
 /**
- * F17: a space's title and background, kept live: any member's change reaches every phone.
- * `photoUrl` is a signed link for the private photo, refetched whenever the path changes.
+ * F17: a space's title and background, shared and kept live (the Realtime bridge refreshes it
+ * when any member changes it). `photoUrl` is a signed link for the private photo, kept in
+ * memory only because a link expires; it is fetched again when the path changes.
  */
 export function useSpaceAppearance(spaceId: string) {
-  const [appearance, setAppearance] = useState<SpaceAppearance | null>(null);
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const reload = useCallback(async () => {
-    const result = await getAppearance(spaceId);
-    if (result.error === null) {
-      setAppearance(result.data);
-      setError(null);
-    } else {
-      setError(result.error);
-    }
-  }, [spaceId]);
-
-  useEffect(() => {
-    const first = setTimeout(reload, 0);
-    const unsubscribe = subscribeToSpaceRow(spaceId, () => {
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(reload, 300);
-    });
-    return () => {
-      clearTimeout(first);
-      if (timer.current) clearTimeout(timer.current);
-      unsubscribe();
-    };
-  }, [spaceId, reload]);
+  const { session } = useSession();
+  const userId = session?.user.id;
+  const query = useQuery({
+    queryKey: queryKeys.appearance(userId ?? '', spaceId),
+    queryFn: async () => unwrap(await getAppearance(spaceId)),
+    enabled: !!userId,
+    ...cacheOptions('appearance'),
+  });
+  const { refetch } = query;
+  const appearance = query.data ?? null;
 
   const path = appearance?.path ?? null;
-  useEffect(() => {
-    let cancelled = false;
-    if (path) {
-      getPhotoUrl(path).then((url) => {
-        if (!cancelled) setPhotoUrl(url);
-      });
-    }
-    return () => {
-      cancelled = true;
-      setPhotoUrl(null);
-    };
-  }, [path]);
+  const photo = useQuery({
+    queryKey: queryKeys.photo(path ?? ''),
+    queryFn: () => getPhotoUrl(path as string),
+    enabled: !!path,
+    ...cacheOptions('photo'),
+  });
+
+  const reload = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
 
   const background = resolveBackground(appearance?.color, appearance?.path);
-  return { appearance, background, photoUrl, error, reload };
+  return {
+    appearance,
+    background,
+    photoUrl: path ? (photo.data ?? null) : null,
+    error: errorText(query.error),
+    /** True once the first answer (or failure) is in, so a screen can wait for its hero. */
+    settled: !query.isPending,
+    reload,
+  };
 }
