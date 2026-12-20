@@ -66,7 +66,6 @@ export function AuthScreen({
   compact?: boolean;
   children: ReactNode[];
 }) {
-  const theme = useTheme();
   const [reduceMotion, setReduceMotion] = useState(false);
   useEffect(() => {
     let alive = true;
