@@ -52,6 +52,7 @@ import { removeMember } from '@/features/spaces/api';
 import { SpaceBackground } from '@/features/spaces/components/space-background';
 import { canRemoveMember, hasMissingMembers, isInvitable } from '@/features/spaces/logic';
 import type { SpaceType } from '@/features/spaces/types';
+import { StatusSheet } from '@/features/spaces/components/status-sheet';
 import { useSpaceAppearance } from '@/features/spaces/use-appearance';
 import { useSpaces } from '@/features/spaces/use-spaces';
 import { useKeepPrevious } from '@/hooks/use-keep-previous';
@@ -73,7 +74,7 @@ export default function SpaceScreen() {
   const insets = useSafeAreaInsets();
   const { day, data, loading, error, userId, bump, reload, clearError } = useToday(id);
   const shared = useKeepPrevious(useStreak(data, day));
-  const { appearance, background, photoUrl } = useSpaceAppearance(id);
+  const { appearance, background, photoUrl, reload: reloadAppearance } = useSpaceAppearance(id);
   const title = useKeepPrevious(appearance?.title ?? null) ?? null;
   const { spaces, loading: spacesLoading } = useSpaces();
   const space = useKeepPrevious(spaces.find((s) => s.id === id));
@@ -90,6 +91,7 @@ export default function SpaceScreen() {
   const [memberId, setMemberId] = useState<string | null>(null);
   const [missedDay, setMissedDay] = useState<string | null>(null);
   const [restingOpen, setRestingOpen] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
   const [topHeight, setTopHeight] = useState(0);
   const sections = useSectionChoices(id);
   // Extra rows asked for with "show more", by section id (#40).
@@ -240,6 +242,8 @@ export default function SpaceScreen() {
               counted={shared.today.counted}
               palette={palette}
               coupleNames={coupleNames}
+              status={appearance?.status ?? null}
+              onEditStatus={() => setStatusOpen(true)}
               onOpenFace={setMemberId}
               onOpenAll={openSettings}
             />
@@ -485,6 +489,14 @@ export default function SpaceScreen() {
             : undefined
         }
         onDismiss={() => setMemberId(null)}
+      />
+
+      <StatusSheet
+        visible={statusOpen}
+        spaceId={id}
+        current={appearance?.status ?? null}
+        onDismiss={() => setStatusOpen(false)}
+        onSaved={reloadAppearance}
       />
 
       <MissedDaysSheet

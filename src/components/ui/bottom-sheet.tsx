@@ -23,6 +23,8 @@ export type BottomSheetProps = {
   /** Spoken name of the sheet. */
   accessibilityLabel?: string;
   children: ReactNode;
+  /** Kept for callers that pass it: the sheet always lifts above the keyboard now. */
+  keyboardAware?: boolean;
 };
 
 const DISMISS_DRAG = 80;

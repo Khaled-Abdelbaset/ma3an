@@ -1,5 +1,7 @@
 import type { Tables } from '@/types/database';
 
+import type { SpaceStatus } from './status';
+
 export type SpaceType = 'personal' | 'couple' | 'group';
 
 export type SpaceRow = Tables<'spaces'>;
@@ -38,4 +40,10 @@ export type SpaceSummary = {
 export type SpaceMember = { userId: string; role: string; joinedAt: string };
 
 /** F17: what a space looks like; `path` is a Storage path in the private bucket. */
-export type SpaceAppearance = { title: string; color: string | null; path: string | null };
+export type SpaceAppearance = {
+  title: string;
+  color: string | null;
+  path: string | null;
+  /** MA3-32: the custom status line, or null for the automatic streak text. */
+  status: SpaceStatus | null;
+};
