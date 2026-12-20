@@ -14,7 +14,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.khaled.ma3an"
+      "package": "com.khaled.ma3an",
+      "allowBackup": false
     },
     "plugins": [
       "expo-router",
