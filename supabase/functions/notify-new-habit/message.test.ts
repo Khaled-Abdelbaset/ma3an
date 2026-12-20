@@ -1,4 +1,13 @@
-import { buildMessage, chunk, displayName, formatCount, isFresh, parseHabitId } from './message';
+import {
+  buildMessage,
+  chunk,
+  displayName,
+  formatCount,
+  isFresh,
+  nicknamesForAdder,
+  parseHabitId,
+  type NicknameRow,
+} from './message';
 
 const ID = '0b9b3d0e-5a54-4e5b-9d1c-3f2b8a1c4d5e';
 
@@ -43,6 +52,41 @@ describe('displayName (nicknames are private)', () => {
     expect(displayName(null, 'Ahmad', 'en')).toBe('Ahmad');
     expect(displayName('  ', '', 'en')).toBe('Someone in your space');
     expect(displayName(undefined, undefined, 'ar')).toBe('شخص من مساحتك');
+  });
+});
+
+describe('nicknamesForAdder (a nickname belongs to one space)', () => {
+  const row = (owner: string, target: string, space: string, nickname: string): NicknameRow => ({
+    owner_id: owner,
+    target_user_id: target,
+    space_id: space,
+    nickname,
+  });
+  it("keeps each receiver's own nickname for the adder in this space", () => {
+    const map = nicknamesForAdder(
+      [row('r1', 'adder', 's1', 'حبيبي'), row('r2', 'adder', 's1', 'Boss')],
+      'adder',
+      's1',
+    );
+    expect(map.get('r1')).toBe('حبيبي');
+    expect(map.get('r2')).toBe('Boss');
+  });
+  it('ignores the nickname the same receiver gave in another space', () => {
+    const map = nicknamesForAdder(
+      [row('r1', 'adder', 's2', 'Other space'), row('r1', 'adder', 's1', 'This space')],
+      'adder',
+      's1',
+    );
+    expect(map.get('r1')).toBe('This space');
+    expect(nicknamesForAdder([row('r1', 'adder', 's2', 'x')], 'adder', 's1').size).toBe(0);
+  });
+  it('ignores nicknames for other people and blank ones', () => {
+    const map = nicknamesForAdder(
+      [row('r1', 'someone-else', 's1', 'x'), row('r2', 'adder', 's1', '   ')],
+      'adder',
+      's1',
+    );
+    expect(map.size).toBe(0);
   });
 });
 

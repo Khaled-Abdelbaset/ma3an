@@ -9,7 +9,6 @@ import {
   Banner,
   Button,
   Dialog,
-  EmptyState,
   FormSection,
   Icon,
   ListRow,
@@ -20,24 +19,18 @@ import {
 import { Spacing } from '@/constants/theme';
 import { signOut } from '@/features/auth/api';
 import { useSession } from '@/features/auth/session-provider';
-import { loadContacts, loadMyProfile, updateMyName } from '@/features/profile/api';
+import { loadMyProfile, updateMyName } from '@/features/profile/api';
 import { removeMyAvatar, resolveAvatarUrl, setMyAvatar } from '@/features/profile/avatar-api';
 import { isPhotoPickerAvailable, pickAvatarPhoto } from '@/features/spaces/photo-picker';
-import { NicknameRow } from '@/features/profile/components/nickname-row';
 import { LanguageSwitch } from '@/components/language-switch';
 import { MotionSwitch } from '@/components/motion-switch';
 import { ThemeSwitch } from '@/components/theme-switch';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
 import { START_ALIGN } from '@/lib/rtl';
-import {
-  isTextChanged,
-  PROFILE_NAME_MAX,
-  validateProfileName,
-  type Contact,
-} from '@/features/profile/logic';
+import { isTextChanged, PROFILE_NAME_MAX, validateProfileName } from '@/features/profile/logic';
 
-/** F21: my name and email, and private nicknames for everyone I share a space with. */
+/** F21: my name and email. Private nicknames live in each space's member sheet (MA3-24). */
 export default function ProfileScreen() {
   const router = useRouter();
   const theme = useTheme();
@@ -52,7 +45,6 @@ export default function ProfileScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [contacts, setContacts] = useState<Contact[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [avatarValue, setAvatarValue] = useState<string | null>(null);
@@ -65,15 +57,14 @@ export default function ProfileScreen() {
 
   const load = useCallback(async () => {
     if (!myId) return;
-    const [profile, people] = await Promise.all([loadMyProfile(myId), loadContacts(myId)]);
+    const profile = await loadMyProfile(myId);
     if (profile.error === null) {
       setName(profile.data.name);
       setSavedName(profile.data.name);
       setAvatarValue(profile.data.avatarUrl);
       setAvatarUri(await resolveAvatarUrl(profile.data.avatarUrl));
     }
-    if (people.error === null) setContacts(people.data);
-    setLoadError(profile.error ?? people.error);
+    setLoadError(profile.error);
     setLoaded(true);
   }, [myId]);
 
@@ -136,10 +127,6 @@ export default function ProfileScreen() {
     setAvatarValue(null);
     setAvatarUri(null);
     setMessage(t('profile.photo.removed'));
-  }
-
-  function onNicknameSaved(userId: string, nickname: string | null) {
-    setContacts((list) => list.map((c) => (c.userId === userId ? { ...c, nickname } : c)));
   }
 
   async function confirmSignOut() {
@@ -264,32 +251,9 @@ export default function ProfileScreen() {
 
           <FormSection
             title={t('profile.nicknames.title')}
-            description={t('profile.nicknames.hint')}
+            description={t('nicknames.profileNote')}
           >
-            {!loaded && !loadError ? (
-              <View style={styles.group}>
-                <Skeleton height={56} radius={12} />
-                <Skeleton height={56} radius={12} />
-              </View>
-            ) : null}
-            {loaded && contacts.length === 0 && !loadError ? (
-              <EmptyState icon="account-multiple-outline" title={t('profile.nicknames.empty')} />
-            ) : null}
-            {contacts.length > 0 ? (
-              <AppText variant="label" color="textSecondary">
-                {t('forms.profile.nicknamesCount', { count: contacts.length })}
-              </AppText>
-            ) : null}
-            {myId
-              ? contacts.map((contact) => (
-                  <NicknameRow
-                    key={contact.userId}
-                    contact={contact}
-                    myId={myId}
-                    onSaved={onNicknameSaved}
-                  />
-                ))
-              : null}
+            {null}
           </FormSection>
 
           {signOutError ? (

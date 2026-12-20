@@ -108,13 +108,24 @@ export function subscribeToToday(
   };
 }
 
-/** Member names (visible to people who share a space) and MY private nicknames for them. */
-export async function loadPeople(userIds: string[], myId: string): Promise<Result<PersonNames>> {
+/**
+ * Member names (visible to people who share a space) and MY private nicknames for them in THIS
+ * space. A nickname belongs to one space, so the same person can have another one elsewhere.
+ */
+export async function loadPeople(
+  userIds: string[],
+  myId: string,
+  spaceId: string,
+): Promise<Result<PersonNames>> {
   try {
     const [profiles, nicknames] = await Promise.all([
       supabase.from('profiles').select('id, name, avatar_url').in('id', userIds),
       // RLS already returns only my rows; the filter makes the intent explicit.
-      supabase.from('nicknames').select('target_user_id, nickname').eq('owner_id', myId),
+      supabase
+        .from('nicknames')
+        .select('target_user_id, nickname')
+        .eq('owner_id', myId)
+        .eq('space_id', spaceId),
     ]);
     if (profiles.error) return fail(profiles.error);
     if (nicknames.error) return fail(nicknames.error);

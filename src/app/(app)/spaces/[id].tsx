@@ -87,7 +87,7 @@ export default function SpaceScreen() {
   // Nicknames saved in the member sheet show at once, before the next load of the names.
   const [nicknameEdits, setNicknameEdits] = useState<Record<string, string | null>>({});
 
-  const loaded = usePeople(data?.members.map((m) => m.user_id) ?? [], userId);
+  const loaded = usePeople(data?.members.map((m) => m.user_id) ?? [], userId, id);
   const names = useMemo<PersonNames>(() => {
     const nicknames = { ...loaded.nicknames };
     for (const [uid, nick] of Object.entries(nicknameEdits)) {
@@ -432,6 +432,7 @@ export default function SpaceScreen() {
 
       <MemberSheet
         member={sheetMember}
+        spaceId={id}
         myId={userId}
         onSaved={(uid, nickname) => setNicknameEdits((edits) => ({ ...edits, [uid]: nickname }))}
         onRemove={
@@ -442,7 +443,6 @@ export default function SpaceScreen() {
               }
             : undefined
         }
-        onOpenProfile={() => router.push('/profile' as Href)}
         onDismiss={() => setMemberId(null)}
       />
 

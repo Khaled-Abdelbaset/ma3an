@@ -136,7 +136,7 @@ Screens 3–5 are tabs inside a space; the misbaha opens on top of Today. Sign-o
 | sections | id, space\_id, title, position | Every space starts with one default section; position sets the order |
 | habits | id, space\_id, section\_id, title, kind, target, remind\_at, position, created\_by, created\_at | kind = check (target 1) or counter (target 2 to 100,000) |
 | checkins | habit\_id, user\_id, day, count, completed\_at, updated\_at | Primary key (habit\_id, user\_id, day); count between 0 and target; completed\_at is set when count first reaches the target and cleared if it drops below |
-| nicknames | owner\_id, target\_user\_id, nickname | Only the owner can read or write their own nicknames; target must share a space with the owner |
+| nicknames | owner\_id, target\_user\_id, space\_id, nickname | Only the owner can read or write their own nicknames; owner and target must both be members of that space. A nickname belongs to one space (MA3-24) |
 | push\_tokens | user\_id, token, updated\_at | One row per device; saved on sign-in, removed on sign-out |
 
 **Server functions**
