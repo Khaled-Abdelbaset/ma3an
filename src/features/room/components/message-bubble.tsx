@@ -1,0 +1,124 @@
+import { memo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { AppText, Icon, type IconName } from '@/components/ui';
+import { MinTarget, Radius, Spacing, hitSlopFor } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useTranslation, type MessageKey } from '@/i18n';
+import { formatClockTime } from '@/lib/date';
+
+import type { ThreadItem } from '../logic';
+import type { Tick } from '../types';
+
+const TICK_ICONS: Record<Tick, IconName> = {
+  sending: 'clock-outline',
+  failed: 'alert-circle-outline',
+  sent: 'check',
+  delivered: 'check-all',
+  read: 'check-all',
+};
+
+type Props = {
+  item: Extract<ThreadItem, { type: 'message' }>;
+  partnerName: string;
+  onRetry: (clientId: string) => void;
+  onDiscard: (clientId: string) => void;
+};
+
+/**
+ * One message. Mine sit at the end of the line, my partner's at the start, so the two sides
+ * mirror with the language (docs/DESIGN.md section 9). A failed message is retried by tapping it.
+ * Nothing moves on its own, so there is nothing to switch off for reduced motion.
+ */
+export const MessageBubble = memo(function MessageBubble({
+  item,
+  partnerName,
+  onRetry,
+  onDiscard,
+}: Props) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const failed = item.tick === 'failed';
+  const time = formatClockTime(item.createdAt);
+  const text = item.text ?? t(item.deleted ? 'room.deleted' : 'room.unsupported');
+  const state = item.tick ? t(`room.tick.${item.tick}` as MessageKey) : '';
+  const label = item.mine
+    ? t('room.a11yMine', { text, time, state })
+    : t('room.a11yTheirs', { name: partnerName, text, time });
+
+  return (
+    <View style={[styles.row, item.mine ? styles.mine : styles.theirs]}>
+      <Pressable
+        disabled={!failed}
+        onPress={() => onRetry(item.clientId)}
+        accessible
+        accessibilityRole={failed ? 'button' : 'text'}
+        accessibilityLabel={failed ? `${label}. ${t('room.tapToRetry')}` : label}
+        style={[
+          styles.bubble,
+          { backgroundColor: item.mine ? theme.coupleSoft : theme.surfaceSoft },
+          failed && { borderWidth: 1, borderColor: theme.error },
+        ]}
+      >
+        <AppText
+          selectable={!failed}
+          color={item.text === null ? 'textSecondary' : 'text'}
+          style={item.text === null && styles.note}
+        >
+          {text}
+        </AppText>
+        <View style={styles.meta}>
+          <AppText variant="caption" color="textSecondary">
+            {time}
+          </AppText>
+          {item.tick ? (
+            <Icon
+              name={TICK_ICONS[item.tick]}
+              size={16}
+              color={failed ? 'error' : item.tick === 'read' ? 'primary' : 'textSecondary'}
+            />
+          ) : null}
+        </View>
+      </Pressable>
+      {failed ? (
+        <View style={styles.failed}>
+          <AppText variant="caption" color="error" style={styles.failedText}>
+            {`${item.error ?? ''} ${t('room.tapToRetry')}`.trim()}
+          </AppText>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('room.discard')}
+            hitSlop={hitSlopFor(MinTarget - Spacing.three)}
+            onPress={() => onDiscard(item.clientId)}
+          >
+            <AppText variant="label" color="textSecondary">
+              {t('common.delete')}
+            </AppText>
+          </Pressable>
+        </View>
+      ) : null}
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  row: { paddingVertical: Spacing.half, gap: Spacing.half },
+  mine: { alignItems: 'flex-end' },
+  theirs: { alignItems: 'flex-start' },
+  bubble: {
+    maxWidth: '82%',
+    paddingHorizontal: Spacing.snug,
+    paddingVertical: Spacing.two,
+    borderRadius: Radius.lg,
+    gap: Spacing.half,
+  },
+  note: { fontStyle: 'italic' },
+  meta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    gap: Spacing.one,
+  },
+  failed: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, maxWidth: '82%' },
+  failedText: { flexShrink: 1 },
+});
