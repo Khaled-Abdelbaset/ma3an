@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Icon, type IconName } from '@/components/ui';
 import { MinTarget, Radius, Spacing, hitSlopFor } from '@/constants/theme';
+import { describeStatusMessage } from '@/features/status/describe';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { formatClockTime } from '@/lib/date';
@@ -40,7 +41,10 @@ export const MessageBubble = memo(function MessageBubble({
   const { t } = useTranslation();
   const failed = item.tick === 'failed';
   const time = formatClockTime(item.createdAt);
-  const text = item.text ?? t(item.deleted ? 'room.deleted' : 'room.unsupported');
+  // A status sticker (MA3-182): a big emoji with its words under it.
+  const status = item.status ? describeStatusMessage(item.status, t) : null;
+  const text = status?.label ?? item.text ?? t(item.deleted ? 'room.deleted' : 'room.unsupported');
+  const isNote = item.text === null && !status;
   const state = item.tick ? t(`room.tick.${item.tick}` as MessageKey) : '';
   const label = item.mine
     ? t('room.a11yMine', { text, time, state })
@@ -60,10 +64,11 @@ export const MessageBubble = memo(function MessageBubble({
           failed && { borderWidth: 1, borderColor: theme.error },
         ]}
       >
+        {status ? <AppText style={styles.sticker}>{status.emoji}</AppText> : null}
         <AppText
           selectable={!failed}
-          color={item.text === null ? 'textSecondary' : 'text'}
-          style={item.text === null && styles.note}
+          color={isNote ? 'textSecondary' : 'text'}
+          style={[isNote && styles.note, status && styles.stickerText]}
         >
           {text}
         </AppText>
@@ -113,6 +118,8 @@ const styles = StyleSheet.create({
     gap: Spacing.half,
   },
   note: { fontStyle: 'italic' },
+  sticker: { fontSize: 56, lineHeight: 72, textAlign: 'center' },
+  stickerText: { textAlign: 'center' },
   meta: {
     flexDirection: 'row',
     alignItems: 'center',

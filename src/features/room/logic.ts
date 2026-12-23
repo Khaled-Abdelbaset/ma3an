@@ -80,6 +80,8 @@ export type ThreadItem =
       tick: Tick | null;
       error: string | null;
       clientId: string;
+      /** Set for a status sticker (MA3-182): a preset id, or the custom text. */
+      status?: { presetId: string | null; body: string | null };
     };
 
 /**
@@ -121,6 +123,9 @@ export function buildThread(
       tick: mine ? tickOf(m.created_at, partner) : null,
       error: null,
       clientId: m.client_id,
+      ...(m.kind === 'status' && !m.deleted_at
+        ? { status: { presetId: m.item_id, body: m.body } }
+        : {}),
     };
   });
 
