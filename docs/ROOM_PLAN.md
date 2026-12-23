@@ -1,0 +1,89 @@
+# Sprint 9 addition: the app shell, the Room and keyboard stickers
+
+**Status: draft for the owner's approval (2026-12-24). Nothing in this document is built yet,
+except where it says "built".** It comes from a voice discussion, so please correct anything that
+was heard wrong. Once approved, `docs/REQUIREMENTS.md` is updated first, then the work starts.
+
+## 1. The app is a host for separate parts
+
+- Ma3an has a home screen that leads to separate parts: **Room** and **Tasks**.
+- They are **fully isolated** for now: neither shows the other's data. Linking them can come later.
+- A new part can be added later without changing the existing ones.
+
+## 2. Home screen
+
+The Room card is at the top, with its own design. It always shows one of three states:
+
+| State | The card shows |
+|---|---|
+| No partner | Invite or join |
+| Waiting | Waiting for the partner to join or approve |
+| Paired | The way into the Room |
+
+**One room per person.** It exists once the partner accepts (MA3-322).
+
+## 3. Inside the Room
+
+The Room's home is a **shared live board**, not the chat.
+
+| On the home screen | |
+|---|---|
+| Header | Your partner's nickname, and both moods and statuses |
+| Board | Draw together |
+| Tools | Pen, colours, eraser, undo |
+| Separate buttons | Chat, Nudge, Settings |
+
+**Board rules**
+
+- Each stroke appears on the other phone while you are both there, and is saved.
+- Either partner can erase anything, including the other's drawing.
+- Undo removes only your own last stroke.
+- Drawing sends **no notification**.
+- Simple and good looking. No layers, shapes or photos in this version.
+
+**Chat** holds messages and stickers. **Nudge** is its own button, one tap from the board.
+Limits (built): 3 pings in 5 minutes, 200 a day.
+
+**Nicknames** (built rule): each of you names the other, and the person named can see it.
+
+**Notifications** (messages, pings, mood changes) use the couple theme. Tapping a message opens
+the chat; tapping a ping opens the Room.
+
+**Theme:** a warm couple look across the Room.
+
+## 4. Date lock
+
+- The room creator writes a question. The answer is a **date**, with an optional time.
+- Both partners can change the question and answer in the Room settings.
+- Only a hash of the answer is stored.
+- After 5 wrong tries there is a waiting period, because dates are easy to guess.
+
+## 5. Keyboard stickers
+
+- The chat accepts images sent by the keyboard (Samsung stickers, Bitmoji and similar).
+- They arrive as stickers and are saved in the tray for both of you.
+- Sent as they are: no background cut-out and no outline. Animated ones become still pictures.
+- WhatsApp packs cannot be pulled from WhatsApp; only what the keyboard sends.
+
+## 6. Not in this sprint
+
+Drawing on the partner's wallpaper or lock screen, home screen widgets, secret messages,
+scheduled messages, voice notes and photos.
+
+## 7. Build order
+
+1. Home screen with the Room card, Tasks on its own, one room per person.
+2. Room home with the live board, header and buttons.
+3. Keyboard stickers.
+4. Date lock.
+5. Couple theme and notifications.
+
+Steps 2 and 3 need new native code, so they share one new APK.
+
+## 8. Please decide
+
+1. **Someone with no partner:** can they use Tasks? The couples-only design approved earlier said
+   no.
+2. **Personal and group spaces:** hidden but not deleted, as in that design. Still right?
+3. **When does the lock ask?** Suggested: when the app was closed or unused for 5 minutes.
+4. **Forgotten answer:** suggested: the partner can reset it from their own phone.
