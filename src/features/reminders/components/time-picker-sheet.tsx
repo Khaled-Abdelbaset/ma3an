@@ -6,6 +6,7 @@ import { FontFamily, Radius, Sizes, Spacing, Typography } from '@/constants/them
 import { useTheme } from '@/hooks/use-theme';
 import { useTimeFormat } from '@/hooks/use-time-format';
 import { useTranslation } from '@/i18n/use-translation';
+import { NUMBER_LINE_ROW } from '@/lib/rtl';
 
 import { saveTimeFormat } from '../time-format-store';
 import {
@@ -75,8 +76,8 @@ function TimePart({ shown, accessibilityLabel, onCommit }: PartProps) {
 }
 
 /**
- * The reminder time picker (R13): presets in a chip row, typeable hour and minute fields with
- * − / + (hour by 1, minutes by 5), an AM/PM switch on a 12-hour clock, and the clock setting
+ * The reminder time picker (R13): presets in a chip row, typeable hour : minute fields side by
+ * side (hour on the left in both languages) with + above and − below (hour by 1, minutes by 5), an AM/PM switch on a 12-hour clock, and the clock setting
  * (phone, 12h or 24h). Changes apply when "Done" is tapped.
  */
 export function TimePickerSheet({
@@ -147,12 +148,14 @@ export function TimePickerSheet({
         ))}
       </ScrollView>
 
-      <View style={styles.fields}>
-        <View style={styles.field}>
+      {/* Hour on the left and minute on the right in both languages, as phones show a time. */}
+      <View style={[styles.fields, NUMBER_LINE_ROW]}>
+        <View style={styles.timeColumn}>
           <AppText variant="label" color="textSecondary">
             {t('reminders.hour')}
           </AppText>
           <Stepper
+            orientation="vertical"
             incrementLabel={t('reminders.hourUp')}
             decrementLabel={t('reminders.hourDown')}
             onIncrement={() => setDraft((d) => stepHour(d, 1))}
@@ -165,11 +168,20 @@ export function TimePickerSheet({
             />
           </Stepper>
         </View>
-        <View style={styles.field}>
+        <AppText
+          variant="title"
+          style={styles.colon}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        >
+          :
+        </AppText>
+        <View style={styles.timeColumn}>
           <AppText variant="label" color="textSecondary">
             {t('reminders.minute')}
           </AppText>
           <Stepper
+            orientation="vertical"
             incrementLabel={t('reminders.minuteUp')}
             decrementLabel={t('reminders.minuteDown')}
             onIncrement={() => setDraft((d) => stepMinute(d, 1))}
@@ -244,7 +256,10 @@ export function TimePickerSheet({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.two, paddingVertical: Spacing.one },
-  fields: { gap: Spacing.three },
+  fields: { alignItems: 'center', justifyContent: 'center', gap: Spacing.three },
+  timeColumn: { alignItems: 'center', gap: Spacing.one },
+  // Sits level with the numbers: below the label and the plus button.
+  colon: { marginTop: Spacing.four },
   field: { flex: 1, gap: Spacing.one },
   part: {
     minWidth: 64,
