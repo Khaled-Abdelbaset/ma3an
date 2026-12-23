@@ -8,6 +8,7 @@ import {
   sortByFinish,
   defaultGradient,
   spaceHeroPalette,
+  spaceTopLines,
   stripMissedCount,
 } from './space-view';
 import { summarizeDay, type FinishRow } from './together';
@@ -194,5 +195,39 @@ describe('defaultGradient', () => {
     expect(
       defaultGradient({ kind: 'photo', path: 'p', text: '#FFFFFF' }, 'couple', theme),
     ).toBeNull();
+  });
+});
+
+describe('spaceTopLines (#47)', () => {
+  it('leads with the space name and keeps the couple names under it', () => {
+    expect(spaceTopLines('couple', 'Our home', 'Khaled & Sara')).toEqual({
+      heading: 'Our home',
+      names: 'Khaled & Sara',
+    });
+  });
+
+  it('shows only the space name for a group or a personal space', () => {
+    expect(spaceTopLines('group', 'Family', 'ignored')).toEqual({ heading: 'Family', names: null });
+    expect(spaceTopLines('personal', ' Me ', null)).toEqual({ heading: 'Me', names: null });
+  });
+
+  it('keeps the names while the space name loads', () => {
+    expect(spaceTopLines('couple', null, 'Khaled & Sara')).toEqual({
+      heading: null,
+      names: 'Khaled & Sara',
+    });
+    expect(spaceTopLines('group', null, null)).toEqual({ heading: null, names: null });
+  });
+
+  it('falls back to the couple names when the space has no name, never twice', () => {
+    expect(spaceTopLines('couple', '  ', 'Khaled & Sara')).toEqual({
+      heading: 'Khaled & Sara',
+      names: null,
+    });
+    expect(spaceTopLines('couple', 'Khaled & Sara', 'Khaled & Sara')).toEqual({
+      heading: 'Khaled & Sara',
+      names: null,
+    });
+    expect(spaceTopLines('couple', 'Us', null)).toEqual({ heading: 'Us', names: null });
   });
 });
