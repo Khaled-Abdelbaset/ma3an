@@ -148,7 +148,8 @@ export default function RoomScreen() {
           <DockButton
             icon="cog-outline"
             title={t('board.settings')}
-            onPress={() => router.push(`/spaces/${id}/settings`)}
+            // The lock settings screen of the date lock (branch MA3-322-room-home-lock).
+            onPress={() => router.push(`/spaces/${id}/date-lock` as Href)}
           />
         </View>
       </View>
