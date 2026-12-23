@@ -221,6 +221,19 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] A photo with no clear subject offers the whole photo with an outline; first use offline gives a clear message.
 - [ ] The partner sees the sticker in the chat and under «صورنا»; either phone can remove it (long press); old messages still show it.
 
+Keyboard stickers (MA3-249, needs a new APK) **2 phones**
+
+- [ ] In the chat, the Samsung keyboard's stickers and Bitmoji, and Gboard's stickers and GIF key, are offered (no "images can't be entered here" message).
+- [ ] Tapping one sends it as a sticker on both phones: as it is, no cut-out or white outline, transparency kept on light and dark backgrounds.
+- [ ] A GIF or animated sticker arrives as a still picture that is not blank.
+- [ ] It appears under «صورنا» on both phones and under «الأخيرة»; sending the same one again adds no second copy.
+- [ ] After removing it from «صورنا», sending it from the keyboard adds it again.
+- [ ] Several tapped quickly arrive in order; a spinner shows on the sticker button meanwhile.
+- [ ] Airplane mode: a clear message appears; the same sticker works after reconnecting.
+- [ ] It works right after opening the chat, with the keyboard already open, and after leaving the chat and coming back.
+- [ ] Typing, copying and pasting text in the box work as before.
+- [ ] In the old APK the app behaves as before (text only).
+
 ## Rough edges found
 
 Add anything not covered above here, then report it in the QA session.
