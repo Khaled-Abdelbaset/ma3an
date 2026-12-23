@@ -243,10 +243,6 @@ export default function ProfileScreen() {
           onPress={() => router.push('/privacy' as Href)}
         />
 
-        <FormSection title={t('profile.nicknames.title')} description={t('nicknames.profileNote')}>
-          {null}
-        </FormSection>
-
         {signOutError ? (
           <Banner tone="error" message={`${t('home.signOutFailed')}: ${signOutError}`} />
         ) : null}
