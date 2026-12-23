@@ -37,6 +37,8 @@ export const CACHE_POLICY: Record<QueryKind, CachePolicy> = {
   consents: { staleTime: MINUTE, maxAge: null },
   // Private Room messages never go to disk (owner decision 5).
   room: { staleTime: 0, maxAge: null },
+  // Moods are as private as messages.
+  status: { staleTime: 0, maxAge: null },
 };
 
 /** The longest `maxAge` of any kind: the disk copy as a whole is never trusted longer. */

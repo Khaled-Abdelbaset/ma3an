@@ -12,7 +12,7 @@ export type CacheAction =
   | { kind: 'patch-checkin'; eventType: TableChange['eventType']; row: CheckinRow }
   | {
       kind: 'invalidate';
-      what: 'spaces' | 'today' | 'sections' | 'members' | 'people' | 'appearance';
+      what: 'spaces' | 'today' | 'sections' | 'members' | 'people' | 'appearance' | 'statuses';
       /** Null when the event does not say which space (a delete carries only its key). */
       spaceId: string | null;
     };
@@ -50,11 +50,15 @@ export function actionsForChange(change: TableChange): CacheAction[] {
       const spaceId = text(source.space_id);
       return [
         { kind: 'invalidate', what: 'members', spaceId },
+        // A partner who left takes their status with them.
+        { kind: 'invalidate', what: 'statuses', spaceId },
         { kind: 'invalidate', what: 'today', spaceId },
         { kind: 'invalidate', what: 'people', spaceId },
         { kind: 'invalidate', what: 'spaces', spaceId },
       ];
     }
+    case 'statuses':
+      return [{ kind: 'invalidate', what: 'statuses', spaceId: text(source.space_id) }];
     case 'spaces': {
       const spaceId = text(source.id);
       return [
@@ -107,6 +111,7 @@ function invalidate(client: QueryClient, userId: string, action: CacheAction) {
     people: () => (spaceId ? queryKeys.peopleOf(userId, spaceId) : (['people', userId] as const)),
     appearance: () =>
       spaceId ? queryKeys.appearance(userId, spaceId) : (['appearance', userId] as const),
+    statuses: () => (spaceId ? queryKeys.statuses(userId, spaceId) : (['status', userId] as const)),
   }[what]();
   void client.invalidateQueries({ queryKey: keyFor });
 }
