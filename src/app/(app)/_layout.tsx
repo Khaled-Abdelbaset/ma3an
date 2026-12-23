@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 
 import { PushGate } from '@/features/push/components/push-gate';
+import { roomScreenLayout } from '@/features/room-lock/components/room-lock-gate';
 import { useRoomDelivery } from '@/features/room/use-room-delivery';
 import { useRealtimeBridge } from '@/features/sync/use-realtime-bridge';
 import { RemindersGate } from '@/features/reminders/components/reminders-gate';
@@ -14,7 +15,8 @@ export default function GroupLayout() {
   useRoomDelivery();
   return (
     <>
-      <Stack screenOptions={{ headerShown: false }} />
+      {/* MA3-322: the date lock sits over every Room route. */}
+      <Stack screenOptions={{ headerShown: false }} screenLayout={roomScreenLayout} />
       <RemindersGate />
       <PushGate />
     </>
