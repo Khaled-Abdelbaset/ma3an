@@ -80,6 +80,8 @@ export type ThreadItem =
       tick: Tick | null;
       error: string | null;
       clientId: string;
+      /** The server's id, or null while the server has not confirmed the message. */
+      id: string | null;
     };
 
 /**
@@ -107,6 +109,7 @@ export function buildThread(
       tick: o.status,
       error: o.error,
       clientId: o.clientId,
+      id: null,
     }))
     .reverse();
   const sent = messages.map((m): ThreadItem => {
@@ -118,9 +121,11 @@ export function buildThread(
       text: m.deleted_at || m.kind !== 'text' ? null : m.body,
       deleted: m.deleted_at !== null,
       createdAt: m.created_at,
-      tick: mine ? tickOf(m.created_at, partner) : null,
+      // Ticks are about content, and a deleted message has none.
+      tick: mine && !m.deleted_at ? tickOf(m.created_at, partner) : null,
       error: null,
       clientId: m.client_id,
+      id: m.id,
     };
   });
 

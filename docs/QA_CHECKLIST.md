@@ -182,6 +182,10 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Push with the app closed: generic text by default, message text after turning previews on; tapping opens the Room; no banner while the Room is open; none with the «رسائل الغرفة» switch off or in quiet hours.
 - [ ] Leave the space and let a third account join: it sees no earlier message.
 - [ ] TalkBack reads each bubble with sender, time and state.
+- [ ] (MA3-180) Long press a message: copy, unsend (own, under 15 minutes) and delete for me; TalkBack can open the same choices.
+- [ ] Unsend: both phones show «حُذفت هذه الرسالة» at once, and after restarting the app.
+- [ ] Delete for me: gone on this phone, still there on the partner's, still gone after restarting and after scrolling back.
+- [ ] Unsend a message older than 15 minutes is not offered; airplane mode: unsend and delete say they failed and the message comes back.
 
 ## Rough edges found
 

@@ -153,6 +153,33 @@ export type Database = {
           },
         ];
       };
+      message_hides: {
+        Row: {
+          hidden_at: string;
+          message_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          hidden_at?: string;
+          message_id: string;
+          user_id: string;
+        };
+        Update: {
+          hidden_at?: string;
+          message_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'message_hides_message_id_fkey';
+            columns: ['message_id'];
+            isOneToOne: false;
+            referencedRelation: 'messages';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       messages: {
         Row: {
           body: string | null;
@@ -559,6 +586,27 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      delete_message_for_me: { Args: { p_message: string }; Returns: undefined };
+      unsend_message: {
+        Args: { p_message: string };
+        Returns: {
+          body: string | null;
+          client_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          item_id: string | null;
+          kind: string;
+          sender_id: string;
+          space_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'messages';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       bump_checkin: {
         Args: { p_day: string; p_delta: number; p_habit: string };
         Returns: {

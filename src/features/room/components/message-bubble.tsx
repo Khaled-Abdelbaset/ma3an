@@ -23,6 +23,8 @@ type Props = {
   partnerName: string;
   onRetry: (clientId: string) => void;
   onDiscard: (clientId: string) => void;
+  /** A long press on a message the server has: the delete and unsend choices. */
+  onLongPress: (messageId: string) => void;
 };
 
 /**
@@ -35,6 +37,7 @@ export const MessageBubble = memo(function MessageBubble({
   partnerName,
   onRetry,
   onDiscard,
+  onLongPress,
 }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -49,19 +52,21 @@ export const MessageBubble = memo(function MessageBubble({
   return (
     <View style={[styles.row, item.mine ? styles.mine : styles.theirs]}>
       <Pressable
-        disabled={!failed}
-        onPress={() => onRetry(item.clientId)}
+        disabled={!failed && item.id === null}
+        onPress={failed ? () => onRetry(item.clientId) : undefined}
+        onLongPress={item.id === null ? undefined : () => onLongPress(item.id as string)}
         accessible
         accessibilityRole={failed ? 'button' : 'text'}
         accessibilityLabel={failed ? `${label}. ${t('room.tapToRetry')}` : label}
+        accessibilityHint={item.id === null ? undefined : t('room.holdForOptions')}
         style={[
           styles.bubble,
           { backgroundColor: item.mine ? theme.coupleSoft : theme.surfaceSoft },
           failed && { borderWidth: 1, borderColor: theme.error },
         ]}
       >
+        {/* Not selectable: a long press opens the options, which include Copy. */}
         <AppText
-          selectable={!failed}
           color={item.text === null ? 'textSecondary' : 'text'}
           style={item.text === null && styles.note}
         >

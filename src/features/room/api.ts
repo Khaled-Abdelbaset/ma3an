@@ -81,6 +81,33 @@ export async function markRoomRead(spaceId: string, messageId: string): Promise<
   }
 }
 
+function failDelete(e: unknown): { data: null; error: string } {
+  return {
+    data: null,
+    error: roomErrorMessage(e as { message?: string }, 'room.err.deleteFailed'),
+  };
+}
+
+/** Unsends my message for both, through `unsend_message()`, which enforces the time limit. */
+export async function unsendMessage(messageId: string): Promise<Result<Message>> {
+  try {
+    const { data, error } = await supabase.rpc('unsend_message', { p_message: messageId });
+    return error ? failDelete(error) : { data, error: null };
+  } catch (e) {
+    return failDelete(e);
+  }
+}
+
+/** Hides a message from me only. */
+export async function deleteMessageForMe(messageId: string): Promise<Result<true>> {
+  try {
+    const { error } = await supabase.rpc('delete_message_for_me', { p_message: messageId });
+    return error ? failDelete(error) : { data: true, error: null };
+  } catch (e) {
+    return failDelete(e);
+  }
+}
+
 /** "My phone has the messages", for all my rooms. Silent: the next call repeats it. */
 export async function markRoomsDelivered(): Promise<void> {
   try {

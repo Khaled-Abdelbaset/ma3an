@@ -1,0 +1,102 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+
+import { Dialog, type DialogAction } from '@/components/ui';
+import { useSession } from '@/features/auth/session-provider';
+import { useTranslation } from '@/i18n';
+import { queryKeys } from '@/lib/query/keys';
+
+import { canUnsend, findMessage } from '../delete-logic';
+import { deleteForMe, unsend } from '../delete-message';
+import type { History, Message } from '../types';
+
+type Props = {
+  spaceId: string;
+  /** The long-pressed message, or null when closed. */
+  messageId: string | null;
+  onClose: () => void;
+};
+
+/**
+ * MA3-180: what can be done with one message: copy, unsend for everyone (mine, for 15 minutes),
+ * delete for me. The dialog is also the confirmation, and it reports a failure.
+ */
+export function MessageActions({ spaceId, messageId, onClose }: Props) {
+  const { t } = useTranslation();
+  const client = useQueryClient();
+  const userId = useSession().session?.user.id ?? '';
+  const [error, setError] = useState<string | null>(null);
+  // Read when the dialog opens: what is offered must not change under the finger.
+  const [opened, setOpened] = useState<{ message: Message; unsendable: boolean } | null>(null);
+  const [openedId, setOpenedId] = useState<string | null>(null);
+  if (messageId !== openedId) {
+    setOpenedId(messageId);
+    const found = messageId
+      ? findMessage(
+          client.getQueryData<History>(queryKeys.roomMessages(userId, spaceId)),
+          messageId,
+        )
+      : undefined;
+    // eslint-disable-next-line react-hooks/purity -- the time of opening is what is wanted
+    setOpened(found ? { message: found, unsendable: canUnsend(found, userId, Date.now()) } : null);
+  }
+
+  const room = { client, userId, spaceId };
+
+  function run(action: () => Promise<string | null>) {
+    onClose();
+    void action().then(setError);
+  }
+
+  async function copy(text: string) {
+    onClose();
+    try {
+      // expo-clipboard is a native module: absent in a build made before it was added.
+      const Clipboard = await import('expo-clipboard');
+      await Clipboard.setStringAsync(text);
+    } catch {
+      setError(t('room.err.copyFailed'));
+    }
+  }
+
+  const actions: DialogAction[] = [];
+  if (opened) {
+    const { message, unsendable } = opened;
+    const body = message.deleted_at ? null : message.body;
+    if (body) {
+      actions.push({ label: t('room.copy'), variant: 'ghost', onPress: () => void copy(body) });
+    }
+    if (unsendable) {
+      actions.push({
+        label: t('room.unsend'),
+        variant: 'danger',
+        onPress: () => run(() => unsend(room, message)),
+      });
+    }
+    actions.push({
+      label: t('room.deleteForMe'),
+      variant: unsendable ? 'ghost' : 'danger',
+      onPress: () => run(() => deleteForMe(room, message.id)),
+    });
+    actions.push({ label: t('common.cancel'), variant: 'ghost', onPress: onClose });
+  }
+
+  return (
+    <>
+      <Dialog
+        visible={messageId !== null && opened !== null}
+        title={t('room.actionsTitle')}
+        message={t('room.deleteHint')}
+        actions={actions}
+        onDismiss={onClose}
+      />
+      <Dialog
+        visible={error !== null}
+        title={t('room.actionFailed')}
+        message={error ?? undefined}
+        actions={[{ label: t('room.ok'), onPress: () => setError(null) }]}
+        onDismiss={() => setError(null)}
+      />
+    </>
+  );
+}
