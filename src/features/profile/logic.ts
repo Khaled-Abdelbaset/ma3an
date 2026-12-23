@@ -70,3 +70,28 @@ export function avatarSource(avatarUrl: string | null | undefined): AvatarSource
 export function avatarPath(userId: string, now: number): string {
   return `${userId}/${now}.jpg`;
 }
+
+/** What my couple partner calls me in one space, with when they last set it (QA #45). */
+export type NicknameForMe = { nickname: string; updatedAt: string };
+
+export type NicknameUpdatedHint = 'justNow' | 'today' | null;
+
+const JUST_NOW_MS = 10 * 60 * 1000;
+const TODAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * A light "updated" hint for the nickname my partner gave me: "just now" for 10 minutes, "today"
+ * for a day, then nothing. A time in the future (a phone clock behind the server) counts as now.
+ */
+export function nicknameUpdatedHint(
+  updatedAt: string | null | undefined,
+  now: Date = new Date(),
+): NicknameUpdatedHint {
+  if (!updatedAt) return null;
+  const at = Date.parse(updatedAt);
+  if (Number.isNaN(at)) return null;
+  const age = now.getTime() - at;
+  if (age < JUST_NOW_MS) return 'justNow';
+  if (age < TODAY_MS) return 'today';
+  return null;
+}

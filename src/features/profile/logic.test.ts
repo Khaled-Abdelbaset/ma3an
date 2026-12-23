@@ -6,6 +6,7 @@ import {
   greetingName,
   isTextChanged,
   nicknameKey,
+  nicknameUpdatedHint,
   profileErrorMessage,
   validateNickname,
   validateProfileName,
@@ -112,5 +113,25 @@ describe('nicknameKey', () => {
   });
   it('differs per person in the same space', () => {
     expect(nicknameKey('s1', 'a')).not.toBe(nicknameKey('s1', 'b'));
+  });
+});
+
+describe('nicknameUpdatedHint', () => {
+  const now = new Date('2026-12-23T12:00:00Z');
+  it('is empty without a time or with a broken one', () => {
+    expect(nicknameUpdatedHint(null, now)).toBeNull();
+    expect(nicknameUpdatedHint(undefined, now)).toBeNull();
+    expect(nicknameUpdatedHint('not a date', now)).toBeNull();
+  });
+  it('says "just now" for 10 minutes', () => {
+    expect(nicknameUpdatedHint('2026-12-23T11:51:00Z', now)).toBe('justNow');
+    expect(nicknameUpdatedHint('2026-12-23T11:50:00Z', now)).toBe('today');
+  });
+  it('counts a time ahead of the phone clock as now', () => {
+    expect(nicknameUpdatedHint('2026-12-23T12:05:00Z', now)).toBe('justNow');
+  });
+  it('says "today" for a day, then nothing', () => {
+    expect(nicknameUpdatedHint('2026-12-22T12:00:01Z', now)).toBe('today');
+    expect(nicknameUpdatedHint('2026-12-22T12:00:00Z', now)).toBeNull();
   });
 });
