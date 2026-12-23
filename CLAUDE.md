@@ -36,7 +36,7 @@ Follow `docs/GIT_WORKFLOW.md` for everything about git. In short:
 - **Check-ins are written only through `bump_checkin()`**, which checks membership and clamps the count to 0..target. Never insert into `checkins` from the client.
 - **"Done together" is derived, never stored.** It comes from each member's own row for the day.
 - **A day is the phone's local calendar day**, stored as `YYYY-MM-DD`.
-- **Nicknames are private** to the person who set them.
+- **Nicknames are private to the person who set them**, except in a couple space, where the partner it is for can also see it. Only the setter writes it.
 - **Never commit secrets.** Use `.env` and EAS environment variables.
 - **Schema changes go through migrations** in `supabase/migrations`, one per change. Never edit the database by hand.
 
