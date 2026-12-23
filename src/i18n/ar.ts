@@ -691,7 +691,6 @@ export const ar = {
   'spaceSheet.repeat': 'تتكرر',
   'spaceSheet.reminder': 'التذكير',
   'spaceSheet.reminderAt': 'عند {time}',
-  'spaceSheet.type': 'النوع',
   'spaceSheet.goal': 'الهدف اليومي',
   'targetWarn.title': 'نخفّض الهدف؟',
   'targetWarn.one': 'عدّ اليوم {from} سينزل إلى {to}، ولن يعود إذا رفعتم الهدف لاحقًا.',
@@ -732,4 +731,7 @@ export const ar = {
   'offline.banner': 'أنت بلا اتصال الآن. نعرض لك آخر ما حفظناه، وسنحدّثه عند عودة الإنترنت',
   'offline.tapBlocked':
     'التسجيل يحتاج إلى إنترنت حتى يبقى إنجازكما معًا في الخطوة نفسها. جرّب بعد عودة الاتصال',
+  // #43: quick edits in the habit sheet
+  'habitQuick.changeHint': 'اضغط لتغييره من هنا',
+  'habitQuick.editMore': 'تغيير الاسم أو النوع، أو الحذف',
 } satisfies Record<string, MessageValue>;
