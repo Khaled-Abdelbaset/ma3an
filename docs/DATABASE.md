@@ -19,6 +19,7 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 | `profile_consents` | what a person lets others see (MA3-172) | One row per person, one boolean per planned feature: `presence_visible`, `read_receipts`, `push_previews`, `mood_sharing`, `photo_sharing`. Every default is off (most private) and no row means the defaults. Clients only read their own row; `set_consent()` is the only write path. Kept apart from `profiles` because that table is readable by everyone who shares a space. |
 | `consent_log` | who changed which consent flag, and when (MA3-172) | Append-only: one row per real change (setting the same value logs nothing), written by `set_consent()`. Read your own rows only. Removed with the account. |
 | `habit_push_log` | habits whose new-habit push was already sent | Service role only (RLS on, no policy). Makes the push once per habit. |
+| `message_hides` | messages a person deleted for themselves (MA3-180) | One row per person and message; the read policy of `messages` leaves them out, so the partner still has the message. Read your own only; written by `delete_message_for_me()`. Removed with the message, the space or the account. |
 | `message_push_log` | messages whose push was already sent | Service role only. `notify-new-message` sends to the other partner when a message is inserted (trigger through `pg_net`); the text is in the push only with the receiver's `push_previews` consent. |
 | `messages` | the couple Room (MA3-178) | `kind` text/sticker/status/ping (text and sticker are sent today; `item_id` is a short id, never an image or a link), `body`, `item_id`, `client_id` (retry safety), `deleted_at` (unsend, MS3). Read-only for clients; written by `send_message()`. Removed with the space or the sender's account. |
 | `statuses` | statuses set in a couple space, kept as a log | Read-only for clients; MS5 adds the function that writes it. The newest unexpired row is the current status. |
@@ -58,6 +59,8 @@ Call them with `supabase.rpc(name, args)` (argument names start with `p_`). Erro
 | `renew_invite_code(p_space)` | Owner only. Returns a new code; the old one stops working. | `not_owner`, `personal_space` |
 | `bump_checkin(p_habit, p_day, p_delta)` | The only write path for check-ins. Adds `p_delta` to the caller's count, clamps to 0..target, sets or clears `completed_at`. Returns the row. | `not_member`, `invalid_day`, `invalid_input` |
 | `set_consent(p_flag, p_value)` | The only way to change a consent flag: checks the flag name, saves it and writes the `consent_log` row. Returns the person's `profile_consents` row. | `invalid_input` |
+| `unsend_message(p_message)` | Unsends my own message for both within 15 minutes of sending (server clock): content cleared, `deleted_at` set, row kept. A repeat succeeds. No message kind stores a file today; a media kind must delete its file here. | `not_found`, `too_late` |
+| `delete_message_for_me(p_message)` | Hides any message of my room from me only. | `not_found` |
 | `send_message(p_space, p_client_id, p_body, p_kind, p_item)` | The only way to send in a Room. Text of 1..4000 characters, or a sticker (`p_kind` sticker, `p_item` an id like `pack/name`, no text); needs both partners, 30 a minute and 2000 a day. The same `p_client_id` returns the first message again. | `not_member`, `not_couple`, `no_partner`, `invalid_input`, `invalid_kind`, `rate_limited` |
 | `mark_rooms_delivered()` | Moves my delivered mark in every couple room to my partner's newest message. | |
 | `mark_room_read(p_space, p_message)` | Moves my delivered mark, and my read mark only with the `read_receipts` consent. | `not_member`, `invalid_input` |
@@ -101,4 +104,5 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 | `notification_preferences.sql` | own-rows-only RLS, one switch per scope, space switch needs membership, quiet-hour ranges |
 | `consents.sql` | defaults off, `set_consent` logging and validation, no direct writes, private `has_consent` helper, own rows only, removal with the account |
 | `space_functions.sql` | `create_space`, every `join_space` error, code renewal, `remove_member`, `leave_space` and owner transfer |
+| `room_delete.sql` | unsend (own message only, 15 minutes, content removed), delete for me (hidden from one side only), no direct writes |
 | `room.sql` | couple-only reading (outsider, group member), no direct writes, `send_message` rules and rate limit, ticks and read-receipt consent, a new partner sees no old messages, account deletion |
