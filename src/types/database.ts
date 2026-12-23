@@ -11,6 +11,10 @@ export type Database = {
         Row: {
           author_id: string;
           color: number;
+          rgb: number | null;
+          saved_at: string | null;
+          size: number | null;
+          tool: string;
           created_at: string;
           erased_at: string | null;
           id: string;
@@ -21,6 +25,10 @@ export type Database = {
         Insert: {
           author_id: string;
           color: number;
+          rgb?: number | null;
+          saved_at?: string | null;
+          size?: number | null;
+          tool?: string;
           created_at?: string;
           erased_at?: string | null;
           id: string;
@@ -30,6 +38,10 @@ export type Database = {
         Update: {
           author_id?: string;
           color?: number;
+          rgb?: number | null;
+          saved_at?: string | null;
+          size?: number | null;
+          tool?: string;
           created_at?: string;
           erased_at?: string | null;
           id?: string;
@@ -777,10 +789,23 @@ export type Database = {
     Functions: {
       delete_message_for_me: { Args: { p_message: string }; Returns: undefined };
       draw_stroke: {
-        Args: { p_color: number; p_id: string; p_points: number[]; p_space: string };
+        Args: {
+          p_age_ms?: number;
+          p_color: number;
+          p_id: string;
+          p_points: number[];
+          p_rgb?: number;
+          p_size?: number;
+          p_space: string;
+          p_tool?: string;
+        };
         Returns: {
           author_id: string;
           color: number;
+          rgb: number | null;
+          saved_at: string | null;
+          size: number | null;
+          tool: string;
           created_at: string;
           erased_at: string | null;
           id: string;
@@ -793,6 +818,10 @@ export type Database = {
         Returns: {
           author_id: string;
           color: number;
+          rgb: number | null;
+          saved_at: string | null;
+          size: number | null;
+          tool: string;
           created_at: string;
           erased_at: string | null;
           id: string;
