@@ -67,8 +67,12 @@ begin
     format('select public.send_message(%L, gen_random_uuid(), %L)', k, '   '), 'invalid_input'));
   perform pg_temp.check_('send: too long refused', pg_temp.throws(
     format('select public.send_message(%L, gen_random_uuid(), repeat(''x'', 4001))', k), 'invalid_input'));
-  perform pg_temp.check_('send: other kinds refused for now', pg_temp.throws(
-    format('select public.send_message(%L, gen_random_uuid(), %L, %L)', k, 'x', 'sticker'), 'invalid_kind'));
+  perform pg_temp.check_('send: status and ping are refused for now', pg_temp.throws(
+    format('select public.send_message(%L, gen_random_uuid(), %L, %L)', k, 'x', 'ping'), 'invalid_kind'));
+  perform pg_temp.check_('sticker: text with a sticker is refused', pg_temp.throws(
+    format('select public.send_message(%L, gen_random_uuid(), %L, %L, %L)', k, 'x', 'sticker', 'a/b'), 'invalid_input'));
+  perform pg_temp.check_('sticker: a link is not an id', pg_temp.throws(
+    format('select public.send_message(%L, gen_random_uuid(), null, %L, %L)', k, 'sticker', 'https://x.test/a.webp'), 'invalid_input'));
   perform pg_temp.check_('send: a group has no room', pg_temp.throws(
     format('select public.send_message(%L, gen_random_uuid(), %L)', g, 'x'), 'not_couple'));
   perform pg_temp.act(d);
@@ -173,6 +177,12 @@ begin
   perform pg_temp.check_('new partner: the one who stayed keeps the whole history',
     (select count(*) = 32 from public.messages where space_id = k));
 
+  -- a sticker is an id and nothing else
+  perform pg_temp.act(c);
+  m2 := public.send_message(k, gen_random_uuid(), p_kind => 'sticker', p_item => 'hearts/big_1');
+  perform pg_temp.check_('sticker: stored as an id without text',
+    m2.kind = 'sticker' and m2.item_id = 'hearts/big_1' and m2.body is null);
+
   -- account deletion removes what the person sent
   reset role;
   delete from auth.users where id = c;
@@ -189,7 +199,7 @@ select pg_temp.check_('schema: the three tables are in Realtime',
   (select count(*) = 3 from pg_publication_tables
    where pubname = 'supabase_realtime' and tablename in ('messages', 'statuses', 'room_receipts')));
 select pg_temp.check_('grants: anon calls no room function',
-  not has_function_privilege('anon', 'public.send_message(uuid, uuid, text, text)', 'execute')
+  not has_function_privilege('anon', 'public.send_message(uuid, uuid, text, text, text)', 'execute')
   and not has_function_privilege('anon', 'public.mark_rooms_delivered()', 'execute')
   and not has_function_privilege('anon', 'public.mark_room_read(uuid, uuid)', 'execute'));
 select pg_temp.check_('grants: anon reads no room table',
