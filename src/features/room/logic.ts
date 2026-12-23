@@ -1,0 +1,139 @@
+import { toLocalDateString } from '@/lib/date';
+
+import type { Cursor, History, Message, Outgoing, Receipt, Tick } from './types';
+
+export const PAGE_SIZE = 30;
+/** The database refuses longer text. */
+export const MESSAGE_MAX = 4000;
+
+/** A version 4 UUID for a message's `client_id`. It only has to be unique, not secret. */
+export function newClientId(random: () => number = Math.random): string {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+    const value = Math.floor(random() * 16);
+    return (char === 'x' ? value : (value & 3) | 8).toString(16);
+  });
+}
+
+/** Newest first; the id settles two messages with the same time, as the database does. */
+export function byNewest(a: Message, b: Message): number {
+  const time = Date.parse(b.created_at) - Date.parse(a.created_at);
+  if (time !== 0) return time;
+  if (a.created_at !== b.created_at) return a.created_at < b.created_at ? 1 : -1;
+  return a.id < b.id ? 1 : a.id > b.id ? -1 : 0;
+}
+
+/** The cursor of the page after `page`, or undefined when `page` was the last one. */
+export function nextCursor(page: Message[]): Cursor | undefined {
+  if (page.length < PAGE_SIZE) return undefined;
+  const oldest = page[page.length - 1];
+  return { createdAt: oldest.created_at, id: oldest.id };
+}
+
+/** Every loaded message once, newest first. */
+export function allMessages(history: History | undefined): Message[] {
+  const byId = new Map<string, Message>();
+  for (const page of history?.pages ?? []) for (const m of page) byId.set(m.id, m);
+  return [...byId.values()].sort(byNewest);
+}
+
+/**
+ * The history with one message written into it: replaced when it is already loaded, else added
+ * to the newest page when `insert` is true. A change to an old message that is not loaded is
+ * left out, so it cannot appear in the middle of nothing.
+ */
+export function withMessage(history: History, message: Message, insert: boolean): History {
+  const loaded = history.pages.some((page) => page.some((m) => m.id === message.id));
+  if (loaded) {
+    return {
+      ...history,
+      pages: history.pages.map((page) => page.map((m) => (m.id === message.id ? message : m))),
+    };
+  }
+  if (!insert) return history;
+  const [first = [], ...rest] = history.pages;
+  return { ...history, pages: [[message, ...first].sort(byNewest), ...rest] };
+}
+
+/** What my tick on a sent message says, from my partner's marks. */
+export function tickOf(createdAt: string, partner: Receipt | undefined): Tick {
+  const sentAt = Date.parse(createdAt);
+  if (partner?.read_at && Date.parse(partner.read_at) >= sentAt) return 'read';
+  if (partner?.delivered_at && Date.parse(partner.delivered_at) >= sentAt) return 'delivered';
+  return 'sent';
+}
+
+/** The newest message my partner wrote: what "read up to here" points at. */
+export function newestFromPartner(messages: Message[], myId: string): Message | undefined {
+  return messages.find((m) => m.sender_id !== myId);
+}
+
+export type ThreadItem =
+  | { type: 'day'; key: string; day: string }
+  | {
+      type: 'message';
+      key: string;
+      mine: boolean;
+      /** The text, or null for a deleted or not yet supported message. */
+      text: string | null;
+      deleted: boolean;
+      createdAt: string;
+      tick: Tick | null;
+      error: string | null;
+      clientId: string;
+    };
+
+/**
+ * The rows of the chat for an inverted list, so newest first: my unconfirmed messages, then the
+ * history, with a day label after the oldest message of each day (which the inverted list draws
+ * above it).
+ */
+export function buildThread(
+  messages: Message[],
+  outbox: Outgoing[],
+  myId: string,
+  partner: Receipt | undefined,
+): ThreadItem[] {
+  const arrived = new Set(messages.filter((m) => m.sender_id === myId).map((m) => m.client_id));
+  // The key is the client id, so a bubble stays the same row when the server confirms it.
+  const pending: ThreadItem[] = outbox
+    .filter((o) => !arrived.has(o.clientId))
+    .map((o): ThreadItem => ({
+      type: 'message',
+      key: `mine-${o.clientId}`,
+      mine: true,
+      text: o.body,
+      deleted: false,
+      createdAt: o.createdAt,
+      tick: o.status,
+      error: o.error,
+      clientId: o.clientId,
+    }))
+    .reverse();
+  const sent = messages.map((m): ThreadItem => {
+    const mine = m.sender_id === myId;
+    return {
+      type: 'message',
+      key: mine ? `mine-${m.client_id}` : m.id,
+      mine,
+      text: m.deleted_at || m.kind !== 'text' ? null : m.body,
+      deleted: m.deleted_at !== null,
+      createdAt: m.created_at,
+      tick: mine ? tickOf(m.created_at, partner) : null,
+      error: null,
+      clientId: m.client_id,
+    };
+  });
+
+  const rows = [...pending, ...sent];
+  const thread: ThreadItem[] = [];
+  rows.forEach((row, index) => {
+    thread.push(row);
+    if (row.type !== 'message') return;
+    const day = toLocalDateString(new Date(row.createdAt));
+    const older = rows[index + 1];
+    const olderDay =
+      older?.type === 'message' ? toLocalDateString(new Date(older.createdAt)) : null;
+    if (day !== olderDay) thread.push({ type: 'day', key: `day-${day}`, day });
+  });
+  return thread;
+}
