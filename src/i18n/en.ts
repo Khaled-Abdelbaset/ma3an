@@ -700,8 +700,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'nicknames.updatedToday': 'Updated today',
   'nicknames.couplePlaceholder': 'Add a nickname',
   // MA3-179: the couple Room
-  'room.open': 'Your room',
-  'room.openHint': 'Messages just between the two of you',
   'room.title': 'Room',
   'room.emptyTitle': 'Say the first word',
   'room.emptyMessage': 'This is your room. In the app, only the two of you can read it.',
@@ -749,6 +747,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'notifChannels.ping_nudge_soft': 'Gentle nudge',
   'notifChannels.ping_nudge_long': 'Long nudge',
   'notifChannels.ping_reminder': 'Habit reminder from a member',
+  'notif.space.ping': 'Reminders from members',
   'notif.category.ping': 'Pings',
   'notif.category.ping.hint': 'Thinking of you, nudges and habit reminders',
   'ping.open': 'Send a ping',

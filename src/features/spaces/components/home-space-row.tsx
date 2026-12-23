@@ -2,10 +2,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, AvatarStack, Icon, ListRow, ProgressRing } from '@/components/ui';
 import { Sizes, Spacing } from '@/constants/theme';
-import { StatusBadge } from '@/features/status/components/status-badge';
-import { describeStatus } from '@/features/status/describe';
-import { showing } from '@/features/status/logic';
-import { useStatuses } from '@/features/status/use-statuses';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
 import { spaceAccent } from '@/lib/space-accent';
@@ -48,19 +44,6 @@ export function HomeSpaceRow({
           : t('homeR6.progress', { done, total });
 
   const partner = couple ? partnerOf(space, myId) : undefined;
-  // The couple's mood now: the latest unexpired status, else the other partner's (MA3-182).
-  const moods = useStatuses(couple ? space.id : null);
-  const latest = showing(moods.rows, moods.now)[0];
-  const mood = latest ? describeStatus(latest, t) : null;
-  const moodA11y =
-    latest && mood
-      ? latest.user_id === myId
-        ? t('mood.a11yMine', { status: mood.label })
-        : t('mood.a11yTheirs', {
-            name: partner?.nickname || firstName(partner?.name ?? ''),
-            status: mood.label,
-          })
-      : null;
   const partnerState = couple ? partnerToday(space, myId) : null;
   const faces = space.members.map((m) => ({
     name: m.name || t('common.member'),
@@ -86,7 +69,6 @@ export function HomeSpaceRow({
   const a11y = [
     space.title,
     statusText,
-    moodA11y,
     couple && partnerState
       ? t(partnerState.done ? 'homeR5.partnerDone' : 'homeR5.partnerWaiting', {
           name: partnerState.name,
@@ -119,13 +101,10 @@ export function HomeSpaceRow({
         onPress={onOpen}
         leading={<AvatarStack people={faces.slice(0, 2)} size={40} max={2} />}
         trailing={
-          <View style={styles.trailing}>
-            {mood ? <StatusBadge status={mood} /> : null}
-            {streak ??
-              (status === 'waiting' ? (
-                <Icon name="account-plus-outline" size={22} color="coupleText" />
-              ) : null)}
-          </View>
+          streak ??
+          (status === 'waiting' ? (
+            <Icon name="account-plus-outline" size={22} color="coupleText" />
+          ) : null)
         }
       />
     );
@@ -159,5 +138,4 @@ export function HomeSpaceRow({
 
 const styles = StyleSheet.create({
   streak: { flexDirection: 'row', alignItems: 'center', gap: Spacing.half },
-  trailing: { alignItems: 'flex-end', gap: Spacing.half },
 });

@@ -58,7 +58,6 @@ import type { SpaceType } from '@/features/spaces/types';
 import { StatusSheet } from '@/features/spaces/components/status-sheet';
 import { useSpaceAppearance } from '@/features/spaces/use-appearance';
 import { useSpaces } from '@/features/spaces/use-spaces';
-import { StatusStrip } from '@/features/status/components/status-strip';
 import { useKeepPrevious } from '@/hooks/use-keep-previous';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
@@ -178,20 +177,9 @@ export default function SpaceScreen() {
   const inviteLabel = type === 'couple' ? t('spaceR12.invitePartner') : t('spaceR12.invitePeople');
   const addHabit = () => router.push(`/habit/new?spaceId=${id}`);
   const openInvite = () => router.push(`/spaces/${id}/invite`);
-  const openRoom = () => router.push(`/spaces/${id}/room`);
   const openSettings = () => router.push(`/spaces/${id}/settings`);
 
   const menu: MenuItem[] = [
-    ...(partner
-      ? [
-          {
-            key: 'room',
-            label: t('room.open'),
-            icon: 'chat-outline' as IconName,
-            onPress: openRoom,
-          },
-        ]
-      : []),
     { key: 'add', label: t('todayUi.addHabitCta'), icon: 'plus-circle-outline', onPress: addHabit },
     {
       key: 'sections',
@@ -312,26 +300,6 @@ export default function SpaceScreen() {
               {error ? <Banner tone="error" message={error} onDismiss={clearError} /> : null}
               {actionError ? (
                 <Banner tone="error" message={actionError} onDismiss={() => setActionError(null)} />
-              ) : null}
-
-              {type === 'couple' ? (
-                <StatusStrip
-                  spaceId={id}
-                  partnerId={partner?.user_id}
-                  partnerName={partner ? displayName(partner.user_id, names) : ''}
-                />
-              ) : null}
-
-              {partner && type === 'couple' ? (
-                <ListRow
-                  height={Sizes.habitRow}
-                  title={t('room.open')}
-                  subtitle={t('room.openHint')}
-                  accessibilityLabel={`${t('room.open')}. ${t('room.openHint')}`}
-                  onPress={openRoom}
-                  leading={<Icon name="chat-outline" size={22} color="couple" />}
-                  trailing={<Icon name="chevron-right" size={20} color="textSecondary" />}
-                />
               ) : null}
 
               {partner === undefined && type === 'couple' && canInvite ? (

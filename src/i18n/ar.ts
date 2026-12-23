@@ -731,8 +731,6 @@ export const ar = {
   'nicknames.updatedToday': 'تغيّر اليوم',
   'nicknames.couplePlaceholder': 'أضف لقبًا',
   // MA3-179: the couple Room
-  'room.open': 'غرفتكما',
-  'room.openHint': 'رسائل بينكما أنتما فقط',
   'room.title': 'الغرفة',
   'room.emptyTitle': 'ابدأوا بكلمة',
   'room.emptyMessage': 'هذه غرفتكما. في التطبيق لا يقرأ رسائلها غيركما.',
@@ -780,6 +778,7 @@ export const ar = {
   'notifChannels.ping_nudge_soft': 'نكزة خفيفة',
   'notifChannels.ping_nudge_long': 'نكزة طويلة',
   'notifChannels.ping_reminder': 'تذكير من أحد الأعضاء',
+  'notif.space.ping': 'تذكير من الأعضاء',
   'notif.category.ping': 'التنبيهات الخفيفة',
   'notif.category.ping.hint': '«أنت في بالي» والنكزات وتذكير العادات',
   'ping.open': 'إرسال تنبيه',

@@ -15,7 +15,7 @@ const NONE: Status[] = [];
 const MAX_DELAY = 2 ** 31 - 1;
 
 /**
- * The statuses of one couple space, shared by the home, the space screen and the room. Kept in
+ * The statuses of one couple space, read only inside the Room. Kept in
  * memory only (a mood is private), refreshed by the Realtime bridge, and redrawn at the moment a
  * status expires. Pass null for a space that has none (personal, group).
  */

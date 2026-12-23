@@ -8,6 +8,7 @@ import { CategorySwitches } from '@/features/notifications/components/category-s
 import {
   minuteToTime,
   settingsCategories,
+  spaceCategories,
   spaceOverrideCount,
 } from '@/features/notifications/logic';
 import { useNotificationSettings } from '@/features/notifications/use-notification-settings';
@@ -53,6 +54,7 @@ export default function SpaceNotificationsScreen() {
               <CategorySwitches
                 prefs={prefs}
                 spaceId={id}
+                categories={spaceCategories()}
                 onChange={(category, enabled) => setCategory(category, id, enabled)}
                 subtitleFor={(category) =>
                   prefs.some((row) => row.category === category && row.space_id === id)

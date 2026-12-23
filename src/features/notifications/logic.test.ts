@@ -4,12 +4,20 @@ import {
   minuteToTime,
   remindableHabits,
   settingsCategories,
+  spaceCategories,
   spaceOverrideCount,
   timeToMinute,
   withPreference,
 } from './logic';
 
 const SPACE = 'a0000000-0000-4000-8000-000000000001';
+
+describe('spaceCategories', () => {
+  it('has no Room messages and keeps the habit reminders', () => {
+    expect(spaceCategories()).not.toContain('message');
+    expect(spaceCategories()).toEqual(expect.arrayContaining(['reminders', 'ping']));
+  });
+});
 
 describe('settingsCategories', () => {
   it('lists only the categories that have a push today', () => {
