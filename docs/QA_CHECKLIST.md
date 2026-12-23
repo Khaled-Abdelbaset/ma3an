@@ -171,6 +171,18 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Change your name and photo in Profile, go back. Expected: Home shows them at once, and your partner sees them in the space.
 - [ ] Remove or leave a space from another phone while this one has it open. Expected: this phone steps back to Home; the space is gone from the list.
 
+## 13. The couple Room (MA3-179) **2 phones**
+
+- [ ] Couple space with both partners: the «غرفتكما» row and menu item open the Room; a group or personal space has neither.
+- [ ] A message appears on the other phone within a few seconds, both directions, in order.
+- [ ] Ticks: clock, one (sent), two (delivered, once the other phone is open), coloured only when the reader has «قراءة الرسائل» on in the privacy screen; switching it off removes the colour.
+- [ ] Airplane mode: a message shows «لم تُرسل», retry sends it once; history read before stays; after restarting offline there is no history.
+- [ ] Scroll back past 30 messages: older ones load; a new message does not jump the list while reading.
+- [ ] Keyboard open: the box and send button sit just above it, send is on the right in Arabic and English.
+- [ ] Push with the app closed: generic text by default, message text after turning previews on; tapping opens the Room; no banner while the Room is open; none with the «رسائل الغرفة» switch off or in quiet hours.
+- [ ] Leave the space and let a third account join: it sees no earlier message.
+- [ ] TalkBack reads each bubble with sender, time and state.
+
 ## Rough edges found
 
 Add anything not covered above here, then report it in the QA session.
