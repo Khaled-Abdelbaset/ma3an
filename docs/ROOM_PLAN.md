@@ -103,3 +103,11 @@ Steps 2 and 3 need new native code, so they share one new APK.
 
 1. **The lock asks again** after the app was closed or unused for 5 minutes.
 2. **Forgotten answer:** the partner can reset it from their own phone.
+
+## 9. Next round (asked 2026-12-24, waiting for the owner to say when to build)
+
+- **Board is dark in every theme** (light and dark mode), the same on both phones. Ink is light;
+  black ink already drawn must show as a light colour.
+- **Pen colours:** the fixed colours stay, plus any colour picked from a colour palette.
+- **Date lock:** date and time pickers instead of typing (written on
+  `MA3-322-lock-date-picker`, not merged).
