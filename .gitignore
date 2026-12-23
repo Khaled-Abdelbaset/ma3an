@@ -51,3 +51,6 @@ example
 # Local backups (dumps hold user data: never commit)
 backups/
 *.dump
+
+# Gradle output of local native modules
+modules/*/android/build/

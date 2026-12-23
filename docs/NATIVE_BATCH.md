@@ -23,7 +23,7 @@ One new development build carries every native module the next expansion release
 
 | What | Version | Where | Cost | Risk |
 | --- | --- | --- | --- | --- |
-| Local Expo module `modules/sticker-maker` (Kotlin: cut-out, white outline, WebP) | own code | autolinked | negligible | Not yet run on a phone |
+| Local Expo module `modules/sticker-maker` (Kotlin: cut-out, white outline, WebP) | own code | autolinked | negligible | Kotlin compiles (`:sticker-maker:compileDebugKotlin`, 2026-12-23); not run on a phone, full APK not built |
 | `com.google.android.gms:play-services-mlkit-subject-segmentation` | 16.0.0-beta1 | module `build.gradle` | about 200 KB; the model is downloaded by Google Play services | Beta API; needs Play services; sends usage metrics (in the privacy policy) |
 | `com.google.android.gms:play-services-base` | 18.5.0 | module `build.gradle` | already used by Firebase and Google sign-in | Low |
 | Config plugin `modules/sticker-maker/app.plugin.js` | | `app.json` | adds the `com.google.mlkit.vision.DEPENDENCIES` meta-data | Low |
