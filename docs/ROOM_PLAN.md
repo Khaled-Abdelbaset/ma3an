@@ -8,6 +8,9 @@ was heard wrong. Once approved, `docs/REQUIREMENTS.md` is updated first, then th
 
 - Ma3an has a home screen that leads to separate parts: **Room** and **Tasks**.
 - They are **fully isolated** for now: neither shows the other's data. Linking them can come later.
+- **Tasks stays exactly as it is today** (owner, 2026-12-24): personal, couple and group spaces,
+  habits and the misbaha, with or without a partner. Only the Room changes. This replaces the
+  earlier couples-only design (MA3-322) for Tasks.
 - A new part can be added later without changing the existing ones.
 
 ## 2. Home screen
@@ -20,7 +23,8 @@ The Room card is at the top, with its own design. It always shows one of three s
 | Waiting | Waiting for the partner to join or approve |
 | Paired | The way into the Room |
 
-**One room per person.** It exists once the partner accepts (MA3-322).
+**One room per person.** It exists once the partner accepts. It uses the couple space's pairing,
+so the one visible change to Tasks is that a person cannot have a second couple space.
 
 ## 3. Inside the Room
 
@@ -72,7 +76,7 @@ scheduled messages, voice notes and photos.
 
 ## 7. Build order
 
-1. Home screen with the Room card, Tasks on its own, one room per person.
+1. The Room card at the top of the home screen, one room per person. Tasks is not changed.
 2. Room home with the live board, header and buttons.
 3. Keyboard stickers.
 4. Date lock.
@@ -82,8 +86,5 @@ Steps 2 and 3 need new native code, so they share one new APK.
 
 ## 8. Please decide
 
-1. **Someone with no partner:** can they use Tasks? The couples-only design approved earlier said
-   no.
-2. **Personal and group spaces:** hidden but not deleted, as in that design. Still right?
-3. **When does the lock ask?** Suggested: when the app was closed or unused for 5 minutes.
-4. **Forgotten answer:** suggested: the partner can reset it from their own phone.
+1. **When does the lock ask?** Suggested: when the app was closed or unused for 5 minutes.
+2. **Forgotten answer:** suggested: the partner can reset it from their own phone.
