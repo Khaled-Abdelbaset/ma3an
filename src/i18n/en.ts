@@ -126,9 +126,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'misbaha.outOf': 'of {target}',
   'misbaha.complete': '✓ You reached it',
   'misbaha.tapLabel': '{title}: {count} of {target}. Tap to add one',
-  'misbaha.undo': 'Undo −{n}',
-  'misbaha.undoLabel': 'Undo one',
-  'misbaha.plus': '+{n}',
   'misbaha.plusTenLabel': 'Add ten',
   'misbaha.plusHundredLabel': 'Add one hundred',
 
@@ -702,4 +699,5 @@ export const en: Record<keyof typeof ar, MessageValue> = {
     "You're offline for now. Here is what we saved last; it updates when you're back online",
   'offline.tapBlocked':
     "Checking in needs a connection, so the two of you stay in step. Try again when you're back online",
+  'misbahaR3.minusOneLabel': 'Take one away',
 };

@@ -13,14 +13,14 @@ import {
 import {
   AppText,
   Banner,
-  Button,
   EmptyState,
   Icon,
   OfflineBanner,
   ProgressRing,
   Skeleton,
 } from '@/components/ui';
-import { elevation, FontFamily, Radius, Spacing } from '@/constants/theme';
+import { elevation, FontFamily, Spacing } from '@/constants/theme';
+import { MisbahaStepButton } from '@/features/checkins/components/misbaha-step-button';
 import { findCheckin } from '@/features/checkins/logic';
 import {
   dhikrTypography,
@@ -37,6 +37,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { haptic } from '@/lib/motion/haptics';
+import { NUMBER_LINE_ROW } from '@/lib/rtl';
 
 /** Taps are saved together after this quiet time, so a fast dhikr is one request, not hundreds. */
 const FLUSH_AFTER_MS = 500;
@@ -250,34 +251,25 @@ export default function MisbahaScreen() {
         </Animated.View>
       </View>
 
-      <View style={styles.controls}>
-        <Button
-          title={t('misbaha.undo', { n: 1 })}
-          accessibilityLabel={t('misbaha.undoLabel')}
-          icon="undo"
-          variant="outline"
-          size="lg"
+      {/* A number line, like every stepper: −1 on the left, then +10 and +100 (#48, #46). */}
+      <View style={[styles.controls, NUMBER_LINE_ROW]}>
+        <MisbahaStepButton
+          delta={-1}
+          accessibilityLabel={t('misbahaR3.minusOneLabel')}
           disabled={count <= 0}
           onPress={() => add(-1)}
-          style={styles.control}
         />
-        <Button
-          title={t('misbaha.plus', { n: 10 })}
+        <MisbahaStepButton
+          delta={10}
           accessibilityLabel={t('misbaha.plusTenLabel')}
-          variant="secondary"
-          size="lg"
           disabled={finished}
           onPress={() => add(10)}
-          style={styles.control}
         />
-        <Button
-          title={t('misbaha.plus', { n: 100 })}
+        <MisbahaStepButton
+          delta={100}
           accessibilityLabel={t('misbaha.plusHundredLabel')}
-          variant="secondary"
-          size="lg"
           disabled={finished}
           onPress={() => add(100)}
-          style={styles.control}
         />
       </View>
     </View>
@@ -303,11 +295,9 @@ const styles = StyleSheet.create({
   count: { fontSize: 76, lineHeight: 100, textAlign: 'center' },
   complete: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   controls: {
-    flexDirection: 'row',
     gap: Spacing.two,
     paddingHorizontal: Spacing.three,
     paddingBottom: Spacing.four,
     paddingTop: Spacing.two,
   },
-  control: { flex: 1, paddingHorizontal: Spacing.two, borderRadius: Radius.lg },
 });

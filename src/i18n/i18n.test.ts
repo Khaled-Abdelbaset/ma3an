@@ -61,7 +61,7 @@ describe('translate', () => {
   });
 
   it('keeps string params as they are', () => {
-    expect(translate('ar', 'misbaha.undo', { n: 1 })).toBe('تراجع −١');
+    expect(translate('ar', 'misbaha.outOf', { target: 1 })).toBe('من ١');
     expect(translate('en', 'invite.codeLabel', { code: 'AB12CD' })).toBe('Invite code AB12CD');
   });
 
