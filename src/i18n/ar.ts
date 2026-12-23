@@ -141,9 +141,6 @@ export const ar = {
   'misbaha.outOf': 'من {target}',
   'misbaha.complete': '✓ أتممت العدد',
   'misbaha.tapLabel': '{title}: {count} من {target}. اضغط للزيادة',
-  'misbaha.undo': 'تراجع −{n}',
-  'misbaha.undoLabel': 'تراجع واحد',
-  'misbaha.plus': '+{n}',
   'misbaha.plusTenLabel': 'زيادة عشرة',
   'misbaha.plusHundredLabel': 'زيادة مئة',
 
@@ -732,4 +729,5 @@ export const ar = {
   'offline.banner': 'أنت بلا اتصال الآن. نعرض لك آخر ما حفظناه، وسنحدّثه عند عودة الإنترنت',
   'offline.tapBlocked':
     'التسجيل يحتاج إلى إنترنت حتى يبقى إنجازكما معًا في الخطوة نفسها. جرّب بعد عودة الاتصال',
+  'misbahaR3.minusOneLabel': 'إنقاص واحدة',
 } satisfies Record<string, MessageValue>;
