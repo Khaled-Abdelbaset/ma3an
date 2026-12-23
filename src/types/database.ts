@@ -862,6 +862,24 @@ export type Database = {
         Returns: undefined;
       };
       renew_invite_code: { Args: { p_space: string }; Returns: string };
+      room_lock_state: { Args: { p_space: string }; Returns: Json };
+      check_room_lock: {
+        Args: { p_date: string; p_space: string; p_time?: string };
+        Returns: Json;
+      };
+      set_room_lock: {
+        Args: {
+          p_current_date?: string;
+          p_current_time?: string;
+          p_date: string;
+          p_question: string;
+          p_space: string;
+          p_time?: string;
+        };
+        Returns: Json;
+      };
+      request_room_lock_reset: { Args: { p_space: string }; Returns: undefined };
+      reset_partner_room_lock: { Args: { p_space: string }; Returns: undefined };
       ping_usage: {
         Args: never;
         Returns: Json;

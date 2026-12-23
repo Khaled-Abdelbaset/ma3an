@@ -57,6 +57,8 @@ export const queryKeys = {
   roomOutbox: (userId: string, spaceId: string) => ['room', userId, spaceId, 'outbox'] as const,
   /** Ids I deleted for me since the app started, so they leave the screen at once. */
   roomHidden: (userId: string, spaceId: string) => ['room', userId, spaceId, 'hidden'] as const,
+  /** The Room's date lock (MA3-322). Kind 'room': memory only. */
+  roomLock: (userId: string, spaceId: string) => ['room', userId, spaceId, 'lock'] as const,
   /** My pings of the last 24 hours (MA3-183). Kind 'room': memory only. */
   pingUsage: (userId: string) => ['room', userId, 'pingUsage'] as const,
   /** The newest status of each partner of a couple space. Memory only: a mood is private. */

@@ -12,17 +12,24 @@ type Props = {
   onChange: (category: CategoryId, enabled: boolean) => void;
   /** Per category subtitle, e.g. "Set for this space"; the category's own hint by default. */
   subtitleFor?: (category: CategoryId) => string | undefined;
+  /** Which switches to show; every live category by default. */
+  categories?: readonly CategoryId[];
 };
 
 /** One switch per push category, for all spaces or for one space. */
-export function CategorySwitches({ prefs, spaceId, onChange, subtitleFor }: Props) {
+export function CategorySwitches({ prefs, spaceId, onChange, subtitleFor, categories }: Props) {
   const { t } = useTranslation();
   return (
     <>
-      {settingsCategories().map((category) => (
+      {(categories ?? settingsCategories()).map((category) => (
         <SwitchRow
           key={category}
-          title={t(`notif.category.${category}` as MessageKey)}
+          title={t(
+            // In a space (Tasks) the pings are only the habit reminders between members.
+            spaceId && category === 'ping'
+              ? 'notif.space.ping'
+              : (`notif.category.${category}` as MessageKey),
+          )}
           subtitle={subtitleFor?.(category) ?? t(`notif.category.${category}.hint` as MessageKey)}
           value={isCategoryEnabled(prefs, category, spaceId)}
           onValueChange={(value) => onChange(category, value)}

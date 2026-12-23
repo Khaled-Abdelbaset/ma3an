@@ -12,6 +12,14 @@ export function settingsCategories(): CategoryId[] {
 }
 
 /**
+ * The switches of one space's screen, which belongs to Tasks: Room messages have none there
+ * (MA3-322). "ping" stays for the habit reminders; the general screen keeps every category.
+ */
+export function spaceCategories(): CategoryId[] {
+  return settingsCategories().filter((category) => category !== 'message');
+}
+
+/**
  * The stored rows after one switch changed. `enabled` null removes the row, so the scope goes
  * back to following the broader setting (the space follows "all spaces", which follows "on").
  */
