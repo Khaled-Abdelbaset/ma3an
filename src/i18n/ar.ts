@@ -732,4 +732,10 @@ export const ar = {
   'offline.banner': 'أنت بلا اتصال الآن. نعرض لك آخر ما حفظناه، وسنحدّثه عند عودة الإنترنت',
   'offline.tapBlocked':
     'التسجيل يحتاج إلى إنترنت حتى يبقى إنجازكما معًا في الخطوة نفسها. جرّب بعد عودة الاتصال',
+  'nicknames.youCall': 'اسم {name} عندك',
+  'nicknames.callsYou': 'اسمك عند {name}',
+  'nicknames.coupleHint': 'لا يراه أحد غيركما، ويظهر في هذه المساحة فقط',
+  'nicknames.updatedJustNow': 'تغيّر قبل قليل',
+  'nicknames.updatedToday': 'تغيّر اليوم',
+  'nicknames.couplePlaceholder': 'أضف لقبًا',
 } satisfies Record<string, MessageValue>;

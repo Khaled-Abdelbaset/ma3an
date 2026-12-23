@@ -702,4 +702,10 @@ export const en: Record<keyof typeof ar, MessageValue> = {
     "You're offline for now. Here is what we saved last; it updates when you're back online",
   'offline.tapBlocked':
     "Checking in needs a connection, so the two of you stay in step. Try again when you're back online",
+  'nicknames.youCall': 'Your name for {name}',
+  'nicknames.callsYou': "{name}'s name for you",
+  'nicknames.coupleHint': 'Only the two of you see this, and only in this space',
+  'nicknames.updatedJustNow': 'Updated just now',
+  'nicknames.updatedToday': 'Updated today',
+  'nicknames.couplePlaceholder': 'Add a nickname',
 };

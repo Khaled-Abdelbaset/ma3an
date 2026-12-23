@@ -503,6 +503,7 @@ export default function SpaceScreen() {
       <MemberSheet
         member={sheetMember}
         spaceId={id}
+        isCouple={type === 'couple'}
         myId={userId}
         onSaved={nicknameSaved}
         onRemove={
