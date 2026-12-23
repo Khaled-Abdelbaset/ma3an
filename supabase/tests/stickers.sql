@@ -47,6 +47,9 @@ declare
   row_ public.space_stickers; m public.messages;
 begin
   -- k = couple a, b   other = a's second couple space   g = group a, b, c
+  -- A second couple space only exists for accounts from before "one Room per person" (MA3-322),
+  -- so that rule is off for this test; the rollback turns it back on.
+  alter table public.space_members disable trigger space_members_one_room;
   perform pg_temp.act(a);
   k := (public.create_space('K', 'couple')).id;
   other := (public.create_space('O', 'couple')).id;
