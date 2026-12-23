@@ -21,7 +21,7 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 | `habit_push_log` | habits whose new-habit push was already sent | Service role only (RLS on, no policy). Makes the push once per habit. |
 | `message_push_log` | messages whose push was already sent | Service role only. `notify-new-message` sends to the other partner when a message is inserted (trigger through `pg_net`); the text is in the push only with the receiver's `push_previews` consent. |
 | `messages` | the couple Room (MA3-178) | `kind` text/sticker/status/ping (text and sticker are sent today; `item_id` is a short id, never an image or a link), `body`, `item_id`, `client_id` (retry safety), `deleted_at` (unsend, MS3). Read-only for clients; written by `send_message()`. Removed with the space or the sender's account. |
-| `statuses` | statuses set in a couple space, kept as a log | Read-only for clients; MS5 adds the function that writes it. The newest unexpired row is the current status. |
+| `statuses` | statuses set in a couple space, kept as a log | Read-only for clients; written by `set_status()` / `clear_status()` (MA3-182), which require the `mood_sharing` consent to set. Each person's newest row is their status, if not expired; `room_statuses()` returns those rows. `day` (the sender's local day) makes the log the daily mood check-in, `client_id` makes a retry safe. Switching `mood_sharing` off ends the current status. |
 | `room_receipts` | delivered and read marks, one row per person and room | `delivered_at`, `read_at` (filled only while the owner allows `read_receipts`; cleared when switched off). Removed when the person leaves. |
 
 ## Scheduled jobs
