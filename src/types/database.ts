@@ -466,6 +466,42 @@ export type Database = {
           },
         ];
       };
+      space_stickers: {
+        Row: {
+          bytes: number;
+          created_at: string;
+          created_by: string;
+          deleted_at: string | null;
+          id: string;
+          space_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bytes: number;
+          created_at?: string;
+          created_by: string;
+          deleted_at?: string | null;
+          id: string;
+          space_id: string;
+        };
+        Update: {
+          bytes?: number;
+          created_at?: string;
+          created_by?: string;
+          deleted_at?: string | null;
+          id?: string;
+          space_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'space_stickers_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       spaces: {
         Row: {
           background_color: string | null;
@@ -559,6 +595,17 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_sticker: {
+        Args: { p_id: string; p_space: string };
+        Returns: {
+          bytes: number;
+          created_at: string;
+          created_by: string;
+          deleted_at: string | null;
+          id: string;
+          space_id: string;
+        };
+      };
       bump_checkin: {
         Args: { p_day: string; p_delta: number; p_habit: string };
         Returns: {
@@ -640,6 +687,10 @@ export type Database = {
         Returns: undefined;
       };
       mark_rooms_delivered: { Args: Record<PropertyKey, never>; Returns: undefined };
+      remove_sticker: {
+        Args: { p_id: string };
+        Returns: undefined;
+      };
       remove_member: {
         Args: { p_space: string; p_user: string };
         Returns: undefined;
