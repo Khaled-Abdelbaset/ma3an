@@ -30,8 +30,10 @@ function packFiles() {
 }
 
 function upload({ local, remote }) {
+  // The CLI asks before writing to the live project. Pass --yes to confirm for this run.
+  const confirmed = process.argv.includes('--yes') ? ' --yes' : '';
   const type = local.endsWith('.png') ? 'image/png' : 'image/webp';
-  const command = `npx supabase storage cp "${local}" "ss:///${remote}" --linked --experimental --content-type ${type}`;
+  const command = `npx supabase storage cp "${local}" "ss:///${remote}" --linked --experimental --content-type ${type}${confirmed}`;
   return spawnSync(command, { cwd: root, stdio: 'inherit', shell: true }).status === 0;
 }
 
