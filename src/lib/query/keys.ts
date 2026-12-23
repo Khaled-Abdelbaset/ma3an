@@ -18,7 +18,8 @@ export type QueryKind =
   | 'habit'
   | 'settings'
   | 'consents'
-  | 'room';
+  | 'room'
+  | 'status';
 
 export const queryKeys = {
   /** My spaces with member faces and today's progress. */
@@ -57,6 +58,8 @@ export const queryKeys = {
   roomHidden: (userId: string, spaceId: string) => ['room', userId, spaceId, 'hidden'] as const,
   /** My pings of the last 24 hours (MA3-183). Kind 'room': memory only. */
   pingUsage: (userId: string) => ['room', userId, 'pingUsage'] as const,
+  /** The newest status of each partner of a couple space. Memory only: a mood is private. */
+  statuses: (userId: string, spaceId: string) => ['status', userId, spaceId] as const,
 } as const;
 
 /** The kind of a key (its first element), or null when the key is not one of ours. */

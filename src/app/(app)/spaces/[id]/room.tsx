@@ -35,6 +35,7 @@ import type { ThreadItem } from '@/features/room/logic';
 import { useRoom } from '@/features/room/use-room';
 import { useSpaceMembers } from '@/features/spaces/use-members';
 import { useSpaces } from '@/features/spaces/use-spaces';
+import { StatusStrip } from '@/features/status/components/status-strip';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -166,7 +167,6 @@ export default function RoomScreen() {
         {partnerId ? (
           <Avatar name={partnerName} uri={names.avatars?.[partnerId]} size={40} />
         ) : null}
-        {/* MS5 puts the partner's current status under the name. */}
         <AppText variant="heading" accessibilityRole="header" numberOfLines={1} style={styles.flex}>
           {partnerId ? partnerName : t('room.title')}
         </AppText>
@@ -175,6 +175,11 @@ export default function RoomScreen() {
 
       <View style={styles.body}>
         <OfflineBanner />
+        {space?.type === 'couple' ? (
+          <View style={styles.statuses}>
+            <StatusStrip spaceId={id} partnerId={partnerId} partnerName={partnerName} />
+          </View>
+        ) : null}
         {alone && room.thread.length > 0 ? (
           <Banner tone="warning" message={t('room.err.noPartner')} />
         ) : null}
@@ -261,6 +266,7 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.two,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  statuses: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two },
   body: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   center: { flex: 1, justifyContent: 'center' },
   list: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },

@@ -197,6 +197,19 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Couple and group: tapping the face of someone with habits left today offers «تذكير بالعادات»; not for yourself, not once they finished; the 4th in a day to the same person is refused; tapping the push opens the space.
 - [ ] TalkBack reads the heart button and each option.
 
+## 14. Status and daily mood (MA3-182) **2 phones**
+
+- [ ] The two status chips show at the top of the Room and on the couple's space screen; a group or personal space has none.
+- [ ] First use with «مشاركة مزاجك» off: the picker explains it, the buttons are off, and allowing it in the picker enables them.
+- [ ] Set each of a preset and a custom status: the other phone shows it within a few seconds in the Room, the space and on the home tile; no message appears in the chat.
+- [ ] «إرسال إلى الغرفة»: a big status sticker appears in both chats (with ticks and a push) and the chips change too.
+- [ ] The latest status shows first and on the home tile; remove it and the other partner's shows; remove both and no chip remains on the home tile.
+- [ ] Set one for an hour (or «اليوم» just before midnight): it disappears by itself on both phones without a refresh.
+- [ ] «ما شعورك اليوم؟» shows on my chip until I set a status that day, and again the next day.
+- [ ] Switch «مشاركة مزاجك» off: my status disappears from the other phone.
+- [ ] Airplane mode: saving shows an error in the picker; trying again after reconnecting saves it once.
+- [ ] Arabic and English, large text, dark mode and TalkBack: chips and picker read and fit.
+
 ## Rough edges found
 
 Add anything not covered above here, then report it in the QA session.

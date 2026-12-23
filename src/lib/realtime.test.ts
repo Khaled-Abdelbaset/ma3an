@@ -44,6 +44,12 @@ function change(
 }
 
 describe('actionsForChange', () => {
+  it('refreshes the statuses of the space whose status changed', () => {
+    expect(actionsForChange(change('statuses', 'INSERT', { space_id: 's1' }))).toEqual([
+      { kind: 'invalidate', what: 'statuses', spaceId: 's1' },
+    ]);
+  });
+
   it('patches a check-in and refreshes the home progress', () => {
     const actions = actionsForChange(change('checkins', 'UPDATE', row()));
     expect(actions[0]).toMatchObject({ kind: 'patch-checkin', eventType: 'UPDATE' });
@@ -78,6 +84,7 @@ describe('actionsForChange', () => {
     );
     expect(actions.map((a) => (a.kind === 'invalidate' ? a.what : a.kind))).toEqual([
       'members',
+      'statuses',
       'today',
       'people',
       'spaces',

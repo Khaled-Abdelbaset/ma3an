@@ -85,6 +85,8 @@ export type ThreadItem =
       id: string | null;
       /** Set for a ping (MA3-183): the bubble shows its own text for it. */
       ping?: PartnerPing;
+      /** Set for a status sticker (MA3-182): a preset id, or the custom text. */
+      status?: { presetId: string | null; body: string | null };
     };
 
 /**
@@ -131,6 +133,9 @@ export function buildThread(
       id: m.id,
       // A deleted ping has no item_id, so it reads as a deleted message.
       ...(m.kind === 'ping' && isPartnerPing(m.item_id) ? { ping: m.item_id } : {}),
+      ...(m.kind === 'status' && !m.deleted_at
+        ? { status: { presetId: m.item_id, body: m.body } }
+        : {}),
     };
   });
 
