@@ -49,6 +49,10 @@ export const queryKeys = {
   habit: (habitId: string) => ['habit', habitId] as const,
   settings: (userId: string) => ['settings', userId] as const,
   consents: (userId: string) => ['consents', userId] as const,
+  /** Everything of one couple room. Memory only: never on disk. */
+  roomMessages: (userId: string, spaceId: string) => ['room', userId, spaceId, 'messages'] as const,
+  roomReceipts: (userId: string, spaceId: string) => ['room', userId, spaceId, 'receipts'] as const,
+  roomOutbox: (userId: string, spaceId: string) => ['room', userId, spaceId, 'outbox'] as const,
 } as const;
 
 /** The kind of a key (its first element), or null when the key is not one of ours. */
