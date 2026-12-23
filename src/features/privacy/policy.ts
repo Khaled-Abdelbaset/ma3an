@@ -30,7 +30,7 @@ export const POLICY: Record<Language, PolicyText> = {
           "Members of a space can see the space, its habits, and each member's name, check-ins and the time they finished.",
           'In a couple space, only the two of you can see its messages, status, mood, photos and voice notes.',
           'Our servers can technically read message text. Messages are not end-to-end encrypted. Secret messages are removed from the server after they are viewed, but another phone can still photograph a screen.',
-          'A nickname you give someone is private. Only you can see it.',
+          'A nickname you give someone is private: only you can see it, except in a couple space, where the person it is for can see it too. Only you can change it.',
           'We do not sell your data and we do not show ads.',
         ],
       },
@@ -70,8 +70,8 @@ export const POLICY: Record<Language, PolicyText> = {
     sections: [
       {
         items: [
-          'ما نجمعه: بريدك الإلكتروني واسمك (أو الاسم والبريد من حساب Google)، وما تنشئه من مساحات وعادات وأقسام وإنجازات وعدّادات، وألقاب خاصة تضعها للأعضاء، وصورة خلفية المساحة إن أضفتها، ورمز الإشعارات لجهازك. وفي مساحة الزوجين (عند إطلاقها): الرسائل والملصقات والحالة والمزاج والصور والملاحظات الصوتية. لا نجمع موقعك.',
-          'من يرى بياناتك: أعضاء المساحة يرون المساحة وعاداتها واسم كل عضو وإنجازاته ووقت إنهائه. اللقب الذي تضعه لشخص خاص بك وحدك. لا نبيع بياناتك ولا نعرض إعلانات. في مساحة الزوجين لا يرى الرسائل والصور إلا الطرفان، لكن خوادمنا تستطيع تقنيًا قراءة نص الرسائل (غير مشفّرة من طرف إلى طرف).',
+          'ما نجمعه: بريدك الإلكتروني واسمك (أو الاسم والبريد من حساب Google)، وما تنشئه من مساحات وعادات وأقسام وإنجازات وعدّادات، وألقاب تضعها للأعضاء، وصورة خلفية المساحة إن أضفتها، ورمز الإشعارات لجهازك. وفي مساحة الزوجين (عند إطلاقها): الرسائل والملصقات والحالة والمزاج والصور والملاحظات الصوتية. لا نجمع موقعك.',
+          'من يرى بياناتك: أعضاء المساحة يرون المساحة وعاداتها واسم كل عضو وإنجازاته ووقت إنهائه. اللقب الذي تضعه لشخص خاص بك وحدك، إلا في مساحة الزوجين، حيث يراه أيضًا الشخص الذي وضعته له، ولا يغيّره غيرك. لا نبيع بياناتك ولا نعرض إعلانات. في مساحة الزوجين لا يرى الرسائل والصور إلا الطرفان، لكن خوادمنا تستطيع تقنيًا قراءة نص الرسائل (غير مشفّرة من طرف إلى طرف).',
           'أين تُخزَّن: Supabase (أوروبا، فرانكفورت)، وGoogle لتسجيل الدخول، وExpo وFirebase لإرسال الإشعارات. الاتصال مشفّر.',
           'خياراتك: يمكنك تعديل اسمك وألقابك ومغادرة أي مساحة، وطلب حذف حسابك وبياناتك عبر البريد المذكور (خيار الحذف داخل التطبيق قيد الإضافة)، وإيقاف الإشعارات من إعدادات الهاتف.',
           'الأطفال: التطبيق غير موجّه للأطفال دون ١٣ سنة.',

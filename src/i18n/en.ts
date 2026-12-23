@@ -577,7 +577,8 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'privacy.data.habitsBody':
     "Your spaces, habits, check-ins and counters, and a space background photo if you add one. Only that space's members see them.",
   'privacy.data.nicknames': 'Your nicknames',
-  'privacy.data.nicknamesBody': 'The nicknames you give others. Nobody else sees them.',
+  'privacy.data.nicknamesBody':
+    'The nicknames you give others. Only you see them, except in a couple space, where your partner sees the one you gave them.',
   'privacy.data.push': 'Your notifications',
   'privacy.data.pushBody':
     "Your device's push token to send reminders, and your notification choices and quiet hours.",
