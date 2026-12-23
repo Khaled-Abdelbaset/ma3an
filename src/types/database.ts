@@ -7,6 +7,45 @@ export type Database = {
   };
   public: {
     Tables: {
+      board_strokes: {
+        Row: {
+          author_id: string;
+          color: number;
+          created_at: string;
+          erased_at: string | null;
+          id: string;
+          points: number[] | null;
+          space_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id: string;
+          color: number;
+          created_at?: string;
+          erased_at?: string | null;
+          id: string;
+          points?: number[] | null;
+          space_id: string;
+        };
+        Update: {
+          author_id?: string;
+          color?: number;
+          created_at?: string;
+          erased_at?: string | null;
+          id?: string;
+          points?: number[] | null;
+          space_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'board_strokes_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       checkins: {
         Row: {
           completed_at: string | null;
@@ -737,6 +776,30 @@ export type Database = {
     };
     Functions: {
       delete_message_for_me: { Args: { p_message: string }; Returns: undefined };
+      draw_stroke: {
+        Args: { p_color: number; p_id: string; p_points: number[]; p_space: string };
+        Returns: {
+          author_id: string;
+          color: number;
+          created_at: string;
+          erased_at: string | null;
+          id: string;
+          points: number[] | null;
+          space_id: string;
+        };
+      };
+      erase_strokes: {
+        Args: { p_ids: string[]; p_space: string };
+        Returns: {
+          author_id: string;
+          color: number;
+          created_at: string;
+          erased_at: string | null;
+          id: string;
+          points: number[] | null;
+          space_id: string;
+        }[];
+      };
       unsend_message: {
         Args: { p_message: string };
         Returns: {
