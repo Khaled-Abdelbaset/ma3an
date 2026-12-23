@@ -176,9 +176,20 @@ export default function SpaceScreen() {
   const inviteLabel = type === 'couple' ? t('spaceR12.invitePartner') : t('spaceR12.invitePeople');
   const addHabit = () => router.push(`/habit/new?spaceId=${id}`);
   const openInvite = () => router.push(`/spaces/${id}/invite`);
+  const openRoom = () => router.push(`/spaces/${id}/room`);
   const openSettings = () => router.push(`/spaces/${id}/settings`);
 
   const menu: MenuItem[] = [
+    ...(partner
+      ? [
+          {
+            key: 'room',
+            label: t('room.open'),
+            icon: 'chat-outline' as IconName,
+            onPress: openRoom,
+          },
+        ]
+      : []),
     { key: 'add', label: t('todayUi.addHabitCta'), icon: 'plus-circle-outline', onPress: addHabit },
     {
       key: 'sections',
@@ -299,6 +310,18 @@ export default function SpaceScreen() {
               {error ? <Banner tone="error" message={error} onDismiss={clearError} /> : null}
               {actionError ? (
                 <Banner tone="error" message={actionError} onDismiss={() => setActionError(null)} />
+              ) : null}
+
+              {partner && type === 'couple' ? (
+                <ListRow
+                  height={Sizes.habitRow}
+                  title={t('room.open')}
+                  subtitle={t('room.openHint')}
+                  accessibilityLabel={`${t('room.open')}. ${t('room.openHint')}`}
+                  onPress={openRoom}
+                  leading={<Icon name="chat-outline" size={22} color="couple" />}
+                  trailing={<Icon name="chevron-right" size={20} color="textSecondary" />}
+                />
               ) : null}
 
               {partner === undefined && type === 'couple' && canInvite ? (
