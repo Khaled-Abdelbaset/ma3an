@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- optional native module, see below */
 import { Linking, Platform } from 'react-native';
 
+import { isForOpenRoom } from '@/features/room/active-room';
 import { t } from '@/i18n';
 import { planChannelSetup } from '@/features/notifications/android';
 import { channelFor, type ChannelImportance } from '@/features/notifications/channels';
@@ -40,12 +41,16 @@ export async function setupNotifications(): Promise<void> {
   try {
     if (!handlerReady) {
       N.setNotificationHandler({
-        handleNotification: async () => ({
-          shouldShowBanner: true,
-          shouldShowList: true,
-          shouldPlaySound: true,
-          shouldSetBadge: false,
-        }),
+        handleNotification: async (notification) => {
+          // The chat that is open already shows the message: no banner, sound or list entry.
+          const show = !isForOpenRoom(notification.request.content.data);
+          return {
+            shouldShowBanner: show,
+            shouldShowList: show,
+            shouldPlaySound: show,
+            shouldSetBadge: false,
+          };
+        },
       });
       handlerReady = true;
     }
