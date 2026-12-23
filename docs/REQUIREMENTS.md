@@ -209,6 +209,21 @@ The first phase 2 feature is a built-in **Adhkar section**, a personal adhkar re
 
 Where they sit now (2026-12-16): P4 habit schedule in Sprint 7, P2 notification settings in Sprint 8, P1 and P3 in Sprint 12, P5 history merged into habit statistics, P7 offline queue and P9 invite link in the backlog, P8 habit widget on the widget foundation, P10 Play release in the backlog until there are testers. See [Sprint plan summary](#sprint-plan-summary-sprints-6-18).
 
+## The Room as its own part (approved 2026-12-24)
+
+Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text about the Room.
+
+- The app hosts separate parts: **Room** and **Tasks**, fully isolated. Tasks is unchanged.
+- A Room card at the top of home: no partner, waiting for partner, or paired. One Room per person,
+  so nobody has a second couple space.
+- The Room's home is a **live shared board** (pen, colours, eraser, undo of my own stroke); either
+  partner can erase anything; drawing sends no notification. Chat, Nudge and Settings are separate.
+- **Date lock:** the creator writes a question, the answer is a date with an optional time, both
+  can change it, only a hash is stored, 5 wrong tries then a wait; it asks again after 5 minutes
+  away; the partner can reset a forgotten answer.
+- **Keyboard stickers:** images sent by the keyboard arrive as stickers, saved for both.
+- Pings: 3 to the partner in 5 minutes, 200 a day.
+
 ## Out of scope
 
 These are deliberately left out so the MVP can ship in weeks rather than months.
