@@ -111,3 +111,10 @@ Steps 2 and 3 need new native code, so they share one new APK.
 - **Pen colours:** the fixed colours stay, plus any colour picked from a colour palette.
 - **Date lock:** date and time pickers instead of typing (written on
   `MA3-322-lock-date-picker`, not merged).
+- **The Room is separate from couple spaces** (confirmed by the owner). No Room until one partner
+  creates it, setting the question and date, and the other joins. A new Room starts empty; old test
+  data stays in the database. Couple spaces in Tasks are tasks only, with no one-couple-space limit.
+- **The lock asks on every entry.** This replaces the 5-minute rule.
+- **Board redesign** (the current screen looks and is ordered badly): modern layout and buttons.
+  Pen types (pen, brush, marker, glow) with sizes; eraser with sizes, rubbing out only what it
+  touches. The mockup is approved by the owner before building.
