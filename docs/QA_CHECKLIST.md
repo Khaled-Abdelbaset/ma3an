@@ -193,7 +193,7 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Receiver with the app closed: one push per ping (never also "new message"), with your nickname for the sender; the three vibrate differently; tapping opens the Room.
 - [ ] Receiver with that Room open: the phone still vibrates.
 - [ ] The phone's notification settings list four ping channels; the «التنبيهات الخفيفة» switch off, or quiet hours, stops the push but the line still appears in the Room.
-- [ ] "Sent in the last 24 hours" counts up; the 6th ping within a minute is refused with a message.
+- [ ] "Sent in the last 24 hours" counts up; the 4th ping to the partner within 5 minutes is refused with a message.
 - [ ] Couple and group: tapping the face of someone with habits left today offers «تذكير بالعادات»; not for yourself, not once they finished; the 4th in a day to the same person is refused; tapping the push opens the space.
 - [ ] TalkBack reads the heart button and each option.
 

@@ -333,7 +333,7 @@ The MVP rule (MA3-16: a member who joins today counts toward "done together" and
 - **Preferences.** Per-category mute and quiet hours in settings, and per-space settings (P2, MA3-38). A muted category or quiet hour suppresses the push, not the data.
 - **Sender and receiver.** The sender never gets a push for their own action (F20). The text uses the receiver's private nickname for the sender and the receiver's language. Tapping a push opens that space or room.
 - **Content.** No secret or locked content in a payload. A setting hides message text in every push.
-- **Rate limits** live in server functions, not the client, with a counter per user and window: pings (proposed 5 a minute and 30 a day), nudges, uploads, scheduled messages pending. Errors are typed (`rate_limited`).
+- **Rate limits** live in server functions, not the client, with a counter per user and window: pings (3 to the partner in 5 minutes and 200 a day; habit reminders 3 a day to one person), nudges, uploads, scheduled messages pending. Errors are typed (`rate_limited`).
 - **Reminders** (F19, special dates, countdowns) are scheduled on each phone from synced data, so they work offline. Pushes that start from another person's action go through the server.
 - **Push list for the expansion:** habit added (F20, built), habit finished (P1), nudge button (P3), new message, ping, status or mood change, special-date reminder, scheduled message delivered. Anything new needs a registered channel before it ships.
 
