@@ -1,5 +1,5 @@
-import { useRouter, type Href } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { useSession } from '@/features/auth/session-provider';
 import { displayName } from '@/features/checkins/people';
@@ -31,9 +31,14 @@ export function useCoupleRoom(spaceId: string) {
   const gone = space !== undefined && space.type !== 'couple';
   useEffect(() => {
     if (space) wasListed.current = true;
-    if (gone) router.replace(`/spaces/${spaceId}` as Href);
-    else if (!space && wasListed.current && !spacesLoading) router.replace('/' as Href);
-  }, [gone, space, spacesLoading, spaceId, router]);
+  }, [space]);
+  // Only the screen on top moves away: the board stays underneath the chat.
+  useFocusEffect(
+    useCallback(() => {
+      if (gone) router.replace(`/spaces/${spaceId}` as Href);
+      else if (!space && wasListed.current && !spacesLoading) router.replace('/' as Href);
+    }, [gone, space, spacesLoading, spaceId, router]),
+  );
 
   return {
     userId,
