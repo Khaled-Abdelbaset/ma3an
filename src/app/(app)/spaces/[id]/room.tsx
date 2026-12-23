@@ -1,0 +1,266 @@
+import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  AppState,
+  FlatList,
+  Keyboard,
+  KeyboardAvoidingView,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import {
+  AppText,
+  Avatar,
+  Button,
+  EmptyState,
+  IconButton,
+  OfflineBanner,
+  Skeleton,
+} from '@/components/ui';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { useSession } from '@/features/auth/session-provider';
+import { displayName } from '@/features/checkins/people';
+import { usePeopleState } from '@/features/checkins/use-people';
+import { setOpenRoom } from '@/features/room/active-room';
+import { Composer } from '@/features/room/components/composer';
+import { MessageBubble } from '@/features/room/components/message-bubble';
+import { dayLabel } from '@/features/room/day-label';
+import type { ThreadItem } from '@/features/room/logic';
+import { useRoom } from '@/features/room/use-room';
+import { useSpaceMembers } from '@/features/spaces/use-members';
+import { useSpaces } from '@/features/spaces/use-spaces';
+import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
+
+/** True while this screen is the one on top and the app is in front: the chat is being seen. */
+function useBeingSeen(spaceId: string): boolean {
+  const [focused, setFocused] = useState(false);
+  const [appActive, setAppActive] = useState(AppState.currentState === 'active');
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      // No banner for a message of the chat that is open.
+      setOpenRoom(spaceId);
+      return () => {
+        setFocused(false);
+        setOpenRoom(null);
+      };
+    }, [spaceId]),
+  );
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (next) => setAppActive(next === 'active'));
+    return () => sub.remove();
+  }, []);
+  return focused && appActive;
+}
+
+function useKeyboardOpen(): boolean {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setOpen(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return open;
+}
+
+/** Placeholder bubbles where the chat will be, newest at the bottom. */
+function RoomSkeleton() {
+  return (
+    <View style={styles.skeleton}>
+      {([180, 120, 220, 90, 160] as const).map((width, index) => (
+        <Skeleton
+          key={width}
+          width={width}
+          height={44}
+          radius={Radius.lg}
+          style={index % 2 === 0 ? styles.start : styles.end}
+        />
+      ))}
+    </View>
+  );
+}
+
+/**
+ * MA3-179: the couple's private Room. Only a couple space has one; the database refuses everyone
+ * else, so a wrong link just goes back to the space.
+ */
+export default function RoomScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const keyboardOpen = useKeyboardOpen();
+  const userId = useSession().session?.user.id;
+  const { members, confirmed } = useSpaceMembers(id);
+  const { spaces, loading: spacesLoading } = useSpaces();
+  const space = spaces.find((s) => s.id === id);
+  const partnerId = members.find((m) => m.userId !== userId)?.userId;
+  const { names } = usePeopleState(
+    members.map((m) => m.userId),
+    userId,
+    id,
+  );
+  const partnerName = partnerId ? displayName(partnerId, names) : t('common.member');
+  const seen = useBeingSeen(id);
+  const room = useRoom(id, partnerId, seen);
+  const list = useRef<FlatList<ThreadItem>>(null);
+
+  // Not a couple space, or it vanished from my list while open (deleted, or I left).
+  const wasListed = useRef(false);
+  const gone = space !== undefined && space.type !== 'couple';
+  useEffect(() => {
+    if (space) wasListed.current = true;
+    if (gone) router.replace(`/spaces/${id}` as Href);
+    else if (!space && wasListed.current && !spacesLoading) router.replace('/' as Href);
+  }, [gone, space, spacesLoading, id, router]);
+
+  const alone = confirmed && !partnerId;
+
+  function send(text: string) {
+    room.send(text);
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }
+
+  const renderItem = ({ item }: { item: ThreadItem }) =>
+    item.type === 'day' ? (
+      <AppText variant="caption" color="textSecondary" style={styles.day}>
+        {dayLabel(item.day)}
+      </AppText>
+    ) : (
+      <MessageBubble
+        item={item}
+        partnerName={partnerName}
+        onRetry={room.retry}
+        onDiscard={room.discard}
+      />
+    );
+
+  return (
+    <KeyboardAvoidingView
+      behavior="padding"
+      style={[styles.flex, { backgroundColor: theme.background }]}
+    >
+      <View
+        style={[styles.header, { paddingTop: insets.top + Spacing.two, borderColor: theme.border }]}
+      >
+        <IconButton
+          icon="arrow-left"
+          size={24}
+          accessibilityLabel={t('common.back')}
+          onPress={() => router.back()}
+        />
+        {partnerId ? (
+          <Avatar name={partnerName} uri={names.avatars?.[partnerId]} size={40} />
+        ) : null}
+        {/* MS5 puts the partner's current status under the name. */}
+        <AppText variant="heading" accessibilityRole="header" numberOfLines={1} style={styles.flex}>
+          {partnerId ? partnerName : t('room.title')}
+        </AppText>
+      </View>
+
+      <View style={styles.body}>
+        <OfflineBanner />
+        {room.loading ? (
+          <RoomSkeleton />
+        ) : !room.loaded && room.thread.length === 0 ? (
+          <View style={styles.center}>
+            <EmptyState
+              icon="cloud-off-outline"
+              title={t('room.loadFailed')}
+              message={room.error ?? undefined}
+              actionLabel={t('common.retry')}
+              onAction={room.reload}
+            />
+          </View>
+        ) : room.thread.length === 0 ? (
+          <View style={styles.center}>
+            {alone ? (
+              <EmptyState
+                icon="heart-outline"
+                title={t('room.noPartnerTitle')}
+                message={t('room.noPartnerMessage')}
+                actionLabel={t('spaceR12.invitePartner')}
+                onAction={() => router.push(`/spaces/${id}/invite`)}
+              />
+            ) : (
+              <EmptyState
+                icon="chat-outline"
+                title={t('room.emptyTitle')}
+                message={t('room.emptyMessage')}
+              />
+            )}
+          </View>
+        ) : (
+          <FlatList
+            ref={list}
+            inverted
+            data={room.thread}
+            keyExtractor={(item) => item.key}
+            renderItem={renderItem}
+            contentContainerStyle={styles.list}
+            keyboardShouldPersistTaps="handled"
+            onEndReached={room.loadOlder}
+            onEndReachedThreshold={0.4}
+            // Keeps the place when a message arrives while older ones are being read.
+            maintainVisibleContentPosition={{ minIndexForVisible: 0, autoscrollToTopThreshold: 60 }}
+            ListFooterComponent={
+              room.olderFailed ? (
+                <Button
+                  title={t('common.retry')}
+                  variant="ghost"
+                  size="md"
+                  onPress={room.loadOlder}
+                />
+              ) : room.loadingOlder ? (
+                <ActivityIndicator color={theme.primary} accessibilityLabel={t('room.loading')} />
+              ) : undefined
+            }
+          />
+        )}
+      </View>
+
+      <View
+        style={[
+          styles.composer,
+          { paddingBottom: (keyboardOpen ? 0 : insets.bottom) + Spacing.two },
+        ]}
+      >
+        <Composer onSend={send} disabled={alone} />
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.two,
+    paddingBottom: Spacing.two,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  body: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
+  center: { flex: 1, justifyContent: 'center' },
+  list: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
+  day: { alignSelf: 'center', paddingVertical: Spacing.two },
+  composer: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+    paddingHorizontal: Spacing.snug,
+    paddingTop: Spacing.two,
+  },
+  skeleton: { flex: 1, justifyContent: 'flex-end', gap: Spacing.two, padding: Spacing.three },
+  start: { alignSelf: 'flex-start' },
+  end: { alignSelf: 'flex-end' },
+});
