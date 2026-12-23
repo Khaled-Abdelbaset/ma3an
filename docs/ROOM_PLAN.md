@@ -1,8 +1,8 @@
 # Sprint 9 addition: the app shell, the Room and keyboard stickers
 
-**Status: draft for the owner's approval (2026-12-24). Nothing in this document is built yet,
-except where it says "built".** It comes from a voice discussion, so please correct anything that
-was heard wrong. Once approved, `docs/REQUIREMENTS.md` is updated first, then the work starts.
+**Status: approved by the owner (2026-12-24). Building has not started; the owner will say when.**
+Except where it says "built", nothing here exists yet. When work starts, `docs/REQUIREMENTS.md` is
+updated first.
 
 ## 1. The app is a host for separate parts
 
@@ -84,7 +84,7 @@ scheduled messages, voice notes and photos.
 
 Steps 2 and 3 need new native code, so they share one new APK.
 
-## 8. Please decide
+## 8. Decided with the approval
 
-1. **When does the lock ask?** Suggested: when the app was closed or unused for 5 minutes.
-2. **Forgotten answer:** suggested: the partner can reset it from their own phone.
+1. **The lock asks again** after the app was closed or unused for 5 minutes.
+2. **Forgotten answer:** the partner can reset it from their own phone.
