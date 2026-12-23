@@ -2,6 +2,7 @@ import { I18nManager } from 'react-native';
 
 import { isRTLLanguage } from '@/i18n/core';
 import type { Language } from '@/i18n/types';
+import { numberLineRow } from '@/lib/direction';
 
 /**
  * Makes the native layout direction match `language`: right-to-left for Arabic, left-to-right
@@ -21,3 +22,9 @@ export function applyDirection(language: Language): boolean {
  * the app runs.
  */
 export const START_ALIGN: 'left' | 'right' = I18nManager.isRTL ? 'right' : 'left';
+
+/**
+ * Style for a row that reads like a number line in both directions: minus on the left, plus on
+ * the right, hour before minute. Read once at load, like `START_ALIGN`.
+ */
+export const NUMBER_LINE_ROW = { flexDirection: numberLineRow(I18nManager.isRTL) } as const;

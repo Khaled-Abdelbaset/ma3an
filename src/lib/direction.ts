@@ -47,3 +47,30 @@ export function isLatinInput({
   if (keyboardType && LATIN_KEYBOARDS.has(keyboardType)) return true;
   return textContentType === 'emailAddress' || textContentType === 'password';
 }
+
+/**
+ * The `flexDirection` that lays children out physically left to right in either app direction.
+ * React Native turns `'row'` around in right-to-left, so a row that must not mirror (a number
+ * line) asks for `'row-reverse'` there. Used for numeric steppers and for the hour : minute
+ * fields: minus on the left and plus on the right, hour before minute, in Arabic and English
+ * alike (rule in docs/DESIGN.md section 9).
+ */
+export function numberLineRow(isRTL: boolean): 'row' | 'row-reverse' {
+  return isRTL ? 'row-reverse' : 'row';
+}
+
+/** Unicode left-to-right isolate and its closing mark. Invisible; they only fix the order. */
+const LTR_ISOLATE = '\u2066';
+const POP_ISOLATE = '\u2069';
+/** The real minus sign, the same width as plus (a hyphen looks like a dash). */
+const MINUS = '\u2212';
+
+/**
+ * A step written as a signed number ("+10", "−1"), with the digits of the app language from
+ * `format`. Wrapped in a left-to-right isolate so the sign stays on the left of the digits in an
+ * Arabic line too ("+١٠", not "١٠+"), the way phones show signed numbers and phone codes.
+ */
+export function signedStepLabel(delta: number, format: (n: number) => string): string {
+  const sign = delta < 0 ? MINUS : '+';
+  return `${LTR_ISOLATE}${sign}${format(Math.abs(delta))}${POP_ISOLATE}`;
+}

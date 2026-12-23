@@ -1,4 +1,4 @@
-import { isLatinInput, isMirroredIcon } from './direction';
+import { isLatinInput, isMirroredIcon, numberLineRow, signedStepLabel } from './direction';
 
 describe('isMirroredIcon', () => {
   it('flips icons that point along the reading direction', () => {
@@ -33,5 +33,30 @@ describe('isLatinInput', () => {
     expect(isLatinInput({})).toBe(false);
     expect(isLatinInput({ keyboardType: 'default' })).toBe(false);
     expect(isLatinInput({ keyboardType: 'number-pad' })).toBe(false);
+  });
+});
+
+describe('numberLineRow', () => {
+  it('keeps a plain row in left-to-right', () => {
+    expect(numberLineRow(false)).toBe('row');
+  });
+
+  it('reverses the row in right-to-left so minus stays on the left and plus on the right', () => {
+    expect(numberLineRow(true)).toBe('row-reverse');
+  });
+});
+
+describe('signedStepLabel', () => {
+  const latin = (n: number) => String(n);
+  const arabic = (n: number) => n.toLocaleString('ar-EG');
+
+  it('puts the sign before the digits inside a left-to-right isolate', () => {
+    expect(signedStepLabel(10, latin)).toBe('\u2066+10\u2069');
+    expect(signedStepLabel(-1, latin)).toBe('\u2066\u22121\u2069');
+  });
+
+  it('uses the digits of the formatter it is given', () => {
+    expect(signedStepLabel(100, arabic)).toBe('\u2066+١٠٠\u2069');
+    expect(signedStepLabel(-1, arabic)).toBe('\u2066\u2212١\u2069');
   });
 });
