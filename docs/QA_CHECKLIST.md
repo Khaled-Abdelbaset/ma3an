@@ -140,10 +140,15 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Walk every screen in English (LTR). Expected: same.
 - [ ] Arabic: tap into every input (sign-in, sign-up, create space, join code, habit name, nickname, section name). Expected: typed and placeholder text has padding on both sides and never touches the border; empty and filled both checked.
 - [ ] Arabic: email and password fields. Expected: Latin text starts at the right edge, in line with the label; the eye icon sits at the left end.
-- [ ] Arabic: back arrow, logout and undo icons. Expected: they point to the right/left correctly (back arrow points right); plus, check and chevrons up/down unchanged.
+- [ ] Arabic: back arrow, row chevrons and logout icon. Expected: the back arrow points right, row chevrons point left; plus, minus, check and chevrons up/down unchanged.
 - [ ] Arabic: mixed text (a Latin nickname or habit name next to Arabic, numbers with units). Expected: reads in the right order, no clipped or reversed characters.
 - [ ] Arabic: invite code, join code and reminder time. Expected: code stays left-to-right and centered; time reads naturally.
-- [ ] Arabic: floating "add" buttons, member badges, overflow menu, steppers (minus/plus), week strip. Expected: sit at the correct edge; week strip runs oldest on the right to today on the left.
+- [ ] Arabic: member badges, overflow menu, week strip. Expected: sit at the correct edge; week strip runs oldest on the right to today on the left.
+- [ ] Steppers, Arabic and English (DESIGN.md 9.3): add-habit goal and the habit sheet counter. Expected: minus on the LEFT, plus on the RIGHT in both languages; tapping plus raises the number.
+- [ ] Reminder time picker, Arabic and English: Expected: hour on the left, ":" then minute on the right, plus above and minus below each; the chosen time reads the same on the reminder field (for example ٩:٠٥ م / 9:05 PM).
+- [ ] Misbaha keys, Arabic and English: Expected: −1 on the left, then +10, then +100; the sign sits before the digits (+١٠, not ١٠+); no "Undo" word or arrow; keys are easy to hit with the right thumb; tapping the disc still adds one.
+- [ ] Tabs and segmented controls (kind, language, theme, clock, AM/PM) in Arabic. Expected: the first option on the right.
+- [ ] One hand, Arabic, right thumb: check a habit, count a counter, finish the misbaha, pick a reminder time and save. Expected: every one of these is reachable without shifting the grip; only rare actions (back, menu, profile) sit in the top corners.
 - [ ] Arabic with largest font size on sign-in, sign-up and home. Expected: no text touches a border.
 - [ ] App icon (adaptive) and splash. Expected: new brand style.
 - [ ] Loading, empty and error states. Expected: skeleton loaders, empty states, friendly error with retry.
