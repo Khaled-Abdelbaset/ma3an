@@ -24,6 +24,8 @@ export const CACHE_POLICY: Record<QueryKind, CachePolicy> = {
   appearance: { staleTime: 5 * MINUTE, maxAge: 7 * DAY },
   members: { staleTime: MINUTE, maxAge: 7 * DAY },
   people: { staleTime: 10 * MINUTE, maxAge: 7 * DAY },
+  // The partner can change it at any time and it is theirs: always revalidate, never on disk.
+  nicknameForMe: { staleTime: 0, maxAge: null },
   profile: { staleTime: 10 * MINUTE, maxAge: 7 * DAY },
   sections: { staleTime: MINUTE, maxAge: 7 * DAY },
   // Memory only. A signed link lives an hour, so it is refreshed well before.

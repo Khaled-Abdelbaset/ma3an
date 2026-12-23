@@ -135,6 +135,7 @@ export type Database = {
           owner_id: string;
           space_id: string;
           target_user_id: string;
+          updated_at: string;
         };
         ComputedFields: never;
         Insert: {
@@ -142,12 +143,14 @@ export type Database = {
           owner_id: string;
           space_id: string;
           target_user_id: string;
+          updated_at?: string;
         };
         Update: {
           nickname?: string;
           owner_id?: string;
           space_id?: string;
           target_user_id?: string;
+          updated_at?: string;
         };
         Relationships: [
           {

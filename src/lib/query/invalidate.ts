@@ -15,7 +15,15 @@ export function invalidateMyProfile(client: QueryClient, userId: string) {
 }
 
 /** The kinds whose key is `[kind, userId, spaceId, ...]`. */
-const SPACE_KINDS = ['today', 'history', 'appearance', 'members', 'people', 'sections'];
+const SPACE_KINDS = [
+  'today',
+  'history',
+  'appearance',
+  'members',
+  'people',
+  'nicknameForMe',
+  'sections',
+];
 
 /** Pure: does this key hold data of that space for that user? */
 export function isSpaceKey(queryKey: readonly unknown[], userId: string, spaceId: string): boolean {

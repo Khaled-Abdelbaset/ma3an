@@ -594,7 +594,8 @@ export const ar = {
   'privacy.data.habitsBody':
     'مساحاتك وعاداتك وإنجازاتك وعدّاداتك، وصورة خلفية المساحة إن أضفتها. يراها أعضاء المساحة نفسها فقط.',
   'privacy.data.nicknames': 'ألقابك',
-  'privacy.data.nicknamesBody': 'الألقاب التي تضعها للآخرين. لا يراها غيرك.',
+  'privacy.data.nicknamesBody':
+    'الألقاب التي تضعها للآخرين. لا يراها غيرك، إلا في مساحة الزوجين، حيث يرى شريكك اللقب الذي وضعته له.',
   'privacy.data.push': 'إشعاراتك',
   'privacy.data.pushBody': 'رمز جهازك لإرسال التذكيرات، واختياراتك للإشعارات وساعات الهدوء.',
   'privacy.data.room': 'الغرفة الخاصة (قريبًا)',
@@ -724,4 +725,10 @@ export const ar = {
   // #43: quick edits in the habit sheet
   'habitQuick.changeHint': 'اضغط لتغييره من هنا',
   'habitQuick.editMore': 'تغيير الاسم أو النوع، أو الحذف',
+  'nicknames.youCall': 'اسم {name} عندك',
+  'nicknames.callsYou': 'اسمك عند {name}',
+  'nicknames.coupleHint': 'لا يراه أحد غيركما، ويظهر في هذه المساحة فقط',
+  'nicknames.updatedJustNow': 'تغيّر قبل قليل',
+  'nicknames.updatedToday': 'تغيّر اليوم',
+  'nicknames.couplePlaceholder': 'أضف لقبًا',
 } satisfies Record<string, MessageValue>;

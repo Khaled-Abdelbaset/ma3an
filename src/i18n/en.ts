@@ -567,7 +567,8 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'privacy.data.habitsBody':
     "Your spaces, habits, check-ins and counters, and a space background photo if you add one. Only that space's members see them.",
   'privacy.data.nicknames': 'Your nicknames',
-  'privacy.data.nicknamesBody': 'The nicknames you give others. Nobody else sees them.',
+  'privacy.data.nicknamesBody':
+    'The nicknames you give others. Only you see them, except in a couple space, where your partner sees the one you gave them.',
   'privacy.data.push': 'Your notifications',
   'privacy.data.pushBody':
     "Your device's push token to send reminders, and your notification choices and quiet hours.",
@@ -693,4 +694,10 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   // #43: quick edits in the habit sheet
   'habitQuick.changeHint': 'Tap to change it right here',
   'habitQuick.editMore': 'Rename, change the type or delete',
+  'nicknames.youCall': 'Your name for {name}',
+  'nicknames.callsYou': "{name}'s name for you",
+  'nicknames.coupleHint': 'Only the two of you see this, and only in this space',
+  'nicknames.updatedJustNow': 'Updated just now',
+  'nicknames.updatedToday': 'Updated today',
+  'nicknames.couplePlaceholder': 'Add a nickname',
 };

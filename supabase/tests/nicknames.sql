@@ -1,4 +1,6 @@
--- MA3-24 tests: nicknames are per space, private to their owner, and set through
+-- MA3-24 tests: nicknames are per space and written only by their owner. In a group or personal
+-- space only the owner reads them; in a COUPLE space the partner they are for reads them too
+-- (QA #45). They are set through
 -- set_space_nickname() (QA #29: the old upsert hit "permission denied" on every save).
 -- Same rules as rls_and_checkins.sql: one transaction that ends in ROLLBACK; every row of the
 -- final SELECT must be ok = true.
@@ -49,17 +51,20 @@ declare
   b constant uuid := 'bbbbbbbb-0000-0000-0000-000000000002';
   c constant uuid := 'cccccccc-0000-0000-0000-000000000003';
   d constant uuid := 'dddddddd-0000-0000-0000-000000000004';
-  g1 uuid; g2 uuid; code1 text; code2 text; res text;
+  g1 uuid; g2 uuid; k uuid; code1 text; code2 text; codek text; res text; t1 timestamptz;
 begin
-  -- g1 = a, b, c   g2 = a, b   (d is in no space with anyone)
+  -- g1 = a, b, c   g2 = a, b   k = couple a, b   (d is in no space with anyone)
   perform pg_temp.act(a);
   g1 := (public.create_space('G1', 'group')).id;
   g2 := (public.create_space('G2', 'group')).id;
   select invite_code into code1 from public.spaces where id = g1;
   select invite_code into code2 from public.spaces where id = g2;
+  k := (public.create_space('K', 'couple')).id;
+  select invite_code into codek from public.spaces where id = k;
   perform pg_temp.act(b);
   perform public.join_space(code1);
   perform public.join_space(code2);
+  perform public.join_space(codek);
   perform pg_temp.act(c);
   perform public.join_space(code1);
   perform pg_temp.act(d);
@@ -86,11 +91,51 @@ begin
   perform pg_temp.check_('direct insert: a member pair in the space is allowed',
     (select count(*) = 1 from public.nicknames where target_user_id = c and space_id = g1));
 
-  -- privacy: the target and a third member read nothing of it
+  -- group spaces: the target reads nothing of what others call them
   perform pg_temp.act(b);
-  perform pg_temp.check_('privacy: the target cannot read it', (select count(*) = 0 from public.nicknames));
+  perform pg_temp.check_('group: the target cannot read a nickname set for them',
+    (select count(*) = 0 from public.nicknames where owner_id = a));
+
+  -- QA #45, couple space: the partner reads what the other calls them, but cannot change it
+  perform pg_temp.act(a);
+  perform public.set_space_nickname(k, b, 'Amar');
+  perform pg_temp.act(b);
+  perform pg_temp.check_('couple: the partner reads the nickname set for them',
+    (select nickname from public.nicknames where owner_id = a and target_user_id = b and space_id = k) = 'Amar');
+  perform pg_temp.check_('couple: the partner reads only the couple row, not the group ones',
+    (select count(*) = 1 from public.nicknames where owner_id = a));
+  perform pg_temp.check_('couple: the partner sees when it was last set',
+    (select updated_at is not null from public.nicknames where owner_id = a and space_id = k));
+  perform pg_temp.check_('couple: the partner cannot overwrite it',
+    pg_temp.affected(format($q$update public.nicknames set nickname = 'mine now' where owner_id = %L$q$, a)) = 0);
+  perform pg_temp.check_('couple: the partner cannot delete it',
+    pg_temp.affected(format($q$delete from public.nicknames where owner_id = %L$q$, a)) = 0);
+  perform pg_temp.check_('couple: the partner cannot write a row as the setter',
+    pg_temp.throws(format($q$insert into public.nicknames (owner_id, target_user_id, space_id, nickname) values (%L,%L,%L,'x')$q$, a, b, k), 'row-level security'));
+  perform pg_temp.check_('couple: set_space_nickname only writes the caller''s own row',
+    public.set_space_nickname(k, a, 'Qamar') = 'Qamar');
+  perform pg_temp.act(a);
+  perform pg_temp.check_('couple: both directions are visible to both partners',
+    (select count(*) = 2 from public.nicknames where space_id = k));
+  perform pg_temp.act_admin();
+  perform pg_temp.check_('couple: the setter''s rows are unchanged',
+    (select nickname = 'Amar' from public.nicknames where owner_id = a and target_user_id = b and space_id = k)
+    and (select nickname = 'Habibti 2' from public.nicknames where owner_id = a and target_user_id = b and space_id = g1)
+    and (select nickname = 'Boss' from public.nicknames where owner_id = a and target_user_id = b and space_id = g2));
+
+  -- updated_at moves when the setter changes the text
+  update public.nicknames set updated_at = now() - interval '1 day' where owner_id = a and space_id = k;
+  select updated_at into t1 from public.nicknames where owner_id = a and space_id = k;
+  perform pg_temp.act(a);
+  perform public.set_space_nickname(k, b, 'Amar 2');
+  perform pg_temp.act(b);
+  perform pg_temp.check_('couple: a change moves updated_at forward',
+    (select updated_at > t1 and nickname = 'Amar 2' from public.nicknames where owner_id = a and space_id = k));
+  perform pg_temp.act_admin();
+
+  -- privacy: a third member reads nothing, not even the nickname set for them in a group
   perform pg_temp.act(c);
-  perform pg_temp.check_('privacy: a third member cannot read it', (select count(*) = 0 from public.nicknames));
+  perform pg_temp.check_('privacy: a third member reads nothing', (select count(*) = 0 from public.nicknames));
   perform pg_temp.check_('privacy: a third member cannot overwrite it',
     pg_temp.affected(format($q$update public.nicknames set nickname = 'hack' where space_id = %L$q$, g1)) = 0);
   perform pg_temp.check_('privacy: a third member cannot delete it',
@@ -117,6 +162,14 @@ begin
     pg_temp.throws(format($q$select public.set_space_nickname(%L,%L,'me')$q$, g1, a), 'check constraint'));
   perform pg_temp.check_('rule: more than 40 characters is refused',
     pg_temp.throws(format($q$select public.set_space_nickname(%L,%L,%L)$q$, g1, b, repeat('x', 41)), 'check constraint'));
+
+  -- the partner reads a couple nickname only while both are members of that space
+  perform pg_temp.act_admin();
+  delete from public.space_members where space_id = k and user_id = a;
+  perform pg_temp.act(b);
+  perform pg_temp.check_('leave: the partner cannot read it after the setter left',
+    (select count(*) = 0 from public.nicknames where owner_id = a));
+  perform pg_temp.act(a);
 
   -- clearing one space leaves the other alone
   res := public.set_space_nickname(g1, b, '   ');

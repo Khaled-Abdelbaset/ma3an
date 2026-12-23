@@ -4,6 +4,8 @@ Last updated: 2026-12-16 · Owner: Khaled
 
 ## Changelog
 
+**2026-12-23 · MA3-24 (QA #45): nicknames in a couple space.** In a couple space the partner a nickname is for can now see it, and when it was last changed; only the person who set it can change or clear it. Group and personal spaces are unchanged: a nickname stays private to the person who set it. F21, the `nicknames` row of the data model and "Who sees what" are updated.
+
 **2026-12-16 · MA3-164 (X1): amendments for the expansion.** Nothing in F1-F21, P1-P10 or the data model was rewritten. The changes below are the whole diff, for review:
 
 1. **Out of scope:** "Chat or messaging inside the app" removed. Replaced by a list of what stays out (alarm module, daily question, calls, in-app map, video, GIF search, paid services, location for now).
@@ -85,7 +87,7 @@ Every habit is one of two types, chosen when it is added:
 | F18 | Sections | Group a space's habits into named sections (e.g. الصباح، المذاكرة، التسابيح); any member can add, rename, reorder or delete a section and move habits between sections | Today shows each section as a heading with its own progress; deleting a section asks whether to delete its habits or move them to another section |
 | F19 | Task time and reminder | Any habit can have an optional time (e.g. 9:00 ص). At that time every member of the space gets a reminder notification | Fires with the app closed; no reminder for a member who already finished it today; changing or removing the time updates every member's phone |
 | F20 | New-task notification | When a member adds a habit, every other member gets a push (e.g. "\<nickname> ضاف: الاستغفار 1000") | Arrives within seconds; uses the receiver's nickname for the sender; tapping it opens that space; the sender gets no push |
-| F21 | Profile and nicknames | Name and photo come from Google on first sign-in; each user can change their own name and photo, and give any other member a nickname | A nickname is private: only the person who set it sees it, everywhere in the app and in notifications; without one, the member's own name shows |
+| F21 | Profile and nicknames | Name and photo come from Google on first sign-in; each user can change their own name and photo, and give any other member a nickname | In group and personal spaces a nickname is private: only the person who set it sees it. In a couple space the partner it is for also sees it (in the member sheet, read-only, updated without restarting the app, with a small "updated" note after a change). Only the setter can change or clear it. Names elsewhere and in notifications use the viewer's own nickname first; without one, the member's own name shows |
 
 Presets cover common tasbeeh as counters: سبحان الله، الحمد لله، الله أكبر (33 each), لا إله إلا الله، الاستغفار، الصلاة على النبي. Any custom dhikr can be added as a counter with its own target.
 
@@ -136,7 +138,7 @@ Screens 3–5 are tabs inside a space; the misbaha opens on top of Today. Sign-o
 | sections | id, space\_id, title, position | Every space starts with one default section; position sets the order |
 | habits | id, space\_id, section\_id, title, kind, target, remind\_at, position, created\_by, created\_at | kind = check (target 1) or counter (target 2 to 100,000) |
 | checkins | habit\_id, user\_id, day, count, completed\_at, updated\_at | Primary key (habit\_id, user\_id, day); count between 0 and target; completed\_at is set when count first reaches the target and cleared if it drops below |
-| nicknames | owner\_id, target\_user\_id, space\_id, nickname | Only the owner can read or write their own nicknames; owner and target must both be members of that space. A nickname belongs to one space (MA3-24) |
+| nicknames | owner\_id, target\_user\_id, space\_id, nickname | Only the owner can write their own nicknames; the owner reads them, and in a couple space the target reads theirs too; owner and target must both be members of that space. A nickname belongs to one space (MA3-24) |
 | push\_tokens | user\_id, token, updated\_at | One row per device; saved on sign-in, removed on sign-out |
 
 **Server functions**
@@ -277,7 +279,7 @@ These apply to every story in the expansion. The server can read what is stored 
 
 | Area | Rule |
 | --- | --- |
-| Who sees what | Only members of a space see its data. The Room, mood, status, album, letters and plans of a couple space are visible to its two members and nobody else. A nickname stays private to the person who set it |
+| Who sees what | Only members of a space see its data. The Room, mood, status, album, letters and plans of a couple space are visible to its two members and nobody else. A nickname stays private to the person who set it, except in a couple space, where the partner it is for also sees it |
 | Messages | Text is kept (decision Q5). Delete for me always; unsend for the other side within **15 minutes** (Q9). Unsent messages show "message deleted" to both. Search covers the room's text, never secret messages |
 | Scheduled messages | Hidden from the recipient by row security until delivered. One time by default, with an optional repeat (daily or weekly, capped). A maximum number pending per sender, a minimum gap between repeats. Delivered by a server job, not by the sender's phone |
 | Secret messages | View once or a 3-10 second timer. The body lives in a table that is **not** in the Realtime publication and is read once through a function that records the open; the client never caches it; the bubble shows "opened" and the time. No content in the push preview. Screenshots are blocked on the open message (Android `FLAG_SECURE`), but another phone can still photograph the screen, and the app says so rather than promising secrecy. If the app dies before showing it, the message is lost by design |

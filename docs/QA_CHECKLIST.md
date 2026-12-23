@@ -104,7 +104,8 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] First Google sign-in. Expected: name and photo come from Google.
 - [ ] Edit own name and photo. Expected: others see the new name/photo.
 - [ ] A sets a nickname for B. Expected: A sees the nickname everywhere (Today, members, notifications).
-- [ ] B's view. Expected: B never sees A's nickname for B (private).
+- [ ] B's view in a group space. Expected: B never sees A's nickname for B (private).
+- [ ] B's view in a couple space: open A's member sheet. Expected: B sees what A calls B, read-only; a change by A shows within about 30 s with "Updated just now".
 - [ ] Remove a nickname. Expected: B's own name shows again.
 
 ## 8. Language switch (MA3-143)
