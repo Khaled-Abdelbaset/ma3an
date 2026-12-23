@@ -1,5 +1,8 @@
 import {
   EMPTY_ANSWER,
+  answerToDate,
+  dateFields,
+  timeFields,
   LOCK_AFTER_MS,
   isRoomRoute,
   isUnlockFresh,
@@ -97,5 +100,20 @@ describe('server answers', () => {
       triesLeft: 5,
       waitSeconds: 0,
     });
+  });
+});
+
+describe('picker values', () => {
+  const now = new Date(2026, 11, 24, 8, 30);
+
+  it('opens on today at noon when nothing is chosen', () => {
+    expect(answerToDate(EMPTY_ANSWER, now)).toEqual(new Date(2026, 11, 24, 12, 0));
+  });
+
+  it('keeps a picked day and time through to the server answer', () => {
+    const picked = new Date(2019, 1, 28, 21, 5);
+    const chosen = { ...dateFields(picked), ...timeFields(picked) };
+    expect(answerToDate(chosen, now)).toEqual(picked);
+    expect(parseAnswer(chosen, true)).toEqual({ date: '2019-02-28', time: '21:05' });
   });
 });

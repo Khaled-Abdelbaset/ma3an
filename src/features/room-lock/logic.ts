@@ -61,6 +61,29 @@ export function parseAnswer(fields: AnswerFields, withTime: boolean): Answer | n
   return { date, time: `${two(hour)}:${two(minute)}` };
 }
 
+/** Where a picker opens: what was chosen, else today at noon. */
+export function answerToDate(fields: AnswerFields, now: Date = new Date()): Date {
+  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0);
+  if (fields.year) {
+    date.setFullYear(Number(fields.year), Number(fields.month) - 1, Number(fields.day));
+  }
+  if (fields.hour) date.setHours(Number(fields.hour), Number(fields.minute), 0, 0);
+  return date;
+}
+
+/** The picked local calendar day, as answer fields. */
+export function dateFields(date: Date): Pick<AnswerFields, 'day' | 'month' | 'year'> {
+  return {
+    day: String(date.getDate()),
+    month: String(date.getMonth() + 1),
+    year: String(date.getFullYear()),
+  };
+}
+
+export function timeFields(date: Date): Pick<AnswerFields, 'hour' | 'minute'> {
+  return { hour: String(date.getHours()), minute: String(date.getMinutes()) };
+}
+
 /** Whole seconds still to wait, from a server answer received at `receivedAt`. */
 export function secondsLeft(waitSeconds: number, receivedAt: number, now: number): number {
   return Math.max(0, Math.ceil(waitSeconds - (now - receivedAt) / 1000));
