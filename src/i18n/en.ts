@@ -656,7 +656,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'spaceSheet.repeat': 'Repeats',
   'spaceSheet.reminder': 'Reminder',
   'spaceSheet.reminderAt': 'At {time}',
-  'spaceSheet.type': 'Type',
   'spaceSheet.goal': 'Daily goal',
   'targetWarn.title': 'Lower the goal?',
   'targetWarn.one':
@@ -700,4 +699,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'offline.tapBlocked':
     "Checking in needs a connection, so the two of you stay in step. Try again when you're back online",
   'misbahaR3.minusOneLabel': 'Take one away',
+  // #43: quick edits in the habit sheet
+  'habitQuick.changeHint': 'Tap to change it right here',
+  'habitQuick.editMore': 'Rename, change the type or delete',
 };
