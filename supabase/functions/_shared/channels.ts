@@ -16,7 +16,10 @@ export const CATEGORY_IDS = [
   'mood',
 ] as const;
 
-/** What a person switches on or off: one category is one Android channel. */
+/**
+ * What a person switches on or off. A category is usually one Android channel; pings have one per
+ * kind, because the vibration pattern is what tells them apart and it belongs to the channel.
+ */
 export type CategoryId = (typeof CATEGORY_IDS)[number];
 
 export type ChannelImportance = 'high' | 'default' | 'low';
@@ -39,6 +42,8 @@ export type ChannelDef = {
   sensitive: boolean;
   /** Milliseconds: pause, vibrate, pause, vibrate... */
   vibration: number[];
+  /** Name in the phone's settings (`notifChannels.<nameKey>`); the category when absent. */
+  nameKey?: string;
 };
 
 const SOFT = [0, 150];
@@ -49,7 +54,11 @@ export const CHANNELS: readonly ChannelDef[] = [
   { category: 'habit_finished', androidId: 'habit_finished_v1', status: 'live', importance: 'default', sensitive: false, vibration: SOFT },
   { category: 'reminders', androidId: 'reminders_v1', status: 'live', importance: 'high', sensitive: false, vibration: NORMAL },
   { category: 'message', androidId: 'message_v1', status: 'live', importance: 'high', sensitive: true, vibration: NORMAL },
-  { category: 'ping', androidId: 'ping_v1', status: 'planned', importance: 'high', sensitive: false, vibration: [0, 120, 120, 120, 120, 120] },
+  { category: 'ping', androidId: 'ping_thinking_v1', nameKey: 'ping_thinking', status: 'live', importance: 'high', sensitive: false, vibration: [0, 100, 100, 200] },
+  { category: 'ping', androidId: 'ping_nudge_soft_v1', nameKey: 'ping_nudge_soft', status: 'live', importance: 'high', sensitive: false, vibration: SOFT },
+  { category: 'ping', androidId: 'ping_nudge_long_v1', nameKey: 'ping_nudge_long', status: 'live', importance: 'high', sensitive: false, vibration: [0, 600, 200, 600] },
+  // The habit reminder reuses the soft pattern: three patterns are enough (REQUIREMENTS).
+  { category: 'ping', androidId: 'ping_reminder_v1', nameKey: 'ping_reminder', status: 'live', importance: 'high', sensitive: false, vibration: SOFT },
   { category: 'special_date', androidId: 'special_date_v1', status: 'planned', importance: 'default', sensitive: false, vibration: SOFT },
   { category: 'mood', androidId: 'mood_v1', status: 'planned', importance: 'low', sensitive: true, vibration: [] },
 ];
@@ -63,6 +72,24 @@ export function channelFor(category: CategoryId): ChannelDef {
   const found = CHANNELS.find((channel) => channel.category === category);
   if (!found) throw new Error(`unknown notification category: ${category}`);
   return found;
+}
+
+export type PingKind = 'thinking' | 'nudge_soft' | 'nudge_long' | 'habit';
+
+const PING_CHANNELS: Record<PingKind, string> = {
+  thinking: 'ping_thinking_v1',
+  nudge_soft: 'ping_nudge_soft_v1',
+  nudge_long: 'ping_nudge_long_v1',
+  habit: 'ping_reminder_v1',
+};
+
+export function isPingKind(value: unknown): value is PingKind {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(PING_CHANNELS, value);
+}
+
+/** The Android channel of one kind of ping (MA3-183). */
+export function pingChannelId(kind: PingKind): string {
+  return PING_CHANNELS[kind];
 }
 
 export function isCategoryId(value: unknown): value is CategoryId {

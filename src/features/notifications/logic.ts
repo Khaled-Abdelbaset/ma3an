@@ -8,7 +8,7 @@ import {
 
 /** The categories a person can switch today: the live channels (planned ones have no push yet). */
 export function settingsCategories(): CategoryId[] {
-  return liveChannels().map((channel) => channel.category);
+  return [...new Set(liveChannels().map((channel) => channel.category))];
 }
 
 /**

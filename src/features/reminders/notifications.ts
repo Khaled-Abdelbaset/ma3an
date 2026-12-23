@@ -2,7 +2,7 @@
 import { Linking, Platform } from 'react-native';
 
 import { isForOpenRoom } from '@/features/room/active-room';
-import { t } from '@/i18n';
+import { t, type MessageKey } from '@/i18n';
 import { planChannelSetup } from '@/features/notifications/android';
 import { channelFor, type ChannelImportance } from '@/features/notifications/channels';
 
@@ -66,7 +66,7 @@ export async function setupNotifications(): Promise<void> {
     for (const id of remove) await N.deleteNotificationChannelAsync(id);
     for (const channel of create) {
       await N.setNotificationChannelAsync(channel.androidId, {
-        name: t(`notifChannels.${channel.category}`),
+        name: t(`notifChannels.${channel.nameKey ?? channel.category}` as MessageKey),
         importance: importance[channel.importance],
         vibrationPattern: channel.vibration,
       });
