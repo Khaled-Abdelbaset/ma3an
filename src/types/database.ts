@@ -129,6 +129,30 @@ export type Database = {
           },
         ];
       };
+      message_push_log: {
+        Row: {
+          message_id: string;
+          sent_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          message_id: string;
+          sent_at?: string;
+        };
+        Update: {
+          message_id?: string;
+          sent_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'message_push_log_message_id_fkey';
+            columns: ['message_id'];
+            isOneToOne: true;
+            referencedRelation: 'messages';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       messages: {
         Row: {
           body: string | null;
