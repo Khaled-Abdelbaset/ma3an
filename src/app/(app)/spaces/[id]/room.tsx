@@ -27,6 +27,7 @@ import { displayName } from '@/features/checkins/people';
 import { usePeopleState } from '@/features/checkins/use-people';
 import { setOpenRoom } from '@/features/room/active-room';
 import { Composer } from '@/features/room/components/composer';
+import { MessageActions } from '@/features/room/components/message-actions';
 import { MessageBubble } from '@/features/room/components/message-bubble';
 import { dayLabel } from '@/features/room/day-label';
 import type { ThreadItem } from '@/features/room/logic';
@@ -113,6 +114,8 @@ export default function RoomScreen() {
   const seen = useBeingSeen(id);
   const room = useRoom(id, partnerId, seen);
   const list = useRef<FlatList<ThreadItem>>(null);
+  /** The message whose delete and unsend choices are open. */
+  const [chosen, setChosen] = useState<string | null>(null);
 
   // Not a couple space, or it vanished from my list while open (deleted, or I left).
   const wasListed = useRef(false);
@@ -141,6 +144,7 @@ export default function RoomScreen() {
         partnerName={partnerName}
         onRetry={room.retry}
         onDiscard={room.discard}
+        onLongPress={setChosen}
       />
     );
 
@@ -239,6 +243,8 @@ export default function RoomScreen() {
       >
         <Composer onSend={send} disabled={alone} />
       </View>
+
+      <MessageActions spaceId={id} messageId={chosen} onClose={() => setChosen(null)} />
     </KeyboardAvoidingView>
   );
 }
