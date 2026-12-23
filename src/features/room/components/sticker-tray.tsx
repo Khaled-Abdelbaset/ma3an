@@ -1,4 +1,5 @@
-import { memo, useEffect, useState } from 'react';
+import { useRouter, type Href } from 'expo-router';
+import { memo, useContext, useEffect, useMemo, useState } from 'react';
 import {
   BackHandler,
   FlatList,
@@ -8,12 +9,16 @@ import {
   View,
 } from 'react-native';
 
-import { AppText, SegmentedControl } from '@/components/ui';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { AppText, Banner, Button, Dialog, Icon, SegmentedControl } from '@/components/ui';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
+import { StickerMaker } from '../../../../modules/sticker-maker';
 import { BUILTIN_STICKERS, builtinSticker } from '../stickers/catalog';
+import { photoStickerId, pickable } from '../stickers/photo';
+import { StickerSpace } from '../stickers/space-context';
+import { usePhotoStickers } from '../stickers/use-photo-stickers';
 import { useStickerHistory } from '../stickers/use-sticker-history';
 import { StickerArt } from './sticker-art';
 
@@ -23,30 +28,36 @@ const CELL = 80;
 const HEIGHT = 264;
 const EMOJI_IDS = BUILTIN_STICKERS.map((sticker) => sticker.id);
 
-type Tab = 'recent' | 'favorite' | 'emoji';
+type Tab = 'recent' | 'favorite' | 'emoji' | 'photos';
+
+/** The first tile of "our photos" when this build can make stickers. */
+const MAKE = 'make';
 
 type CellProps = {
   id: string;
   width: number;
   favorite: boolean;
   onPick: (id: string) => void;
-  onToggle: (id: string) => void;
+  /** Long press: mark a favourite, or for a photo sticker open its choices. */
+  onHold: (id: string) => void;
 };
 
-const Cell = memo(function Cell({ id, width, favorite, onPick, onToggle }: CellProps) {
+const Cell = memo(function Cell({ id, width, favorite, onPick, onHold }: CellProps) {
   const { t } = useTranslation();
   const emoji = builtinSticker(id)?.emoji;
-  const toggleLabel = t(favorite ? 'sticker.unfavorite' : 'sticker.favorite');
+  const holdLabel = photoStickerId(id)
+    ? t('sticker.options')
+    : t(favorite ? 'sticker.unfavorite' : 'sticker.favorite');
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={emoji ? `${t('sticker.one')} ${emoji}` : t('sticker.one')}
-      accessibilityActions={[{ name: 'longpress', label: toggleLabel }]}
+      accessibilityActions={[{ name: 'longpress', label: holdLabel }]}
       onAccessibilityAction={(event) => {
-        if (event.nativeEvent.actionName === 'longpress') onToggle(id);
+        if (event.nativeEvent.actionName === 'longpress') onHold(id);
       }}
       onPress={() => onPick(id)}
-      onLongPress={() => onToggle(id)}
+      onLongPress={() => onHold(id)}
       style={({ pressed }) => [styles.cell, { width }, pressed && styles.pressed]}
     >
       <StickerArt id={id} size={ART} />
@@ -77,7 +88,16 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
   const [chosen, setChosen] = useState<Tab | null>(null);
   // Recent first, but a new person has none, so they start on the whole list.
   const tab = chosen ?? (history.recent.length > 0 ? 'recent' : 'emoji');
-  const data = tab === 'emoji' ? EMOJI_IDS : tab === 'recent' ? history.recent : history.favorites;
+  const router = useRouter();
+  const spaceId = useContext(StickerSpace) ?? '';
+  const photos = usePhotoStickers(spaceId);
+  const [held, setHeld] = useState<string | null>(null);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  const data = useMemo(() => {
+    if (tab === 'emoji') return EMOJI_IDS;
+    if (tab === 'photos') return StickerMaker ? [MAKE, ...photos.ids] : photos.ids;
+    return pickable(tab === 'recent' ? history.recent : history.favorites, photos.live);
+  }, [tab, history, photos.ids, photos.live]);
   const cellWidth = Math.floor(Math.min(width, MaxContentWidth) / COLUMNS);
 
   useEffect(() => {
@@ -87,6 +107,20 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
     });
     return () => sub.remove();
   }, [onClose]);
+
+  function hold(id: string) {
+    if (!photoStickerId(id)) return toggle(id);
+    setRemoveError(null);
+    setHeld(id);
+  }
+
+  async function remove() {
+    const stickerId = held && photoStickerId(held);
+    if (!stickerId) return;
+    const error = await photos.remove(stickerId);
+    if (error) setRemoveError(error);
+    else setHeld(null);
+  }
 
   function pick(id: string) {
     used(id);
@@ -104,6 +138,7 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
             { value: 'recent', label: t('sticker.tab.recent') },
             { value: 'favorite', label: t('sticker.tab.favorite') },
             { value: 'emoji', label: t('sticker.tab.emoji') },
+            { value: 'photos', label: t('sticker.tab.photos') },
           ]}
         />
       </View>
@@ -115,21 +150,64 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
         getItemLayout={(_data, index) => ({ length: CELL, offset: CELL * index, index })}
         windowSize={5}
         keyboardShouldPersistTaps="handled"
-        renderItem={({ item }) => (
-          <Cell
-            id={item}
-            width={cellWidth}
-            favorite={history.favorites.includes(item)}
-            onPick={pick}
-            onToggle={toggle}
-          />
-        )}
+        renderItem={({ item }) =>
+          item === MAKE ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('sticker.make.title')}
+              onPress={() => router.push(`/spaces/${spaceId}/make-sticker` as Href)}
+              style={[styles.cell, { width: cellWidth }]}
+            >
+              <View style={[styles.make, { borderColor: theme.border }]}>
+                <Icon name="plus" size={28} color="primary" />
+              </View>
+            </Pressable>
+          ) : (
+            <Cell
+              id={item}
+              width={cellWidth}
+              favorite={history.favorites.includes(item)}
+              onPick={pick}
+              onHold={hold}
+            />
+          )
+        }
         ListEmptyComponent={
           <AppText color="textSecondary" style={styles.empty}>
-            {t(tab === 'recent' ? 'sticker.emptyRecent' : 'sticker.emptyFavorite')}
+            {t(
+              tab === 'recent'
+                ? 'sticker.emptyRecent'
+                : tab === 'favorite'
+                  ? 'sticker.emptyFavorite'
+                  : 'sticker.emptyPhotos',
+            )}
           </AppText>
         }
       />
+      {tab === 'photos' && photos.error ? (
+        <Button title={t('common.retry')} variant="ghost" size="md" onPress={photos.reload} />
+      ) : null}
+      <Dialog
+        visible={held !== null}
+        title={t('sticker.options')}
+        message={t('sticker.removeHint')}
+        onDismiss={() => setHeld(null)}
+        actions={[
+          {
+            label: t(
+              held && history.favorites.includes(held) ? 'sticker.unfavorite' : 'sticker.favorite',
+            ),
+            onPress: () => {
+              if (held) toggle(held);
+              setHeld(null);
+            },
+          },
+          { label: t('sticker.remove'), variant: 'danger', onPress: () => void remove() },
+          { label: t('common.cancel'), variant: 'ghost', onPress: () => setHeld(null) },
+        ]}
+      >
+        {removeError ? <Banner tone="error" message={removeError} /> : null}
+      </Dialog>
     </View>
   );
 }
@@ -145,6 +223,15 @@ const styles = StyleSheet.create({
   tabs: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   cell: { height: CELL, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.6 },
+  make: {
+    width: ART,
+    height: ART,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderRadius: Radius.lg,
+  },
   star: { position: 'absolute', top: 0, end: Spacing.two },
   empty: { textAlign: 'center', padding: Spacing.four },
 });

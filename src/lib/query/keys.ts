@@ -53,6 +53,7 @@ export const queryKeys = {
   roomMessages: (userId: string, spaceId: string) => ['room', userId, spaceId, 'messages'] as const,
   roomReceipts: (userId: string, spaceId: string) => ['room', userId, spaceId, 'receipts'] as const,
   roomOutbox: (userId: string, spaceId: string) => ['room', userId, spaceId, 'outbox'] as const,
+  roomStickers: (userId: string, spaceId: string) => ['room', userId, spaceId, 'stickers'] as const,
 } as const;
 
 /** The kind of a key (its first element), or null when the key is not one of ours. */
