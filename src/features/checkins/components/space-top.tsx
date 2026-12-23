@@ -13,6 +13,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 
+import { spaceTopLines } from '../space-view';
 import type { HeroPalette } from '../today-view';
 
 export type Face = { userId: string; name: string; uri?: string | null; isMe: boolean };
@@ -20,9 +21,10 @@ export type Face = { userId: string; name: string; uri?: string | null; isMe: bo
 const GROUP_FACES = 5;
 
 /**
- * The top of the space screen, on the space's own background. A couple shows two faces and
- * both names (tap the partner to open the member sheet), a group a row of faces (tap one) and
- * its name, a personal space only its name. Under it: the streak and today's tally.
+ * The top of the space screen, on the space's own background. The space's name leads (#47), then
+ * the faces: a couple shows two faces with both names under them (tap the partner to open the
+ * member sheet), a group a row of faces (tap one), a personal space no faces. Under it: the
+ * streak and today's tally.
  */
 export function SpaceTop({
   type,
@@ -65,10 +67,25 @@ export function SpaceTop({
   const hidden = type === 'group' ? Math.max(0, faces.length - GROUP_FACES) : 0;
   const size = type === 'couple' ? 56 : 44;
   const line = shownStreakLine(status);
-  const heading = type === 'couple' && coupleNames ? coupleNames : title;
+  const { heading, names } = spaceTopLines(type, title, coupleNames);
+  // White text sits on a photo or a dark color: a soft shadow keeps it readable on any picture.
+  const shadow = palette.foreground.toUpperCase() === '#FFFFFF' ? styles.shadow : null;
 
   return (
     <View style={styles.top}>
+      {heading === null ? (
+        <Skeleton width={160} height={28} />
+      ) : (
+        <AppText
+          variant="title"
+          accessibilityRole="header"
+          style={[styles.center, { color: palette.foreground }, shadow]}
+          numberOfLines={2}
+        >
+          {heading}
+        </AppText>
+      )}
+
       {type !== 'personal' ? (
         <View style={styles.faces}>
           {shownFaces.map((face, index) => {
@@ -118,18 +135,15 @@ export function SpaceTop({
         </View>
       ) : null}
 
-      {heading === null ? (
-        <Skeleton width={160} height={28} />
-      ) : (
+      {names ? (
         <AppText
-          variant="title"
-          accessibilityRole="header"
-          style={[styles.center, { color: palette.foreground }]}
-          numberOfLines={2}
+          variant="label"
+          style={[styles.center, { color: palette.muted }, shadow]}
+          numberOfLines={1}
         >
-          {heading}
+          {names}
         </AppText>
-      )}
+      ) : null}
 
       <View style={styles.chips}>
         {line.kind === 'custom' ? (
@@ -193,6 +207,11 @@ const styles = StyleSheet.create({
   ring: { borderWidth: 2, borderRadius: 999 },
   more: { alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   center: { textAlign: 'center' },
+  shadow: {
+    textShadowColor: 'rgba(0,0,0,0.35)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
+  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.two },
   chip: {
     flexDirection: 'row',
