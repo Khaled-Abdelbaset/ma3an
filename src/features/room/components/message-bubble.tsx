@@ -40,7 +40,10 @@ export const MessageBubble = memo(function MessageBubble({
   const { t } = useTranslation();
   const failed = item.tick === 'failed';
   const time = formatClockTime(item.createdAt);
-  const text = item.text ?? t(item.deleted ? 'room.deleted' : 'room.unsupported');
+  const note = item.text === null && !item.ping;
+  const text = item.ping
+    ? t(`ping.bubble.${item.ping}`)
+    : (item.text ?? t(item.deleted ? 'room.deleted' : 'room.unsupported'));
   const state = item.tick ? t(`room.tick.${item.tick}` as MessageKey) : '';
   const label = item.mine
     ? t('room.a11yMine', { text, time, state })
@@ -62,8 +65,8 @@ export const MessageBubble = memo(function MessageBubble({
       >
         <AppText
           selectable={!failed}
-          color={item.text === null ? 'textSecondary' : 'text'}
-          style={item.text === null && styles.note}
+          color={note ? 'textSecondary' : 'text'}
+          style={note && styles.note}
         >
           {text}
         </AppText>

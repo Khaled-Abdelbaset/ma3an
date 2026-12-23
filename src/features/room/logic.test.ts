@@ -125,3 +125,31 @@ describe('buildThread', () => {
     expect(thread[1]).toMatchObject({ text: null, deleted: false });
   });
 });
+
+describe('buildThread with pings', () => {
+  const ping = {
+    id: 'p1',
+    space_id: 's',
+    sender_id: 'them',
+    client_id: 'c1',
+    kind: 'ping',
+    body: null,
+    item_id: 'thinking',
+    created_at: '2026-12-23T10:00:00Z',
+    deleted_at: null,
+  };
+
+  it('marks a ping so the bubble shows its text', () => {
+    expect(buildThread([ping], [], 'me', undefined)[0]).toMatchObject({
+      text: null,
+      ping: 'thinking',
+    });
+  });
+
+  it('treats a deleted or unknown ping like any other message without text', () => {
+    const deleted = { ...ping, item_id: null, deleted_at: '2026-12-23T10:01:00Z' };
+    expect(buildThread([deleted], [], 'me', undefined)[0]).not.toHaveProperty('ping');
+    const unknown = { ...ping, item_id: 'later' };
+    expect(buildThread([unknown], [], 'me', undefined)[0]).not.toHaveProperty('ping');
+  });
+});
