@@ -38,7 +38,7 @@ Test after the build: first use downloads the model with progress (needs interne
 | Package | Why not |
 | --- | --- |
 | `expo-task-manager`, `expo-sensors` | The MA3-165 text lists them, but the docs tie them only to the alarm (data pushes that schedule alarms, shake-to-dismiss challenges C19/A19). The owner removed the alarm module, so no planned release needs them. Add them in a later batch if a story needs them |
-| `react-native-svg` | Skia covers `ProgressRing` and drawings; avoids a second graphics stack |
+| `react-native-svg` | Skia covers `ProgressRing` and drawings; avoids a second graphics stack. Added after all for the Room board (MA3-322, `docs/ROOM_PLAN.md`) since Skia was removed; needs a new dev build |
 | `expo-localization` | `docs/I18N.md` already decided to read the locale through `Intl` |
 | `react-native-reanimated` / gesture handler | Already installed |
 

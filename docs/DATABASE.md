@@ -17,6 +17,7 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 | `notification_preferences` | which push categories a person wants (MA3-168) | One row per user, category and scope: `space_id` null is "all my spaces", otherwise that space. The most specific row wins and no row means on. Own rows only; a space switch needs membership. Categories are the ids of `supabase/functions/_shared/channels.ts`. |
 | `notification_quiet_hours` | quiet hours per person (MA3-168) | Minutes after local midnight (22:00 to 07:00 by default, off) plus the phone's IANA time zone, so the server can tell whether it is quiet where the receiver is. A push inside the window is not sent; the data stays. Own row only. |
 | `profile_consents` | what a person lets others see (MA3-172) | One row per person, one boolean per planned feature: `presence_visible`, `read_receipts`, `push_previews`, `mood_sharing`, `photo_sharing`. Every default is off (most private) and no row means the defaults. Clients only read their own row; `set_consent()` is the only write path. Kept apart from `profiles` because that table is readable by everyone who shares a space. |
+| `board_strokes` | the couple's shared board (MA3-322) | One row per stroke: author, palette `color`, `points` (x,y pairs on a 1000 x 1400 board), `erased_at` (an erased stroke keeps its row without points). Both partners read everything drawn since the couple was formed; written by `draw_stroke()` / `erase_strokes()`. Removed with the space or the author's account. |
 | `consent_log` | who changed which consent flag, and when (MA3-172) | Append-only: one row per real change (setting the same value logs nothing), written by `set_consent()`. Read your own rows only. Removed with the account. |
 | `habit_push_log` | habits whose new-habit push was already sent | Service role only (RLS on, no policy). Makes the push once per habit. |
 | `message_hides` | messages a person deleted for themselves (MA3-180) | One row per person and message; the read policy of `messages` leaves them out, so the partner still has the message. Read your own only; written by `delete_message_for_me()`. Removed with the message, the space or the account. |
@@ -67,6 +68,8 @@ Call them with `supabase.rpc(name, args)` (argument names start with `p_`). Erro
 | `send_message(p_space, p_client_id, p_body, p_kind, p_item)` | The only way to send in a Room. Text of 1..4000 characters, or a sticker (`p_kind` sticker, `p_item` an id like `pack/name`, no text); needs both partners, 30 a minute and 2000 a day. The same `p_client_id` returns the first message again. | `not_member`, `not_couple`, `no_partner`, `invalid_input`, `invalid_kind`, `rate_limited` |
 | `send_ping(p_space, p_client_id, p_kind, p_target)` | The only way to ping. `thinking`/`nudge_soft`/`nudge_long` go to the couple partner and show in the Room; `habit` goes to `p_target` in a couple or group. Per sender: 3 to the partner in 5 minutes, and 200 in 24 hours for all kinds together; 3 habit reminders in 24 hours to one person in a space. | `not_member`, `not_couple`, `not_shared`, `no_partner`, `no_target`, `invalid_input`, `invalid_kind`, `rate_limited`, `reminder_limit` |
 | `ping_usage()` | My pings of the last 24 hours and the limit (`{used, limit}`). | |
+| `draw_stroke(p_space, p_id, p_color, p_points)` | Adds one stroke to the board; needs both partners, 150 a minute, 1000 strokes on a board. The same `p_id` returns the first one again, so an erased stroke never comes back. | `not_member`, `not_couple`, `no_partner`, `invalid_input`, `rate_limited`, `board_full` |
+| `erase_strokes(p_space, p_ids)` | Erases strokes of either partner; unknown or already erased ids are skipped. | `not_member`, `invalid_input` |
 | `mark_rooms_delivered()` | Moves my delivered mark in every couple room to my partner's newest message. | |
 | `mark_room_read(p_space, p_message)` | Moves my delivered mark, and my read mark only with the `read_receipts` consent. | `not_member`, `invalid_input` |
 | `leave_space(p_space)` | Caller leaves. If the owner leaves, the member with the earliest `joined_at` becomes owner. The last member leaving deletes the space. | `not_member` |
@@ -78,7 +81,7 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 
 ## Realtime
 
-`checkins`, `habits` and `space_members` are in the `supabase_realtime` publication with replica identity full; `messages`, `statuses` and `room_receipts` (MA3-178) too, with the default replica identity so a delete carries no content. Note: `checkins` has no `space_id` column, so a Realtime filter by space is not possible on it. Subscribe without a filter (RLS already limits events to your spaces) or filter on `habit_id`.
+`checkins`, `habits` and `space_members` are in the `supabase_realtime` publication with replica identity full; `messages`, `statuses` and `room_receipts` (MA3-178) too, with the default replica identity so a delete carries no content, and `board_strokes` (MA3-322), where erasing is an update. Note: `checkins` has no `space_id` column, so a Realtime filter by space is not possible on it. Subscribe without a filter (RLS already limits events to your spaces) or filter on `habit_id`.
 
 ## Known advisor notes
 
@@ -111,6 +114,7 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 | `space_functions.sql` | `create_space`, every `join_space` error, code renewal, `remove_member`, `leave_space` and owner transfer |
 | `room_delete.sql` | unsend (own message only, 15 minutes, content removed), delete for me (hidden from one side only), no direct writes |
 | `pings.sql` | who may send which ping, both rate limits and the reminder limit, retry, read and write rules, the Room message without a second push, account deletion |
+| `board.sql` | couple-only board, no direct writes, either partner erases, a late retry after an erase, point checks, both limits, a new partner sees an empty board, account deletion |
 | `room.sql` | couple-only reading (outsider, group member), no direct writes, `send_message` rules and rate limit, ticks and read-receipt consent, a new partner sees no old messages, account deletion |
 | `stickers.sql` | photo stickers: a third user reads no row and no file, functions only, size and 200 limit, sending only a live sticker of the room, what cleanup removes |
 | `sticker_packs.sql` | server packs: read by signed-in users only, no client writes or uploads, only a visible pack sticker can be sent |
