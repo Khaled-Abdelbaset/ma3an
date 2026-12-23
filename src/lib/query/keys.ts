@@ -55,6 +55,12 @@ export const queryKeys = {
   roomMessages: (userId: string, spaceId: string) => ['room', userId, spaceId, 'messages'] as const,
   roomReceipts: (userId: string, spaceId: string) => ['room', userId, spaceId, 'receipts'] as const,
   roomOutbox: (userId: string, spaceId: string) => ['room', userId, spaceId, 'outbox'] as const,
+  /** The couple's shared board (MA3-322), and my changes on their way. Memory only. */
+  boardStrokes: (userId: string, spaceId: string) => ['room', userId, spaceId, 'board'] as const,
+  boardPending: (userId: string, spaceId: string) =>
+    ['room', userId, spaceId, 'boardPending'] as const,
+  boardHiding: (userId: string, spaceId: string) =>
+    ['room', userId, spaceId, 'boardHiding'] as const,
   /** Ids I deleted for me since the app started, so they leave the screen at once. */
   roomHidden: (userId: string, spaceId: string) => ['room', userId, spaceId, 'hidden'] as const,
   /** My pings of the last 24 hours (MA3-183). Kind 'room': memory only. */
