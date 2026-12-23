@@ -10,7 +10,15 @@ export function spaceIdFromNotificationData(data: unknown): string | null {
   return typeof id === 'string' && UUID.test(id) ? id : null;
 }
 
-/** A tapped new-message push opens the Room of that space, not the space itself. */
-export function opensRoom(data: unknown): boolean {
-  return typeof data === 'object' && data !== null && (data as { room?: unknown }).room === '1';
+/**
+ * The screen of that space a tapped push opens (MA3-322): a message opens the Room chat, a ping
+ * opens the Room home (the board), anything else the space.
+ */
+export function notificationPath(data: unknown) {
+  const { room, ping } = (typeof data === 'object' && data !== null ? data : {}) as {
+    room?: unknown;
+    ping?: unknown;
+  };
+  if (room !== '1') return '/spaces/[id]' as const;
+  return ping === '1' ? ('/spaces/[id]/room' as const) : ('/spaces/[id]/room-chat' as const);
 }
