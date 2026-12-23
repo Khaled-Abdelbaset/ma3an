@@ -15,16 +15,22 @@ export default function LicencesScreen() {
   const theme = useTheme();
   const { t, language } = useTranslation();
   const { packs } = useStickerPacks();
+  // One line per credit, naming every pack it covers.
+  const credits = new Map<string, string[]>();
+  for (const pack of packs) {
+    const title = language === 'ar' ? pack.titleAr : pack.titleEn;
+    credits.set(pack.credit, [...(credits.get(pack.credit) ?? []), title]);
+  }
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
         <ScreenHeader title={t('licences.title')} onBack={() => router.back()} />
         <AppText>{t('licences.noto')}</AppText>
-        {packs.map((pack) => (
-          <AppText key={pack.id}>
-            {`${language === 'ar' ? pack.titleAr : pack.titleEn}: ${pack.credit}`}
-          </AppText>
+        {[...credits].map(([credit, titles]) => (
+          <AppText
+            key={credit}
+          >{`${titles.join(language === 'ar' ? '، ' : ', ')}: ${credit}`}</AppText>
         ))}
         {LICENCE_TEXTS.map((licence) => (
           <View key={licence.title} style={styles.section}>

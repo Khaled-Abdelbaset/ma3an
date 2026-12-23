@@ -6,12 +6,19 @@ const fs = require('fs') as {
   readdirSync(path: string): string[];
 };
 
+const { packFiles } = require('../../../../scripts/upload-sticker-packs') as {
+  packFiles(): { local: string; remote: string }[];
+};
+
 describe('built-in stickers', () => {
-  it('has one sticker per bundled file', () => {
+  it('accounts for every file: bundled in the app, or uploaded to a server pack', () => {
     const files = fs
       .readdirSync(`${process.cwd()}/assets/stickers`)
       .filter((f) => f.endsWith('.png'));
-    expect(BUILTIN_STICKERS.map((s) => `noto-u${s.id.slice(5)}.png`).sort()).toEqual(files.sort());
+    const bundled = BUILTIN_STICKERS.map((s) => `noto-u${s.id.slice(5)}.png`);
+    const server = packFiles().map((f) => f.local.replace('assets/stickers/', ''));
+    expect(server).toHaveLength(24);
+    expect([...bundled, ...server].sort()).toEqual(files.sort());
   });
 
   it('is the list the database accepts, in every migration that writes it', () => {

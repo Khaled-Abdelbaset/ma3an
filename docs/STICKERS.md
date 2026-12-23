@@ -69,7 +69,7 @@ New native module plus manifest entry means **one new EAS dev build** (and a new
 
 ### Server packs (added 2026-12-23)
 
-The 24 Noto emoji stay bundled. Other packs are downloaded from our Supabase project, so **a new pack needs no new APK**. Tables `sticker_packs` and `pack_stickers` are the catalog (signed-in users read, no client writes); the private bucket `sticker-packs` holds the files (WebP or PNG, at most 100 KB, no client uploads). The app keeps the catalog in the persisted query cache, downloads a file when it is first shown, and keeps it on disk by path, so it then draws offline. The disk copy can be cleared by Android; the file is fetched again. The catalog is empty until the owner picks a first pack.
+The 24 Noto emoji stay bundled. Other packs are downloaded from our Supabase project, so **a new pack needs no new APK**. Tables `sticker_packs` and `pack_stickers` are the catalog (signed-in users read, no client writes); the private bucket `sticker-packs` holds the files (WebP or PNG, at most 100 KB, no client uploads). The app keeps the catalog in the persisted query cache, downloads a file when it is first shown, and keeps it on disk by path, so it then draws offline. The disk copy can be cleared by Android; the file is fetched again. The first packs (owner approved, 2026-12-23) are Noto Emoji: `hearts`, `food` and `animals`, 8 each, seeded by `20261223160400_seed_noto_sticker_packs.sql`. Their files sit in `assets/stickers/` for uploading only; the app never `require()`s them.
 
 Message ids are `pack/name`, like `noto/2764`. The story text wrote `pack:name`; the database column allows `/` only.
 
@@ -77,7 +77,15 @@ Message ids are `pack/name`, like `noto/2764`. The story text wrote `pack:name`;
 
 1. **Licence first.** Only art we drew, or art whose licence allows commercial use and modification (docs/ASSETS.md). Add one row per pack to the "Server sticker packs" table of `assets/LICENSES.md`. The files themselves do not go in the repo.
 2. **Files.** 512×512, transparent, `.webp` or `.png`, at most 100 KB each. Pack id and file names: `a-z`, `0-9`, `-`, `_`, at most 30 characters. The pack id cannot be `noto` or `u`. A file never changes once published (phones keep it): new art gets a new name.
-3. **Upload** in the Supabase dashboard: Storage > `sticker-packs` > a folder named as the pack id. Sign in to the dashboard as usual; no key is copied into the repo or a chat.
+3. **Upload** to the bucket `sticker-packs`, in a folder named as the pack id: in the Supabase dashboard (Storage), or, when the files are in `assets/stickers/` and the catalog migration is written, with your own CLI login:
+
+```powershell
+npx supabase login
+npx supabase link --project-ref <project ref>
+node scripts/upload-sticker-packs.js
+```
+
+   No key is copied into the repo or a chat.
 4. **Catalog migration**, after the upload, in `supabase/migrations`:
 
 ```sql
@@ -89,7 +97,7 @@ insert into public.pack_stickers (pack_id, name, format, label_ar, label_en, pos
   ('cats', 'sleepy', 'webp', 'نعسان', 'Sleepy', 2);
 ```
 
-5. Apply it with `npx supabase db push`. Phones show the pack within a few minutes of opening the sticker panel.
+5. Upload first, then apply it with `npx supabase db push`. Phones show the pack within a few minutes of opening the sticker panel.
 
 To retire a pack, a migration sets `hidden = true`: it leaves the panel and can no longer be sent, and old messages still draw it. Do not delete its rows or files.
 
