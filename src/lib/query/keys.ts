@@ -11,6 +11,7 @@ export type QueryKind =
   | 'photo'
   | 'members'
   | 'people'
+  | 'nicknameForMe'
   | 'profile'
   | 'avatar'
   | 'sections'
@@ -37,6 +38,9 @@ export const queryKeys = {
   people: (userId: string, spaceId: string, idsKey: string) =>
     ['people', userId, spaceId, idsKey] as const,
   peopleOf: (userId: string, spaceId: string) => ['people', userId, spaceId] as const,
+  /** What my couple partner calls me in this space (QA #45). Its own kind: not my nicknames. */
+  nicknameForMe: (userId: string, spaceId: string, otherId: string) =>
+    ['nicknameForMe', userId, spaceId, otherId] as const,
   profile: (userId: string) => ['profile', userId] as const,
   /** A drawable link for my avatar source. Memory only. */
   avatar: (source: string | null) => ['avatar', source] as const,

@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 
-import { profileErrorMessage } from './logic';
+import { type NicknameForMe, profileErrorMessage } from './logic';
 
 /** Every call returns an Arabic `error` instead of throwing, so screens just show it. */
 export type Result<T> = { data: T; error: null } | { data: null; error: string };
@@ -55,6 +55,33 @@ export async function setNickname(
       p_nickname: nickname.trim(),
     });
     return error ? fail(error) : { data: data ?? null, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/**
+ * What `otherId` calls me in a COUPLE space, or null. RLS returns the row only in a couple space
+ * while we are both members (QA #45); in a group or personal space it is always null.
+ */
+export async function loadNicknameForMe(
+  spaceId: string,
+  otherId: string,
+  myId: string,
+): Promise<Result<NicknameForMe | null>> {
+  try {
+    const { data, error } = await supabase
+      .from('nicknames')
+      .select('nickname, updated_at')
+      .eq('space_id', spaceId)
+      .eq('owner_id', otherId)
+      .eq('target_user_id', myId)
+      .maybeSingle();
+    if (error) return fail(error);
+    return {
+      data: data ? { nickname: data.nickname, updatedAt: data.updated_at } : null,
+      error: null,
+    };
   } catch (e) {
     return fail(e);
   }
