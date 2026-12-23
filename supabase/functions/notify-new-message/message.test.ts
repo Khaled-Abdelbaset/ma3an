@@ -32,4 +32,10 @@ describe('notify-new-message helpers', () => {
       'Sent you a message',
     );
   });
+
+  it('says a sticker is a sticker', () => {
+    const base = { nickname: null, profileName: 'Sara', body: null, kind: 'sticker' };
+    expect(buildMessagePush({ ...base, lang: 'ar' }).body).toBe('ملصق');
+    expect(buildMessagePush({ ...base, lang: 'en' }).body).toBe('Sticker');
+  });
 });

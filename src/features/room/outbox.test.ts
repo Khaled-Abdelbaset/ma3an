@@ -4,7 +4,7 @@ import { queryKeys } from '@/lib/query/keys';
 import { isPersistable } from '@/lib/query/policy';
 
 import { sendMessage } from './api';
-import { discard, retry, send } from './outbox';
+import { discard, retry, send, sendSticker } from './outbox';
 import type { History, Message, Outgoing } from './types';
 
 jest.mock('./api', () => ({ sendMessage: jest.fn() }));
@@ -87,5 +87,21 @@ describe('room outbox', () => {
     ]) {
       expect(isPersistable({ queryKey: key })).toBe(false);
     }
+  });
+
+  it('sends a sticker by its id, and again after a failure', async () => {
+    const { room, outbox, history } = setup();
+    sendMock.mockResolvedValueOnce({ data: null, error: 'offline' });
+    await sendSticker(room, 'noto/2764');
+    expect(outbox()).toMatchObject([{ itemId: 'noto/2764', body: '', status: 'failed' }]);
+
+    sendMock.mockImplementationOnce(async (_s, clientId) => ({
+      data: { ...row(clientId, ''), kind: 'sticker', body: null, item_id: 'noto/2764' },
+      error: null,
+    }));
+    await retry(room, outbox()[0].clientId);
+    expect(sendMock).toHaveBeenLastCalledWith('s', expect.any(String), '', 'noto/2764');
+    expect(outbox()).toEqual([]);
+    expect(history()).toMatchObject([{ item_id: 'noto/2764' }]);
   });
 });

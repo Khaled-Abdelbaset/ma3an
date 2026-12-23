@@ -36,15 +36,22 @@ export function buildMessagePush(input: {
   nickname: string | null | undefined;
   profileName: string | null | undefined;
   body: string | null;
+  kind?: string;
 }): { title: string; body: string } {
   const title =
     input.nickname?.trim() ||
     input.profileName?.trim() ||
     (input.lang === 'ar' ? 'شريكك' : 'Your partner');
-  const text = input.body
-    ? preview(input.body)
-    : input.lang === 'ar'
-      ? 'أرسل لك رسالة'
-      : 'Sent you a message';
+  // A sticker is only an id: its push says what it is, not which one.
+  const text =
+    input.kind === 'sticker'
+      ? input.lang === 'ar'
+        ? 'ملصق'
+        : 'Sticker'
+      : input.body
+        ? preview(input.body)
+        : input.lang === 'ar'
+          ? 'أرسل لك رسالة'
+          : 'Sent you a message';
   return { title, body: text };
 }

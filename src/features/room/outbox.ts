@@ -27,12 +27,14 @@ function patch(room: Room, clientId: string, changes: Partial<Outgoing>) {
   );
 }
 
-function dispatch(room: Room, clientId: string, body: string): Promise<void> {
+function dispatch(room: Room, clientId: string, body: string, itemId?: string): Promise<void> {
   const byRoom = queues.get(room.client) ?? new Map<string, Promise<void>>();
   queues.set(room.client, byRoom);
   const key = `${room.userId}:${room.spaceId}`;
   const next = (byRoom.get(key) ?? Promise.resolve()).then(async () => {
-    const result = await sendMessage(room.spaceId, clientId, body);
+    const result = itemId
+      ? await sendMessage(room.spaceId, clientId, '', itemId)
+      : await sendMessage(room.spaceId, clientId, body);
     if (result.error !== null) {
       patch(room, clientId, { status: 'failed', error: result.error });
       return;
@@ -60,6 +62,23 @@ export function send(room: Room, text: string): Promise<void> {
   return dispatch(room, clientId, body);
 }
 
+/** The same for a sticker: the message carries its id only. */
+export function sendSticker(room: Room, itemId: string): Promise<void> {
+  const clientId = newClientId();
+  update(room, (items) => [
+    ...items,
+    {
+      clientId,
+      body: '',
+      itemId,
+      createdAt: new Date().toISOString(),
+      status: 'sending',
+      error: null,
+    },
+  ]);
+  return dispatch(room, clientId, '', itemId);
+}
+
 /** Sends a failed message again, with the same client id so it cannot arrive twice. */
 export function retry(room: Room, clientId: string): Promise<void> {
   const item = room.client
@@ -67,7 +86,7 @@ export function retry(room: Room, clientId: string): Promise<void> {
     ?.find((o) => o.clientId === clientId);
   if (!item || item.status !== 'failed') return Promise.resolve();
   patch(room, clientId, { status: 'sending', error: null });
-  return dispatch(room, clientId, item.body);
+  return dispatch(room, clientId, item.body, item.itemId);
 }
 
 /** Gives up on a failed message. */

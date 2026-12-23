@@ -14,7 +14,10 @@ export type History = InfiniteData<Message[], Cursor | null>;
 /** A message of mine that the server has not confirmed. Kept in memory only, like the history. */
 export type Outgoing = {
   clientId: string;
+  /** Empty for a sticker. */
   body: string;
+  /** Set for a sticker message only. */
+  itemId?: string;
   /** The phone's clock, for the time shown while sending. */
   createdAt: string;
   status: 'sending' | 'failed';
