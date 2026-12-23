@@ -10,6 +10,7 @@ import { loadMessages, loadReceipts, markRoomRead, subscribeToRoom } from './api
 import { allMessages, buildThread, newestFromPartner, nextCursor, withMessage } from './logic';
 import * as outbox from './outbox';
 import type { Cursor, History, Outgoing } from './types';
+import { useHiddenIds } from './use-delete-message';
 
 const NO_OUTGOING: Outgoing[] = [];
 
@@ -76,7 +77,11 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     });
   }, [client, userId, spaceId]);
 
-  const messages = useMemo(() => allMessages(history.data), [history.data]);
+  const hidden = useHiddenIds(userId, spaceId);
+  const messages = useMemo(
+    () => allMessages(history.data).filter((m) => !hidden.includes(m.id)),
+    [history.data, hidden],
+  );
   const partnerReceipt = receipts.data?.find((r) => r.user_id === partnerId);
   const thread = useMemo(
     () => buildThread(messages, outgoing.data ?? NO_OUTGOING, userId, partnerReceipt),
