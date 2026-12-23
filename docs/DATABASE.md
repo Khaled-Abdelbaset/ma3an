@@ -21,6 +21,7 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 | `habit_push_log` | habits whose new-habit push was already sent | Service role only (RLS on, no policy). Makes the push once per habit. |
 | `message_push_log` | messages whose push was already sent | Service role only. `notify-new-message` sends to the other partner when a message is inserted (trigger through `pg_net`); the text is in the push only with the receiver's `push_previews` consent. |
 | `messages` | the couple Room (MA3-178) | `kind` text/sticker/status/ping (text and sticker are sent today; `item_id` is a short id, never an image or a link), `body`, `item_id`, `client_id` (retry safety), `deleted_at` (unsend, MS3). Read-only for clients; written by `send_message()`. Removed with the space or the sender's account. |
+| `space_stickers` | photo stickers of a couple room (MA3-249) | file in the private `space-stickers` bucket at `<space_id>/<id>.webp` (100 KB, WebP). Read by the partners (not stickers from before they joined); written only by `add_sticker()` (limit 200 per space) and `remove_sticker()` (either partner, hides it). Nightly job `cleanup_sticker_files` removes files nothing shows. |
 | `statuses` | statuses set in a couple space, kept as a log | Read-only for clients; MS5 adds the function that writes it. The newest unexpired row is the current status. |
 | `room_receipts` | delivered and read marks, one row per person and room | `delivered_at`, `read_at` (filled only while the owner allows `read_receipts`; cleared when switched off). Removed when the person leaves. |
 
@@ -102,3 +103,4 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 | `consents.sql` | defaults off, `set_consent` logging and validation, no direct writes, private `has_consent` helper, own rows only, removal with the account |
 | `space_functions.sql` | `create_space`, every `join_space` error, code renewal, `remove_member`, `leave_space` and owner transfer |
 | `room.sql` | couple-only reading (outsider, group member), no direct writes, `send_message` rules and rate limit, ticks and read-receipt consent, a new partner sees no old messages, account deletion |
+| `stickers.sql` | photo stickers: a third user reads no row and no file, functions only, size and 200 limit, sending only a live sticker of the room, what cleanup removes |

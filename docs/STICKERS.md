@@ -59,6 +59,14 @@ No package above states New Architecture support. A local module written with th
 
 New native module plus manifest entry means **one new EAS dev build** (and a new release APK). Put it in the next native batch (`docs/NATIVE_BATCH.md`). Expected growth about 200 KB. Builds are arm64-only and have failed on memory before, so build once early. Until the new build is installed, hide the "make a sticker" button when the module is missing, so bundled stickers still work.
 
+### As built (MA3-181, MA3-249)
+
+- Message ids are `noto/<code>` and `u/<uuid>`: the merged column constraint allows `/`, not `:`.
+- `send_message` asks `private.sticker_sendable`, which lists the bundled ids and the room's live photo stickers. A new pack needs a migration.
+- Owner decisions: no Open Doodles, no own pack for now, either partner may remove a sticker.
+- A newcomer to a space does not see stickers made before they joined, like the messages.
+- Cleanup: `cleanup_sticker_files` (nightly) calls the Edge Function of the same purpose, `cleanup-sticker-files`.
+
 ## b. Ready-made packs
 
 ### Result

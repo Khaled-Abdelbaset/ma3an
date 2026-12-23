@@ -26,6 +26,7 @@ Draft written from how the app works. Have it reviewed and fill in the two place
 - Google processes sign-in if you choose "Continue with Google".
 - Expo and Google Firebase Cloud Messaging deliver push notifications.
 - Data is sent over encrypted connections.
+- Photo stickers are cut out on your phone with Google ML Kit, and the original photo is not uploaded. ML Kit sends Google performance and usage metrics (device model, app version, an identifier of this installation, processing time and errors), not your photos.
 
 ## Your choices
 
@@ -54,5 +55,6 @@ We will update this page and its date when the policy changes.
 - **ما نجمعه:** بريدك الإلكتروني واسمك (أو الاسم والبريد من حساب Google)، وما تنشئه من مساحات وعادات وأقسام وإنجازات وعدّادات، وألقاب تضعها للأعضاء، وصورة خلفية المساحة إن أضفتها، ورمز الإشعارات لجهازك. وفي مساحة الزوجين (عند إطلاقها): الرسائل والملصقات والحالة والمزاج والصور والملاحظات الصوتية. لا نجمع موقعك.
 - **من يرى بياناتك:** أعضاء المساحة يرون المساحة وعاداتها واسم كل عضو وإنجازاته ووقت إنهائه. اللقب الذي تضعه لشخص خاص بك وحدك، إلا في مساحة الزوجين، حيث يراه أيضًا الشخص الذي وضعته له، ولا يغيّره غيرك. لا نبيع بياناتك ولا نعرض إعلانات. في مساحة الزوجين لا يرى الرسائل والصور إلا الطرفان، لكن خوادمنا تستطيع تقنيًا قراءة نص الرسائل (غير مشفّرة من طرف إلى طرف).
 - **أين تُخزَّن:** Supabase (أوروبا، فرانكفورت)، وGoogle لتسجيل الدخول، وExpo وFirebase لإرسال الإشعارات. الاتصال مشفّر.
+- **الملصقات من الصور:** تُقَص على هاتفك بأداة Google ML Kit ولا تُرفع الصورة الأصلية. ترسل ML Kit إلى Google بيانات أداء واستخدام (طراز الجهاز، إصدار التطبيق، معرّف لهذا التثبيت، زمن المعالجة، الأخطاء)، ولا ترسل صورك.
 - **خياراتك:** يمكنك تعديل اسمك وألقابك ومغادرة أي مساحة، وطلب حذف حسابك وبياناتك عبر البريد المذكور (خيار الحذف داخل التطبيق قيد الإضافة)، وإيقاف الإشعارات من إعدادات الهاتف.
 - **الأطفال:** التطبيق غير موجّه للأطفال دون ١٣ سنة.
