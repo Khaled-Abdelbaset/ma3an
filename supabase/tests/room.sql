@@ -73,6 +73,8 @@ begin
     format('select public.send_message(%L, gen_random_uuid(), %L, %L, %L)', k, 'x', 'sticker', 'a/b'), 'invalid_input'));
   perform pg_temp.check_('sticker: a link is not an id', pg_temp.throws(
     format('select public.send_message(%L, gen_random_uuid(), null, %L, %L)', k, 'sticker', 'https://x.test/a.webp'), 'invalid_input'));
+  perform pg_temp.check_('sticker: an unknown id is refused', pg_temp.throws(
+    format('select public.send_message(%L, gen_random_uuid(), null, %L, %L)', k, 'sticker', 'noto/nope'), 'invalid_sticker'));
   perform pg_temp.check_('send: a group has no room', pg_temp.throws(
     format('select public.send_message(%L, gen_random_uuid(), %L)', g, 'x'), 'not_couple'));
   perform pg_temp.act(d);
@@ -179,9 +181,9 @@ begin
 
   -- a sticker is an id and nothing else
   perform pg_temp.act(c);
-  m2 := public.send_message(k, gen_random_uuid(), p_kind => 'sticker', p_item => 'hearts/big_1');
+  m2 := public.send_message(k, gen_random_uuid(), p_kind => 'sticker', p_item => 'noto/2764');
   perform pg_temp.check_('sticker: stored as an id without text',
-    m2.kind = 'sticker' and m2.item_id = 'hearts/big_1' and m2.body is null);
+    m2.kind = 'sticker' and m2.item_id = 'noto/2764' and m2.body is null);
 
   -- account deletion removes what the person sent
   reset role;
