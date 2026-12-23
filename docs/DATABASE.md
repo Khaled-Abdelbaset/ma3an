@@ -19,6 +19,9 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 | `profile_consents` | what a person lets others see (MA3-172) | One row per person, one boolean per planned feature: `presence_visible`, `read_receipts`, `push_previews`, `mood_sharing`, `photo_sharing`. Every default is off (most private) and no row means the defaults. Clients only read their own row; `set_consent()` is the only write path. Kept apart from `profiles` because that table is readable by everyone who shares a space. |
 | `consent_log` | who changed which consent flag, and when (MA3-172) | Append-only: one row per real change (setting the same value logs nothing), written by `set_consent()`. Read your own rows only. Removed with the account. |
 | `habit_push_log` | habits whose new-habit push was already sent | Service role only (RLS on, no policy). Makes the push once per habit. |
+| `messages` | the couple Room (MA3-178) | `kind` text/sticker/status/ping (only text is sent today), `body`, `item_id`, `client_id` (retry safety), `deleted_at` (unsend, MS3). Read-only for clients; written by `send_message()`. Removed with the space or the sender's account. |
+| `statuses` | statuses set in a couple space, kept as a log | Read-only for clients; MS5 adds the function that writes it. The newest unexpired row is the current status. |
+| `room_receipts` | delivered and read marks, one row per person and room | `delivered_at`, `read_at` (filled only while the owner allows `read_receipts`; cleared when switched off). Removed when the person leaves. |
 
 ## Scheduled jobs
 
@@ -29,6 +32,10 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 ## Free-tier thresholds
 
 Warn at **80 %** of any free-plan limit (database 500 MB, storage 1 GB, egress 5 GB a month), critical at 95 %. Numbers come from `scripts/free-tier-report.sql`; the weekly routine, keep-alive against the one-week pause, backup and restore rehearsal are in [FREE_TIER_HEALTH.md](FREE_TIER_HEALTH.md).
+
+## The couple Room
+
+Every Room policy uses `private.room_since(space)`: the moment the caller joined, or null unless the space is a `couple` space and they are a member. A person therefore reads only what was written since they joined, so a new partner never sees the previous couple's conversation. Nothing can be sent while a partner is missing.
 
 ## Security model
 
@@ -50,6 +57,9 @@ Call them with `supabase.rpc(name, args)` (argument names start with `p_`). Erro
 | `renew_invite_code(p_space)` | Owner only. Returns a new code; the old one stops working. | `not_owner`, `personal_space` |
 | `bump_checkin(p_habit, p_day, p_delta)` | The only write path for check-ins. Adds `p_delta` to the caller's count, clamps to 0..target, sets or clears `completed_at`. Returns the row. | `not_member`, `invalid_day`, `invalid_input` |
 | `set_consent(p_flag, p_value)` | The only way to change a consent flag: checks the flag name, saves it and writes the `consent_log` row. Returns the person's `profile_consents` row. | `invalid_input` |
+| `send_message(p_space, p_client_id, p_body, p_kind)` | The only way to send in a Room. Text of 1..4000 characters, needs both partners, 30 a minute and 2000 a day. The same `p_client_id` returns the first message again. | `not_member`, `not_couple`, `no_partner`, `invalid_input`, `invalid_kind`, `rate_limited` |
+| `mark_rooms_delivered()` | Moves my delivered mark in every couple room to my partner's newest message. | |
+| `mark_room_read(p_space, p_message)` | Moves my delivered mark, and my read mark only with the `read_receipts` consent. | `not_member`, `invalid_input` |
 | `leave_space(p_space)` | Caller leaves. If the owner leaves, the member with the earliest `joined_at` becomes owner. The last member leaving deletes the space. | `not_member` |
 | `remove_member(p_space, p_user)` | Owner only; cannot remove self. | `not_owner`, `cannot_remove_self`, `not_member` |
 
@@ -59,7 +69,7 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 
 ## Realtime
 
-`checkins`, `habits` and `space_members` are in the `supabase_realtime` publication with replica identity full. Note: `checkins` has no `space_id` column, so a Realtime filter by space is not possible on it. Subscribe without a filter (RLS already limits events to your spaces) or filter on `habit_id`.
+`checkins`, `habits` and `space_members` are in the `supabase_realtime` publication with replica identity full; `messages`, `statuses` and `room_receipts` (MA3-178) too, with the default replica identity so a delete carries no content. Note: `checkins` has no `space_id` column, so a Realtime filter by space is not possible on it. Subscribe without a filter (RLS already limits events to your spaces) or filter on `habit_id`.
 
 ## Known advisor notes
 
@@ -90,3 +100,4 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 | `notification_preferences.sql` | own-rows-only RLS, one switch per scope, space switch needs membership, quiet-hour ranges |
 | `consents.sql` | defaults off, `set_consent` logging and validation, no direct writes, private `has_consent` helper, own rows only, removal with the account |
 | `space_functions.sql` | `create_space`, every `join_space` error, code renewal, `remove_member`, `leave_space` and owner transfer |
+| `room.sql` | couple-only reading (outsider, group member), no direct writes, `send_message` rules and rate limit, ticks and read-receipt consent, a new partner sees no old messages, account deletion |
