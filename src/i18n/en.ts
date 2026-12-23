@@ -79,12 +79,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'profile.saveName': 'Save name',
   'profile.nameSaved': 'Name saved',
   'profile.nameTooLong': 'Name is too long, {max} characters at most',
-  'profile.nicknames.title': 'Your private nicknames',
-  'profile.nicknames.hint':
-    "A nickname is just for you. Nobody else sees it. Without one, you'll see their own name.",
-  'profile.nicknames.empty': 'Nobody has joined you yet.',
-  'profile.nickname.label': 'Nickname (only you see it)',
-  'profile.nickname.placeholder': 'No nickname',
   'profile.nickname.saving': 'Saving…',
   'profile.nickname.clear': 'Remove nickname',
   'profile.nickname.save': 'Save nickname',
@@ -357,7 +351,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'forms.settings.leaveHint': 'You will stop seeing this space and its habits.',
   'forms.profile.account': 'Account',
   'forms.profile.language': 'Language',
-  'forms.profile.nicknamesCount': 'People in your spaces ({count})',
   'polish.loadFailedTitle': "We couldn't load that",
   'polish.loadFailedHint': 'Check your internet connection and try again.',
   'polish.spacesLoadFailed': "We couldn't load your spaces",
@@ -632,8 +625,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   // MA3-24: nicknames belong to a space
   'nicknames.err.notInSpace': 'You can only give a nickname to a member of this space',
   'nicknames.spaceHint': 'Only you see this, and only in this space',
-  'nicknames.profileNote':
-    'Nicknames now live inside each space. Open a space and tap a member to give them a nickname only you see. It can be different in every space.',
   'homeR6.progress': '{done} of {total} done today',
   'homeR6.peopleA11y': 'With {names}',
   'homeR6.streakA11y': 'Streak: {days}',

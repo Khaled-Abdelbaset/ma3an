@@ -81,11 +81,6 @@ export const ar = {
   'profile.saveName': 'حفظ الاسم',
   'profile.nameSaved': 'تم حفظ الاسم',
   'profile.nameTooLong': 'الاسم طويل، الحد الأقصى {max} حرفًا',
-  'profile.nicknames.title': 'ألقابك الخاصة',
-  'profile.nicknames.hint': 'اللقب سرّك وحدك، لا يراه أحد غيرك. بدونه يظهر الاسم الأصلي.',
-  'profile.nicknames.empty': 'لم ينضم إليك أحد بعد.',
-  'profile.nickname.label': 'اللقب (أنت وحدك ترى هذا)',
-  'profile.nickname.placeholder': 'بدون لقب',
   'profile.nickname.saving': 'جارٍ الحفظ…',
   'profile.nickname.clear': 'حذف اللقب',
   'profile.nickname.save': 'حفظ اللقب',
@@ -373,7 +368,6 @@ export const ar = {
   'forms.settings.leaveHint': 'لن ترى هذه المساحة ولا عاداتها بعد المغادرة.',
   'forms.profile.account': 'الحساب',
   'forms.profile.language': 'اللغة',
-  'forms.profile.nicknamesCount': 'الأشخاص في مساحاتك ({count})',
   'polish.loadFailedTitle': 'لم نستطع التحميل',
   'polish.loadFailedHint': 'تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.',
   'polish.spacesLoadFailed': 'لم نستطع تحميل مساحاتك',
@@ -657,8 +651,6 @@ export const ar = {
   // MA3-24: nicknames belong to a space
   'nicknames.err.notInSpace': 'لا يمكنك إعطاء لقب إلا لعضو في هذه المساحة',
   'nicknames.spaceHint': 'لا يراه أحد غيرك، ويظهر في هذه المساحة فقط',
-  'nicknames.profileNote':
-    'صارت الألقاب داخل كل مساحة. افتح المساحة واضغط على عضو لتضع له لقبًا لا يراه غيرك، ويمكن أن يختلف من مساحة إلى أخرى.',
   'homeR6.progress': 'أُنجز {done} من {total} اليوم',
   'homeR6.peopleA11y': 'مع {names}',
   'homeR6.streakA11y': 'سلسلة {days}',
