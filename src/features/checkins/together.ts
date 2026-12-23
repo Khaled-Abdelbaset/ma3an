@@ -1,4 +1,4 @@
-import { habitCountsFrom, habitCountsToday, type ScheduleLike } from '@/features/habits/schedule';
+import { habitCountsToday, memberCountsOn, type ScheduleLike } from '@/features/habits/schedule';
 import { toLocalDateString } from '@/lib/date';
 
 import type { HabitRow, MemberRow } from './types';
@@ -32,10 +32,7 @@ export function lastDays(today: string, n: number): string[] {
   return Array.from({ length: n }, (_, i) => addDays(today, i - (n - 1)));
 }
 
-/** A member counts from the day after they joined (MA3-16). */
-export function memberCountsOn(joinedAt: string, day: string): boolean {
-  return day >= habitCountsFrom(joinedAt);
-}
+export { memberCountsOn };
 
 type HabitLike = Pick<HabitRow, 'id' | 'created_at'> & ScheduleLike;
 type MemberLike = Pick<MemberRow, 'user_id' | 'joined_at'>;
