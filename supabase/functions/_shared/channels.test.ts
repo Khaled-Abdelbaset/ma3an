@@ -15,8 +15,8 @@ describe('channel registry', () => {
     }
   });
 
-  it('creates only live channels at startup, and the first release has three of them', () => {
-    expect(liveChannels().map((c) => c.category)).toEqual(['habit_added', 'habit_finished', 'reminders']);
+  it('creates only live channels at startup, and leaves planned ones out', () => {
+    expect(liveChannels().map((c) => c.category)).toEqual(['habit_added', 'habit_finished', 'reminders', 'message']);
   });
 
   it('looks a channel up and recognises categories', () => {

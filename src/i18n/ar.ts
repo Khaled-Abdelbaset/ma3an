@@ -762,4 +762,6 @@ export const ar = {
   'room.err.notMember': 'لم تعد هذه الغرفة متاحة لك.',
   'room.err.network': 'تعذر الاتصال.',
   'room.err.generic': 'لم تُرسل الرسالة.',
+  'notif.category.message': 'رسائل الغرفة',
+  'notif.category.message.hint': 'حين يرسل لك شريكك رسالة',
 } satisfies Record<string, MessageValue>;

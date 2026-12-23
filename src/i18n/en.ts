@@ -731,4 +731,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'room.err.notMember': 'This room is no longer available to you.',
   'room.err.network': "Couldn't connect.",
   'room.err.generic': "The message wasn't sent.",
+  'notif.category.message': 'Room messages',
+  'notif.category.message.hint': 'When your partner sends you a message',
 };

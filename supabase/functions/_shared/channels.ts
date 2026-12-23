@@ -48,7 +48,7 @@ export const CHANNELS: readonly ChannelDef[] = [
   { category: 'habit_added', androidId: 'habit_added_v1', status: 'live', importance: 'high', sensitive: false, vibration: NORMAL },
   { category: 'habit_finished', androidId: 'habit_finished_v1', status: 'live', importance: 'default', sensitive: false, vibration: SOFT },
   { category: 'reminders', androidId: 'reminders_v1', status: 'live', importance: 'high', sensitive: false, vibration: NORMAL },
-  { category: 'message', androidId: 'message_v1', status: 'planned', importance: 'high', sensitive: true, vibration: NORMAL },
+  { category: 'message', androidId: 'message_v1', status: 'live', importance: 'high', sensitive: true, vibration: NORMAL },
   { category: 'ping', androidId: 'ping_v1', status: 'planned', importance: 'high', sensitive: false, vibration: [0, 120, 120, 120, 120, 120] },
   { category: 'special_date', androidId: 'special_date_v1', status: 'planned', importance: 'default', sensitive: false, vibration: SOFT },
   { category: 'mood', androidId: 'mood_v1', status: 'planned', importance: 'low', sensitive: true, vibration: [] },
