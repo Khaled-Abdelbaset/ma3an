@@ -23,6 +23,7 @@ const SPACE_KINDS = [
   'people',
   'nicknameForMe',
   'sections',
+  'room',
 ];
 
 /** Pure: does this key hold data of that space for that user? */

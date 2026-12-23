@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 
 import { PushGate } from '@/features/push/components/push-gate';
+import { useRoomDelivery } from '@/features/room/use-room-delivery';
 import { useRealtimeBridge } from '@/features/sync/use-realtime-bridge';
 import { RemindersGate } from '@/features/reminders/components/reminders-gate';
 
@@ -9,6 +10,8 @@ import { RemindersGate } from '@/features/reminders/components/reminders-gate';
 export default function GroupLayout() {
   // One Realtime channel for the whole signed-in app, written into the query cache.
   useRealtimeBridge();
+  // Delivered ticks for the couple rooms, whichever screen is open.
+  useRoomDelivery();
   return (
     <>
       <Stack screenOptions={{ headerShown: false }} />

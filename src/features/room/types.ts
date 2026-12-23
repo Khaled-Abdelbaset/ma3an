@@ -1,0 +1,25 @@
+import type { InfiniteData } from '@tanstack/react-query';
+
+import type { Database } from '@/types/database';
+
+export type Message = Database['public']['Tables']['messages']['Row'];
+export type Receipt = Database['public']['Tables']['room_receipts']['Row'];
+
+/** Where the next older page starts: the oldest message already loaded. */
+export type Cursor = { createdAt: string; id: string };
+
+/** The loaded history: pages newest first, each page newest first. */
+export type History = InfiniteData<Message[], Cursor | null>;
+
+/** A message of mine that the server has not confirmed. Kept in memory only, like the history. */
+export type Outgoing = {
+  clientId: string;
+  body: string;
+  /** The phone's clock, for the time shown while sending. */
+  createdAt: string;
+  status: 'sending' | 'failed';
+  /** Why it failed, already translated. */
+  error: string | null;
+};
+
+export type Tick = 'sending' | 'failed' | 'sent' | 'delivered' | 'read';

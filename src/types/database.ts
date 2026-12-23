@@ -129,6 +129,30 @@ export type Database = {
           },
         ];
       };
+      message_push_log: {
+        Row: {
+          message_id: string;
+          sent_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          message_id: string;
+          sent_at?: string;
+        };
+        Update: {
+          message_id?: string;
+          sent_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'message_push_log_message_id_fkey';
+            columns: ['message_id'];
+            isOneToOne: true;
+            referencedRelation: 'messages';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       messages: {
         Row: {
           body: string | null;
@@ -626,7 +650,13 @@ export type Database = {
       };
       renew_invite_code: { Args: { p_space: string }; Returns: string };
       send_message: {
-        Args: { p_body: string; p_client_id: string; p_kind?: string; p_space: string };
+        Args: {
+          p_body?: string;
+          p_client_id: string;
+          p_item?: string;
+          p_kind?: string;
+          p_space: string;
+        };
         Returns: {
           body: string | null;
           client_id: string;

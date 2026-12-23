@@ -1,0 +1,146 @@
+import type { RealtimeChannel } from '@supabase/supabase-js';
+
+import { supabase } from '@/lib/supabase';
+
+import { roomErrorMessage } from './errors';
+import { PAGE_SIZE } from './logic';
+import type { Cursor, Message, Receipt } from './types';
+
+export type Result<T> = { data: T; error: null } | { data: null; error: string };
+
+function fail(e: unknown): { data: null; error: string } {
+  return { data: null, error: roomErrorMessage(e as { message?: string }) };
+}
+
+/** One page of history, newest first, older than `before`. RLS limits it to my own couple room. */
+export async function loadMessages(
+  spaceId: string,
+  before: Cursor | null,
+): Promise<Result<Message[]>> {
+  try {
+    let query = supabase
+      .from('messages')
+      .select('*')
+      .eq('space_id', spaceId)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(PAGE_SIZE);
+    if (before) {
+      query = query.or(
+        `created_at.lt.${before.createdAt},and(created_at.eq.${before.createdAt},id.lt.${before.id})`,
+      );
+    }
+    const { data, error } = await query;
+    return error ? fail(error) : { data, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Sends through `send_message()`. The same `clientId` again returns the first message. */
+export async function sendMessage(
+  spaceId: string,
+  clientId: string,
+  body: string,
+): Promise<Result<Message>> {
+  try {
+    const { data, error } = await supabase.rpc('send_message', {
+      p_space: spaceId,
+      p_client_id: clientId,
+      p_body: body,
+    });
+    return error ? fail(error) : { data, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Both partners' delivered and read marks. */
+export async function loadReceipts(spaceId: string): Promise<Result<Receipt[]>> {
+  try {
+    const { data, error } = await supabase
+      .from('room_receipts')
+      .select('*')
+      .eq('space_id', spaceId);
+    return error ? fail(error) : { data, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** "I have read up to this message of my partner." A failure is retried by the next call. */
+export async function markRoomRead(spaceId: string, messageId: string): Promise<boolean> {
+  try {
+    const { error } = await supabase.rpc('mark_room_read', {
+      p_space: spaceId,
+      p_message: messageId,
+    });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/** "My phone has the messages", for all my rooms. Silent: the next call repeats it. */
+export async function markRoomsDelivered(): Promise<void> {
+  try {
+    await supabase.rpc('mark_rooms_delivered');
+  } catch {
+    // Offline: nothing was delivered anyway.
+  }
+}
+
+// supabase-js hands back the existing channel for a topic that is still open, and adding
+// callbacks to a subscribed channel throws. So every subscription gets its own topic.
+let subscriptionCount = 0;
+
+/**
+ * Live changes of one room, filtered by space (RLS applies on top). `onSubscribed` runs on the
+ * first connection and on every reconnection: Realtime does not replay what was missed.
+ */
+export function subscribeToRoom(
+  spaceId: string,
+  handlers: {
+    onMessage: (message: Message, isNew: boolean) => void;
+    onReceipts: () => void;
+    onSubscribed: () => void;
+  },
+): () => void {
+  const filter = `space_id=eq.${spaceId}`;
+  const channel: RealtimeChannel = supabase
+    .channel(`room-${spaceId}-${++subscriptionCount}`)
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'messages', filter },
+      (payload) => handlers.onMessage(payload.new as Message, true),
+    )
+    .on(
+      'postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'messages', filter },
+      (payload) => handlers.onMessage(payload.new as Message, false),
+    )
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'room_receipts', filter }, () =>
+      handlers.onReceipts(),
+    );
+  channel.subscribe((status) => {
+    if (status === 'SUBSCRIBED') handlers.onSubscribed();
+  });
+  return () => {
+    void supabase.removeChannel(channel);
+  };
+}
+
+/** New messages in any of my rooms, and reconnections: when to move my delivered marks. */
+export function subscribeToIncoming(myId: string, onIncoming: () => void): () => void {
+  const channel = supabase
+    .channel(`room-delivery-${++subscriptionCount}`)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
+      if ((payload.new as Message).sender_id !== myId) onIncoming();
+    });
+  channel.subscribe((status) => {
+    if (status === 'SUBSCRIBED') onIncoming();
+  });
+  return () => {
+    void supabase.removeChannel(channel);
+  };
+}

@@ -7,6 +7,7 @@ describe('planChannelSetup', () => {
       'habit_added_v1',
       'habit_finished_v1',
       'reminders_v1',
+      'message_v1',
     ]);
   });
 

@@ -1,0 +1,125 @@
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+
+import { useSession } from '@/features/auth/session-provider';
+import { queryKeys } from '@/lib/query/keys';
+import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
+import { errorText, unwrap } from '@/lib/query/unwrap';
+
+import { loadMessages, loadReceipts, markRoomRead, subscribeToRoom } from './api';
+import { allMessages, buildThread, newestFromPartner, nextCursor, withMessage } from './logic';
+import * as outbox from './outbox';
+import type { Cursor, History, Outgoing } from './types';
+
+const NO_OUTGOING: Outgoing[] = [];
+
+/**
+ * One couple room: the history (30 at a time, older pages on demand), live messages and ticks,
+ * and sending. Everything stays in memory: Room data is never written to the phone's disk, so
+ * offline it shows what was loaded since the app started.
+ *
+ * `active` is true while the person can actually see the chat; only then are messages marked read.
+ */
+export function useRoom(spaceId: string, partnerId: string | undefined, active: boolean) {
+  const { session } = useSession();
+  const userId = session?.user.id ?? '';
+  const client = useQueryClient();
+
+  const history = useInfiniteQuery({
+    queryKey: queryKeys.roomMessages(userId, spaceId),
+    queryFn: async ({ pageParam }) => unwrap(await loadMessages(spaceId, pageParam)),
+    initialPageParam: null as Cursor | null,
+    getNextPageParam: (lastPage) => nextCursor(lastPage),
+    enabled: !!userId,
+    ...cacheOptions('room'),
+    meta: PRIVATE_META,
+    // Never show another room's messages while this one loads.
+    placeholderData: undefined,
+  });
+  const receipts = useQuery({
+    queryKey: queryKeys.roomReceipts(userId, spaceId),
+    queryFn: async () => unwrap(await loadReceipts(spaceId)),
+    enabled: !!userId,
+    ...cacheOptions('room'),
+    meta: PRIVATE_META,
+    placeholderData: undefined,
+  });
+  // Written by `outbox.ts`; never fetched, and kept until it is empty or the person signs out.
+  const outgoing = useQuery({
+    queryKey: queryKeys.roomOutbox(userId, spaceId),
+    queryFn: () => NO_OUTGOING,
+    enabled: false,
+    gcTime: Infinity,
+    meta: PRIVATE_META,
+    placeholderData: undefined,
+  });
+
+  useEffect(() => {
+    if (!userId) return;
+    const messagesKey = queryKeys.roomMessages(userId, spaceId);
+    const receiptsKey = queryKeys.roomReceipts(userId, spaceId);
+    return subscribeToRoom(spaceId, {
+      onMessage: (message, isNew) => {
+        client.setQueryData<History>(messagesKey, (data) =>
+          data ? withMessage(data, message, isNew) : data,
+        );
+        // A fetch that started before this event would write the older answer over it.
+        if (client.isFetching({ queryKey: messagesKey })) {
+          void client.invalidateQueries({ queryKey: messagesKey });
+        }
+      },
+      onReceipts: () => void client.invalidateQueries({ queryKey: receiptsKey }),
+      onSubscribed: () => {
+        void client.invalidateQueries({ queryKey: messagesKey });
+        void client.invalidateQueries({ queryKey: receiptsKey });
+      },
+    });
+  }, [client, userId, spaceId]);
+
+  const messages = useMemo(() => allMessages(history.data), [history.data]);
+  const partnerReceipt = receipts.data?.find((r) => r.user_id === partnerId);
+  const thread = useMemo(
+    () => buildThread(messages, outgoing.data ?? NO_OUTGOING, userId, partnerReceipt),
+    [messages, outgoing.data, userId, partnerReceipt],
+  );
+
+  const lastRead = useRef<string | null>(null);
+  const unreadId = newestFromPartner(messages, userId)?.id;
+  useEffect(() => {
+    if (!active) {
+      // Marked again on the next visit: read receipts may have been switched on meanwhile.
+      lastRead.current = null;
+      return;
+    }
+    if (!unreadId || lastRead.current === unreadId) return;
+    lastRead.current = unreadId;
+    void markRoomRead(spaceId, unreadId).then((ok) => {
+      if (!ok) lastRead.current = null;
+    });
+  }, [active, unreadId, spaceId]);
+
+  const room = useMemo(() => ({ client, userId, spaceId }), [client, userId, spaceId]);
+  const send = useCallback((text: string) => void outbox.send(room, text), [room]);
+  const retry = useCallback((clientId: string) => void outbox.retry(room, clientId), [room]);
+  const discard = useCallback((clientId: string) => outbox.discard(room, clientId), [room]);
+
+  const { refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isFetching } = history;
+  const loadOlder = useCallback(() => {
+    if (hasNextPage && !isFetching) void fetchNextPage();
+  }, [hasNextPage, isFetching, fetchNextPage]);
+
+  return {
+    thread,
+    /** No history yet and no answer: draw skeletons. */
+    loading: history.isPending,
+    loaded: history.data !== undefined,
+    error: errorText(history.error),
+    reload: () => void refetch(),
+    loadOlder,
+    loadingOlder: isFetchingNextPage,
+    olderFailed: history.isFetchNextPageError,
+    send,
+    retry,
+    discard,
+  };
+}
