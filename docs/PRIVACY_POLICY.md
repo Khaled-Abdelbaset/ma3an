@@ -34,6 +34,7 @@ Draft written from how the app works. Have it reviewed and fill in the two place
 - You can ask for your account and data to be deleted by writing to the contact email above (the in-app deletion option is planned).
 - You can turn notifications off in your phone's settings, and mute categories inside the app.
 - You can delete a message for yourself, or unsend it for the other person within 15 minutes.
+- For the Room's date lock we store your question and a scrambled (hashed) form of the answer, never the date itself.
 - When the in-app account deletion is released, it will also remove your messages, photos and voice notes, and you will be able to export your photos and messages first.
 - We keep text messages until you delete them or delete the space or account. Voice notes may be removed earlier when storage is nearly full.
 - We use no analytics or advertising SDK. We count actions such as pings and uploads only to limit abuse.
