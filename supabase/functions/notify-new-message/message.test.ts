@@ -1,0 +1,35 @@
+import { buildMessagePush, isFresh, parseMessageId, preview } from './message';
+
+const ID = 'a0000000-0000-4000-8000-000000000001';
+
+describe('notify-new-message helpers', () => {
+  it('accepts only a well formed message id', () => {
+    expect(parseMessageId({ message_id: ID.toUpperCase() })).toBe(ID);
+    expect(parseMessageId({ message_id: 'x' })).toBeNull();
+    expect(parseMessageId(null)).toBeNull();
+  });
+
+  it('pushes only a message sent moments ago', () => {
+    const now = Date.parse('2026-12-23T10:00:00Z');
+    expect(isFresh('2026-12-23T09:59:00Z', now)).toBe(true);
+    expect(isFresh('2026-12-23T09:00:00Z', now)).toBe(false);
+  });
+
+  it('cuts a long message between characters', () => {
+    const long = '😀'.repeat(200);
+    expect([...preview(long)]).toHaveLength(141);
+    expect(preview('  hi ')).toBe('hi');
+  });
+
+  it('names the sender as the receiver does', () => {
+    const base = { lang: 'en' as const, profileName: 'Sara', body: 'hello' };
+    expect(buildMessagePush({ ...base, nickname: 'Love' })).toEqual({ title: 'Love', body: 'hello' });
+    expect(buildMessagePush({ ...base, nickname: null }).title).toBe('Sara');
+    expect(buildMessagePush({ ...base, nickname: null, profileName: null, lang: 'ar' }).title).toBe(
+      'شريكك',
+    );
+    expect(buildMessagePush({ ...base, nickname: null, body: null }).body).toBe(
+      'Sent you a message',
+    );
+  });
+});
