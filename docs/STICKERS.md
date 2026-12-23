@@ -1,6 +1,6 @@
 # Stickers: research and design (MA3-181 MS4, MA3-249 LC7/M15)
 
-Researched 2026-12-23. Research only: no asset was downloaded, no package installed, no app code changed. Owner decision 2026-12-23: build **both** photo stickers and ready-made open-licence packs, plus large Noto emoji reactions.
+Researched 2026-12-23. The research installed no package and changed no app code. The 24 Noto PNGs were downloaded after the owner approved the list (2026-12-23). Owner decision 2026-12-23: build **both** photo stickers and ready-made open-licence packs, plus large Noto emoji reactions.
 
 "Not verified" below means the official source could not be read or did not say.
 
@@ -84,9 +84,9 @@ New native module plus manifest entry means **one new EAS dev build** (and a new
 
 **Best alternative:** photo stickers give the couple their own content, and we draw an original pack of two characters (hug, kiss, miss you, sorry, good morning, good night, angry, sleepy, celebrate, coffee, studying, at work) recorded as `own work`. This matches decision Q3 and doubles as the M4 status stickers. Art quality is the risk, so show 3 samples before drawing all 12.
 
-### Proposed downloads (owner approval needed before any download)
+### Downloads
 
-**1. Noto Emoji, 24 PNG, 512×512, about 801 KB total.** Approved for this purpose on 2026-12-23; this is the exact list.
+**1. Noto Emoji, 24 PNG, 512×512, about 801 KB total.** **Approved and added on 2026-12-23** (not yet registered in `src/lib/assetRegistry.ts`; that is part of MA3-181).
 
 URL pattern: `https://raw.githubusercontent.com/googlefonts/noto-emoji/v2026-09-24-unicode18_0/2D/png/512/emoji_u<code>.png` (all 24 answered 200; sizes from a header request).
 
@@ -107,7 +107,7 @@ URL pattern: `https://raw.githubusercontent.com/googlefonts/noto-emoji/v2026-09-
 
 Save as `assets/stickers/noto-u<code>.png`, unchanged. All are under 100 KB.
 
-**Licence note to accept.** At that tag the README says images are Apache 2.0 and links the root `LICENSE`, but the root `LICENSE` file contains the **SIL Open Font License 1.1**, and there is no licence file in `2D/png/`. Both licences allow commercial use, modification and bundling in an app, so the risk is low. Ship both notices: "Noto Emoji © Google LLC. Images: Apache License 2.0 (per the project README); repository LICENSE: SIL OFL 1.1." Include both licence texts on an in-app licences screen.
+**Licence note.** At that tag the README says images are Apache 2.0 and links the root `LICENSE`, but the root `LICENSE` file contains the **SIL Open Font License 1.1**, and there is no licence file in `2D/png/`. Both licences allow commercial use, modification and bundling in an app, so the risk is low. Ship both notices: "Noto Emoji © Google LLC. Images: Apache License 2.0 (per the project README); repository LICENSE: SIL OFL 1.1." Include both licence texts on an in-app licences screen.
 
 **2. Optional: Open Doodles, 8 PNG, about 1.6 MB before conversion** (`https://opendoodles.s3-us-west-1.amazonaws.com/<name>.png`): `loving` 144,375; `selfie` 181,944; `coffee` 199,279; `dancing` 260,277; `chilling` 187,326; `laying` 162,970; `reading-side` 231,073; `zombieing` 176,393. They would need converting to 512 WebP under 100 KB. Licence CC0, no attribution required (we would still credit Pablo Stanley). Recommendation: **skip** unless you like the look after seeing the site.
 
@@ -165,9 +165,8 @@ Sub-tasks: DB (bucket, table, functions, tests), native module and config plugin
 
 ## Questions for the owner
 
-1. Approve the 24 Noto files listed above, given the licence note?
-2. Open Doodles: skip (recommended) or include the 8 files?
-3. Should we draw our own couple pack (story 3)?
-4. May either partner remove a shared photo sticker (recommended), or only its creator?
-5. Photo stickers in this sprint, or move to the next native batch if Sprint 9 is tight?
-6. Do both phones have Google Play services?
+1. Open Doodles: skip (recommended) or include the 8 files?
+2. Should we draw our own couple pack (story 3)?
+3. May either partner remove a shared photo sticker (recommended), or only its creator?
+4. Photo stickers in this sprint, or move to the next native batch if Sprint 9 is tight?
+5. Do both phones have Google Play services?
