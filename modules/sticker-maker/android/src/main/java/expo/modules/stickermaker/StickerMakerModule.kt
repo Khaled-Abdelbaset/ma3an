@@ -6,6 +6,8 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.view.View
+import androidx.core.view.ContentInfoCompat
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.moduleinstall.InstallStatusListener
@@ -21,6 +23,7 @@ import com.google.mlkit.vision.segmentation.subject.SubjectSegmenter
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.io.File
@@ -29,11 +32,12 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 private const val PROGRESS_EVENT = "onModelProgress"
+private const val KEYBOARD_EVENT = "onKeyboardImage"
 private const val DOWNLOAD_TIMEOUT_MS = 120_000L
 
 /**
- * MA3-249: turns a photo into a sticker on the phone. The photo never leaves it: only the finished
- * 512x512 WebP is uploaded by the app. Error codes are read by src/features/room/stickers/maker.ts.
+ * MA3-249: turns a photo, or a picture sent by the keyboard, into a sticker on the phone. A photo
+ * never leaves it: only the finished WebP is uploaded by the app. Error codes are read by src/features/room/stickers/maker.ts.
  */
 class StickerMakerModule : Module() {
   private val context: Context
@@ -51,7 +55,7 @@ class StickerMakerModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("StickerMaker")
 
-    Events(PROGRESS_EVENT)
+    Events(PROGRESS_EVENT, KEYBOARD_EVENT)
 
     AsyncFunction("ensureModel") { promise: Promise -> ensureModel(promise) }
 
@@ -66,6 +70,12 @@ class StickerMakerModule : Module() {
       }
     }
 
+    // The argument is the text box's view tag.
+    AsyncFunction("acceptKeyboardImages") { view: View ->
+      val tag = view.id
+      KeyboardImages.accept(view) { content, uri -> receive(tag, content, uri) }
+    }.runOnQueue(Queues.MAIN)
+
     Function("discard") { uri: String ->
       val path = Uri.parse(uri).path
       if (path != null) {
@@ -76,6 +86,26 @@ class StickerMakerModule : Module() {
     }
 
     OnDestroy { worker.shutdown() }
+  }
+
+  /** `content` is held until the picture is read: it carries the permission to read `uri`. */
+  private fun receive(tag: Int, content: ContentInfoCompat, uri: Uri) {
+    worker.execute {
+      val event = try {
+        val sticker = KeyboardImages.toSticker(context, uri, outputDir())
+        mapOf(
+          "target" to tag,
+          "uri" to Uri.fromFile(sticker.file).toString(),
+          "bytes" to sticker.bytes,
+          "hash" to sticker.hash
+        )
+      } catch (e: Throwable) {
+        mapOf("target" to tag, "error" to (e.message ?: "sticker_failed"))
+      }
+      // Still referenced here, so the permission outlived the read above.
+      content.clip
+      sendEvent(KEYBOARD_EVENT, event)
+    }
   }
 
   private fun outputDir() = File(context.cacheDir, "sticker-maker")

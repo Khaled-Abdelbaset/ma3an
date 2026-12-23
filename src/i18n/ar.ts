@@ -869,6 +869,8 @@ export const ar = {
   'sticker.unfavorite': 'أزل من المفضلة',
   'sticker.emptyRecent': 'ما ترسلونه من ملصقات يظهر هنا.',
   'sticker.emptyFavorite': 'اضغط مطولًا على ملصق لإضافته إلى المفضلة.',
+  'sticker.adding': 'جارٍ إضافة الملصق…',
+  'sticker.err.keyboard': 'تعذرت إضافة هذه الصورة من لوحة المفاتيح.',
   'sticker.err.gone': 'هذا الملصق لم يعد متاحًا.',
   'licences.title': 'التراخيص',
   'licences.profileRow': 'تراخيص المصادر المفتوحة',

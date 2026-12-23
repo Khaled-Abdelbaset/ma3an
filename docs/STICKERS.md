@@ -67,6 +67,13 @@ New native module plus manifest entry means **one new EAS dev build** (and a new
 - A newcomer to a space does not see stickers made before they joined, like the messages.
 - Cleanup: `cleanup_sticker_files` (nightly) calls the Edge Function of the same purpose, `cleanup-sticker-files`.
 
+### Keyboard stickers (MA3-249, docs/ROOM_PLAN.md section 5)
+
+- The chat box sets an Android "receive content" listener (`KeyboardImages.kt`), which tells the keyboard it takes `image/*`. Only what the keyboard sends is taken; pasted text is untouched.
+- The picture is not cut out or outlined: longest side at most 512 px (never enlarged, not padded), lossy WebP with transparency, at most 100 KB. A GIF or animated WebP keeps its first frame.
+- It is then an ordinary photo sticker: same bucket, `add_sticker()`, 200 per room. No migration.
+- The phone remembers which keyboard pictures it already saved (a hash, per account and room), so sending one again reuses the sticker while it is still in the tray.
+
 ### Server packs (added 2026-12-23)
 
 The 24 Noto emoji stay bundled. Other packs are downloaded from our Supabase project, so **a new pack needs no new APK**. Tables `sticker_packs` and `pack_stickers` are the catalog (signed-in users read, no client writes); the private bucket `sticker-packs` holds the files (WebP or PNG, at most 100 KB, no client uploads). The app keeps the catalog in the persisted query cache, downloads a file when it is first shown, and keeps it on disk by path, so it then draws offline. The disk copy can be cleared by Android; the file is fetched again. The first packs (owner approved, 2026-12-23) are Noto Emoji: `hearts`, `food` and `animals`, 8 each, seeded by `20261223160400_seed_noto_sticker_packs.sql`. Their files sit in `assets/stickers/` for uploading only; the app never `require()`s them.

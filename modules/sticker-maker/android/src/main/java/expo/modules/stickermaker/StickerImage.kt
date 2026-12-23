@@ -45,12 +45,15 @@ internal object StickerImage {
     val decoded = open().use { BitmapFactory.decodeStream(it, null, options) }
       ?: throw IllegalStateException("cannot_read_photo")
 
-    val orientation = open().use {
-      ExifInterface(it).getAttributeInt(
-        ExifInterface.TAG_ORIENTATION,
-        ExifInterface.ORIENTATION_NORMAL
-      )
-    }
+    // A GIF or a plain PNG has no EXIF: that is "upright", not a failure.
+    val orientation = runCatching {
+      open().use {
+        ExifInterface(it).getAttributeInt(
+          ExifInterface.TAG_ORIENTATION,
+          ExifInterface.ORIENTATION_NORMAL
+        )
+      }
+    }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
     val matrix = Matrix()
     val scale = min(1f, INPUT_MAX.toFloat() / max(decoded.width, decoded.height))
     matrix.postScale(scale, scale)
@@ -134,6 +137,29 @@ internal object StickerImage {
     }
     canvas.drawBitmap(scaled, left, top, Paint(Paint.FILTER_BITMAP_FLAG))
     return result
+  }
+
+  /**
+   * A picture kept as it is: longest side at most SIZE (never enlarged), WebP with transparency,
+   * at most 100 KB. A very busy one gets smaller until it fits.
+   */
+  fun encodeAsSent(picture: Bitmap): ByteArray {
+    var side = min(SIZE, max(picture.width, picture.height))
+    while (true) {
+      val scale = side.toFloat() / max(picture.width, picture.height)
+      val scaled = Bitmap.createScaledBitmap(
+        picture,
+        max(1, (picture.width * scale).roundToInt()),
+        max(1, (picture.height * scale).roundToInt()),
+        true
+      )
+      try {
+        return encode(scaled)
+      } catch (e: IllegalStateException) {
+        if (side <= SIZE / 4) throw e
+        side = side * 3 / 4
+      }
+    }
   }
 
   /** Lossy WebP with transparency, at the best quality that fits in 100 KB. */
