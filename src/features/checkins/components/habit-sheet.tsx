@@ -8,6 +8,7 @@ import { useKeepPrevious } from '@/hooks/use-keep-previous';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { formatNumber } from '@/lib/format';
+import { NUMBER_LINE_ROW } from '@/lib/rtl';
 
 import { toggleDelta } from '../logic';
 import {
@@ -106,7 +107,7 @@ export function HabitSheet({
           ) : null}
 
           {due && isCounter ? (
-            <View style={styles.counter}>
+            <View style={[styles.counter, NUMBER_LINE_ROW]}>
               <IconButton
                 icon="minus"
                 accessibilityLabel={t('habitCard.decrease')}
