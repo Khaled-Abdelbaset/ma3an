@@ -65,7 +65,7 @@ begin
 
   perform pg_temp.check_('bad: odd number of values', pg_temp.throws(format(draw, k, gen_random_uuid(), '{1,2,3}'), 'invalid_input'));
   perform pg_temp.check_('bad: empty', pg_temp.throws(format(draw, k, gen_random_uuid(), '{}'), 'invalid_input'));
-  perform pg_temp.check_('bad: off the board', pg_temp.throws(format(draw, k, gen_random_uuid(), '{1,1401}'), 'invalid_input'));
+  perform pg_temp.check_('bad: off the board', pg_temp.throws(format(draw, k, gen_random_uuid(), '{1,1901}'), 'invalid_input'));
   perform pg_temp.check_('bad: negative', pg_temp.throws(format(draw, k, gen_random_uuid(), '{-1,1}'), 'invalid_input'));
   perform pg_temp.check_('bad: null value', pg_temp.throws(format(draw, k, gen_random_uuid(), '{1,null}'), 'invalid_input'));
   perform pg_temp.check_('bad: unknown colour', pg_temp.throws(
@@ -107,6 +107,31 @@ begin
   r := public.draw_stroke(k, s1, 1::smallint, '{10,20}');
   perform pg_temp.check_('erase: a late retry does not bring it back', r.erased_at is not null);
 
+  -- pens, the eraser and drawing order
+  perform pg_temp.act(a);
+  r := public.draw_stroke(k, gen_random_uuid(), 0::smallint, '{1,1900}', 'glow', 4::smallint, 16777215);
+  perform pg_temp.check_('style: pen, size and colour are stored',
+    r.tool = 'glow' and r.size = 4 and r.rgb = 16777215);
+  r := public.draw_stroke(k, gen_random_uuid(), 0::smallint, '{1,1}', 'eraser', 2::smallint);
+  perform pg_temp.check_('style: an eraser is a stroke of its own', r.tool = 'eraser');
+  perform pg_temp.check_('style: unknown pen', pg_temp.throws(format(
+    'select public.draw_stroke(%L, gen_random_uuid(), 0::smallint, ''{1,1}'', ''spray'')', k), 'invalid_input'));
+  perform pg_temp.check_('style: unknown size', pg_temp.throws(format(
+    'select public.draw_stroke(%L, gen_random_uuid(), 0::smallint, ''{1,1}'', ''pen'', 5::smallint)', k), 'invalid_input'));
+  perform pg_temp.check_('style: colour out of range', pg_temp.throws(format(
+    'select public.draw_stroke(%L, gen_random_uuid(), 0::smallint, ''{1,1}'', ''pen'', 1::smallint, 16777216)', k), 'invalid_input'));
+  r := public.draw_stroke(k, gen_random_uuid(), 0::smallint, '{1,1}', p_age_ms => 2000000000);
+  perform pg_temp.check_('late: never older than the board',
+    r.created_at >= (select max(joined_at) from public.space_members where space_id = k)
+    and r.saved_at >= r.created_at);
+  -- a board that existed before today, to see the age being applied
+  reset role;
+  update public.space_members set joined_at = joined_at - interval '1 hour' where space_id = k;
+  perform pg_temp.act(a);
+  r := public.draw_stroke(k, gen_random_uuid(), 0::smallint, '{1,1}', p_age_ms => 60000);
+  perform pg_temp.check_('late: keeps its place in the drawing order',
+    r.created_at between r.saved_at - interval '61 seconds' and r.saved_at - interval '59 seconds');
+
   -- limits
   reset role;
   insert into public.board_strokes (id, space_id, author_id, color, points)
@@ -115,9 +140,9 @@ begin
   perform pg_temp.check_('rate: limited after 150 a minute', pg_temp.throws(format(draw, k, gen_random_uuid(), '{1,1}'), 'rate_limited'));
   reset role;
   insert into public.board_strokes (id, space_id, author_id, color, points)
-  select gen_random_uuid(), k, a, 0, '{1,1}' from generate_series(1, 850);
+  select gen_random_uuid(), k, a, 0, '{1,1}' from generate_series(1, 1850);
   perform pg_temp.act(b);
-  perform pg_temp.check_('full: 1000 strokes at most', pg_temp.throws(format(draw, k, gen_random_uuid(), '{1,1}'), 'board_full'));
+  perform pg_temp.check_('full: 2000 strokes at most', pg_temp.throws(format(draw, k, gen_random_uuid(), '{1,1}'), 'board_full'));
 
   -- b leaves, c takes the seat: the board is empty for both
   perform public.leave_space(k);
@@ -151,7 +176,7 @@ select pg_temp.check_('schema: board_strokes is in Realtime',
   exists (select 1 from pg_publication_tables
    where pubname = 'supabase_realtime' and tablename = 'board_strokes'));
 select pg_temp.check_('grants: anon has nothing',
-  not has_function_privilege('anon', 'public.draw_stroke(uuid, uuid, smallint, smallint[])', 'execute')
+  not has_function_privilege('anon', 'public.draw_stroke(uuid, uuid, smallint, smallint[], text, smallint, integer, integer)', 'execute')
   and not has_function_privilege('anon', 'public.erase_strokes(uuid, uuid[])', 'execute')
   and not has_table_privilege('anon', 'public.board_strokes', 'select'));
 

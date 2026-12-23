@@ -3,9 +3,11 @@ import {
   fitBoard,
   fromRow,
   MAX_VALUES,
+  brushPath,
   myLastStroke,
   reconcile,
-  strokesHit,
+  touchesInk,
+  widthOf,
   toBoard,
   toPath,
   upsert,
@@ -17,6 +19,9 @@ const stroke = (id: string, minute: number, extra: Partial<Stroke> = {}): Stroke
   id,
   authorId: 'me',
   color: 0,
+  rgb: null,
+  tool: 'pen',
+  size: null,
   points: [0, 0, 100, 0],
   createdAt: `2026-12-24T10:${String(minute).padStart(2, '0')}:00+00:00`,
   erased: false,
@@ -32,11 +37,14 @@ describe('fromRow', () => {
         id: 'a',
         author_id: 'me',
         color: 1,
+        rgb: null,
+        tool: 'spray',
+        size: null,
         points: null,
         created_at: 'x',
         erased_at: 'y',
       }),
-    ).toMatchObject({ points: [], erased: true });
+    ).toMatchObject({ points: [], erased: true, tool: 'pen' });
   });
 });
 
@@ -112,31 +120,47 @@ describe('toPath', () => {
   });
 });
 
-describe('strokesHit', () => {
+describe('touchesInk', () => {
   const line = stroke('line', 1, { points: [100, 100, 900, 100] });
   const dot = stroke('dot', 2, { points: [500, 800] });
 
-  it('hits a stroke it touches, between two far points too', () => {
-    expect(strokesHit([line, dot], { x: 500, y: 110 }, { x: 500, y: 110 })).toEqual(['line']);
-    expect(strokesHit([line, dot], { x: 505, y: 795 }, { x: 505, y: 795 })).toEqual(['dot']);
+  it('sees ink under the eraser, also between two far points', () => {
+    expect(touchesInk([line], [500, 110], 24)).toBe(true);
+    expect(touchesInk([dot], [505, 795], 24)).toBe(true);
+    expect(touchesInk([line], [500, 0, 500, 400], 24)).toBe(true);
   });
-  it('hits a stroke a fast swipe crossed', () => {
-    expect(strokesHit([line], { x: 500, y: 0 }, { x: 500, y: 400 })).toEqual(['line']);
+  it('sees nothing where there is no ink, only an older eraser', () => {
+    expect(touchesInk([line, dot], [500, 400, 600, 400], 24)).toBe(false);
+    expect(touchesInk([{ ...line, tool: 'eraser' }], [500, 100], 24)).toBe(false);
   });
-  it('misses what is away', () => {
-    expect(strokesHit([line, dot], { x: 500, y: 400 }, { x: 600, y: 400 })).toEqual([]);
+  it('reaches further with a bigger eraser', () => {
+    expect(touchesInk([line], [500, 160], 24)).toBe(false);
+    expect(touchesInk([line], [500, 160], 170)).toBe(true);
+  });
+});
+
+describe('widthOf and brushPath', () => {
+  it('keeps the old width for strokes without a size, and makes pens differ', () => {
+    expect(widthOf('pen', null)).toBe(10);
+    expect(widthOf('marker', 2)).toBeGreaterThan(widthOf('brush', 2));
+    expect(widthOf('brush', 2)).toBeGreaterThan(widthOf('pen', 2));
+  });
+  it('draws a closed shape, thinner at the ends than in the middle', () => {
+    const path = brushPath([0, 100, 500, 100, 1000, 100], 40);
+    expect(path).toBe('M0 103L500 120L1000 103L1000 97L500 80L0 97Z');
+    expect(brushPath([5, 5], 10)).toContain('a5 5');
   });
 });
 
 describe('fitBoard and toBoard', () => {
   it('keeps the shape in a wide or a tall space', () => {
-    expect(fitBoard(1000, 700)).toEqual({ width: 500, height: 700 });
-    expect(fitBoard(500, 2000)).toEqual({ width: 500, height: 700 });
+    expect(fitBoard(1000, 950)).toEqual({ width: 500, height: 950 });
+    expect(fitBoard(500, 2000)).toEqual({ width: 500, height: 950 });
     expect(fitBoard(0, 0)).toEqual({ width: 0, height: 0 });
   });
   it('turns a touch into board units inside the board', () => {
-    const size = { width: 500, height: 700 };
-    expect(toBoard(250, 350, size)).toEqual({ x: 500, y: 700 });
-    expect(toBoard(-5, 900, size)).toEqual({ x: 0, y: 1400 });
+    const size = { width: 500, height: 950 };
+    expect(toBoard(250, 475, size)).toEqual({ x: 500, y: 950 });
+    expect(toBoard(-5, 2000, size)).toEqual({ x: 0, y: 1900 });
   });
 });
