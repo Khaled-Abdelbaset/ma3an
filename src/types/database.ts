@@ -129,6 +129,51 @@ export type Database = {
           },
         ];
       };
+      messages: {
+        Row: {
+          body: string | null;
+          client_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          item_id: string | null;
+          kind: string;
+          sender_id: string;
+          space_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string | null;
+          client_id: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          item_id?: string | null;
+          kind?: string;
+          sender_id: string;
+          space_id: string;
+        };
+        Update: {
+          body?: string | null;
+          client_id?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          item_id?: string | null;
+          kind?: string;
+          sender_id?: string;
+          space_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'messages_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       nicknames: {
         Row: {
           nickname: string;
@@ -301,6 +346,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      room_receipts: {
+        Row: {
+          delivered_at: string | null;
+          read_at: string | null;
+          space_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          delivered_at?: string | null;
+          read_at?: string | null;
+          space_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          delivered_at?: string | null;
+          read_at?: string | null;
+          space_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'room_receipts_space_id_user_id_fkey';
+            columns: ['space_id', 'user_id'];
+            isOneToOne: true;
+            referencedRelation: 'space_members';
+            referencedColumns: ['space_id', 'user_id'];
+          },
+        ];
+      };
       sections: {
         Row: {
           id: string;
@@ -410,6 +488,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      statuses: {
+        Row: {
+          created_at: string;
+          emoji: string | null;
+          expires_at: string | null;
+          id: string;
+          label: string | null;
+          preset_id: string | null;
+          space_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          emoji?: string | null;
+          expires_at?: string | null;
+          id?: string;
+          label?: string | null;
+          preset_id?: string | null;
+          space_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          emoji?: string | null;
+          expires_at?: string | null;
+          id?: string;
+          label?: string | null;
+          preset_id?: string | null;
+          space_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'statuses_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -491,6 +611,11 @@ export type Database = {
         };
       };
       leave_space: { Args: { p_space: string }; Returns: undefined };
+      mark_room_read: {
+        Args: { p_message: string; p_space: string };
+        Returns: undefined;
+      };
+      mark_rooms_delivered: { Args: Record<PropertyKey, never>; Returns: undefined };
       remove_member: {
         Args: { p_space: string; p_user: string };
         Returns: undefined;
@@ -500,6 +625,26 @@ export type Database = {
         Returns: undefined;
       };
       renew_invite_code: { Args: { p_space: string }; Returns: string };
+      send_message: {
+        Args: { p_body: string; p_client_id: string; p_kind?: string; p_space: string };
+        Returns: {
+          body: string | null;
+          client_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          item_id: string | null;
+          kind: string;
+          sender_id: string;
+          space_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'messages';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       set_consent: {
         Args: { p_flag: string; p_value: boolean };
         Returns: {
