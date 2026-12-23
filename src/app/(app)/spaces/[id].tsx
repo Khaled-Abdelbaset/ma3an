@@ -57,6 +57,7 @@ import type { SpaceType } from '@/features/spaces/types';
 import { StatusSheet } from '@/features/spaces/components/status-sheet';
 import { useSpaceAppearance } from '@/features/spaces/use-appearance';
 import { useSpaces } from '@/features/spaces/use-spaces';
+import { StatusStrip } from '@/features/status/components/status-strip';
 import { useKeepPrevious } from '@/hooks/use-keep-previous';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
@@ -310,6 +311,14 @@ export default function SpaceScreen() {
               {error ? <Banner tone="error" message={error} onDismiss={clearError} /> : null}
               {actionError ? (
                 <Banner tone="error" message={actionError} onDismiss={() => setActionError(null)} />
+              ) : null}
+
+              {type === 'couple' ? (
+                <StatusStrip
+                  spaceId={id}
+                  partnerId={partner?.user_id}
+                  partnerName={partner ? displayName(partner.user_id, names) : ''}
+                />
               ) : null}
 
               {partner && type === 'couple' ? (
