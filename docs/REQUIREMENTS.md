@@ -221,6 +221,8 @@ Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text ab
 - **Date lock:** the creator writes a question, the answer is a date with an optional time, both
   can change it, only a hash is stored, 5 wrong tries then a wait; it asks again after 5 minutes
   away; the partner can reset a forgotten answer.
+  The first lock needs a joined partner; a reset is asked for by one and approved by the other.
+  Stored in `room_locks` and `room_lock_tries`, which the app reaches only through functions.
 - **Keyboard stickers:** images sent by the keyboard arrive as stickers, saved for both.
 - Pings: 3 to the partner in 5 minutes, 200 a day.
 

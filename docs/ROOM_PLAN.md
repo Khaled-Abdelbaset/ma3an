@@ -62,6 +62,17 @@ the chat; tapping a ping opens the Room.
 - Only a hash of the answer is stored.
 - After 5 wrong tries there is a waiting period, because dates are easy to guess.
 
+As built (steps 1 and 4):
+
+- The lock is off until the room creator sets it, which needs a joined partner. A new partner
+  starts without the old one.
+- "Forgotten answer": the locked-out person asks for a reset, and the partner approves it from
+  their own phone. A reset nobody has to ask for would let anyone holding one phone remove the lock.
+- Changing the question needs the current answer.
+- Each wait after 5 wrong tries is double the last one (15 minutes up to 24 hours).
+- The lock guards the app's screens. It does not encrypt: notification previews still show message
+  text, and the database still lets a signed-in member read their own Room.
+
 ## 5. Keyboard stickers
 
 - The chat accepts images sent by the keyboard (Samsung stickers, Bitmoji and similar).
