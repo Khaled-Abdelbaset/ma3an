@@ -29,7 +29,7 @@ One new development build carries every native module the next expansion release
 | Config plugin `modules/sticker-maker/app.plugin.js` | | `app.json` | adds the `com.google.mlkit.vision.DEPENDENCIES` meta-data | Low |
 | Permission `ACCESS_NETWORK_STATE` | | module manifest | none | Low |
 
-Added 2026-12-24 (keyboard stickers, same module): `KeyboardImages.kt` and `androidx.core:core` (already part of React Native). Needs a new build; in an older one the chat box takes text only.
+Added 2026-12-24 (keyboard stickers, same module): `KeyboardImages.kt` and `androidx.core:core` (already part of React Native). Kotlin compiles (`:sticker-maker:compileDebugKotlin`, 2026-12-24); not run on a phone. Needs a new build; in an older one the chat box takes text only.
 
 No EAS build was started for this. Until a new build is installed, the app hides "make a sticker"; bundled stickers and receiving photo stickers work in the old build.
 
