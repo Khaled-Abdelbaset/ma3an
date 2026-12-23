@@ -48,7 +48,7 @@ begin
   perform pg_temp.act(a);
   m1 := public.send_message(k, gen_random_uuid(), 'first');
   m2 := public.send_message(k, gen_random_uuid(), 'second');
-  s := public.send_message(k, gen_random_uuid(), null, 'sticker', 'pack/one');
+  s := public.send_message(k, gen_random_uuid(), null, 'sticker', 'noto/2764');
   reset role;
   insert into public.messages (space_id, sender_id, client_id, body, created_at)
   values (k, a, gen_random_uuid(), 'old', now() - interval '16 minutes')
