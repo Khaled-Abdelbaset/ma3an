@@ -28,6 +28,7 @@ import { usePeopleState } from '@/features/checkins/use-people';
 import { setOpenRoom } from '@/features/room/active-room';
 import { Composer } from '@/features/room/components/composer';
 import { MessageBubble } from '@/features/room/components/message-bubble';
+import { StickerTray } from '@/features/room/components/sticker-tray';
 import { dayLabel } from '@/features/room/day-label';
 import type { ThreadItem } from '@/features/room/logic';
 import { useRoom } from '@/features/room/use-room';
@@ -113,6 +114,8 @@ export default function RoomScreen() {
   const seen = useBeingSeen(id);
   const room = useRoom(id, partnerId, seen);
   const list = useRef<FlatList<ThreadItem>>(null);
+  const [stickersOpen, setStickersOpen] = useState(false);
+  const closeStickers = useCallback(() => setStickersOpen(false), []);
 
   // Not a couple space, or it vanished from my list while open (deleted, or I left).
   const wasListed = useRef(false);
@@ -128,6 +131,17 @@ export default function RoomScreen() {
   function send(text: string) {
     room.send(text);
     list.current?.scrollToOffset({ offset: 0, animated: false });
+  }
+
+  function sendSticker(stickerId: string) {
+    room.sendSticker(stickerId);
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }
+
+  // The panel takes the keyboard's place.
+  function toggleStickers() {
+    if (!stickersOpen) Keyboard.dismiss();
+    setStickersOpen(!stickersOpen);
   }
 
   const renderItem = ({ item }: { item: ThreadItem }) =>
@@ -234,11 +248,22 @@ export default function RoomScreen() {
       <View
         style={[
           styles.composer,
-          { paddingBottom: (keyboardOpen ? 0 : insets.bottom) + Spacing.two },
+          { paddingBottom: (keyboardOpen || stickersOpen ? 0 : insets.bottom) + Spacing.two },
         ]}
       >
-        <Composer onSend={send} disabled={alone} />
+        <Composer
+          onSend={send}
+          disabled={alone}
+          stickersOpen={stickersOpen}
+          onToggleStickers={toggleStickers}
+          onFocus={closeStickers}
+        />
       </View>
+      {stickersOpen && !alone && userId ? (
+        <View style={{ paddingBottom: insets.bottom }}>
+          <StickerTray userId={userId} onSend={sendSticker} onClose={closeStickers} />
+        </View>
+      ) : null}
     </KeyboardAvoidingView>
   );
 }

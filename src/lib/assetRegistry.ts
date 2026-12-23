@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports -- Metro needs static require() */
 import { defineAssets } from './assets';
 
 /**

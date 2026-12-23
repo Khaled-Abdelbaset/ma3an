@@ -183,6 +183,13 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Leave the space and let a third account join: it sees no earlier message.
 - [ ] TalkBack reads each bubble with sender, time and state.
 
+## 14. Stickers (MA3-181, MA3-249) **2 phones**
+
+- [ ] The sticker button opens the panel in place of the keyboard; the back button closes it; tapping the text box closes it.
+- [ ] A sticker shows large, without a bubble, on both phones, with time and ticks; the closed app gets a push «ملصق» (previews on).
+- [ ] Recent and favourite (long press) stickers are still there after closing the app. Bundled stickers work offline.
+- [ ] Profile > licences shows the Noto notice and both licence texts.
+
 ## Rough edges found
 
 Add anything not covered above here, then report it in the QA session.

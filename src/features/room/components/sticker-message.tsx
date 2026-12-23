@@ -1,0 +1,94 @@
+import { memo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { AppText, Icon, type IconName } from '@/components/ui';
+import { MinTarget, Spacing, hitSlopFor } from '@/constants/theme';
+import { useTranslation, type MessageKey } from '@/i18n';
+import { formatClockTime } from '@/lib/date';
+
+import type { ThreadItem } from '../logic';
+import { builtinSticker } from '../stickers/catalog';
+import { StickerArt } from './sticker-art';
+import type { Tick } from '../types';
+
+/** docs/STICKERS.md: about 140 to 160 dp in the chat. */
+const SIZE = 148;
+
+type Props = {
+  item: Extract<ThreadItem, { type: 'message' }> & { stickerId: string };
+  partnerName: string;
+  tickIcons: Record<Tick, IconName>;
+  onRetry: (clientId: string) => void;
+  onDiscard: (clientId: string) => void;
+};
+
+/** A sticker shows large, without a bubble, with the time and my tick under it. */
+export const StickerMessage = memo(function StickerMessage({
+  item,
+  partnerName,
+  tickIcons,
+  onRetry,
+  onDiscard,
+}: Props) {
+  const { t } = useTranslation();
+  const failed = item.tick === 'failed';
+  const time = formatClockTime(item.createdAt);
+  const emoji = builtinSticker(item.stickerId)?.emoji;
+  const text = emoji ? `${t('sticker.one')} ${emoji}` : t('sticker.one');
+  const state = item.tick ? t(`room.tick.${item.tick}` as MessageKey) : '';
+  const label = item.mine
+    ? t('room.a11yMine', { text, time, state })
+    : t('room.a11yTheirs', { name: partnerName, text, time });
+
+  return (
+    <View style={[styles.row, item.mine ? styles.mine : styles.theirs]}>
+      <Pressable
+        disabled={!failed}
+        onPress={() => onRetry(item.clientId)}
+        accessible
+        accessibilityRole={failed ? 'button' : 'image'}
+        accessibilityLabel={failed ? `${label}. ${t('room.tapToRetry')}` : label}
+      >
+        <StickerArt id={item.stickerId} size={SIZE} />
+      </Pressable>
+      <View style={styles.meta}>
+        <AppText variant="caption" color="textSecondary">
+          {time}
+        </AppText>
+        {item.tick ? (
+          <Icon
+            name={tickIcons[item.tick]}
+            size={16}
+            color={failed ? 'error' : item.tick === 'read' ? 'primary' : 'textSecondary'}
+          />
+        ) : null}
+      </View>
+      {failed ? (
+        <View style={styles.failed}>
+          <AppText variant="caption" color="error" style={styles.failedText}>
+            {`${item.error ?? ''} ${t('room.tapToRetry')}`.trim()}
+          </AppText>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('room.discard')}
+            hitSlop={hitSlopFor(MinTarget - Spacing.three)}
+            onPress={() => onDiscard(item.clientId)}
+          >
+            <AppText variant="label" color="textSecondary">
+              {t('common.delete')}
+            </AppText>
+          </Pressable>
+        </View>
+      ) : null}
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  row: { paddingVertical: Spacing.half, gap: Spacing.half },
+  mine: { alignItems: 'flex-end' },
+  theirs: { alignItems: 'flex-start' },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
+  failed: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, maxWidth: '82%' },
+  failedText: { flexShrink: 1 },
+});
