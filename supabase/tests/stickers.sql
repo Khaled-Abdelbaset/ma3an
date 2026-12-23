@@ -1,4 +1,4 @@
--- MA3-249 tests: photo stickers. Only the two partners of a couple space see them and their files,
+-- MA3-249 tests: photo stickers. Only the two partners of a Room see them and their files,
 -- every row is written by a function, the 200 limit holds, and only a sticker of this room that
 -- was not removed can be sent. Same rules as room.sql: one transaction that ends in ROLLBACK;
 -- every row of the final SELECT must be ok = true.
@@ -46,18 +46,18 @@ declare
   k uuid; other uuid; g uuid; codek text; codeg text;
   row_ public.space_stickers; m public.messages;
 begin
-  -- k = couple a, b   other = a's second couple space   g = group a, b, c
-  -- A second couple space only exists for accounts from before "one Room per person" (MA3-322),
+  -- k = room of a, b   other = a's second room   g = group a, b, c
+  -- Nobody can have two rooms (MA3-322); one is made here to have somewhere else to send to,
   -- so that rule is off for this test; the rollback turns it back on.
   alter table public.space_members disable trigger space_members_one_room;
   perform pg_temp.act(a);
-  k := (public.create_space('K', 'couple')).id;
-  other := (public.create_space('O', 'couple')).id;
+  k := (public.create_room('q', '2020-01-01')).id;
+  other := (public.create_room('q', '2020-01-01')).id;
   g := (public.create_space('G', 'group')).id;
   select invite_code into codek from public.spaces where id = k;
   select invite_code into codeg from public.spaces where id = g;
   perform pg_temp.act(b);
-  perform public.join_space(codek);
+  perform public.join_room(codek);
   perform public.join_space(codeg);
   perform pg_temp.act(c);
   perform public.join_space(codeg);

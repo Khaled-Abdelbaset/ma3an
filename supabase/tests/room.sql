@@ -1,4 +1,4 @@
--- MA3-178/179 tests: the couple Room. Only the two partners of a couple space read it, a group
+-- MA3-178/179 tests: the couple Room. Only the two partners of a Room read it, a group
 -- member and an outsider read nothing, every write goes through a function, ticks respect the
 -- read-receipt consent, and a new partner does not see the old conversation.
 -- Same rules as rls_and_checkins.sql: one transaction that ends in ROLLBACK; every row of the
@@ -43,17 +43,17 @@ declare
 begin
   -- k = couple a, b   g = group a, b, c   alone = couple with only d
   perform pg_temp.act(a);
-  k := (public.create_space('K', 'couple')).id;
+  k := (public.create_room('q', '2020-01-01')).id;
   g := (public.create_space('G', 'group')).id;
   select invite_code into codek from public.spaces where id = k;
   select invite_code into codeg from public.spaces where id = g;
   perform pg_temp.act(b);
-  perform public.join_space(codek);
+  perform public.join_room(codek);
   perform public.join_space(codeg);
   perform pg_temp.act(c);
   perform public.join_space(codeg);
   perform pg_temp.act(d);
-  alone := (public.create_space('Alone', 'couple')).id;
+  alone := (public.create_room('q', '2020-01-01')).id;
 
   -- sending
   perform pg_temp.act(a);
@@ -166,7 +166,7 @@ begin
   perform pg_temp.check_('leave: the receipt row is removed',
     not exists (select 1 from public.room_receipts where space_id = k and user_id = b));
   perform pg_temp.act(c);
-  perform public.join_space(codek);
+  perform public.join_room(codek);
   reset role;
   -- the whole test is one transaction, so give the newcomer a real join time
   update public.space_members set joined_at = clock_timestamp() where space_id = k and user_id = c;

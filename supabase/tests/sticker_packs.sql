@@ -42,10 +42,10 @@ declare
   k uuid; code text; m public.messages;
 begin
   perform pg_temp.act(a);
-  k := (public.create_space('K', 'couple')).id;
+  k := (public.create_room('q', '2020-01-01')).id;
   select invite_code into code from public.spaces where id = k;
   perform pg_temp.act(b);
-  perform public.join_space(code);
+  perform public.join_room(code);
 
   perform pg_temp.check_('read: a signed-in user reads the catalog and the file',
     (select count(*) = 2 from public.sticker_packs where id like 'zz-%')

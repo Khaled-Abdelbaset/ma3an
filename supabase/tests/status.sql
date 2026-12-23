@@ -43,17 +43,17 @@ declare
 begin
   -- k = couple a, b   g = group a, b, c   alone = couple with only d
   perform pg_temp.act(a);
-  k := (public.create_space('K', 'couple')).id;
+  k := (public.create_room('q', '2020-01-01')).id;
   g := (public.create_space('G', 'group')).id;
   select invite_code into codek from public.spaces where id = k;
   select invite_code into codeg from public.spaces where id = g;
   perform pg_temp.act(b);
-  perform public.join_space(codek);
+  perform public.join_room(codek);
   perform public.join_space(codeg);
   perform pg_temp.act(c);
   perform public.join_space(codeg);
   perform pg_temp.act(d);
-  alone := (public.create_space('Alone', 'couple')).id;
+  alone := (public.create_room('q', '2020-01-01')).id;
 
   -- consent comes first
   perform pg_temp.act(a);

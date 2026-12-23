@@ -1,4 +1,4 @@
--- MA3-322 tests: the shared board. Only the two partners of a couple space read it, every write
+-- MA3-322 tests: the shared board. Only the two partners of a Room read it, every write
 -- goes through a function, either partner may erase anything, a retry cannot bring an erased
 -- stroke back, the limits hold, and a new partner sees an empty board.
 -- One transaction that ends in ROLLBACK; every row of the final SELECT must be ok = true.
@@ -44,17 +44,17 @@ declare
 begin
   -- k = couple a, b   g = group a, b, c   alone = couple with only d
   perform pg_temp.act(a);
-  k := (public.create_space('K', 'couple')).id;
+  k := (public.create_room('q', '2020-01-01')).id;
   g := (public.create_space('G', 'group')).id;
   select invite_code into codek from public.spaces where id = k;
   select invite_code into codeg from public.spaces where id = g;
   perform pg_temp.act(b);
-  perform public.join_space(codek);
+  perform public.join_room(codek);
   perform public.join_space(codeg);
   perform pg_temp.act(c);
   perform public.join_space(codeg);
   perform pg_temp.act(d);
-  alone := (public.create_space('Alone', 'couple')).id;
+  alone := (public.create_room('q', '2020-01-01')).id;
 
   perform pg_temp.act(a);
   r := public.draw_stroke(k, s1, 1::smallint, '{10,20,30,40}');
@@ -124,7 +124,7 @@ begin
   perform pg_temp.check_('leave: no read after leaving',
     (select count(*) = 0 from public.board_strokes where space_id = k));
   perform pg_temp.act(c);
-  perform public.join_space(codek);
+  perform public.join_room(codek);
   reset role;
   -- the whole test is one transaction, so give the newcomer a real join time
   update public.space_members set joined_at = clock_timestamp() where space_id = k and user_id = c;
