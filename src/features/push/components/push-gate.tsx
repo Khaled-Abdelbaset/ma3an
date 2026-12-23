@@ -6,7 +6,7 @@ import { loadNotifications } from '@/features/reminders/notifications';
 import { onSyncOutcome } from '@/features/reminders/sync';
 
 import { registerPushToken } from '../register';
-import { opensRoom, spaceIdFromNotificationData } from '../routing';
+import { notificationPath, spaceIdFromNotificationData } from '../routing';
 
 /**
  * F20 on the phone: registers the push token once notifications are allowed, and opens the space's
@@ -37,9 +37,8 @@ export function PushGate() {
       const spaceId = spaceIdFromNotificationData(response.notification.request.content.data);
       if (!spaceId) return;
       handled.current = id;
-      const room = opensRoom(response.notification.request.content.data);
       router.push({
-        pathname: room ? '/spaces/[id]/room' : '/spaces/[id]',
+        pathname: notificationPath(response.notification.request.content.data),
         params: { id: spaceId },
       });
     }

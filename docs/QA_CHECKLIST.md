@@ -222,6 +222,16 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] A photo with no clear subject offers the whole photo with an outline; first use offline gives a clear message.
 - [ ] The partner sees the sticker in the chat and under «صورنا»; either phone can remove it (long press); old messages still show it.
 
+## The Room board (MA3-322) **2 phones**, new APK
+
+- [ ] The Room opens on the board; the header shows your nickname for the partner and both moods; Chat, Nudge and Settings are separate buttons.
+- [ ] Draw on one phone: each stroke appears on the other when the finger lifts, in the same place and colour (try two screen sizes, light and dark, Arabic and English: the picture is not mirrored).
+- [ ] Eraser removes each whole stroke it passes, the partner's too; undo removes only your own last stroke.
+- [ ] Both draw at once: nothing disappears. Close and reopen the app: the drawing is there.
+- [ ] One phone offline: draw, reconnect. Your strokes are saved, and the partner's drawing and erasing done meanwhile show up.
+- [ ] Drawing sends no notification. Tapping a message push opens the chat; tapping a ping push opens the board.
+- [ ] Long drawing sessions stay smooth with a few hundred strokes.
+
 ## Rough edges found
 
 Add anything not covered above here, then report it in the QA session.
