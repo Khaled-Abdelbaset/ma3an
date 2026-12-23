@@ -1,5 +1,5 @@
-import { useRouter, type Href } from 'expo-router';
-import { memo, useContext, useEffect, useMemo, useState } from 'react';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { memo, useCallback, useContext, useMemo, useState } from 'react';
 import {
   BackHandler,
   FlatList,
@@ -100,13 +100,16 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
   }, [tab, history, photos.ids, photos.live]);
   const cellWidth = Math.floor(Math.min(width, MaxContentWidth) / COLUMNS);
 
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      onClose();
-      return true;
-    });
-    return () => sub.remove();
-  }, [onClose]);
+  // Only while the Room is in front: under another screen it would swallow that screen's back.
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        onClose();
+        return true;
+      });
+      return () => sub.remove();
+    }, [onClose]),
+  );
 
   function hold(id: string) {
     if (!photoStickerId(id)) return toggle(id);
