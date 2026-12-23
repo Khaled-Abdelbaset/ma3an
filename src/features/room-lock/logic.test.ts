@@ -3,9 +3,7 @@ import {
   answerToDate,
   dateFields,
   timeFields,
-  LOCK_AFTER_MS,
   isRoomRoute,
-  isUnlockFresh,
   latinDigits,
   parseAnswer,
   parseLockState,
@@ -40,17 +38,6 @@ describe('isRoomRoute', () => {
     'spaces/join',
     'index',
   ])('leaves %s alone', (name) => expect(isRoomRoute(name)).toBe(false));
-});
-
-describe('isUnlockFresh', () => {
-  const now = 1_000_000_000;
-  it('asks when never unlocked', () => expect(isUnlockFresh(null, now)).toBe(false));
-  it('stays open within five minutes', () =>
-    expect(isUnlockFresh(now - LOCK_AFTER_MS + 1, now)).toBe(true));
-  it('asks again after five minutes', () =>
-    expect(isUnlockFresh(now - LOCK_AFTER_MS, now)).toBe(false));
-  it('asks again when the clock was moved back', () =>
-    expect(isUnlockFresh(now + 1000, now)).toBe(false));
 });
 
 describe('parseAnswer', () => {

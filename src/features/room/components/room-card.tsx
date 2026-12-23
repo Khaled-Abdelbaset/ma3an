@@ -1,110 +1,115 @@
-import { useRouter, type Href } from 'expo-router';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Avatar, Button, Icon, IconButton } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
-import { firstName, partnerOf } from '@/features/spaces/home-groups';
-import type { SpaceSummary } from '@/features/spaces/types';
+import { useSession } from '@/features/auth/session-provider';
+import { usePeopleState } from '@/features/checkins/use-people';
+import { displayName } from '@/features/checkins/people';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
 import { spaceAccent } from '@/lib/space-accent';
 
-import { myRoom } from '../my-room';
+import type { MyRoom } from '../my-room';
+import { useMyRoom } from '../use-my-room';
 
-/** MA3-322: the way into the Room, at the top of home: no partner, waiting, or paired. */
-export function RoomCard({
-  spaces,
-  myId,
-}: {
-  spaces: readonly SpaceSummary[];
-  myId: string | undefined;
-}) {
+/**
+ * MA3-322: the way into the Room, at the top of home: none yet (create or join), waiting for the
+ * partner, or paired. Nothing shows until it is known, so it never flashes "no Room".
+ */
+export function RoomCard() {
   const router = useRouter();
   const theme = useTheme();
   const { t } = useTranslation();
+  const { data: room, refetch } = useMyRoom();
   const accent = spaceAccent('couple', theme);
-  const room = myRoom(spaces);
-  const go = (path: string) => router.push(path as Href);
   const surface = [styles.card, { backgroundColor: accent.soft, borderColor: accent.main }];
+  const go = (path: string) => router.push(path as Href);
 
-  const heart = (
-    <View style={[styles.badge, { backgroundColor: theme.surface }]}>
-      <Icon
-        name={room.state === 'paired' ? 'heart' : 'heart-outline'}
-        size={28}
-        color="coupleText"
-      />
-    </View>
+  useFocusEffect(
+    useCallback(() => {
+      void refetch();
+    }, [refetch]),
   );
 
-  if (room.state === 'none') {
-    return (
-      <View style={surface}>
-        <View style={styles.row}>
-          {heart}
-          <View style={styles.text}>
-            <AppText variant="heading" accessibilityRole="header">
-              {t('roomCard.title')}
-            </AppText>
-            <AppText variant="caption">{t('roomCard.noneHint')}</AppText>
-          </View>
+  if (room === undefined) return null;
+  if (room) return <MyRoomCard room={room} surface={surface} />;
+
+  return (
+    <View style={surface}>
+      <View style={styles.row}>
+        <View style={[styles.badge, { backgroundColor: theme.surface }]}>
+          <Icon name="heart-outline" size={28} color="coupleText" />
         </View>
-        <View style={styles.actions}>
-          <View style={styles.action}>
-            <Button title={t('roomCard.invite')} onPress={() => go('/spaces/new?type=couple')} />
-          </View>
-          <View style={styles.action}>
-            <Button
-              title={t('roomCard.join')}
-              variant="secondary"
-              onPress={() => go('/spaces/join')}
-            />
-          </View>
+        <View style={styles.text}>
+          <AppText variant="heading" accessibilityRole="header">
+            {t('roomCard.title')}
+          </AppText>
+          <AppText variant="caption">{t('roomCard.noneHint')}</AppText>
         </View>
       </View>
-    );
-  }
+      <View style={styles.actions}>
+        <View style={styles.action}>
+          <Button title={t('roomCard.create')} onPress={() => go('/room-new')} />
+        </View>
+        <View style={styles.action}>
+          <Button title={t('roomCard.join')} variant="secondary" onPress={() => go('/room-join')} />
+        </View>
+      </View>
+    </View>
+  );
+}
 
-  const { space } = room;
-  const partner = partnerOf(space, myId);
-  const partnerName = partner?.nickname || firstName(partner?.name ?? '') || t('common.member');
-  const waiting = room.state === 'waiting';
+function MyRoomCard({ room, surface }: { room: MyRoom; surface: object[] }) {
+  const router = useRouter();
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const userId = useSession().session?.user.id;
+  const { names } = usePeopleState(
+    userId ? [userId, ...(room.partnerId ? [room.partnerId] : [])] : [],
+    userId,
+    room.id,
+  );
+  const partnerName = room.partnerId ? displayName(room.partnerId, names) : '';
+  const waiting = !room.partnerId;
   const title = waiting ? t('roomCard.title') : t('roomCard.paired', { name: partnerName });
   const hint = waiting ? t('roomCard.waiting') : t('roomCard.enter');
-  const open = () => {
-    if (!waiting) go(`/spaces/${space.id}/room`);
-    else go(space.isOwner ? `/spaces/${space.id}/invite` : `/spaces/${space.id}`);
-  };
+  const go = (path: string) => router.push(path as Href);
 
-  // One line: the way in, then the lock.
+  // One line: the way in (the code while waiting), then the Room settings.
   return (
-    <View style={[surface, styles.row]}>
+    <View style={[...surface, styles.row]}>
       <Pressable
-        onPress={open}
+        onPress={() => go(`/spaces/${room.id}/${waiting ? 'invite' : 'room'}`)}
         accessibilityRole="button"
         accessibilityLabel={`${title}. ${hint}`}
         style={({ pressed }) => [styles.row, styles.main, pressed && styles.pressed]}
       >
-        {waiting ? heart : <Avatar name={partnerName} uri={partner?.avatarUrl} size={52} />}
+        {waiting ? (
+          <View style={[styles.badge, { backgroundColor: theme.surface }]}>
+            <Icon name="heart-outline" size={28} color="coupleText" />
+          </View>
+        ) : (
+          <Avatar name={partnerName} uri={names.avatars?.[room.partnerId ?? '']} size={52} />
+        )}
         <View style={styles.text}>
           <AppText variant="heading" numberOfLines={1}>
             {title}
           </AppText>
           <AppText variant="caption">{hint}</AppText>
-          {waiting && space.isOwner ? (
+          {waiting ? (
             <AppText variant="caption" color="textSecondary">
               {t('roomCard.waitingHint')}
             </AppText>
           ) : null}
         </View>
       </Pressable>
-      {waiting ? null : (
-        <IconButton
-          icon="lock-outline"
-          accessibilityLabel={t('roomCard.lockA11y')}
-          onPress={() => go(`/spaces/${space.id}/date-lock`)}
-        />
-      )}
+      <IconButton
+        icon="cog-outline"
+        accessibilityLabel={t('roomSettings.title')}
+        onPress={() => go(`/spaces/${room.id}/date-lock`)}
+      />
     </View>
   );
 }

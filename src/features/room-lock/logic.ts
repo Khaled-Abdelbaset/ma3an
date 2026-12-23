@@ -1,20 +1,10 @@
 /** MA3-322: pure rules of the Room's date lock. The answer itself is only checked on the server. */
 
-/** The Room asks again after this long closed or unused (owner decision, ROOM_PLAN §8). */
-export const LOCK_AFTER_MS = 5 * 60 * 1000;
-
 export const QUESTION_MAX_LENGTH = 200;
 
 /** Every screen of the Room, by route name in the signed-in stack: the lock sits over all. */
 export function isRoomRoute(name: string): boolean {
   return /^spaces\/\[id\]\/(room([-/].*)?|make-sticker|date-lock)$/.test(name);
-}
-
-/** Is an unlock still good? A clock moved backwards counts as too old. */
-export function isUnlockFresh(lastUsed: number | null, now: number): boolean {
-  if (lastUsed === null) return false;
-  const idle = now - lastUsed;
-  return idle >= 0 && idle < LOCK_AFTER_MS;
 }
 
 /** What the person typed, each part on its own. */

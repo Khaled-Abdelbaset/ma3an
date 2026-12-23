@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import { Stack, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -46,9 +46,7 @@ export default function NewSpaceScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const [name, setName] = useState('');
-  // The home's Room card opens this screen with the couple type already picked (MA3-322).
-  const preset = useLocalSearchParams<{ type?: string }>().type;
-  const [type, setType] = useState<SpaceType>(preset === 'couple' ? 'couple' : 'personal');
+  const [type, setType] = useState<SpaceType>('personal');
   const [nameError, setNameError] = useState<string | undefined>();
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);

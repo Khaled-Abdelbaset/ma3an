@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
 
 import { Button, EmptyState } from '@/components/ui';
@@ -8,74 +8,43 @@ import { useSession } from '@/features/auth/session-provider';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
-import { isRoomRoute, isUnlockFresh } from '../logic';
-import { lastUsed, loadLastUsed, markUsed, onUnlock, unlock } from '../unlock-store';
+import { isRoomRoute } from '../logic';
 import { useLockState } from '../use-lock-state';
+import {
+  appWentToBackground,
+  enterRoomScreen,
+  isUnlocked,
+  subscribeToVisit,
+  unlockRoom,
+} from '../visit';
 import { LockScreen } from './lock-screen';
 
-/** How often an open Room checks whether it has been left unused. */
-const IDLE_CHECK_MS = 10_000;
-
 /**
- * Shows a Room screen only when its lock is answered, or when it has none. The screen is not
- * mounted otherwise, so nothing in it loads, shows or is marked as read behind the question.
+ * Shows a Room screen only when its lock is answered for this visit. The screen is not mounted
+ * otherwise, so nothing in it loads, shows or is marked as read behind the question.
  */
 export function RoomLockGate({ spaceId, children }: { spaceId: string; children: ReactNode }) {
   const router = useRouter();
   const theme = useTheme();
   const { t } = useTranslation();
   const userId = useSession().session?.user.id ?? '';
-  /** Null while the saved time is being read. */
-  const [open, setOpen] = useState<boolean | null>(null);
-  const state = useLockState(spaceId, open === false);
+  const open = useSyncExternalStore(subscribeToVisit, () => isUnlocked(userId, spaceId));
+  const state = useLockState(spaceId, !open);
 
-  const check = useCallback(
-    () => setOpen(isUnlockFresh(lastUsed(userId, spaceId), Date.now())),
-    [userId, spaceId],
-  );
-
+  // Which Room screen is in front, and whether the app is: the two ways a visit ends.
+  useFocusEffect(useCallback(() => enterRoomScreen(), []));
   useEffect(() => {
-    let active = true;
-    loadLastUsed(userId, spaceId).then(() => {
-      if (active) check();
-    });
-    return () => {
-      active = false;
-    };
-  }, [userId, spaceId, check]);
-
-  useEffect(() => onUnlock(check), [check]);
-
-  useEffect(() => {
-    if (!open) return;
-    const timer = setInterval(check, IDLE_CHECK_MS);
     const sub = AppState.addEventListener('change', (next) => {
-      if (next === 'active') check();
+      if (next === 'background') appWentToBackground();
     });
-    return () => {
-      clearInterval(timer);
-      sub.remove();
-    };
-  }, [open, check]);
+    return () => sub.remove();
+  }, []);
 
-  /** Every touch keeps an unlocked Room open; one after five idle minutes closes it. */
-  function touched() {
-    if (isUnlockFresh(lastUsed(userId, spaceId), Date.now())) markUsed(userId, spaceId);
-    else check();
-  }
+  if (open) return children;
 
-  const data = open === false && state.isFetchedAfterMount ? state.data : undefined;
-  // No lock, or not a Room at all (the screen itself sends those away).
-  const noLock = data?.hasLock === false || !!state.error?.code.includes('not_couple');
-
-  // One wrapper for both, so setting the first lock does not remount the screen.
-  if (open || noLock) {
-    return (
-      <View style={styles.flex} onTouchStart={open ? touched : undefined}>
-        {children}
-      </View>
-    );
-  }
+  const data = state.isFetchedAfterMount ? state.data : undefined;
+  // Not a Room at all: the screen itself sends those away.
+  if (data?.hasLock === false || state.error?.code.includes('not_couple')) return children;
 
   if (data) {
     return (
@@ -83,7 +52,7 @@ export function RoomLockGate({ spaceId, children }: { spaceId: string; children:
         spaceId={spaceId}
         state={data}
         receivedAt={state.dataUpdatedAt}
-        onUnlocked={() => unlock(userId, spaceId)}
+        onUnlocked={() => unlockRoom(userId, spaceId)}
         onChanged={() => void state.refetch()}
       />
     );
@@ -127,6 +96,5 @@ export function roomScreenLayout({ route, children }: ScreenLayoutProps) {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   center: { flex: 1, justifyContent: 'center', padding: Spacing.three },
 });

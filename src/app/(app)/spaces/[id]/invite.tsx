@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Button, Card, EmptyState, ScreenHeader, Skeleton } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
+import { useMyRoom } from '@/features/room/use-my-room';
 import { renewInviteCode } from '@/features/spaces/api';
 import { formatInviteCode, isInvitable, shareMessage } from '@/features/spaces/logic';
 import { useSpaces } from '@/features/spaces/use-spaces';
@@ -20,7 +21,11 @@ export default function InviteScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { spaces, loading, reload } = useSpaces();
-  const space = spaces.find((s) => s.id === id);
+  // The Room is not in the Tasks list (MA3-322): its code comes from its own query.
+  const { data: room, refetch: reloadRoom } = useMyRoom();
+  const space =
+    spaces.find((s) => s.id === id) ??
+    (room && room.id === id ? { ...room, type: 'couple' as const } : undefined);
   // The new code is shown at once; the list is reloaded in the background to confirm it.
   const [renewedCode, setRenewedCode] = useState<string | null>(null);
   const [renewing, setRenewing] = useState(false);
@@ -62,10 +67,12 @@ export default function InviteScreen() {
           if (result.error !== null) {
             Alert.alert(t('invite.renewFailed'), result.error);
             reload();
+            void reloadRoom();
             return;
           }
           setRenewedCode(result.data);
           reload();
+          void reloadRoom();
         },
       },
     ]);

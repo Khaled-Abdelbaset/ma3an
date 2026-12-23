@@ -141,10 +141,8 @@ export default function SpacesScreen() {
           <Banner tone="error" message={`${t('homeR4.loadFailed')}: ${error}`} />
         ) : null}
 
-        {/* MA3-322: only once the list is known, so it never flashes 'no partner'. */}
-        {!loading && (spaces.length > 0 || error === null) ? (
-          <RoomCard spaces={spaces} myId={myId} />
-        ) : null}
+        {/* MA3-322: the Room, apart from the Tasks spaces below. */}
+        <RoomCard />
 
         {state === 'skeleton' && !loaded ? (
           <View
