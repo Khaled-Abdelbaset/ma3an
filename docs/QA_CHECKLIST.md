@@ -183,6 +183,16 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Leave the space and let a third account join: it sees no earlier message.
 - [ ] TalkBack reads each bubble with sender, time and state.
 
+## 14. Pings (MA3-183) **2 phones**
+
+- [ ] Room header heart: thinking of you, gentle nudge, long nudge; each shows as a line in the chat on both phones and there is no heart in a group or personal space.
+- [ ] Receiver with the app closed: one push per ping (never also "new message"), with your nickname for the sender; the three vibrate differently; tapping opens the Room.
+- [ ] Receiver with that Room open: the phone still vibrates.
+- [ ] The phone's notification settings list four ping channels; the «التنبيهات الخفيفة» switch off, or quiet hours, stops the push but the line still appears in the Room.
+- [ ] "Sent in the last 24 hours" counts up; the 6th ping within a minute is refused with a message.
+- [ ] Couple and group: tapping the face of someone with habits left today offers «تذكير بالعادات»; not for yourself, not once they finished; the 4th in a day to the same person is refused; tapping the push opens the space.
+- [ ] TalkBack reads the heart button and each option.
+
 ## Rough edges found
 
 Add anything not covered above here, then report it in the QA session.
