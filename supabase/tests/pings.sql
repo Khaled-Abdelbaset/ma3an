@@ -112,20 +112,16 @@ begin
   perform pg_temp.check_('habit: another person can still be reminded', p2.receiver_id = b);
   perform pg_temp.check_('habit: not a Room message',
     (select count(*) = 0 from public.messages where space_id = g));
-  -- 4 sent by c so far; the fifth is the last of the minute
-  perform public.send_ping(g, gen_random_uuid(), 'habit', b);
-  perform pg_temp.check_('rate: the sixth in a minute is refused', pg_temp.throws(
-    format('select public.send_ping(%L, gen_random_uuid(), %L, %L)', g, 'habit', b), 'rate_limited'));
 
-  -- 30 in 24 hours
+  -- 200 in 24 hours
   reset role;
   insert into public.pings (space_id, sender_id, receiver_id, client_id, kind, created_at)
   select k, a, b, gen_random_uuid(), 'nudge_soft', clock_timestamp() - interval '2 hours'
-  from generate_series(1, 28);
+  from generate_series(1, 198);
   perform pg_temp.act(a);
-  perform pg_temp.check_('count: used and limit', public.ping_usage() = '{"used":29,"limit":30}'::jsonb);
+  perform pg_temp.check_('count: used and limit', public.ping_usage() = '{"used":199,"limit":200}'::jsonb);
   perform public.send_ping(k, gen_random_uuid(), 'nudge_long');
-  perform pg_temp.check_('rate: the 31st in 24 hours is refused', pg_temp.throws(
+  perform pg_temp.check_('rate: the 201st in 24 hours is refused', pg_temp.throws(
     format('select public.send_ping(%L, gen_random_uuid(), %L)', k, 'thinking'), 'rate_limited'));
   perform pg_temp.check_('rate: a retry of an arrived ping still answers',
     (public.send_ping(k, cl, 'thinking')).id = p1.id);
@@ -136,6 +132,16 @@ begin
   update public.pings set created_at = created_at - interval '25 hours' where sender_id = a;
   perform pg_temp.act(a);
   perform pg_temp.check_('count: the window moves on', public.ping_usage() ->> 'used' = '0');
+
+  -- 3 to the partner in 5 minutes
+  for i in 1..3 loop perform public.send_ping(k, gen_random_uuid(), 'nudge_soft'); end loop;
+  perform pg_temp.check_('rate: the fourth in 5 minutes is refused', pg_temp.throws(
+    format('select public.send_ping(%L, gen_random_uuid(), %L)', k, 'nudge_soft'), 'rate_limited'));
+  reset role;
+  update public.pings set created_at = created_at - interval '6 minutes' where sender_id = a;
+  perform pg_temp.act(a);
+  perform pg_temp.check_('rate: allowed again after 5 minutes',
+    (public.send_ping(k, gen_random_uuid(), 'nudge_soft')).id is not null);
 
   -- account deletion removes what the person sent and received
   reset role;
