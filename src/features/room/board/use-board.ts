@@ -61,7 +61,13 @@ export function useBoard(spaceId: string, partnerId: string | undefined) {
   });
 
   const catchUp = useCallback(() => {
-    void client.invalidateQueries({ queryKey: queryKeys.boardStrokes(userId, spaceId) });
+    const filter = { queryKey: queryKeys.boardStrokes(userId, spaceId) };
+    const running = client.isFetching(filter) > 0;
+    // A first load already running may have read the board before we started listening, and it
+    // cannot be restarted: load once more after it.
+    void client.invalidateQueries(filter).then(() => {
+      if (running) void client.invalidateQueries(filter);
+    });
     void outbox.retryFailed(board);
   }, [client, userId, spaceId, board]);
 
