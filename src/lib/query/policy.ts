@@ -37,6 +37,8 @@ export const CACHE_POLICY: Record<QueryKind, CachePolicy> = {
   consents: { staleTime: MINUTE, maxAge: null },
   // Private Room messages never go to disk (owner decision 5).
   room: { staleTime: 0, maxAge: null },
+  // Public art and titles, so old stickers draw offline. A new pack shows within minutes.
+  stickerPacks: { staleTime: 5 * MINUTE, maxAge: 7 * DAY },
 };
 
 /** The longest `maxAge` of any kind: the disk copy as a whole is never trusted longer. */

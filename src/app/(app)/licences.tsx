@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText, ScreenHeader } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { LICENCE_TEXTS } from '@/features/licences/texts';
+import { useStickerPacks } from '@/features/room/stickers/use-sticker-packs';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
 
@@ -12,13 +13,19 @@ import { useTranslation } from '@/i18n/use-translation';
 export default function LicencesScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const { packs } = useStickerPacks();
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
         <ScreenHeader title={t('licences.title')} onBack={() => router.back()} />
         <AppText>{t('licences.noto')}</AppText>
+        {packs.map((pack) => (
+          <AppText key={pack.id}>
+            {`${language === 'ar' ? pack.titleAr : pack.titleEn}: ${pack.credit}`}
+          </AppText>
+        ))}
         {LICENCE_TEXTS.map((licence) => (
           <View key={licence.title} style={styles.section}>
             <AppText variant="heading" accessibilityRole="header" style={styles.english}>

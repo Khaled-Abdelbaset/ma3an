@@ -17,9 +17,16 @@ export function stickerPath(spaceId: string, stickerId: string): string {
 }
 
 /**
- * The ids of a recent or favourite list that can still be picked: a removed photo sticker, or one
- * of another room, is left out once the room's list is known.
+ * The ids of a recent or favourite list that can still be picked. Bundled ones always; a photo
+ * sticker when the room's list has it; a pack sticker when a visible pack has it.
  */
-export function pickable(ids: readonly string[], live: ReadonlySet<string> | null): string[] {
-  return ids.filter((id) => photoStickerId(id) === null || (live?.has(id) ?? false));
+export function pickable(
+  ids: readonly string[],
+  photos: ReadonlySet<string> | null,
+  packs: ReadonlySet<string>,
+): string[] {
+  return ids.filter((id) => {
+    if (id.startsWith('noto/')) return true;
+    return photoStickerId(id) === null ? packs.has(id) : (photos?.has(id) ?? false);
+  });
 }

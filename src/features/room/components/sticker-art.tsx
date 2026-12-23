@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui';
@@ -12,41 +12,65 @@ import { unwrap } from '@/lib/query/unwrap';
 
 import { builtinSticker } from '../stickers/catalog';
 import { stickerLink } from '../stickers/photo-api';
-import { photoStickerId, stickerPath } from '../stickers/photo';
+import { PACK_BUCKET } from '../stickers/packs';
+import { photoStickerId, STICKER_BUCKET, stickerPath } from '../stickers/photo';
 import { StickerSpace } from '../stickers/space-context';
+import { useStickerPacks } from '../stickers/use-sticker-packs';
 
 type Props = { id: string; size: number };
 
+type Stored = { bucket: string; path: string };
+
 /**
- * Where a photo sticker's picture is: the copy already on this phone, else a signed link. The
- * image cache is keyed by the storage path, so each phone downloads a sticker once.
+ * Where a downloaded sticker's picture is: the copy already on this phone, else a signed link.
+ * The image cache is keyed by bucket and path, so each phone downloads a sticker once and can
+ * draw it offline afterwards.
  */
-function usePhotoSource(path: string | null) {
+function useStoredSource(stored: Stored | null) {
+  const cacheKey = stored ? `${stored.bucket}/${stored.path}` : null;
   const { data } = useQuery({
-    queryKey: queryKeys.photo(`space-stickers/${path}`),
+    queryKey: queryKeys.photo(`${cacheKey}`),
     queryFn: async () => {
-      const cached = await Image.getCachePathAsync(path!);
-      return cached ? `file://${cached}` : unwrap(await stickerLink(path!));
+      const cached = await Image.getCachePathAsync(cacheKey!);
+      return cached ? `file://${cached}` : unwrap(await stickerLink(stored!.bucket, stored!.path));
     },
-    enabled: path !== null,
+    enabled: stored !== null,
     ...cacheOptions('photo'),
     meta: PRIVATE_META,
     placeholderData: undefined,
   });
-  return path && data ? { uri: data, cacheKey: path } : null;
+  return cacheKey && data ? { uri: data, cacheKey } : null;
+}
+
+/** The file behind an id that is not bundled, or null when this phone does not know it. */
+function useStoredSticker(id: string): Stored | null {
+  const spaceId = useContext(StickerSpace);
+  const photoId = photoStickerId(id);
+  const fromPack = builtinSticker(id) === undefined && photoId === null;
+  const { byId, loaded, refetch } = useStickerPacks(fromPack);
+  const sticker = fromPack ? byId.get(id) : undefined;
+
+  // My partner may have sent from a pack added after my copy of the catalog: look once.
+  const unknown = fromPack && loaded && !sticker;
+  useEffect(() => {
+    if (unknown) void refetch({ cancelRefetch: false });
+  }, [unknown, refetch]);
+
+  if (photoId) {
+    return spaceId ? { bucket: STICKER_BUCKET, path: stickerPath(spaceId, photoId) } : null;
+  }
+  return sticker ? { bucket: PACK_BUCKET, path: sticker.path } : null;
 }
 
 /**
  * The picture of a sticker id. The box keeps its size while loading, so the list does not jump.
- * An id this version of the app does not know shows a placeholder.
+ * A placeholder stands in while it downloads, and for an id that is unknown or not reachable.
  */
 export function StickerArt({ id, size }: Props) {
   const theme = useTheme();
-  const spaceId = useContext(StickerSpace);
   const builtin = builtinSticker(id);
-  const photoId = photoStickerId(id);
-  const photo = usePhotoSource(spaceId && photoId ? stickerPath(spaceId, photoId) : null);
-  const source = builtin?.source ?? photo;
+  const stored = useStoredSource(useStoredSticker(id));
+  const source = builtin?.source ?? stored;
   if (!source) {
     return (
       <View

@@ -63,10 +63,10 @@ export async function removeSticker(id: string): Promise<Result<true>> {
   }
 }
 
-/** A short-lived link to a sticker file. */
-export async function stickerLink(path: string): Promise<Result<string>> {
+/** A short-lived link to a sticker file of a private bucket. */
+export async function stickerLink(bucket: string, path: string): Promise<Result<string>> {
   try {
-    const { data, error } = await supabase.storage.from(STICKER_BUCKET).createSignedUrl(path, 3600);
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 3600);
     return error ? fail(error) : { data: data.signedUrl, error: null };
   } catch (e) {
     return fail(e);

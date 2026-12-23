@@ -32,3 +32,10 @@ For assets drawn by us, write `own work` as the source URL and `Ma3an (own)` as 
 | stickers/noto-u1f339.png | https://raw.githubusercontent.com/googlefonts/noto-emoji/v2026-09-24-unicode18_0/2D/png/512/emoji_u1f339.png | Apache-2.0 (project README); repository LICENSE: SIL OFL 1.1 | yes | yes | Google (Noto Emoji), added 2026-12-23, unchanged |
 | stickers/noto-u1f495.png | https://raw.githubusercontent.com/googlefonts/noto-emoji/v2026-09-24-unicode18_0/2D/png/512/emoji_u1f495.png | Apache-2.0 (project README); repository LICENSE: SIL OFL 1.1 | yes | yes | Google (Noto Emoji), added 2026-12-23, unchanged |
 | stickers/noto-u1f48b.png | https://raw.githubusercontent.com/googlefonts/noto-emoji/v2026-09-24-unicode18_0/2D/png/512/emoji_u1f48b.png | Apache-2.0 (project README); repository LICENSE: SIL OFL 1.1 | yes | yes | Google (Noto Emoji), added 2026-12-23, unchanged |
+
+## Server sticker packs
+
+Packs downloaded from the `sticker-packs` bucket (docs/STICKERS.md, "Add a server pack"). Their files are not in the repo, so `check:assets` does not check this table. Same rule: commercial use and modification must both be allowed. None yet.
+
+| Pack id | Source URL | Licence | Commercial use OK | Modifications OK | Notes (author, date added) |
+| ------- | ---------- | ------- | ----------------- | ---------------- | -------------------------- |

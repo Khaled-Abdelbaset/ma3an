@@ -4,21 +4,24 @@ import {
   BackHandler,
   FlatList,
   Pressable,
+  ScrollView,
   StyleSheet,
   useWindowDimensions,
   View,
 } from 'react-native';
 
-import { AppText, Banner, Button, Dialog, Icon, SegmentedControl } from '@/components/ui';
+import { AppText, Banner, Button, Chip, Dialog, Icon, SegmentedControl } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
 import { StickerMaker } from '../../../../modules/sticker-maker';
-import { BUILTIN_STICKERS, builtinSticker } from '../stickers/catalog';
+import { BUILTIN_STICKERS } from '../stickers/catalog';
 import { photoStickerId, pickable } from '../stickers/photo';
 import { StickerSpace } from '../stickers/space-context';
 import { usePhotoStickers } from '../stickers/use-photo-stickers';
+import { useStickerPacks } from '../stickers/use-sticker-packs';
+import { useStickerName } from '../stickers/use-sticker-name';
 import { useStickerHistory } from '../stickers/use-sticker-history';
 import { StickerArt } from './sticker-art';
 
@@ -44,14 +47,14 @@ type CellProps = {
 
 const Cell = memo(function Cell({ id, width, favorite, onPick, onHold }: CellProps) {
   const { t } = useTranslation();
-  const emoji = builtinSticker(id)?.emoji;
+  const name = useStickerName(id);
   const holdLabel = photoStickerId(id)
     ? t('sticker.options')
     : t(favorite ? 'sticker.unfavorite' : 'sticker.favorite');
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={emoji ? `${t('sticker.one')} ${emoji}` : t('sticker.one')}
+      accessibilityLabel={name}
       accessibilityActions={[{ name: 'longpress', label: holdLabel }]}
       onAccessibilityAction={(event) => {
         if (event.nativeEvent.actionName === 'longpress') onHold(id);
@@ -82,7 +85,7 @@ type Props = {
  */
 export function StickerTray({ userId, onSend, onClose }: Props) {
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { width } = useWindowDimensions();
   const { history, used, toggle } = useStickerHistory(userId);
   const [chosen, setChosen] = useState<Tab | null>(null);
@@ -93,11 +96,21 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
   const photos = usePhotoStickers(spaceId);
   const [held, setHeld] = useState<string | null>(null);
   const [removeError, setRemoveError] = useState<string | null>(null);
+  // Server packs: with an empty catalog the tab is just the bundled emoji.
+  const { packs } = useStickerPacks();
+  const shown = useMemo(() => packs.filter((p) => !p.hidden), [packs]);
+  const [packId, setPackId] = useState<string | null>(null);
+  const pack = shown.find((p) => p.id === packId);
+  const packIds = useMemo(
+    () => new Set(shown.flatMap((p) => p.stickers.map((s) => s.id))),
+    [shown],
+  );
   const data = useMemo(() => {
-    if (tab === 'emoji') return EMOJI_IDS;
+    if (tab === 'emoji') return pack ? pack.stickers.map((s) => s.id) : EMOJI_IDS;
     if (tab === 'photos') return StickerMaker ? [MAKE, ...photos.ids] : photos.ids;
-    return pickable(tab === 'recent' ? history.recent : history.favorites, photos.live);
-  }, [tab, history, photos.ids, photos.live]);
+    const stored = tab === 'recent' ? history.recent : history.favorites;
+    return pickable(stored, photos.live, packIds);
+  }, [tab, history, photos.ids, photos.live, pack, packIds]);
   const cellWidth = Math.floor(Math.min(width, MaxContentWidth) / COLUMNS);
 
   // Only while the Room is in front: under another screen it would swallow that screen's back.
@@ -140,13 +153,35 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
           options={[
             { value: 'recent', label: t('sticker.tab.recent') },
             { value: 'favorite', label: t('sticker.tab.favorite') },
-            { value: 'emoji', label: t('sticker.tab.emoji') },
+            {
+              value: 'emoji',
+              label: t(shown.length > 0 ? 'sticker.tab.packs' : 'sticker.tab.emoji'),
+            },
             { value: 'photos', label: t('sticker.tab.photos') },
           ]}
         />
       </View>
+      {tab === 'emoji' && shown.length > 0 ? (
+        <ScrollView
+          horizontal
+          style={styles.packs}
+          contentContainerStyle={styles.packsContent}
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Chip label={t('sticker.tab.emoji')} selected={!pack} onPress={() => setPackId(null)} />
+          {shown.map((p) => (
+            <Chip
+              key={p.id}
+              label={language === 'ar' ? p.titleAr : p.titleEn}
+              selected={p.id === packId}
+              onPress={() => setPackId(p.id)}
+            />
+          ))}
+        </ScrollView>
+      ) : null}
       <FlatList
-        key={tab}
+        key={`${tab}-${pack?.id ?? ''}`}
         data={data}
         numColumns={COLUMNS}
         keyExtractor={(id) => id}
@@ -235,6 +270,8 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderRadius: Radius.lg,
   },
+  packs: { flexGrow: 0 },
+  packsContent: { gap: Spacing.two, paddingHorizontal: Spacing.three, paddingBottom: Spacing.two },
   star: { position: 'absolute', top: 0, end: Spacing.two },
   empty: { textAlign: 'center', padding: Spacing.four },
 });

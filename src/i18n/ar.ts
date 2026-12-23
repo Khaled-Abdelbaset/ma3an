@@ -764,6 +764,7 @@ export const ar = {
   'room.err.generic': 'لم تُرسل الرسالة.',
   'notif.category.message': 'رسائل الغرفة',
   'notif.category.message.hint': 'حين يرسل لك شريكك رسالة',
+  'sticker.tab.packs': 'الحزم',
   'sticker.tab.photos': 'صورنا',
   'sticker.emptyPhotos': 'لا توجد ملصقات من صوركما بعد.',
   'sticker.options': 'خيارات الملصق',

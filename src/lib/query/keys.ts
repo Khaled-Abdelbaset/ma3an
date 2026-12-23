@@ -18,7 +18,8 @@ export type QueryKind =
   | 'habit'
   | 'settings'
   | 'consents'
-  | 'room';
+  | 'room'
+  | 'stickerPacks';
 
 export const queryKeys = {
   /** My spaces with member faces and today's progress. */
@@ -53,6 +54,8 @@ export const queryKeys = {
   roomMessages: (userId: string, spaceId: string) => ['room', userId, spaceId, 'messages'] as const,
   roomReceipts: (userId: string, spaceId: string) => ['room', userId, spaceId, 'receipts'] as const,
   roomOutbox: (userId: string, spaceId: string) => ['room', userId, spaceId, 'outbox'] as const,
+  /** The server sticker packs: the same for every account. */
+  stickerPacks: () => ['stickerPacks'] as const,
   roomStickers: (userId: string, spaceId: string) => ['room', userId, spaceId, 'stickers'] as const,
 } as const;
 

@@ -14,14 +14,15 @@ describe('built-in stickers', () => {
     expect(BUILTIN_STICKERS.map((s) => `noto-u${s.id.slice(5)}.png`).sort()).toEqual(files.sort());
   });
 
-  it('is the list the database accepts', () => {
-    const sql = fs.readFileSync(
-      `${process.cwd()}/supabase/migrations/20261223160000_reject_unknown_sticker_ids.sql`,
-      'utf8',
-    );
-    const inSql = [...sql.matchAll(/'(noto\/[0-9a-f]+)'/g)].map((m) => m[1]);
-    // The comment at the top quotes one id of the spec with a colon, so it is not matched.
-    expect(inSql.sort()).toEqual(BUILTIN_STICKERS.map((s) => s.id).sort());
+  it('is the list the database accepts, in every migration that writes it', () => {
+    const dir = `${process.cwd()}/supabase/migrations`;
+    const lists = fs
+      .readdirSync(dir)
+      .map((file) => fs.readFileSync(`${dir}/${file}`, 'utf8'))
+      .filter((sql) => sql.includes('function private.sticker_sendable'))
+      .map((sql) => [...sql.matchAll(/'(noto\/[0-9a-f]+)'/g)].map((m) => m[1]).sort());
+    expect(lists.length).toBeGreaterThan(0);
+    for (const list of lists) expect(list).toEqual(BUILTIN_STICKERS.map((s) => s.id).sort());
   });
 
   it('finds a sticker by its id and nothing else', () => {

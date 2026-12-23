@@ -733,6 +733,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'room.err.generic': "The message wasn't sent.",
   'notif.category.message': 'Room messages',
   'notif.category.message.hint': 'When your partner sends you a message',
+  'sticker.tab.packs': 'Packs',
   'sticker.tab.photos': 'Ours',
   'sticker.emptyPhotos': 'No stickers from your photos yet.',
   'sticker.options': 'Sticker options',

@@ -7,7 +7,7 @@ import { useTranslation, type MessageKey } from '@/i18n';
 import { formatClockTime } from '@/lib/date';
 
 import type { ThreadItem } from '../logic';
-import { builtinSticker } from '../stickers/catalog';
+import { useStickerName } from '../stickers/use-sticker-name';
 import { StickerArt } from './sticker-art';
 import type { Tick } from '../types';
 
@@ -33,8 +33,7 @@ export const StickerMessage = memo(function StickerMessage({
   const { t } = useTranslation();
   const failed = item.tick === 'failed';
   const time = formatClockTime(item.createdAt);
-  const emoji = builtinSticker(item.stickerId)?.emoji;
-  const text = emoji ? `${t('sticker.one')} ${emoji}` : t('sticker.one');
+  const text = useStickerName(item.stickerId);
   const state = item.tick ? t(`room.tick.${item.tick}` as MessageKey) : '';
   const label = item.mine
     ? t('room.a11yMine', { text, time, state })

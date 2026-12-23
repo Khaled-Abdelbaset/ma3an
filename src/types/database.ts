@@ -295,6 +295,42 @@ export type Database = {
         };
         Relationships: [];
       };
+      pack_stickers: {
+        Row: {
+          format: string;
+          label_ar: string;
+          label_en: string;
+          name: string;
+          pack_id: string;
+          position: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          format: string;
+          label_ar: string;
+          label_en: string;
+          name: string;
+          pack_id: string;
+          position?: number;
+        };
+        Update: {
+          format?: string;
+          label_ar?: string;
+          label_en?: string;
+          name?: string;
+          pack_id?: string;
+          position?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'pack_stickers_pack_id_fkey';
+            columns: ['pack_id'];
+            isOneToOne: false;
+            referencedRelation: 'sticker_packs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profile_consents: {
         Row: {
           mood_sharing: boolean;
@@ -501,6 +537,37 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      sticker_packs: {
+        Row: {
+          created_at: string;
+          credit: string;
+          hidden: boolean;
+          id: string;
+          position: number;
+          title_ar: string;
+          title_en: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          credit: string;
+          hidden?: boolean;
+          id: string;
+          position?: number;
+          title_ar: string;
+          title_en: string;
+        };
+        Update: {
+          created_at?: string;
+          credit?: string;
+          hidden?: boolean;
+          id?: string;
+          position?: number;
+          title_ar?: string;
+          title_en?: string;
+        };
+        Relationships: [];
       };
       spaces: {
         Row: {

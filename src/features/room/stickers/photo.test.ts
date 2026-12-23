@@ -18,10 +18,10 @@ describe('photo sticker ids', () => {
     expect(stickerPath('s', ID)).toBe(`s/${ID}.webp`);
   });
 
-  it('leaves removed photo stickers out of recents, and keeps built-in ones', () => {
-    const ids = ['noto/2764', photoItemId(ID)];
-    expect(pickable(ids, new Set([photoItemId(ID)]))).toEqual(ids);
-    expect(pickable(ids, new Set())).toEqual(['noto/2764']);
-    expect(pickable(ids, null)).toEqual(['noto/2764']);
+  it('offers from recents only what can still be sent', () => {
+    const ids = ['noto/2764', photoItemId(ID), 'cats/hug'];
+    expect(pickable(ids, new Set([photoItemId(ID)]), new Set(['cats/hug']))).toEqual(ids);
+    expect(pickable(ids, new Set(), new Set())).toEqual(['noto/2764']);
+    expect(pickable(ids, null, new Set())).toEqual(['noto/2764']);
   });
 });
