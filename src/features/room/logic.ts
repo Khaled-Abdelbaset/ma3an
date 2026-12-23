@@ -133,7 +133,7 @@ export function buildThread(
     const older = rows[index + 1];
     const olderDay =
       older?.type === 'message' ? toLocalDateString(new Date(older.createdAt)) : null;
-    if (day !== olderDay) thread.push({ type: 'day', key: `day-${day}`, day });
+    if (day !== olderDay) thread.push({ type: 'day', key: `day-${day}-${row.key}`, day });
   });
   return thread;
 }

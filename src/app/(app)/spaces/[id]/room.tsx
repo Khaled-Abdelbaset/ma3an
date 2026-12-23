@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AppText,
   Avatar,
+  Banner,
   Button,
   EmptyState,
   IconButton,
@@ -168,6 +169,9 @@ export default function RoomScreen() {
 
       <View style={styles.body}>
         <OfflineBanner />
+        {alone && room.thread.length > 0 ? (
+          <Banner tone="warning" message={t('room.err.noPartner')} />
+        ) : null}
         {room.loading ? (
           <RoomSkeleton />
         ) : !room.loaded && room.thread.length === 0 ? (
