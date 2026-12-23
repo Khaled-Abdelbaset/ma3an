@@ -842,6 +842,8 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'sticker.unfavorite': 'Remove from favourites',
   'sticker.emptyRecent': 'Stickers you send show up here.',
   'sticker.emptyFavorite': 'Long press a sticker to add it to your favourites.',
+  'sticker.adding': 'Adding the sticker…',
+  'sticker.err.keyboard': 'That picture from the keyboard could not be added.',
   'sticker.err.gone': 'This sticker is no longer available.',
   'licences.title': 'Licences',
   'licences.profileRow': 'Open source licences',
