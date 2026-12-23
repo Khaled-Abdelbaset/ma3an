@@ -126,6 +126,7 @@ export function spaceErrorMessage(error: { message?: string } | null | undefined
     personal_space: t('space.err.personalSpace'),
     already_member: t('space.err.alreadyMember'),
     space_full: t('space.err.full'),
+    already_has_room: t('space.err.alreadyHasRoom'),
     not_owner: t('space.err.notOwner'),
     not_member: t('error.notMember'),
     cannot_remove_self: t('space.err.cannotRemoveSelf'),
