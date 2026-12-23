@@ -1,5 +1,5 @@
 // Fails when an asset file has no row in assets/LICENSES.md (and vice versa), or when a
-// Lottie file is over the size budget. Run by CI through `npm run check:assets`.
+// Lottie or sticker file is over the size budget. Run by CI through `npm run check:assets`.
 const fs = require('fs');
 const path = require('path');
 
@@ -7,6 +7,9 @@ const ASSETS = path.join(__dirname, '..', 'assets');
 const FOLDERS = ['lottie', 'stickers', 'sounds'];
 const IGNORED = new Set(['.gitkeep', 'README.md']);
 const LOTTIE_BUDGET_BYTES = 100 * 1024;
+const STICKER_BUDGET_BYTES = 100 * 1024;
+// All bundled sticker art together (docs/STICKERS.md, performance rules).
+const STICKERS_TOTAL_BYTES = 3 * 1024 * 1024;
 
 function listFiles(folder) {
   const dir = path.join(ASSETS, folder);
@@ -53,6 +56,18 @@ for (const f of files.filter((x) => x.startsWith('lottie/'))) {
   if (size > LOTTIE_BUDGET_BYTES)
     errors.push(`${f}: ${size} bytes is over the ${LOTTIE_BUDGET_BYTES} byte Lottie budget`);
 }
+
+let stickerTotal = 0;
+for (const f of files.filter((x) => x.startsWith('stickers/'))) {
+  const size = fs.statSync(path.join(ASSETS, f)).size;
+  stickerTotal += size;
+  if (size > STICKER_BUDGET_BYTES)
+    errors.push(`${f}: ${size} bytes is over the ${STICKER_BUDGET_BYTES} byte sticker budget`);
+}
+if (stickerTotal > STICKERS_TOTAL_BYTES)
+  errors.push(
+    `stickers/: ${stickerTotal} bytes together is over the ${STICKERS_TOTAL_BYTES} byte budget`,
+  );
 
 if (errors.length) {
   console.error(errors.join('\n'));
