@@ -76,6 +76,8 @@ export type ThreadItem =
       mine: boolean;
       /** The text, or null for a deleted or not yet supported message. */
       text: string | null;
+      /** The sticker id of a sticker message, else null. */
+      stickerId: string | null;
       deleted: boolean;
       createdAt: string;
       tick: Tick | null;
@@ -108,7 +110,8 @@ export function buildThread(
       type: 'message',
       key: `mine-${o.clientId}`,
       mine: true,
-      text: o.body,
+      text: o.itemId ? null : o.body,
+      stickerId: o.itemId ?? null,
       deleted: false,
       createdAt: o.createdAt,
       tick: o.status,
@@ -124,6 +127,7 @@ export function buildThread(
       key: mine ? `mine-${m.client_id}` : m.id,
       mine,
       text: m.deleted_at || m.kind !== 'text' ? null : m.body,
+      stickerId: m.deleted_at || m.kind !== 'sticker' ? null : m.item_id,
       deleted: m.deleted_at !== null,
       createdAt: m.created_at,
       // Ticks are about content, and a deleted message has none.

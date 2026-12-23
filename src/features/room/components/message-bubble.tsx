@@ -10,6 +10,7 @@ import { formatClockTime } from '@/lib/date';
 
 import type { ThreadItem } from '../logic';
 import type { Tick } from '../types';
+import { StickerMessage } from './sticker-message';
 
 const TICK_ICONS: Record<Tick, IconName> = {
   sending: 'clock-outline',
@@ -42,6 +43,18 @@ export const MessageBubble = memo(function MessageBubble({
 }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
+  if (item.stickerId) {
+    return (
+      <StickerMessage
+        item={{ ...item, stickerId: item.stickerId }}
+        partnerName={partnerName}
+        tickIcons={TICK_ICONS}
+        onRetry={onRetry}
+        onDiscard={onDiscard}
+        onLongPress={onLongPress}
+      />
+    );
+  }
   const failed = item.tick === 'failed';
   const time = formatClockTime(item.createdAt);
   // A status sticker (MA3-182): a big emoji with its words under it.

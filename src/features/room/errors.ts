@@ -11,6 +11,7 @@ export function roomErrorMessage(
   const message = error?.message ?? '';
   if (/too_late/.test(message)) return t('room.err.tooLate');
   if (/rate_limited/.test(message)) return t('room.err.rateLimited');
+  if (/invalid_sticker/.test(message)) return t('sticker.err.gone');
   if (/no_partner/.test(message)) return t('room.err.noPartner');
   if (/not_member|not_couple/.test(message)) return t('room.err.notMember');
   if (/network|fetch|timeout/i.test(message)) return t('room.err.network');

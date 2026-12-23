@@ -111,6 +111,7 @@ Deno.serve(async (request) => {
       nickname: nickname.data?.nickname,
       profileName: sender.data?.name,
       body: message.body,
+      kind: message.kind,
     });
     return buildExpoPush({
       to: row.token as string,

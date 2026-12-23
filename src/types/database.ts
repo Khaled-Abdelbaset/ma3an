@@ -322,6 +322,42 @@ export type Database = {
         };
         Relationships: [];
       };
+      pack_stickers: {
+        Row: {
+          format: string;
+          label_ar: string;
+          label_en: string;
+          name: string;
+          pack_id: string;
+          position: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          format: string;
+          label_ar: string;
+          label_en: string;
+          name: string;
+          pack_id: string;
+          position?: number;
+        };
+        Update: {
+          format?: string;
+          label_ar?: string;
+          label_en?: string;
+          name?: string;
+          pack_id?: string;
+          position?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'pack_stickers_pack_id_fkey';
+            columns: ['pack_id'];
+            isOneToOne: false;
+            referencedRelation: 'sticker_packs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profile_consents: {
         Row: {
           mood_sharing: boolean;
@@ -534,6 +570,73 @@ export type Database = {
           },
         ];
       };
+      space_stickers: {
+        Row: {
+          bytes: number;
+          created_at: string;
+          created_by: string;
+          deleted_at: string | null;
+          id: string;
+          space_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bytes: number;
+          created_at?: string;
+          created_by: string;
+          deleted_at?: string | null;
+          id: string;
+          space_id: string;
+        };
+        Update: {
+          bytes?: number;
+          created_at?: string;
+          created_by?: string;
+          deleted_at?: string | null;
+          id?: string;
+          space_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'space_stickers_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      sticker_packs: {
+        Row: {
+          created_at: string;
+          credit: string;
+          hidden: boolean;
+          id: string;
+          position: number;
+          title_ar: string;
+          title_en: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          credit: string;
+          hidden?: boolean;
+          id: string;
+          position?: number;
+          title_ar: string;
+          title_en: string;
+        };
+        Update: {
+          created_at?: string;
+          credit?: string;
+          hidden?: boolean;
+          id?: string;
+          position?: number;
+          title_ar?: string;
+          title_en?: string;
+        };
+        Relationships: [];
+      };
       spaces: {
         Row: {
           background_color: string | null;
@@ -654,6 +757,17 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      add_sticker: {
+        Args: { p_id: string; p_space: string };
+        Returns: {
+          bytes: number;
+          created_at: string;
+          created_by: string;
+          deleted_at: string | null;
+          id: string;
+          space_id: string;
+        };
+      };
       bump_checkin: {
         Args: { p_day: string; p_delta: number; p_habit: string };
         Returns: {
@@ -735,6 +849,10 @@ export type Database = {
         Returns: undefined;
       };
       mark_rooms_delivered: { Args: Record<PropertyKey, never>; Returns: undefined };
+      remove_sticker: {
+        Args: { p_id: string };
+        Returns: undefined;
+      };
       remove_member: {
         Args: { p_space: string; p_user: string };
         Returns: undefined;

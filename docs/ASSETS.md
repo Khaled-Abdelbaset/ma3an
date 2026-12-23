@@ -18,7 +18,7 @@ File names are lowercase kebab-case: `check-mark.json`, `soft-pop.mp3`. Skia eff
 2. Put the file in the right folder with a kebab-case name.
 3. Add one row to `assets/LICENSES.md`: path under `assets/`, source URL, licence, commercial use `yes`, modifications `yes`, and a note (author, date, changes).
 4. Register it in `src/lib/assetRegistry.ts` with a static `require(...)`, using the same kebab-case name as the key.
-5. Run `npm run check:assets`. It fails if a file has no row, a row has no file, a permission is not `yes`, or a Lottie is over 100 KB. CI runs it too.
+5. Run `npm run check:assets`. It fails if a file has no row, a row has no file, a permission is not `yes`, a Lottie or sticker is over 100 KB, or the bundled stickers together are over 3 MB. CI runs it too.
 
 ## Using a Lottie
 

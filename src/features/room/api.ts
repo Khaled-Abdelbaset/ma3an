@@ -37,17 +37,21 @@ export async function loadMessages(
   }
 }
 
-/** Sends through `send_message()`. The same `clientId` again returns the first message. */
+/**
+ * Sends a text, or a sticker when `itemId` is given, through `send_message()`. The same
+ * `clientId` again returns the first message.
+ */
 export async function sendMessage(
   spaceId: string,
   clientId: string,
   body: string,
+  itemId?: string,
 ): Promise<Result<Message>> {
   try {
     const { data, error } = await supabase.rpc('send_message', {
       p_space: spaceId,
       p_client_id: clientId,
-      p_body: body,
+      ...(itemId ? { p_kind: 'sticker', p_item: itemId } : { p_body: body }),
     });
     return error ? fail(error) : { data, error: null };
   } catch (e) {

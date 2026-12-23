@@ -19,7 +19,8 @@ export type QueryKind =
   | 'settings'
   | 'consents'
   | 'room'
-  | 'status';
+  | 'status'
+  | 'stickerPacks';
 
 export const queryKeys = {
   /** My spaces with member faces and today's progress. */
@@ -60,6 +61,9 @@ export const queryKeys = {
   pingUsage: (userId: string) => ['room', userId, 'pingUsage'] as const,
   /** The newest status of each partner of a couple space. Memory only: a mood is private. */
   statuses: (userId: string, spaceId: string) => ['status', userId, spaceId] as const,
+  /** The server sticker packs: the same for every account. */
+  stickerPacks: () => ['stickerPacks'] as const,
+  roomStickers: (userId: string, spaceId: string) => ['room', userId, spaceId, 'stickers'] as const,
 } as const;
 
 /** The kind of a key (its first element), or null when the key is not one of ours. */

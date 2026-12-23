@@ -243,6 +243,15 @@ export default function ProfileScreen() {
           onPress={() => router.push('/privacy' as Href)}
         />
 
+        <ListRow
+          title={t('licences.profileRow')}
+          subtitle={t('licences.profileRowHint')}
+          height={64}
+          leading={<Icon name="file-document-outline" color="primary" />}
+          trailing={<Icon name="chevron-right" color="textSecondary" />}
+          onPress={() => router.push('/licences' as Href)}
+        />
+
         {signOutError ? (
           <Banner tone="error" message={`${t('home.signOutFailed')}: ${signOutError}`} />
         ) : null}

@@ -30,7 +30,9 @@ import { setOpenRoom } from '@/features/room/active-room';
 import { Composer } from '@/features/room/components/composer';
 import { MessageActions } from '@/features/room/components/message-actions';
 import { MessageBubble } from '@/features/room/components/message-bubble';
+import { StickerTray } from '@/features/room/components/sticker-tray';
 import { dayLabel } from '@/features/room/day-label';
+import { StickerSpace } from '@/features/room/stickers/space-context';
 import type { ThreadItem } from '@/features/room/logic';
 import { useRoom } from '@/features/room/use-room';
 import { useSpaceMembers } from '@/features/spaces/use-members';
@@ -118,6 +120,8 @@ export default function RoomScreen() {
   const list = useRef<FlatList<ThreadItem>>(null);
   /** The message whose delete and unsend choices are open. */
   const [chosen, setChosen] = useState<string | null>(null);
+  const [stickersOpen, setStickersOpen] = useState(false);
+  const closeStickers = useCallback(() => setStickersOpen(false), []);
 
   // Not a couple space, or it vanished from my list while open (deleted, or I left).
   const wasListed = useRef(false);
@@ -133,6 +137,17 @@ export default function RoomScreen() {
   function send(text: string) {
     room.send(text);
     list.current?.scrollToOffset({ offset: 0, animated: false });
+  }
+
+  function sendSticker(stickerId: string) {
+    room.sendSticker(stickerId);
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }
+
+  // The panel takes the keyboard's place.
+  function toggleStickers() {
+    if (!stickersOpen) Keyboard.dismiss();
+    setStickersOpen(!stickersOpen);
   }
 
   const renderItem = ({ item }: { item: ThreadItem }) =>
@@ -151,108 +166,131 @@ export default function RoomScreen() {
     );
 
   return (
-    <KeyboardAvoidingView
-      behavior="padding"
-      style={[styles.flex, { backgroundColor: theme.background }]}
-    >
-      <View
-        style={[styles.header, { paddingTop: insets.top + Spacing.two, borderColor: theme.border }]}
+    <StickerSpace.Provider value={id}>
+      <KeyboardAvoidingView
+        behavior="padding"
+        style={[styles.flex, { backgroundColor: theme.background }]}
       >
-        <IconButton
-          icon="arrow-left"
-          size={24}
-          accessibilityLabel={t('common.back')}
-          onPress={() => router.back()}
-        />
-        {partnerId ? (
-          <Avatar name={partnerName} uri={names.avatars?.[partnerId]} size={40} />
-        ) : null}
-        <AppText variant="heading" accessibilityRole="header" numberOfLines={1} style={styles.flex}>
-          {partnerId ? partnerName : t('room.title')}
-        </AppText>
-        {partnerId ? <PingButton spaceId={id} partnerName={partnerName} /> : null}
-      </View>
-
-      <View style={styles.body}>
-        <OfflineBanner />
-        {space?.type === 'couple' ? (
-          <View style={styles.statuses}>
-            <StatusStrip spaceId={id} partnerId={partnerId} partnerName={partnerName} />
-          </View>
-        ) : null}
-        {alone && room.thread.length > 0 ? (
-          <Banner tone="warning" message={t('room.err.noPartner')} />
-        ) : null}
-        {room.loading ? (
-          <RoomSkeleton />
-        ) : !room.loaded && room.thread.length === 0 ? (
-          <View style={styles.center}>
-            <EmptyState
-              icon="cloud-off-outline"
-              title={t('room.loadFailed')}
-              message={room.error ?? undefined}
-              actionLabel={t('common.retry')}
-              onAction={room.reload}
-            />
-          </View>
-        ) : room.thread.length === 0 ? (
-          <View style={styles.center}>
-            {alone ? (
-              <EmptyState
-                icon="heart-outline"
-                title={t('room.noPartnerTitle')}
-                message={t('room.noPartnerMessage')}
-                actionLabel={t('spaceR12.invitePartner')}
-                onAction={() => router.push(`/spaces/${id}/invite`)}
-              />
-            ) : (
-              <EmptyState
-                icon="chat-outline"
-                title={t('room.emptyTitle')}
-                message={t('room.emptyMessage')}
-              />
-            )}
-          </View>
-        ) : (
-          <FlatList
-            ref={list}
-            inverted
-            data={room.thread}
-            keyExtractor={(item) => item.key}
-            renderItem={renderItem}
-            contentContainerStyle={styles.list}
-            keyboardShouldPersistTaps="handled"
-            onEndReached={room.loadOlder}
-            onEndReachedThreshold={0.4}
-            // Keeps the place when a message arrives while older ones are being read.
-            maintainVisibleContentPosition={{ minIndexForVisible: 0, autoscrollToTopThreshold: 60 }}
-            ListFooterComponent={
-              room.olderFailed ? (
-                <Button
-                  title={t('common.retry')}
-                  variant="ghost"
-                  size="md"
-                  onPress={room.loadOlder}
-                />
-              ) : room.loadingOlder ? (
-                <ActivityIndicator color={theme.primary} accessibilityLabel={t('room.loading')} />
-              ) : undefined
-            }
+        <View
+          style={[
+            styles.header,
+            { paddingTop: insets.top + Spacing.two, borderColor: theme.border },
+          ]}
+        >
+          <IconButton
+            icon="arrow-left"
+            size={24}
+            accessibilityLabel={t('common.back')}
+            onPress={() => router.back()}
           />
-        )}
-      </View>
+          {partnerId ? (
+            <Avatar name={partnerName} uri={names.avatars?.[partnerId]} size={40} />
+          ) : null}
+          <AppText
+            variant="heading"
+            accessibilityRole="header"
+            numberOfLines={1}
+            style={styles.flex}
+          >
+            {partnerId ? partnerName : t('room.title')}
+          </AppText>
+          {partnerId ? <PingButton spaceId={id} partnerName={partnerName} /> : null}
+        </View>
 
-      <View
-        style={[
-          styles.composer,
-          { paddingBottom: (keyboardOpen ? 0 : insets.bottom) + Spacing.two },
-        ]}
-      >
-        <Composer onSend={send} disabled={alone} />
-      </View>
+        <View style={styles.body}>
+          <OfflineBanner />
+          {space?.type === 'couple' ? (
+            <View style={styles.statuses}>
+              <StatusStrip spaceId={id} partnerId={partnerId} partnerName={partnerName} />
+            </View>
+          ) : null}
+          {alone && room.thread.length > 0 ? (
+            <Banner tone="warning" message={t('room.err.noPartner')} />
+          ) : null}
+          {room.loading ? (
+            <RoomSkeleton />
+          ) : !room.loaded && room.thread.length === 0 ? (
+            <View style={styles.center}>
+              <EmptyState
+                icon="cloud-off-outline"
+                title={t('room.loadFailed')}
+                message={room.error ?? undefined}
+                actionLabel={t('common.retry')}
+                onAction={room.reload}
+              />
+            </View>
+          ) : room.thread.length === 0 ? (
+            <View style={styles.center}>
+              {alone ? (
+                <EmptyState
+                  icon="heart-outline"
+                  title={t('room.noPartnerTitle')}
+                  message={t('room.noPartnerMessage')}
+                  actionLabel={t('spaceR12.invitePartner')}
+                  onAction={() => router.push(`/spaces/${id}/invite`)}
+                />
+              ) : (
+                <EmptyState
+                  icon="chat-outline"
+                  title={t('room.emptyTitle')}
+                  message={t('room.emptyMessage')}
+                />
+              )}
+            </View>
+          ) : (
+            <FlatList
+              ref={list}
+              inverted
+              data={room.thread}
+              keyExtractor={(item) => item.key}
+              renderItem={renderItem}
+              contentContainerStyle={styles.list}
+              keyboardShouldPersistTaps="handled"
+              onEndReached={room.loadOlder}
+              onEndReachedThreshold={0.4}
+              // Keeps the place when a message arrives while older ones are being read.
+              maintainVisibleContentPosition={{
+                minIndexForVisible: 0,
+                autoscrollToTopThreshold: 60,
+              }}
+              ListFooterComponent={
+                room.olderFailed ? (
+                  <Button
+                    title={t('common.retry')}
+                    variant="ghost"
+                    size="md"
+                    onPress={room.loadOlder}
+                  />
+                ) : room.loadingOlder ? (
+                  <ActivityIndicator color={theme.primary} accessibilityLabel={t('room.loading')} />
+                ) : undefined
+              }
+            />
+          )}
+        </View>
 
-      <MessageActions spaceId={id} messageId={chosen} onClose={() => setChosen(null)} />
-    </KeyboardAvoidingView>
+        <View
+          style={[
+            styles.composer,
+            { paddingBottom: (keyboardOpen || stickersOpen ? 0 : insets.bottom) + Spacing.two },
+          ]}
+        >
+          <Composer
+            onSend={send}
+            disabled={alone}
+            stickersOpen={stickersOpen}
+            onToggleStickers={toggleStickers}
+            onFocus={closeStickers}
+          />
+        </View>
+        {stickersOpen && !alone && userId ? (
+          <View style={{ paddingBottom: insets.bottom }}>
+            <StickerTray userId={userId} onSend={sendSticker} onClose={closeStickers} />
+          </View>
+        ) : null}
+        <MessageActions spaceId={id} messageId={chosen} onClose={() => setChosen(null)} />
+      </KeyboardAvoidingView>
+    </StickerSpace.Provider>
   );
 }
 

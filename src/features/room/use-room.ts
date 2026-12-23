@@ -105,6 +105,10 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
 
   const room = useMemo(() => ({ client, userId, spaceId }), [client, userId, spaceId]);
   const send = useCallback((text: string) => void outbox.send(room, text), [room]);
+  const sendSticker = useCallback(
+    (itemId: string) => void outbox.sendSticker(room, itemId),
+    [room],
+  );
   const retry = useCallback((clientId: string) => void outbox.retry(room, clientId), [room]);
   const discard = useCallback((clientId: string) => outbox.discard(room, clientId), [room]);
 
@@ -124,6 +128,7 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     loadingOlder: isFetchingNextPage,
     olderFailed: history.isFetchNextPageError,
     send,
+    sendSticker,
     retry,
     discard,
   };

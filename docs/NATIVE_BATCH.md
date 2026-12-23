@@ -19,6 +19,20 @@ One new development build carries every native module the next expansion release
 
 `npx expo install` picked the SDK 58 compatible versions; `npx expo install --check` reports "Dependencies are up to date".
 
+## Added for photo stickers (MA3-249, 2026-12-23): needs a new development build
+
+| What | Version | Where | Cost | Risk |
+| --- | --- | --- | --- | --- |
+| Local Expo module `modules/sticker-maker` (Kotlin: cut-out, white outline, WebP) | own code | autolinked | negligible | Not yet run on a phone |
+| `com.google.android.gms:play-services-mlkit-subject-segmentation` | 16.0.0-beta1 | module `build.gradle` | about 200 KB; the model is downloaded by Google Play services | Beta API; needs Play services; sends usage metrics (in the privacy policy) |
+| `com.google.android.gms:play-services-base` | 18.5.0 | module `build.gradle` | already used by Firebase and Google sign-in | Low |
+| Config plugin `modules/sticker-maker/app.plugin.js` | | `app.json` | adds the `com.google.mlkit.vision.DEPENDENCIES` meta-data | Low |
+| Permission `ACCESS_NETWORK_STATE` | | module manifest | none | Low |
+
+No EAS build was started for this. Until a new build is installed, the app hides "make a sticker"; bundled stickers and receiving photo stickers work in the old build.
+
+Test after the build: first use downloads the model with progress (needs internet), cut-out of a person, a pet and an object, "use the whole photo", offline first use, size of the result.
+
 ## Left out (and why)
 
 | Package | Why not |

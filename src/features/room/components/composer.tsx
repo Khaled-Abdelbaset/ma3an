@@ -12,6 +12,10 @@ import { MESSAGE_MAX } from '../logic';
 type Props = {
   onSend: (text: string) => void;
   disabled?: boolean;
+  stickersOpen: boolean;
+  onToggleStickers: () => void;
+  /** Typing closes the sticker panel. */
+  onFocus: () => void;
 };
 
 /**
@@ -19,7 +23,13 @@ type Props = {
  * (`numberLineRow`), under the right thumb, because it is the most tapped control of the screen
  * (docs/DESIGN.md section 9.4). The keyboard stays open after sending.
  */
-export function Composer({ onSend, disabled = false }: Props) {
+export function Composer({
+  onSend,
+  disabled = false,
+  stickersOpen,
+  onToggleStickers,
+  onFocus,
+}: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [text, setText] = useState('');
@@ -34,7 +44,22 @@ export function Composer({ onSend, disabled = false }: Props) {
 
   return (
     <View style={[styles.row, { flexDirection: numberLineRow(I18nManager.isRTL) }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('sticker.open')}
+        accessibilityState={{ disabled, expanded: stickersOpen }}
+        disabled={disabled}
+        onPress={onToggleStickers}
+        style={[styles.send, disabled && styles.off]}
+      >
+        <Icon
+          name={stickersOpen ? 'keyboard-outline' : 'sticker-emoji'}
+          size={24}
+          color="textSecondary"
+        />
+      </Pressable>
       <TextInput
+        onFocus={onFocus}
         value={text}
         onChangeText={setText}
         multiline

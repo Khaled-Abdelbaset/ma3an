@@ -210,6 +210,17 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Airplane mode: saving shows an error in the picker; trying again after reconnecting saves it once.
 - [ ] Arabic and English, large text, dark mode and TalkBack: chips and picker read and fit.
 
+## 14. Stickers (MA3-181, MA3-249) **2 phones**
+
+- [ ] The sticker button opens the panel in place of the keyboard; the back button closes it; tapping the text box closes it.
+- [ ] A sticker shows large, without a bubble, on both phones, with time and ticks; the closed app gets a push «ملصق» (previews on).
+- [ ] Recent and favourite (long press) stickers are still there after closing the app. Bundled stickers work offline.
+- [ ] Profile > licences shows the Noto notice and both licence texts.
+- [ ] With no server pack, the panel looks as before. After adding one (docs/STICKERS.md): it appears without a new APK, downloads on first view, and still draws in airplane mode.
+- [ ] Fresh install: make a sticker from a photo; the model download shows progress; preview on light and dark; "save and send" and "save only".
+- [ ] A photo with no clear subject offers the whole photo with an outline; first use offline gives a clear message.
+- [ ] The partner sees the sticker in the chat and under «صورنا»; either phone can remove it (long press); old messages still show it.
+
 ## Rough edges found
 
 Add anything not covered above here, then report it in the QA session.
