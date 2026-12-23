@@ -1,9 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { LockSettings } from '@/features/room-lock/components/lock-settings';
+import { RoomSettings } from '@/features/room/components/room-settings';
 
-/** MA3-322: the Room's date lock settings. Behind the lock itself, like every Room screen. */
-export default function DateLockScreen() {
+/** MA3-322: the Room settings: the date lock, the partner's nickname and leaving. */
+export default function RoomSettingsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return <LockSettings spaceId={id} />;
+  return <RoomSettings spaceId={id} />;
 }

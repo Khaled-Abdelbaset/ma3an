@@ -1,44 +1,49 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Banner, Button, Dialog } from '@/components/ui';
+import { Banner, Button } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 
 import { resetPartnerLock } from '../api';
+import { NewLockFields, useNewLock } from './new-lock-fields';
 
-/** My partner said they forgot: I can remove the lock for them. */
+/** My partner said they forgot: I choose a new question and answer for the Room. */
 export function PartnerReset({ spaceId, onDone }: { spaceId: string; onDone: () => void }) {
   const { t } = useTranslation();
-  const [asking, setAsking] = useState(false);
+  const lock = useNewLock();
+  const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function reset() {
+  async function save() {
+    const chosen = lock.read();
+    if ('error' in chosen) return setError(chosen.error);
     setBusy(true);
     setError(null);
-    const result = await resetPartnerLock(spaceId);
+    const result = await resetPartnerLock(spaceId, chosen.question, chosen.answer);
     setBusy(false);
-    setAsking(false);
-    if (result.error !== null) setError(result.error);
+    if (result.error !== null) return setError(result.error);
     onDone();
   }
 
   return (
     <View style={styles.wrap}>
       <Banner tone="warning" message={t('roomLock.partnerAsked')} />
-      {error ? <Banner tone="error" message={error} /> : null}
-      <Button title={t('roomLock.reset')} variant="secondary" onPress={() => setAsking(true)} />
-      <Dialog
-        visible={asking}
-        title={t('roomLock.resetTitle')}
-        message={t('roomLock.resetMessage')}
-        onDismiss={() => setAsking(false)}
-        actions={[
-          { label: t('roomLock.reset'), variant: 'danger', loading: busy, onPress: reset },
-          { label: t('common.cancel'), variant: 'ghost', onPress: () => setAsking(false) },
-        ]}
-      />
+      {choosing ? (
+        <>
+          <NewLockFields
+            lock={lock}
+            questionLabel="roomLock.settings.newQuestion"
+            answerLabel="roomLock.settings.newAnswer"
+          />
+          {error ? <Banner tone="error" message={error} /> : null}
+          <Button title={t('common.save')} loading={busy} onPress={save} />
+          <Button title={t('common.cancel')} variant="ghost" onPress={() => setChoosing(false)} />
+        </>
+      ) : (
+        <Button title={t('roomLock.reset')} variant="secondary" onPress={() => setChoosing(true)} />
+      )}
     </View>
   );
 }

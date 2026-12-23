@@ -70,9 +70,19 @@ export async function requestLockReset(spaceId: string): Promise<Result<null>> {
   }
 }
 
-export async function resetPartnerLock(spaceId: string): Promise<Result<null>> {
+/** The partner forgot: I give the Room a new question and answer. */
+export async function resetPartnerLock(
+  spaceId: string,
+  question: string,
+  next: Answer,
+): Promise<Result<null>> {
   try {
-    const { error } = await supabase.rpc('reset_partner_room_lock', { p_space: spaceId });
+    const { error } = await supabase.rpc('reset_partner_room_lock', {
+      p_space: spaceId,
+      p_question: question.trim(),
+      p_date: next.date,
+      ...(next.time ? { p_time: next.time } : {}),
+    });
     return error ? fail(error) : { data: null, error: null };
   } catch (e) {
     return fail(e);

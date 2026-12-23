@@ -114,6 +114,8 @@ function invalidate(client: QueryClient, userId: string, action: CacheAction) {
     statuses: () => (spaceId ? queryKeys.statuses(userId, spaceId) : (['status', userId] as const)),
   }[what]();
   void client.invalidateQueries({ queryKey: keyFor });
+  // A partner who joins or leaves the Room changes its card (MA3-322).
+  if (what === 'members') void client.invalidateQueries({ queryKey: queryKeys.myRoom(userId) });
 }
 
 type Subscribe = typeof subscribeToAppChanges;

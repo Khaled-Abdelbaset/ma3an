@@ -174,15 +174,18 @@ Never write passwords or tokens in this file or in a results table.
 ## 13. The couple Room (MA3-179) **2 phones**
 
 - [ ] (MA3-322) Only the home's Room card (and a push tap) opens the Room: a couple space screen and its menu have no Room entry, status or mood, and its home tile has no mood badge.
-- [ ] (MA3-322) Room card states: no partner (invite and join), waiting, paired; a second couple space is refused with a message.
-- [ ] (MA3-322) Date lock: only the creator sets the first question; chat, a tapped push and make-sticker all ask for the date; it asks again after 5 minutes away; 5 wrong tries start a wait; "forgot" works only after the partner approves.
+- [ ] (MA3-322) Card with no Room: create (question and date required) and join by code; waiting shows the code; paired opens the board. A couple space code is refused by the Room join and a Room code by the space join.
+- [ ] (MA3-322) A new Room is empty; couple spaces in Tasks have no chat, board or statuses, and a person can have several of them.
+- [ ] (MA3-322) Date lock: asks on every entry and after the app was in the background; not between board, chat and settings; a tapped push asks too; choosing a photo for a sticker does not ask; 5 wrong tries start a wait.
+- [ ] (MA3-322) Forgot: one asks, the other chooses a new question on their phone. Alone in the Room, the lock screen offers to leave.
+- [ ] (MA3-322) Room settings: change the question, name the partner (they see it), leave the Room; the other phone goes back to waiting.
 - [ ] A message appears on the other phone within a few seconds, both directions, in order.
 - [ ] Ticks: clock, one (sent), two (delivered, once the other phone is open), coloured only when the reader has «قراءة الرسائل» on in the privacy screen; switching it off removes the colour.
 - [ ] Airplane mode: a message shows «لم تُرسل», retry sends it once; history read before stays; after restarting offline there is no history.
 - [ ] Scroll back past 30 messages: older ones load; a new message does not jump the list while reading.
 - [ ] Keyboard open: the box and send button sit just above it, send is on the right in Arabic and English.
 - [ ] Push with the app closed: generic text by default, message text after turning previews on; tapping opens the Room; no banner while the Room is open; none with the «رسائل الغرفة» switch off or in quiet hours.
-- [ ] Leave the space and let a third account join: it sees no earlier message.
+- [ ] Leave the Room and let a third account join: it sees no earlier message.
 - [ ] TalkBack reads each bubble with sender, time and state.
 - [ ] (MA3-180) Long press a message: copy, unsend (own, under 15 minutes) and delete for me; TalkBack can open the same choices.
 - [ ] Unsend: both phones show «حُذفت هذه الرسالة» at once, and after restarting the app.

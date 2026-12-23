@@ -5,10 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Banner, Button, Icon, KeyboardScreen, ScreenHeader } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useSession } from '@/features/auth/session-provider';
+import { LeaveRoom } from '@/features/room/components/leave-room';
 import { useTranslation } from '@/i18n';
 
 import { checkLock, requestLockReset } from '../api';
 import { EMPTY_ANSWER, parseAnswer, secondsLeft, type LockState } from '../logic';
+import { unlockRoom } from '../visit';
 import { AnswerFields } from './answer-fields';
 import { PartnerReset } from './partner-reset';
 
@@ -38,6 +41,7 @@ export function LockScreen({ spaceId, state, receivedAt, onUnlocked, onChanged }
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  const userId = useSession().session?.user.id ?? '';
   const [fields, setFields] = useState(EMPTY_ANSWER);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -85,7 +89,10 @@ export function LockScreen({ spaceId, state, receivedAt, onUnlocked, onChanged }
         </AppText>
       </View>
 
-      {state.partnerAskedReset ? <PartnerReset spaceId={spaceId} onDone={onChanged} /> : null}
+      {state.partnerAskedReset ? (
+        // Whoever just chose the new answer is in.
+        <PartnerReset spaceId={spaceId} onDone={() => unlockRoom(userId, spaceId)} />
+      ) : null}
 
       {wait > 0 ? (
         <Banner tone="warning" message={t('roomLock.wait', { count: Math.ceil(wait / 60) })} />
@@ -106,7 +113,10 @@ export function LockScreen({ spaceId, state, receivedAt, onUnlocked, onChanged }
         <Banner tone="info" message={t('roomLock.asked')} />
       ) : state.hasPartner ? (
         <Button title={t('roomLock.forgot')} variant="ghost" disabled={busy} onPress={forgot} />
-      ) : null}
+      ) : (
+        // Alone there is nobody to reset it, so leaving must not need the answer.
+        <LeaveRoom spaceId={spaceId} alone />
+      )}
     </KeyboardScreen>
   );
 }

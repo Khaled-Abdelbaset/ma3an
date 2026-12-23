@@ -179,6 +179,13 @@ describe('startRealtimeBridge', () => {
     ]);
   });
 
+  it('refetches my Room when someone joins or leaves a space', () => {
+    const spy = jest.spyOn(client, 'invalidateQueries');
+    emit(change('space_members', 'INSERT', { space_id: 's1' }));
+    jest.advanceTimersByTime(400);
+    expect(spy).toHaveBeenCalledWith({ queryKey: queryKeys.myRoom(me) });
+  });
+
   it('refetches everything on screen after a reconnect', () => {
     const spy = jest.spyOn(client, 'invalidateQueries');
     rejoin();

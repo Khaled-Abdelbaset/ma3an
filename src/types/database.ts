@@ -942,7 +942,18 @@ export type Database = {
         Returns: Json;
       };
       request_room_lock_reset: { Args: { p_space: string }; Returns: undefined };
-      reset_partner_room_lock: { Args: { p_space: string }; Returns: undefined };
+      reset_partner_room_lock: {
+        Args: { p_date: string; p_question: string; p_space: string; p_time?: string };
+        Returns: undefined;
+      };
+      create_room: {
+        Args: { p_date: string; p_question: string; p_time?: string };
+        Returns: Database['public']['Tables']['spaces']['Row'];
+      };
+      join_room: {
+        Args: { p_code: string };
+        Returns: Database['public']['Tables']['spaces']['Row'];
+      };
       ping_usage: {
         Args: never;
         Returns: Json;

@@ -37,10 +37,10 @@ declare
   m1 public.messages; m2 public.messages; old public.messages; s public.messages; u public.messages;
 begin
   perform pg_temp.act(a);
-  k := (public.create_space('K', 'couple')).id;
+  k := (public.create_room('q', '2020-01-01')).id;
   select invite_code into codek from public.spaces where id = k;
   perform pg_temp.act(b);
-  perform public.join_space(codek);
+  perform public.join_room(codek);
   -- Joined an hour ago, so a message from 16 minutes ago is readable.
   reset role;
   update public.space_members set joined_at = now() - interval '1 hour' where space_id = k;

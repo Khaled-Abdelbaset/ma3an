@@ -1,15 +1,27 @@
-import type { SpaceSummary } from '@/features/spaces/types';
+/** MA3-322 (ROOM_PLAN §9): the Room is a space of its own kind, one per person, apart from Tasks. */
+export type MyRoom = {
+  id: string;
+  title: string;
+  inviteCode: string | null;
+  isOwner: boolean;
+  /** Null while waiting for the partner. */
+  partnerId: string | null;
+};
 
-/** MA3-322: what the Room card at the top of home shows. */
-export type MyRoom = { state: 'none' } | { state: 'waiting' | 'paired'; space: SpaceSummary };
+type RoomRow = {
+  id: string;
+  title: string;
+  invite_code: string | null;
+  owner_id: string;
+  space_members: { user_id: string }[];
+};
 
-/**
- * One Room per person: the couple space. An account from before that rule may have several; the
- * Room is then the oldest paired one (`spaces` arrives oldest first), else the oldest waiting.
- */
-export function myRoom(spaces: readonly SpaceSummary[]): MyRoom {
-  const couples = spaces.filter((space) => space.type === 'couple');
-  const paired = couples.find((space) => space.memberCount >= 2);
-  if (paired) return { state: 'paired', space: paired };
-  return couples.length > 0 ? { state: 'waiting', space: couples[0] } : { state: 'none' };
+export function roomFromRow(row: RoomRow, userId: string): MyRoom {
+  return {
+    id: row.id,
+    title: row.title,
+    inviteCode: row.invite_code,
+    isOwner: row.owner_id === userId,
+    partnerId: row.space_members.find((m) => m.user_id !== userId)?.user_id ?? null,
+  };
 }
