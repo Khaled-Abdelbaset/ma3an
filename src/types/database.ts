@@ -650,7 +650,13 @@ export type Database = {
       };
       renew_invite_code: { Args: { p_space: string }; Returns: string };
       send_message: {
-        Args: { p_body: string; p_client_id: string; p_kind?: string; p_space: string };
+        Args: {
+          p_body?: string;
+          p_client_id: string;
+          p_item?: string;
+          p_kind?: string;
+          p_space: string;
+        };
         Returns: {
           body: string | null;
           client_id: string;
