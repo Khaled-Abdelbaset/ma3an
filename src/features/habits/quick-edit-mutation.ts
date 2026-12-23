@@ -1,4 +1,4 @@
-import type { MutationOptions, QueryClient, QueryKey } from '@tanstack/react-query';
+import type { MutationOptions, QueryClient } from '@tanstack/react-query';
 
 import type { TodayData } from '@/features/checkins/types';
 import { invalidateSpaceData } from '@/lib/query/invalidate';
@@ -9,7 +9,6 @@ import { updateHabit, type Habit } from './api';
 import { applyQuickEdit, quickEditDraft, type QuickEdit } from './quick-edit';
 
 export type QuickEditVars = { habit: Habit; edit: QuickEdit; today: string };
-export type QuickEditContext = { before: [QueryKey, TodayData | undefined][] };
 
 type Deps = {
   client: QueryClient;
@@ -29,15 +28,13 @@ function patchHabit(client: QueryClient, userId: string, spaceId: string, next: 
 /**
  * A quick edit from the habit sheet as a mutation (#43, docs/DATA_LAYER.md §7):
  *  1. onMutate: stop reads of the space's Today, show the change at once in the sheet and the
- *     row (both read the habit from Today), remember the old entries.
+ *     row (both read the habit from Today).
  *  2. onSuccess: write the habit the server returned (a moved habit's new position).
- *  3. onError: put the old entries back and fetch the truth.
+ *  3. onError: put the old habit back and fetch the truth.
  *  4. onSettled: everything that shows habits of this space refetches (Today, sections, Home).
  * No write is sent when the change would not change anything.
  */
-export function quickEditMutationOptions(
-  deps: Deps,
-): MutationOptions<Habit, Error, QuickEditVars, QuickEditContext> {
+export function quickEditMutationOptions(deps: Deps): MutationOptions<Habit, Error, QuickEditVars> {
   const { client, userId, spaceId } = deps;
   const update = deps.update ?? updateHabit;
   const todayKey = queryKeys.todayOf(userId, spaceId);
@@ -49,13 +46,12 @@ export function quickEditMutationOptions(
     },
     onMutate: async ({ habit, edit, today }) => {
       await client.cancelQueries({ queryKey: todayKey });
-      const before = client.getQueriesData<TodayData>({ queryKey: todayKey });
       patchHabit(client, userId, spaceId, applyQuickEdit(habit, edit, today));
-      return { before };
     },
     onSuccess: (saved) => patchHabit(client, userId, spaceId, saved),
-    onError: async (_error, _vars, context) => {
-      for (const [key, data] of context?.before ?? []) client.setQueryData(key, data);
+    onError: async (_error, { habit }) => {
+      // Only the habit goes back: a tap made meanwhile must not be undone with it.
+      patchHabit(client, userId, spaceId, habit);
       await client.invalidateQueries({ queryKey: todayKey });
     },
     onSettled: async (_saved, _error, { habit }) => {
