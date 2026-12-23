@@ -514,7 +514,9 @@ export type Database = {
       };
       statuses: {
         Row: {
+          client_id: string | null;
           created_at: string;
+          day: string;
           emoji: string | null;
           expires_at: string | null;
           id: string;
@@ -525,7 +527,9 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          client_id?: string | null;
           created_at?: string;
+          day?: string;
           emoji?: string | null;
           expires_at?: string | null;
           id?: string;
@@ -535,7 +539,9 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          client_id?: string | null;
           created_at?: string;
+          day?: string;
           emoji?: string | null;
           expires_at?: string | null;
           id?: string;
@@ -673,6 +679,49 @@ export type Database = {
           to: 'messages';
           isOneToOne: true;
           isSetofReturn: false;
+        };
+      };
+      clear_status: {
+        Args: { p_space: string };
+        Returns: undefined;
+      };
+      room_statuses: {
+        Args: { p_space: string };
+        Returns: {
+          client_id: string | null;
+          created_at: string;
+          day: string;
+          emoji: string | null;
+          expires_at: string | null;
+          id: string;
+          label: string | null;
+          preset_id: string | null;
+          space_id: string;
+          user_id: string;
+        }[];
+      };
+      set_status: {
+        Args: {
+          p_client_id: string;
+          p_day: string;
+          p_emoji?: string;
+          p_label?: string;
+          p_minutes?: number;
+          p_preset?: string;
+          p_send?: boolean;
+          p_space: string;
+        };
+        Returns: {
+          client_id: string | null;
+          created_at: string;
+          day: string;
+          emoji: string | null;
+          expires_at: string | null;
+          id: string;
+          label: string | null;
+          preset_id: string | null;
+          space_id: string;
+          user_id: string;
         };
       };
       set_consent: {
