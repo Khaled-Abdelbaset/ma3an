@@ -130,7 +130,7 @@ All RTL-safe (only `start`/`end`, `I18nManager`-aware back arrow), 48dp touch ta
 | `HabitRowSkeleton`, `SpaceRowSkeleton`, `CoupleTileSkeleton`, `SkeletonList` | Placeholders with the real sizes (60, 56/48, 72). `<SkeletonList count={3}>{() => <HabitRowSkeleton />}</SkeletonList>` |
 | `Icon` | `<Icon name="fire" size color="streak" />` decorative |
 | `SegmentedControl` | `<SegmentedControl options value onChange accessibilityLabel />` two to four exclusive options (kind, language, theme) |
-| `Stepper` | `<Stepper onIncrement onDecrement incrementLabel decrementLabel>value</Stepper>` |
+| `Stepper` | `<Stepper onIncrement onDecrement incrementLabel decrementLabel orientation?="horizontal\|vertical">value</Stepper>` minus left, plus right in both languages (section 9.3); `vertical` puts plus above |
 | `IconButton` | `<IconButton icon accessibilityLabel onPress tone />` 40dp, 48dp touch |
 | `FormSection` | `<FormSection title description tone="default\|danger">…</FormSection>` titled card for settings groups |
 | `Dialog` | `<Dialog visible title message actions onDismiss>` themed confirmation; destructive action uses `variant: 'danger'` |
@@ -169,18 +169,65 @@ Rule: **a screen never goes blank while it reloads.** The first load shows skele
 - Caching and the data layer itself are story D1 (MA3-267); these are only the shared helpers.
 - `useReducedMotion()` (`src/hooks/use-reduced-motion.ts`) tells components to skip scale, pulse and slide.
 
-## 9. Right-to-left (RTL) rules
+## 9. Right-to-left (RTL) and left-to-right rules
 
-Arabic is the default, so every screen is built RTL-first. React Native flips `flexDirection: 'row'` by itself in RTL, so most layouts need nothing; the rules below cover what it does not flip.
+Arabic is the default, so every screen is built RTL-first; English is its mirror. React Native flips `flexDirection: 'row'` by itself in RTL, so most layouts need nothing. The rules below say what mirrors, what never does, and where one-handed use wins. The audit behind them is MA3-266 (QA #18, #48, #49).
 
-- **Sides:** only `start`/`end` (`paddingStart`, `marginEnd`, `start: 16`), never `left`/`right`. `textAlign: 'left' | 'right'` is not mirrored: use `START_ALIGN` (`src/lib/rtl.ts`) or leave it unset (text then follows its own language).
+### 9.1 The one rule in a sentence
+
+**Layout and sequences follow the reading direction; numbers, times and number lines never do.** A list, a row of chips, tabs, the back arrow and the week strip mirror. A number, a time, the minus/plus of a stepper and a value that grows (a slider, a hue strip) read left to right in both languages, the way every phone shows them.
+
+### 9.2 What mirrors (follows the reading direction)
+
+- **Rows and alignment:** title at the start, controls at the end. Only `start`/`end` (`paddingStart`, `marginEnd`, `start: 16`), never `left`/`right`. `textAlign: 'left' | 'right'` is not mirrored: use `START_ALIGN` (`src/lib/rtl.ts`) or leave it unset (text then follows its own language).
+- **Back, forward and "open" arrows:** the back arrow points to the start edge (right in Arabic), the row chevron to the end edge. Only icons that point along the reading direction mirror (arrows, undo, logout; list in `src/lib/direction.ts`). `Icon` flips them in RTL on its own; a new directional icon must be added to that list. Plus, minus, check, trash, chevron-up/down, the flame, the clock and brand logos never mirror.
+- **Tabs and segmented controls:** the first option sits at the start (right in Arabic), as in Material and in the phone's own settings. Do not reverse the options array.
+- **Sequences in time:** the week strip runs oldest at the start to today at the end (today on the left in Arabic), because the passage of time follows the reading direction.
+- **Choice rows** (preset chips, quick goals, colour swatches) start at the start edge.
+- **Absolute elements** use `start`/`end` (the member badge); menus anchor to the `end` corner via `alignItems: 'flex-end'`.
+- **Fractions in a sentence** ("٣ / ٣٣", "3 of 33") are text and follow the reading direction, so Arabic reads the count first, on the right.
+
+### 9.3 What never mirrors (number lines and times)
+
+- **Steppers:** minus on the left, value in the middle, plus on the right, in Arabic and English alike. `Stepper` lays out through `NUMBER_LINE_ROW` (`numberLineRow()` in `src/lib/direction.ts`), not through the mirrored row; a hand-made minus/plus pair uses the same style (the habit sheet counter does). A vertical stepper (`orientation="vertical"`) puts plus above and minus below.
+- **Signed steps** ("+10", "−1") keep the sign before the digits in Arabic too: build them with `signedStepLabel()`, which wraps them in a left-to-right isolate and uses the real minus sign. The misbaha keys (MA3-147) follow the stepper order: −1, +10, +100 from left to right.
+- **Times:** hour on the left, minute on the right ("٩:٠٥", "9:05"), in the text (`formatClockTime()`) and in the picker, whose hour and minute columns sit in a `NUMBER_LINE_ROW`. AM/PM ("ص"/"م") stays a word after the time and follows the language.
+- **Codes and numbers:** the invite code stays `writingDirection: 'ltr'` and centered. Numbers go through `formatNumber()` (Arabic-Indic digits in Arabic). Phone numbers, codes and times are never split across `<Text>` nodes.
+- **Sliders and strips** that show a value (the colour picker's hue, softness and brightness) run left to right (`direction: 'ltr'` on their box) so the touch maths and the colours agree.
+- **Circular progress** (`ProgressRing`) fills clockwise in both directions: clocks do not mirror.
+
+### 9.4 One-handed use (right hand in Arabic)
+
+The owner, like most people, holds the phone in the right hand. In Arabic the start edge is also the right edge, so most mirrored layouts already put the main control under the thumb.
+
+- **The everyday action lives in the bottom half or at the start edge:** the habit row's check or counter ring sits at the start (right in Arabic); the misbaha tap disc fills the middle and its keys sit at the bottom; sheet actions ("Done", "Save") are full-width buttons at the bottom of the sheet.
+- **Steppers favour the right thumb:** with the number-line rule plus, the more used side, is on the right in both languages.
+- **Top corners hold rare actions only** (back, menu, profile, add space). Nothing that is tapped many times a day goes there.
+- **Targets:** 48dp minimum (compact visuals use `hitSlop`); keys tapped without looking (misbaha) are 60dp tall and span the width in equal thirds.
+- **Destructive actions** never sit where the thumb rests: they go in a dialog with a `danger` button, stacked full width.
+
+### 9.5 Text and inputs
+
 - **Inputs:** put the padding on the `TextInput` itself (`paddingHorizontal`), not only on the wrapper, so text never touches the border. Use `TextField`; it already does this. Email, password and URL fields are Latin: `TextField` sets `writingDirection: 'ltr'` and `textAlign: START_ALIGN` for them (`isLatinInput` in `src/lib/direction.ts`).
-- **Icons:** only icons that point along the reading direction mirror (arrows, undo, logout; list in `src/lib/direction.ts`). `Icon` flips them in RTL on its own. Plus, check, trash, chevron-up/down, the flame and brand logos never mirror. A new directional icon must be added to that list.
-- **Codes and times:** the invite code stays `writingDirection: 'ltr'` and centered. Numbers go through `formatNumber()`, times through `formatClockTime()`.
-- **Order:** rows, steppers and the week strip flip with the layout (time runs right to left in Arabic). Do not reverse arrays by hand.
-- **Absolute elements** use `start`/`end` (the floating button, the member badge); menus anchor to the `end` corner via `alignItems: 'flex-end'`.
-- **Mixed text:** keep Arabic, digits and Latin names in one `AppText`; do not glue them with string concatenation across `<Text>` nodes. User-typed Latin text aligns left on its own, which is expected.
-- **Check:** direction is read once at start, so test by switching the language and restarting (see QA checklist section 11).
+- **Mixed text:** keep Arabic, digits and Latin names in one `AppText` with interpolation (`t('key', { name })`); do not glue them with string concatenation across `<Text>` nodes. User-typed Latin text aligns to its own side, which is expected.
+- `writingDirection` is honoured on iOS only; on Android direction comes from the text itself. When order must be fixed on Android, use a Unicode isolate (as `signedStepLabel()` does) or a `NUMBER_LINE_ROW`.
+
+### 9.6 Sources
+
+- Material Design, Bidirectionality: layouts, back/forward icons and anything showing the passage of time mirror; numbers, clocks and phone numbers do not; circular progress does not ([m2.material.io/go/design-bidirectionality](https://m2.material.io/go/design-bidirectionality), [m1](https://m1.material.io/usability/bidirectionality.html)).
+- Android framework `TimePicker`: hours and minutes are kept left to right in RTL (AOSP fixes for RTL TimePicker layout, bug 62846484).
+- Apple HIG, Right to left: flip controls that show progress and keep numeral glyphs; clocks look the same in every language ([developer.apple.com/design/human-interface-guidelines/right-to-left](https://developer.apple.com/design/human-interface-guidelines/right-to-left)). Apple would also flip a stepper; we deliberately do not (9.7).
+- Wikimedia Codex, Bidirectionality: date and time field order follows the language, numerals and time icons never mirror ([doc.wikimedia.org/codex/latest/style-guide/bidirectionality.html](https://doc.wikimedia.org/codex/latest/style-guide/bidirectionality.html)).
+
+### 9.7 Decisions and why
+
+- **Steppers do not mirror (QA #48).** Guidelines disagree: Apple mirrors controls that show progress, Material keeps numbers left to right. We keep the stepper a number line because (1) a stepper changes a number, and numbers and times read left to right on Arabic phones; (2) plus on the right puts the more used button under the right thumb in Arabic; (3) English keeps the familiar minus-left, plus-right, so one rule covers both languages; (4) the owner asked for it after using the app.
+- **Reminder time as hour : minute columns.** Two horizontal steppers side by side do not fit a 360dp phone without crowding (− 9 + : − 05 +), so each part is a vertical stepper, plus above and minus below, like the phone's own clock wheels. The order matches how the time is read.
+- **The week strip still mirrors.** It is a sequence of days, which follows the reading direction (Material), unlike a single time value.
+
+### 9.8 Check
+
+Direction is read once at start, so test by switching the language and restarting (see QA checklist section 11).
 
 ## 10. Open items
 
