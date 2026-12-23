@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
@@ -24,25 +24,40 @@ const ICONS: Record<PartnerPing, IconName> = {
 };
 
 /**
- * MA3-183: the heart in the Room header. Opens a sheet with "thinking of you" and the two
+ * MA3-183: the heart in the chat header, and the Nudge button under the board. Opens a sheet with "thinking of you" and the two
  * nudges, and how many pings I sent today.
  */
-export function PingButton({ spaceId, partnerName }: { spaceId: string; partnerName: string }) {
+export function PingButton({
+  spaceId,
+  partnerName,
+  renderTrigger,
+}: {
+  spaceId: string;
+  partnerName: string;
+  /** A button of the caller's own instead of the heart. */
+  renderTrigger?: (open: () => void) => ReactNode;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const pings = usePings(spaceId, open);
 
+  const show = () => {
+    pings.reset();
+    setOpen(true);
+  };
+
   return (
     <>
-      <IconButton
-        icon="heart-outline"
-        size={24}
-        accessibilityLabel={t('ping.open')}
-        onPress={() => {
-          pings.reset();
-          setOpen(true);
-        }}
-      />
+      {renderTrigger ? (
+        renderTrigger(show)
+      ) : (
+        <IconButton
+          icon="heart-outline"
+          size={24}
+          accessibilityLabel={t('ping.open')}
+          onPress={show}
+        />
+      )}
       <BottomSheet
         visible={open}
         onDismiss={() => setOpen(false)}
