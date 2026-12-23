@@ -9,3 +9,8 @@ export function spaceIdFromNotificationData(data: unknown): string | null {
   const id = (data as { spaceId?: unknown }).spaceId;
   return typeof id === 'string' && UUID.test(id) ? id : null;
 }
+
+/** A tapped new-message push opens the Room of that space, not the space itself. */
+export function opensRoom(data: unknown): boolean {
+  return typeof data === 'object' && data !== null && (data as { room?: unknown }).room === '1';
+}
