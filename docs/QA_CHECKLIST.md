@@ -222,28 +222,18 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] A photo with no clear subject offers the whole photo with an outline; first use offline gives a clear message.
 - [ ] The partner sees the sticker in the chat and under «صورنا»; either phone can remove it (long press); old messages still show it.
 
-## The Room board (MA3-322) **2 phones**, new APK
+## The Room board (MA3-322) **2 phones**, new build on both
 
-- [ ] The Room opens on the board; the header shows your nickname for the partner and both moods; Chat, Nudge and Settings are separate buttons.
-- [ ] Draw on one phone: each stroke appears on the other when the finger lifts, in the same place and colour (try two screen sizes, light and dark, Arabic and English: the picture is not mirrored).
-- [ ] Eraser removes each whole stroke it passes, the partner's too; undo removes only your own last stroke.
-- [ ] Both draw at once: nothing disappears. Close and reopen the app: the drawing is there.
-- [ ] One phone offline: draw, reconnect. Your strokes are saved, and the partner's drawing and erasing done meanwhile show up.
-- [ ] Drawing sends no notification. Tapping a message push opens the chat; tapping a ping push opens the board.
-- [ ] Long drawing sessions stay smooth with a few hundred strokes.
-
-Keyboard stickers (MA3-249, needs a new APK) **2 phones**
-
-- [ ] In the chat, the Samsung keyboard's stickers and Bitmoji, and Gboard's stickers and GIF key, are offered (no "images can't be entered here" message).
-- [ ] Tapping one sends it as a sticker on both phones: as it is, no cut-out or white outline, transparency kept on light and dark backgrounds.
-- [ ] A GIF or animated sticker arrives as a still picture that is not blank.
-- [ ] It appears under «صورنا» on both phones and under «الأخيرة»; sending the same one again adds no second copy.
-- [ ] After removing it from «صورنا», sending it from the keyboard adds it again.
-- [ ] Several tapped quickly arrive in order; a spinner shows on the sticker button meanwhile.
-- [ ] Airplane mode: a clear message appears; the same sticker works after reconnecting.
-- [ ] It works right after opening the chat, with the keyboard already open, and after leaving the chat and coming back.
-- [ ] Typing, copying and pasting text in the box work as before.
-- [ ] In the old APK the app behaves as before (text only).
+- [ ] The board is dark in light and dark mode. Top: back, nickname with both moods, Chat, Settings. Bottom: pen, eraser, colour, undo; a pink heart for the nudge. Arabic and English.
+- [ ] Pen, brush, marker and glow look different, in five sizes, and look the same on the other phone, live and after reopening.
+- [ ] Drawings made before the redesign are still there; black ink shows light.
+- [ ] + opens the colour picker; a picked colour stays in the row after closing the app.
+- [ ] The eraser rubs out only what it touches, the partner's ink too, in five sizes, on both phones.
+- [ ] Undo removes only your own last action; undoing an erase brings the ink back.
+- [ ] Clear the board (eraser panel) asks first, then empties both phones.
+- [ ] One phone offline: draw and erase, reconnect. Both show the same picture; nothing of the partner's is lost.
+- [ ] Drawing is smooth on a mid-range phone, also with a few hundred strokes.
+- [ ] Drawing sends no notification. A message push opens the chat, a ping push opens the board.
 
 ## Rough edges found
 
