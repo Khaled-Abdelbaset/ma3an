@@ -78,7 +78,8 @@ Two further sources of jumping that are layout and not data: skeleton sizes that
 | Signed photo URL | `['photo', path]` | Memory only | until 5 min before it expires | not persisted | Signed URLs expire; persisting one would show a broken image later |
 | Members of a space | `['members', spaceId]` | Yes | 1 min | 7 days | Also drives the "I was removed" check, see §8 |
 | Names of people (`profiles`) | `['people', sortedIds]` | Yes | 10 min | 7 days | Names rarely change |
-| My private nicknames | `['nicknames', userId]` | Yes | 10 min | 7 days | Private to me; cleared at sign-out like everything else |
+| My nicknames | inside `['people', …]` | Yes | 10 min | 7 days | Cleared at sign-out like everything else |
+| What my couple partner calls me | `['nicknameForMe', userId, spaceId, otherId]` | Memory only | 0 | not persisted | Theirs, and they can change it any time: refetched on sheet open, on focus and every 30 s while the sheet is open (no Realtime on `nicknames`) |
 | My profile (name, avatar path) | `['profile', userId]` | Yes | 10 min | 7 days | Fetched **once** and shared by Home, Profile and the avatar |
 | Sections of a space | `['sections', spaceId]` | Yes | 1 min | 7 days | Invalidated by Realtime on `habits`/sections writes |
 | One habit (edit form) | `['habit', habitId]` | Memory only | 0 | not persisted | Edit forms must start from the server value |

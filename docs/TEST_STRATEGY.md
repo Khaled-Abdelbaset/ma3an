@@ -162,10 +162,12 @@ Covers F21.
 
 1. A: give B the nickname `Habibi` (tap B in the space; nicknames are per space and are no longer in Profile). In a second shared space, give B another nickname: each space shows its own.
 2. **Expect on A:** `Habibi` shows everywhere B appears: Today, members list, push text.
-3. **Expect on B:** B's own name shows everywhere; B **never** sees `Habibi`, not on Today, not in the members list, not in any push.
-4. B: give A a different nickname. **Expect:** A sees A's own name; B sees the nickname B chose; neither sees the other's.
-5. A: remove the nickname. **Expect:** B's own name shows again on A.
-6. Outsider check (C, or the SQL test `rls_and_checkins.sql`): C cannot read A's nicknames.
+3. **Expect on B (group space):** B's own name shows everywhere; B **never** sees `Habibi`, not on Today, not in the member sheet, not in any push.
+4. In a **couple** space, A gives B the nickname `Amar`. B opens A's member sheet. **Expect:** B sees "A's name for you: Amar", read-only, with "Updated just now". Names elsewhere on B's phone do not change.
+5. With B's sheet still open, A changes it to `Qamar`. **Expect:** B sees `Qamar` within about 30 seconds; also after closing and reopening the sheet, and after returning to the app.
+6. B gives A a nickname. **Expect:** A's sheet shows both directions; B cannot edit what A calls B.
+7. A removes the nickname. **Expect:** B's own name shows again on A, and the line disappears on B.
+8. Outsider check (C, or the SQL test `nicknames.sql`): C cannot read A's or B's nicknames.
 
 #### S6 Leaving and removal
 
@@ -225,7 +227,7 @@ Accounts: A = test account A, B = test account B (no credentials here)
 | S2 Live updates | 1-7 | Changes appear on the other phone within seconds | | A + B | |
 | S3 Done together | 1-7 | Green only when everyone finished; new habit counts from tomorrow | | A + B | |
 | S4 Push and reminders | 1-7 | Push to the other member only; nickname in text; reminders with the app closed | | A + B | |
-| S5 Nickname privacy | 1-6 | Nickname seen only by who set it | | A + B | |
+| S5 Nickname privacy | 1-8 | Seen only by who set it; in a couple space also by the partner | | A + B | |
 | S6 Leaving and removal | 1-5 | Access lost at once; owner transfer; delete for all | | A + B | |
 | S7 Offline, then reconnect | 1-6 | No crash, no wrong count, state recovers | | B | |
 | S8 Language and RTL | 1-6 | RTL/LTR correct, no missing strings, choice remembered | | A + B | |
