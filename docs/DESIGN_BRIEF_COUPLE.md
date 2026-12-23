@@ -89,7 +89,7 @@ Home treats the types the same way (section 4.1): Couple spaces come first and l
 
 ## 4. Screen structure
 
-Wireframes are text. They are drawn left to right (English). **Arabic is the mirror image**: everything marked "start" sits on the right. Heights are in dp. `[ ]` is a button or tap target, `( )` is an avatar.
+Wireframes are text. They are drawn left to right (English). **Arabic is the mirror image**: everything marked "start" sits on the right. Exception: numbers, times and steppers do not mirror (minus left, plus right, hour before minute in both languages; DESIGN.md section 9.3). Heights are in dp. `[ ]` is a button or tap target, `( )` is an avatar.
 
 ### 4.1 Home
 
