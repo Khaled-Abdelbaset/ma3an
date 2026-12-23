@@ -86,9 +86,10 @@ export default function SpaceScreen() {
     settled: appearanceSettled,
     reload: reloadAppearance,
   } = useSpaceAppearance(id);
-  const title = useKeepPrevious(appearance?.title ?? null) ?? null;
   const { spaces, loading: spacesLoading } = useSpaces();
   const space = useKeepPrevious(spaces.find((s) => s.id === id));
+  // The name leads the top (#47): the cached appearance, or the list of spaces until it answers.
+  const title = useKeepPrevious(appearance?.title ?? space?.title ?? null) ?? null;
   // The owner deleted this space (or removed me) while it is open: it vanishes from my list.
   const wasListed = useRef(false);
   const isListed = spaces.some((s) => s.id === id);
