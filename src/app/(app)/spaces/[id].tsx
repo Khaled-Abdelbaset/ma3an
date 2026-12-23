@@ -48,6 +48,7 @@ import { useToday } from '@/features/checkins/use-today';
 import { displayName, withNickname } from '@/features/checkins/people';
 import { formatNumber } from '@/lib/format';
 import { dueHabits } from '@/features/habits/schedule';
+import { hasUnfinished } from '@/features/pings/logic';
 import { MemberSheet, type SheetMember } from '@/features/profile/components/member-sheet';
 import { sectionLabel } from '@/features/sections/logic';
 import { removeMember } from '@/features/spaces/api';
@@ -530,6 +531,17 @@ export default function SpaceScreen() {
         isCouple={type === 'couple'}
         myId={userId}
         onSaved={nicknameSaved}
+        canRemind={
+          type !== 'personal' &&
+          !!data &&
+          !!memberId &&
+          memberId !== userId &&
+          hasUnfinished(
+            memberId,
+            due.map((h) => h.id),
+            data.checkins,
+          )
+        }
         onRemove={
           type === 'group' && memberId && canRemoveMember(iAmOwner, userId, memberId)
             ? (uid) => {

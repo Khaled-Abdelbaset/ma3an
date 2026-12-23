@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Avatar, BottomSheet, Button, Icon, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { RemindButton } from '@/features/pings/components/remind-button';
 import { useKeepPrevious } from '@/hooks/use-keep-previous';
 import { useTranslation } from '@/i18n';
 import { queryKeys } from '@/lib/query/keys';
@@ -39,6 +40,7 @@ export function MemberSheet({
   myId,
   onSaved,
   onRemove,
+  canRemind = false,
   onDismiss,
 }: {
   /** null closes the sheet. */
@@ -51,6 +53,8 @@ export function MemberSheet({
   onSaved: (userId: string, nickname: string | null) => void;
   /** Only passed when I may remove this person (group owner). */
   onRemove?: (userId: string) => void;
+  /** This member still has habits to do today, so I may remind them (MA3-183). */
+  canRemind?: boolean;
   onDismiss: () => void;
 }) {
   const shown = useKeepPrevious(member);
@@ -65,6 +69,7 @@ export function MemberSheet({
           myId={myId}
           onSaved={onSaved}
           onRemove={onRemove}
+          canRemind={canRemind}
         />
       ) : null}
     </BottomSheet>
@@ -78,6 +83,7 @@ function Body({
   myId,
   onSaved,
   onRemove,
+  canRemind,
 }: {
   member: SheetMember;
   spaceId: string | undefined;
@@ -85,6 +91,7 @@ function Body({
   myId: string | undefined;
   onSaved: (userId: string, nickname: string | null) => void;
   onRemove?: (userId: string) => void;
+  canRemind: boolean;
 }) {
   const { t } = useTranslation();
   const [value, setValue] = useState(member.nickname ?? '');
@@ -184,6 +191,8 @@ function Body({
           ) : null}
         </View>
       ) : null}
+
+      {canRemind && spaceId ? <RemindButton spaceId={spaceId} memberId={member.userId} /> : null}
 
       {onRemove ? (
         <Button

@@ -1,3 +1,4 @@
+import { isPartnerPing, type PartnerPing } from '@/features/pings/logic';
 import { toLocalDateString } from '@/lib/date';
 
 import type { Cursor, History, Message, Outgoing, Receipt, Tick } from './types';
@@ -82,6 +83,8 @@ export type ThreadItem =
       clientId: string;
       /** The server's id, or null while the server has not confirmed the message. */
       id: string | null;
+      /** Set for a ping (MA3-183): the bubble shows its own text for it. */
+      ping?: PartnerPing;
     };
 
 /**
@@ -126,6 +129,8 @@ export function buildThread(
       error: null,
       clientId: m.client_id,
       id: m.id,
+      // A deleted ping has no item_id, so it reads as a deleted message.
+      ...(m.kind === 'ping' && isPartnerPing(m.item_id) ? { ping: m.item_id } : {}),
     };
   });
 

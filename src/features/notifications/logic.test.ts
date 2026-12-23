@@ -13,7 +13,13 @@ const SPACE = 'a0000000-0000-4000-8000-000000000001';
 
 describe('settingsCategories', () => {
   it('lists only the categories that have a push today', () => {
-    expect(settingsCategories()).toEqual(['habit_added', 'habit_finished', 'reminders', 'message']);
+    expect(settingsCategories()).toEqual([
+      'habit_added',
+      'habit_finished',
+      'reminders',
+      'message',
+      'ping',
+    ]);
   });
 });
 

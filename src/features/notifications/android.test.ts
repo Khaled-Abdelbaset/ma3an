@@ -8,6 +8,10 @@ describe('planChannelSetup', () => {
       'habit_finished_v1',
       'reminders_v1',
       'message_v1',
+      'ping_thinking_v1',
+      'ping_nudge_soft_v1',
+      'ping_nudge_long_v1',
+      'ping_reminder_v1',
     ]);
   });
 

@@ -25,6 +25,7 @@ import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { displayName } from '@/features/checkins/people';
 import { usePeopleState } from '@/features/checkins/use-people';
+import { PingButton } from '@/features/pings/components/ping-button';
 import { setOpenRoom } from '@/features/room/active-room';
 import { Composer } from '@/features/room/components/composer';
 import { MessageActions } from '@/features/room/components/message-actions';
@@ -169,6 +170,7 @@ export default function RoomScreen() {
         <AppText variant="heading" accessibilityRole="header" numberOfLines={1} style={styles.flex}>
           {partnerId ? partnerName : t('room.title')}
         </AppText>
+        {partnerId ? <PingButton spaceId={id} partnerName={partnerName} /> : null}
       </View>
 
       <View style={styles.body}>

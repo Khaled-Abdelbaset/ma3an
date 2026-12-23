@@ -1,8 +1,8 @@
-import { CATEGORY_IDS, CHANNELS, LEGACY_CHANNEL_IDS, MAX_CHANNELS, channelFor, isCategoryId, liveChannels } from './channels';
+import { CATEGORY_IDS, CHANNELS, LEGACY_CHANNEL_IDS, MAX_CHANNELS, channelFor, isCategoryId, isPingKind, liveChannels, pingChannelId } from './channels';
 
 describe('channel registry', () => {
-  it('has one channel per category and stays under the cap', () => {
-    expect(CHANNELS.map((c) => c.category).sort()).toEqual([...CATEGORY_IDS].sort());
+  it('has a channel for every category and stays under the cap', () => {
+    expect([...new Set(CHANNELS.map((c) => c.category))].sort()).toEqual([...CATEGORY_IDS].sort());
     expect(CHANNELS.length).toBeLessThanOrEqual(MAX_CHANNELS);
   });
 
@@ -16,7 +16,13 @@ describe('channel registry', () => {
   });
 
   it('creates only live channels at startup, and leaves planned ones out', () => {
-    expect(liveChannels().map((c) => c.category)).toEqual(['habit_added', 'habit_finished', 'reminders', 'message']);
+    expect([...new Set(liveChannels().map((c) => c.category))]).toEqual([
+      'habit_added',
+      'habit_finished',
+      'reminders',
+      'message',
+      'ping',
+    ]);
   });
 
   it('looks a channel up and recognises categories', () => {
@@ -24,6 +30,19 @@ describe('channel registry', () => {
     expect(isCategoryId('ping')).toBe(true);
     expect(isCategoryId('nope')).toBe(false);
     expect(isCategoryId(3)).toBe(false);
+  });
+
+  it('gives each kind of ping its own channel, in the ping category', () => {
+    const ids = (['thinking', 'nudge_soft', 'nudge_long', 'habit'] as const).map(pingChannelId);
+    expect(new Set(ids).size).toBe(4);
+    for (const id of ids) {
+      expect(CHANNELS.find((c) => c.androidId === id)).toMatchObject({
+        category: 'ping',
+        status: 'live',
+      });
+    }
+    expect(isPingKind('nudge_long')).toBe(true);
+    expect(isPingKind('toString')).toBe(false);
   });
 
   it('marks only the private categories as sensitive', () => {

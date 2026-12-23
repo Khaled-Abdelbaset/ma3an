@@ -397,6 +397,47 @@ export type Database = {
         };
         Relationships: [];
       };
+      pings: {
+        Row: {
+          client_id: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          pushed_at: string | null;
+          receiver_id: string;
+          sender_id: string;
+          space_id: string;
+        };
+        Insert: {
+          client_id: string;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          pushed_at?: string | null;
+          receiver_id: string;
+          sender_id: string;
+          space_id: string;
+        };
+        Update: {
+          client_id?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          pushed_at?: string | null;
+          receiver_id?: string;
+          sender_id?: string;
+          space_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'pings_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       room_receipts: {
         Row: {
           delivered_at: string | null;
@@ -697,6 +738,29 @@ export type Database = {
         Returns: undefined;
       };
       renew_invite_code: { Args: { p_space: string }; Returns: string };
+      ping_usage: {
+        Args: never;
+        Returns: Json;
+      };
+      send_ping: {
+        Args: { p_client_id: string; p_kind: string; p_space: string; p_target?: string };
+        Returns: {
+          client_id: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          pushed_at: string | null;
+          receiver_id: string;
+          sender_id: string;
+          space_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'pings';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       send_message: {
         Args: {
           p_body?: string;
