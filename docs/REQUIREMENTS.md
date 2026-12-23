@@ -214,15 +214,18 @@ Where they sit now (2026-12-16): P4 habit schedule in Sprint 7, P2 notification 
 Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text about the Room.
 
 - The app hosts separate parts: **Room** and **Tasks**, fully isolated. Tasks has nothing of the Room (no entry, statuses or mood); the Room card and push taps are the only ways in.
-- A Room card at the top of home: no partner, waiting for partner, or paired. One Room per person,
-  so nobody has a second couple space.
+- **The Room is separate from couple spaces.** It is its own kind of space. There is none until
+  one partner creates it, with its question and date, and the other joins with a code. It starts
+  empty. One Room per person. Couple spaces are tasks only, with no limit on how many.
+- A Room card at the top of home: create or join, waiting for partner, or paired. Room settings
+  hold the lock, the partner's nickname and leaving the Room.
 - The Room's home is a **live shared board** (pen, colours, eraser, undo of my own stroke); either
   partner can erase anything; drawing sends no notification. Chat, Nudge and Settings are separate.
-- **Date lock:** the creator writes a question, the answer is a date with an optional time, both
-  can change it, only a hash is stored, 5 wrong tries then a wait; it asks again after 5 minutes
-  away; the partner can reset a forgotten answer.
-  The first lock needs a joined partner; a reset is asked for by one and approved by the other.
-  Stored in `room_locks` and `room_lock_tries`, which the app reaches only through functions.
+- **Date lock:** the answer is a date with an optional time, both can change it (with the current
+  answer), only a hash is stored, 5 wrong tries then a wait. It asks on **every entry**; moving
+  between the board, chat and settings in one visit does not ask again, and leaving the Room or
+  sending the app to the background locks it. A forgotten answer: one asks, the other chooses a new
+  question. Stored in `room_locks` and `room_lock_tries`, reached only through functions.
 - **Keyboard stickers:** images sent by the keyboard arrive as stickers, saved for both.
 - Pings: 3 to the partner in 5 minutes, 200 a day.
 

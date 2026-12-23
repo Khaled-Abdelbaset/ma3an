@@ -118,3 +118,13 @@ Steps 2 and 3 need new native code, so they share one new APK.
 - **Board redesign** (the current screen looks and is ordered badly): modern layout and buttons.
   Pen types (pen, brush, marker, glow) with sizes; eraser with sizes, rubbing out only what it
   touches. The mockup is approved by the owner before building.
+
+### As built: the separate Room and the lock on every entry
+
+- A Room is a space of type `room`. Couple spaces stopped being Rooms: what they held of the old
+  Room stays in the database and nobody can read it.
+- A Room is never without a question, so "reset" means the partner chooses a new question and date.
+  Someone alone in a Room who forgot can only leave it, which deletes it.
+- A partner who leaves loses the Room; the other keeps it, with the same question, and a later
+  partner sees nothing from before joining.
+- The photo picker used to make a sticker does not end the visit.
