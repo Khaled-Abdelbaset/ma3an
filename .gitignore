@@ -54,3 +54,8 @@ backups/
 
 # Session worktrees: whole copies of the project, not part of a build.
 .claude/worktrees/
+# Gradle output of local native modules
+modules/*/android/build/
+
+# Supabase CLI link state
+supabase/.temp/
