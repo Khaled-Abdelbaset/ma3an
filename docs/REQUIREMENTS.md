@@ -213,7 +213,7 @@ Where they sit now (2026-12-16): P4 habit schedule in Sprint 7, P2 notification 
 
 Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text about the Room.
 
-- The app hosts separate parts: **Room** and **Tasks**, fully isolated. Tasks is unchanged.
+- The app hosts separate parts: **Room** and **Tasks**, fully isolated. Tasks has nothing of the Room (no entry, statuses or mood); the Room card and push taps are the only ways in.
 - A Room card at the top of home: no partner, waiting for partner, or paired. One Room per person,
   so nobody has a second couple space.
 - The Room's home is a **live shared board** (pen, colours, eraser, undo of my own stroke); either

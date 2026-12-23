@@ -13,6 +13,10 @@ updated first.
   earlier couples-only design (MA3-322) for Tasks.
 - A new part can be added later without changing the existing ones.
 
+**Added by the owner while building (2026-12-24):** Tasks has nothing of the Room. A couple
+space has no Room entry, statuses or mood badge and no switch for Room messages; the Room card
+and push taps are the only ways in. The habit reminder on the member sheet stays.
+
 ## 2. Home screen
 
 The Room card is at the top, with its own design. It always shows one of three states:

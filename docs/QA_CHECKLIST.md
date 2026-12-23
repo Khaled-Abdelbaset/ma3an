@@ -173,7 +173,9 @@ Never write passwords or tokens in this file or in a results table.
 
 ## 13. The couple Room (MA3-179) **2 phones**
 
-- [ ] Couple space with both partners: the «غرفتكما» row and menu item open the Room; a group or personal space has neither.
+- [ ] (MA3-322) Only the home's Room card (and a push tap) opens the Room: a couple space screen and its menu have no Room entry, status or mood, and its home tile has no mood badge.
+- [ ] (MA3-322) Room card states: no partner (invite and join), waiting, paired; a second couple space is refused with a message.
+- [ ] (MA3-322) Date lock: only the creator sets the first question; chat, a tapped push and make-sticker all ask for the date; it asks again after 5 minutes away; 5 wrong tries start a wait; "forgot" works only after the partner approves.
 - [ ] A message appears on the other phone within a few seconds, both directions, in order.
 - [ ] Ticks: clock, one (sent), two (delivered, once the other phone is open), coloured only when the reader has «قراءة الرسائل» on in the privacy screen; switching it off removes the colour.
 - [ ] Airplane mode: a message shows «لم تُرسل», retry sends it once; history read before stays; after restarting offline there is no history.
@@ -189,7 +191,7 @@ Never write passwords or tokens in this file or in a results table.
 
 ## 14. Pings (MA3-183) **2 phones**
 
-- [ ] Room header heart: thinking of you, gentle nudge, long nudge; each shows as a line in the chat on both phones and there is no heart in a group or personal space.
+- [ ] Room header heart: thinking of you, gentle nudge, long nudge; each shows as a line in the chat on both phones.
 - [ ] Receiver with the app closed: one push per ping (never also "new message"), with your nickname for the sender; the three vibrate differently; tapping opens the Room.
 - [ ] Receiver with that Room open: the phone still vibrates.
 - [ ] The phone's notification settings list four ping channels; the «التنبيهات الخفيفة» switch off, or quiet hours, stops the push but the line still appears in the Room.
@@ -199,11 +201,10 @@ Never write passwords or tokens in this file or in a results table.
 
 ## 14. Status and daily mood (MA3-182) **2 phones**
 
-- [ ] The two status chips show at the top of the Room and on the couple's space screen; a group or personal space has none.
+- [ ] The two status chips show at the top of the Room and nowhere in Tasks.
 - [ ] First use with «مشاركة مزاجك» off: the picker explains it, the buttons are off, and allowing it in the picker enables them.
-- [ ] Set each of a preset and a custom status: the other phone shows it within a few seconds in the Room, the space and on the home tile; no message appears in the chat.
+- [ ] Set each of a preset and a custom status: the other phone shows it within a few seconds in the Room; no message appears in the chat.
 - [ ] «إرسال إلى الغرفة»: a big status sticker appears in both chats (with ticks and a push) and the chips change too.
-- [ ] The latest status shows first and on the home tile; remove it and the other partner's shows; remove both and no chip remains on the home tile.
 - [ ] Set one for an hour (or «اليوم» just before midnight): it disappears by itself on both phones without a refresh.
 - [ ] «ما شعورك اليوم؟» shows on my chip until I set a status that day, and again the next day.
 - [ ] Switch «مشاركة مزاجك» off: my status disappears from the other phone.
