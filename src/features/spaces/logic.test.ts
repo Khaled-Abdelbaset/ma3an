@@ -97,13 +97,13 @@ describe('computeProgress', () => {
     });
     expect(computeProgress([], [member('a')], [], DAY)).toEqual({ done: 0, total: 0 });
   });
-  it('leaves a habit added today out until tomorrow', () => {
-    const habits = [habit('h1'), habit('h2', '2026-12-15T10:00:00')];
+  it('counts a habit from the day it is added, even late at night', () => {
+    const habits = [habit('h1'), habit('h2', '2026-12-15T23:59:00')];
     const checkins = [done('h1', 'a')];
-    expect(computeProgress(habits, [member('a')], checkins, DAY)).toEqual({ done: 1, total: 1 });
-    expect(computeProgress(habits, [member('a')], checkins, '2026-12-16')).toEqual({
+    expect(computeProgress(habits, [member('a')], checkins, DAY)).toEqual({ done: 1, total: 2 });
+    expect(computeProgress(habits, [member('a')], checkins, '2026-12-14')).toEqual({
       done: 1,
-      total: 2,
+      total: 1,
     });
   });
   it('does not wait for a member who joined today until tomorrow', () => {

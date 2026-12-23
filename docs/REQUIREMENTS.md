@@ -53,7 +53,7 @@ A space is laid out like a page: a **title**, a **background** (color or photo) 
 - The person who creates a space is its owner. The owner can remove members, rename the space and delete it.
 - Any member can leave a space. Their past check-ins stay in the space's history.
 - When the owner leaves a group, the member who joined earliest becomes the owner.
-- A habit added today, or a member who joins today, counts toward "done together" and the streak from the next day.
+- A habit counts toward "done together" and the streak from the day it is added. A member who joins today counts from the next day.
 - A couple space can't take a third member; to add more people, create a group.
 
 ## MVP features
@@ -318,7 +318,7 @@ These apply to every story in the expansion. The server can read what is stored 
 
 ### Counts from the next day, for new features
 
-The MVP rule (MA3-16: a habit added today, or a member who joins today, counts toward "done together" and the streak from the next day) is the general rule for anything that feeds the shared habit state:
+The MVP rule (MA3-16: a member who joins today counts toward "done together" and the streak from the next day; a new habit counts from the day it is added, changed on 2026-12-23) applies as follows to the shared habit state:
 
 - A habit's repeat schedule (P4, MA3-40): a new or changed schedule counts from the next day, and only on scheduled days. A day that is not scheduled never breaks the streak.
 - Un-pausing a habit (HB2) or restoring an archived one (HB3): counts from the next day. While paused or archived the habit is not counted and the streak is not broken.
@@ -437,7 +437,7 @@ The biggest risk is the routine itself, not the tech: if the habit list is too l
 **Decisions (2026-12-15)**
 
 - The group member limit is 10 (MA3-15).
-- A habit added today, or a member who joins mid-day, counts from the next day (MA3-16).
+- A habit counts from the day it is added; a member who joins mid-day counts from the next day (MA3-16).
 - When the owner leaves a group, the member who joined earliest becomes the owner (MA3-17).
 
 **Decisions (2026-12-16)**, recorded in [DECISIONS.md](DECISIONS.md):

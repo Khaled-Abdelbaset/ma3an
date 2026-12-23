@@ -1,18 +1,20 @@
 import { toLocalDateString } from '@/lib/date';
 
 /**
- * Mid-day rule (MA3-16): a habit added today counts toward "done together" and the streak
- * from the next day. Returns the first local day (`YYYY-MM-DD`) on which it counts.
- * `createdAt` is the habit's `created_at` timestamp; the day is the phone's local day.
+ * A habit counts toward "done together" and the streak from the day it is added. Returns that
+ * first local day (`YYYY-MM-DD`); `createdAt` is the habit's `created_at` timestamp.
  */
 export function habitCountsFrom(createdAt: string | Date): string {
-  const created = typeof createdAt === 'string' ? new Date(createdAt) : createdAt;
-  const next = new Date(created.getFullYear(), created.getMonth(), created.getDate() + 1);
-  return toLocalDateString(next);
+  return toLocalDateString(typeof createdAt === 'string' ? new Date(createdAt) : createdAt);
 }
 
 export function habitCountsOn(createdAt: string | Date, day: string): boolean {
   return day >= habitCountsFrom(createdAt);
+}
+
+/** Mid-day rule (MA3-16): a member who joins today counts from the next day. */
+export function memberCountsOn(joinedAt: string | Date, day: string): boolean {
+  return day > habitCountsFrom(joinedAt);
 }
 
 // --- Repeat days (P4, MA3-40) ---------------------------------------------------------------
@@ -74,7 +76,7 @@ export function habitScheduledOn(habit: ScheduleLike, day: string): boolean {
 
 /**
  * Whether the habit counts for "done together", the streak and the progress on `day`: it must
- * have passed its first day (MA3-16) and be scheduled that day. An unscheduled day is simply
+ * exist by that day and be scheduled on it. An unscheduled day is simply
  * not counted, so it never breaks the streak.
  */
 export function habitCountsToday(
@@ -91,7 +93,7 @@ export function dueHabits<T extends ScheduleLike>(habits: readonly T[], day: str
 
 /**
  * What to store when saving: a changed schedule starts tomorrow, an unchanged one keeps its
- * start day. A new habit needs no start day (it already counts from the day after creation).
+ * start day. A new habit needs no start day (it already counts from the day of creation).
  */
 export function scheduleToStore(
   mask: number,

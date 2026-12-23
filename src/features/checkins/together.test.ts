@@ -57,10 +57,10 @@ describe('habitDoneTogether', () => {
     ];
     expect(habitDoneTogether(habit, day, members, rows)).toBe(false);
   });
-  it('does not count a habit added today', () => {
+  it('counts a habit from the day it is added, not before', () => {
     const fresh = { id: 'h', created_at: '2026-12-15T08:00:00' };
-    expect(habitDoneTogether(fresh, day, members, [])).toBeNull();
-    expect(habitDoneTogether(fresh, '2026-12-16', members, [])).toBe(false);
+    expect(habitDoneTogether(fresh, '2026-12-14', members, [])).toBeNull();
+    expect(habitDoneTogether(fresh, day, members, [])).toBe(false);
   });
   it('does not wait for a member who joined today', () => {
     const withNew = [...members, { user_id: 'c', joined_at: '2026-12-15T07:00:00' }];
@@ -112,7 +112,7 @@ describe('summarizeDay', () => {
     const habits = [
       habit,
       { id: 'h2', created_at: old },
-      { id: 'new', created_at: '2026-12-15T01:00:00' },
+      { id: 'later', created_at: '2026-12-16T01:00:00' },
     ];
     expect(summarizeDay('2026-12-15', habits, members, [done('a', '2026-12-15')])).toEqual({
       day: '2026-12-15',

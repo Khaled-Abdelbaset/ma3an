@@ -1,4 +1,4 @@
-import { habitCountsOn, habitCountsToday, type ScheduleLike } from '@/features/habits/schedule';
+import { habitCountsToday, memberCountsOn, type ScheduleLike } from '@/features/habits/schedule';
 import { t, type MessageKey } from '@/i18n';
 
 import type { SpaceType } from './types';
@@ -80,9 +80,8 @@ type MemberLike = { user_id: string; joined_at: string };
  * "Done together" is derived, never stored: a habit counts as done on `day` only when every
  * member has finished it (their own row has `completed_at`).
  *
- * Mid-day rule (F8, REQUIREMENTS): a habit added today, or a member who joined today, counts
- * only from the next day. Such habits are left out of the total and such members out of the
- * "everyone" set, so adding a habit or a member never breaks a day that was already done.
+ * A habit counts from the day it is added. Mid-day rule (F8, REQUIREMENTS): a member who joined
+ * today counts only from the next day and is left out of the "everyone" set until then.
  */
 export function computeProgress(
   habits: HabitLike[],
@@ -91,7 +90,7 @@ export function computeProgress(
   day: string,
 ): { done: number; total: number } {
   const counted = habits.filter((h) => habitCountsToday(h, day));
-  const memberIds = members.filter((m) => habitCountsOn(m.joined_at, day)).map((m) => m.user_id);
+  const memberIds = members.filter((m) => memberCountsOn(m.joined_at, day)).map((m) => m.user_id);
   if (memberIds.length === 0) return { done: 0, total: counted.length };
   const finished = new Set(
     todaysCheckins.filter((c) => c.completed_at !== null).map((c) => `${c.habit_id}:${c.user_id}`),

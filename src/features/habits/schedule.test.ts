@@ -8,6 +8,7 @@ import {
   habitScheduledOn,
   isEveryDay,
   maskFromDays,
+  memberCountsOn,
   normalizeMask,
   scheduleToStore,
   toggleDay,
@@ -15,21 +16,24 @@ import {
 } from './schedule';
 
 describe('habitCountsFrom', () => {
-  it('starts the day after creation, even late at night', () => {
-    expect(habitCountsFrom(new Date(2026, 11, 15, 23, 59))).toBe('2026-12-16');
-    expect(habitCountsFrom(new Date(2026, 11, 15, 0, 1))).toBe('2026-12-16');
+  it('starts on the creation day, even late at night', () => {
+    expect(habitCountsFrom(new Date(2026, 11, 15, 23, 59))).toBe('2026-12-15');
+    expect(habitCountsFrom(new Date(2026, 11, 15, 0, 1))).toBe('2026-12-15');
   });
 
-  it('rolls over month and year ends', () => {
-    expect(habitCountsFrom(new Date(2026, 11, 31, 10))).toBe('2027-01-01');
-    expect(habitCountsFrom(new Date(2026, 0, 31, 10))).toBe('2026-02-01');
-  });
-
-  it('does not count on the creation day but counts afterwards', () => {
+  it('counts from the creation day on, not before', () => {
     const created = new Date(2026, 11, 15, 12);
-    expect(habitCountsOn(created, '2026-12-15')).toBe(false);
-    expect(habitCountsOn(created, '2026-12-16')).toBe(true);
+    expect(habitCountsOn(created, '2026-12-14')).toBe(false);
+    expect(habitCountsOn(created, '2026-12-15')).toBe(true);
     expect(habitCountsOn(created, '2026-12-20')).toBe(true);
+  });
+});
+
+describe('memberCountsOn', () => {
+  it('starts the day after joining, across month and year ends', () => {
+    const joined = new Date(2026, 11, 31, 10).toISOString();
+    expect(memberCountsOn(joined, '2026-12-31')).toBe(false);
+    expect(memberCountsOn(joined, '2027-01-01')).toBe(true);
   });
 });
 
@@ -88,12 +92,13 @@ describe('habitScheduledOn', () => {
 
 describe('habitCountsToday', () => {
   const created = new Date(2026, 11, 10, 9);
-  it('needs both the next-day rule and a scheduled day', () => {
+  it('needs an existing habit and a scheduled day', () => {
     const friday = { created_at: created, days: 32, days_from: null };
     expect(habitCountsToday(friday, '2026-12-18')).toBe(true);
     expect(habitCountsToday(friday, '2026-12-19')).toBe(false);
     const madeOnFriday = { created_at: new Date(2026, 11, 18, 9), days: 32, days_from: null };
-    expect(habitCountsToday(madeOnFriday, '2026-12-18')).toBe(false);
+    expect(habitCountsToday(madeOnFriday, '2026-12-11')).toBe(false);
+    expect(habitCountsToday(madeOnFriday, '2026-12-18')).toBe(true);
     expect(habitCountsToday(madeOnFriday, '2026-12-25')).toBe(true);
   });
 });

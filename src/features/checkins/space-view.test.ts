@@ -56,9 +56,9 @@ describe('dayBreakdown', () => {
     expect(out.missed).toBe(strip.counted - strip.done);
   });
 
-  it('skips habits not scheduled that weekday and habits created that day', () => {
+  it('skips habits not scheduled that weekday and habits created later', () => {
     const sundayOnly = habit('s', { days: 1 }); // Sunday only; DAY is Thursday
-    const fresh = habit('n', { created_at: '2026-12-10T09:00:00Z' });
+    const fresh = habit('n', { created_at: '2026-12-11T09:00:00Z' });
     const out = dayBreakdown(DAY, [sundayOnly, fresh, habit('a')], members, finishes);
     expect(out.items.map((i) => i.habit.id)).toEqual(['a']);
     const strip = summarizeDay(DAY, [sundayOnly, fresh, habit('a')], members, finishes);
