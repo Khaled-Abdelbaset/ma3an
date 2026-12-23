@@ -155,3 +155,21 @@ export function defaultGradient(
 export function joinNames(names: string[], arabic: boolean): string {
   return names.join(arabic ? '، ' : ', ');
 }
+
+/**
+ * The two lines at the top of the space screen (#47, owner decision on #32): the space's own
+ * name always leads, so people know which space they are in; a couple keeps both names under
+ * the faces as a softer line. `heading` is null while the name is still loading. A space with
+ * no name of its own falls back to the couple's names, and the same text is never shown twice.
+ */
+export function spaceTopLines(
+  type: SpaceType,
+  title: string | null,
+  coupleNames: string | null,
+): { heading: string | null; names: string | null } {
+  const couple = type === 'couple' ? coupleNames?.trim() || null : null;
+  if (title === null) return { heading: null, names: couple };
+  const name = title.trim();
+  if (!name) return { heading: couple ?? '', names: null };
+  return { heading: name, names: couple && couple !== name ? couple : null };
+}
