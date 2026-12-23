@@ -96,10 +96,7 @@ export function useBoard(spaceId: string, partnerId: string | undefined) {
     [saved.data, pending.data, hiding.data],
   );
 
-  const draw = useCallback(
-    (color: number, points: number[]) => void outbox.draw(board, color, points),
-    [board],
-  );
+  const draw = useCallback((drawn: outbox.Drawing) => void outbox.draw(board, drawn), [board]);
   const erase = useCallback(
     (ids: string[]) => {
       setEraseError(null);
@@ -111,6 +108,7 @@ export function useBoard(spaceId: string, partnerId: string | undefined) {
   const failed = pending.data?.find((s) => s.failed !== null);
 
   return {
+    userId,
     strokes,
     loading: saved.isPending,
     loaded: saved.data !== undefined,
@@ -118,7 +116,14 @@ export function useBoard(spaceId: string, partnerId: string | undefined) {
     reload: () => void saved.refetch(),
     draw,
     erase,
+    /** Removes my own last stroke; undoing an eraser stroke brings the ink back. */
     undo: last ? () => erase([last.id]) : undefined,
+    /** Empties the board for both. The database takes 1000 ids at a time. */
+    clear: () => {
+      for (let i = 0; i < strokes.length; i += 1000) {
+        erase(strokes.slice(i, i + 1000).map((s) => s.id));
+      }
+    },
     /** Why the last stroke could not be saved, or the last erase failed. */
     saveError: failed?.failed ?? eraseError,
     retry: () => {

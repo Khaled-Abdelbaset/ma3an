@@ -62,13 +62,15 @@ function save(board: Board, id: string): Promise<void> {
   });
 }
 
+/** A stroke as the finger made it. */
+export type Drawing = Pick<Stroke, 'tool' | 'size' | 'color' | 'rgb' | 'points'>;
+
 /** Shows my stroke at once and saves it. */
-export function draw(board: Board, color: number, points: number[]): Promise<void> {
+export function draw(board: Board, drawn: Drawing): Promise<void> {
   const stroke: PendingStroke = {
     id: newClientId(),
     authorId: board.userId,
-    color,
-    points,
+    ...drawn,
     createdAt: new Date().toISOString(),
     erased: false,
     failed: null,
