@@ -770,6 +770,9 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'ping.err.generic': "The ping wasn't sent.",
   // MA3-182: status and daily mood
   'mood.title': 'How do you feel?',
+  'mood.none': 'No status yet',
+  'mood.setMine': 'Set yours',
+  'mood.you': 'You',
   'mood.prompt': 'How do you feel today?',
   'mood.add': 'Set a status',
   'mood.checkedIn': "Today's mood check-in is done.",

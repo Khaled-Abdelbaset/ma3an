@@ -801,6 +801,9 @@ export const ar = {
   'ping.err.generic': 'لم يُرسَل التنبيه.',
   // MA3-182: الحالة والمزاج اليومي
   'mood.title': 'ما شعورك؟',
+  'mood.none': 'بدون حالة',
+  'mood.setMine': 'حدّد حالتك',
+  'mood.you': 'أنت',
   'mood.prompt': 'ما شعورك اليوم؟',
   'mood.add': 'اختر حالة',
   'mood.checkedIn': 'سجّلت مزاجك اليوم.',
