@@ -20,7 +20,7 @@ export const POLICY: Record<Language, PolicyText> = {
           'Account data: your email address and display name, or the name and email from your Google account if you sign in with Google.',
           'What you create: spaces, habits, sections, nicknames you give other members, your check-ins and counts, and a space background photo if you add one.',
           'Notification data: a push token for your device, so we can send you reminders and notify you about new habits.',
-          'Private room (couple spaces only, when released): the messages you send, stickers, your drawings on the shared board, your status and mood, your reactions to messages and moods, photos, and voice notes or short sounds you record and send. Scheduled messages are stored until they are delivered, and then kept in the scheduled messages list, which both of you can read. Pings (thinking of you, nudges and habit reminders): which kind, when, and to whom, also used to limit how many can be sent.',
+          'Private room (couple spaces only, when released): the messages you send, stickers, your drawings on the shared board, your status and mood, your reactions to messages and moods, photos, and voice notes or short sounds you record or choose from your phone, with the names you give them. A little sound you make for your Room stays there for both of you until you delete it, or until the Room or your account is deleted. Scheduled messages are stored until they are delivered, and then kept in the scheduled messages list, which both of you can read. Pings (thinking of you, nudges and habit reminders): which kind, when, and to whom, also used to limit how many can be sent.',
           'We do not collect your location.',
         ],
       },
@@ -28,7 +28,7 @@ export const POLICY: Record<Language, PolicyText> = {
         heading: 'Who can see it',
         items: [
           "Members of a space can see the space, its habits, and each member's name, check-ins and the time they finished.",
-          'In a couple space, only the two of you can see its messages, status, mood, photos and voice notes.',
+          'In a couple space, only the two of you can see its messages, status, mood, photos, voice notes and sounds.',
           'Our servers can technically read message text. Messages are not end-to-end encrypted. Secret messages are removed from the server after they are viewed, but another phone can still photograph a screen.',
           'A nickname you give someone is private: only you can see it, except in a couple space, where the person it is for can see it too. Only you can change it.',
           'We do not sell your data and we do not show ads.',
@@ -54,7 +54,7 @@ export const POLICY: Record<Language, PolicyText> = {
           'A message you write without internet is kept on your phone until it is sent, and is removed when you sign out or after seven days.',
           "For the Room's date lock we store your question and a scrambled (hashed) form of the answer, never the date itself. After a right answer your phone keeps the question, when it was last changed, and the time the Room locks again.",
           "Special dates you save in the Room (name, day, reminder choices) are stored so both of you see them. A date you choose to show on home appears there without the Room's lock.",
-          'When the in-app account deletion is released, it will also remove your messages, photos and voice notes, and you will be able to export your photos and messages first.',
+          'When the in-app account deletion is released, it will also remove your messages, photos, voice notes and sounds, and you will be able to export your photos and messages first.',
           'We keep text messages until you delete them or delete the space or account. Voice notes may be removed earlier when storage is nearly full.',
           'We use no analytics or advertising SDK. We count actions such as pings and uploads only to limit abuse.',
         ],
@@ -74,7 +74,7 @@ export const POLICY: Record<Language, PolicyText> = {
     sections: [
       {
         items: [
-          'ما نجمعه: بريدك الإلكتروني واسمك (أو الاسم والبريد من حساب Google)، وما تنشئه من مساحات وعادات وأقسام وإنجازات وعدّادات، وألقاب تضعها للأعضاء، وصورة خلفية المساحة إن أضفتها، ورمز الإشعارات لجهازك. وفي مساحة الزوجين (عند إطلاقها): الرسائل والملصقات ورسوماتك على اللوحة المشتركة والحالة والمزاج وتفاعلاتكما على الرسائل والحالات والصور والملاحظات الصوتية، والتنبيهات الخفيفة (نوعها ووقتها ومن استلمها، وتُستخدم أيضًا للحد من عددها). لا نجمع موقعك. وتُحفظ الرسائل المجدولة حتى تصل، ثم تبقى في قائمة الرسائل المجدولة التي يقرؤها كلاكما.',
+          'ما نجمعه: بريدك الإلكتروني واسمك (أو الاسم والبريد من حساب Google)، وما تنشئه من مساحات وعادات وأقسام وإنجازات وعدّادات، وألقاب تضعها للأعضاء، وصورة خلفية المساحة إن أضفتها، ورمز الإشعارات لجهازك. وفي مساحة الزوجين (عند إطلاقها): الرسائل والملصقات ورسوماتك على اللوحة المشتركة والحالة والمزاج وتفاعلاتكما على الرسائل والحالات والصور والملاحظات الصوتية والأصوات القصيرة التي تسجّلها أو تختارها من هاتفك وأسماؤها (وتبقى لكما في الغرفة حتى يحذفها من صنعها)، والتنبيهات الخفيفة (نوعها ووقتها ومن استلمها، وتُستخدم أيضًا للحد من عددها). لا نجمع موقعك. وتُحفظ الرسائل المجدولة حتى تصل، ثم تبقى في قائمة الرسائل المجدولة التي يقرؤها كلاكما.',
           'من يرى بياناتك: أعضاء المساحة يرون المساحة وعاداتها واسم كل عضو وإنجازاته ووقت إنهائه. اللقب الذي تضعه لشخص خاص بك وحدك، إلا في مساحة الزوجين، حيث يراه أيضًا الشخص الذي وضعته له، ولا يغيّره غيرك. لا نبيع بياناتك ولا نعرض إعلانات. في مساحة الزوجين لا يرى الرسائل والصور إلا الطرفان، لكن خوادمنا تستطيع تقنيًا قراءة نص الرسائل (غير مشفّرة من طرف إلى طرف).',
           'أين تُخزَّن: Supabase (أوروبا، فرانكفورت)، وGoogle لتسجيل الدخول، وExpo وFirebase لإرسال الإشعارات. الاتصال مشفّر.',
           'الملصقات من الصور: تُقَص على هاتفك بأداة Google ML Kit ولا تُرفع الصورة الأصلية. ترسل ML Kit إلى Google بيانات أداء واستخدام (طراز الجهاز، إصدار التطبيق، معرّف لهذا التثبيت، زمن المعالجة، الأخطاء)، ولا ترسل صورك.',

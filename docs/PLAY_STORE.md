@@ -56,7 +56,7 @@ Category: Lifestyle (or Productivity). Contains ads: no. In-app purchases: no.
 | Device or other IDs | Yes | No | App functionality | Push token for notifications |
 | Photos | Optional | With members of your spaces | App functionality | Space background; photos sent in a couple room (when released) |
 | Messages | Yes (when the Room is released) | With the other member of the couple space | App functionality | Text, stickers, status and mood; readable by the server, not end-to-end encrypted |
-| Audio files | Optional (when released) | With the other member of the couple space | App functionality | Voice notes and short sounds, 2 minutes at most |
+| Audio files | Optional (when released) | With the other member of the couple space | App functionality | Voice notes (2 minutes at most) and short sounds, recorded or chosen from the phone (30 seconds at most) |
 | Location | **No** | n/a | n/a | Live location is backlog; update this table first if it is built |
 
 - Data is encrypted in transit (HTTPS). Users can request deletion (see "Account deletion" above).
