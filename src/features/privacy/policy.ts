@@ -29,7 +29,7 @@ export const POLICY: Record<Language, PolicyText> = {
         items: [
           "Members of a space can see the space, its habits, and each member's name, check-ins and the time they finished.",
           'In a couple space, only the two of you can see its messages, status, mood, photos, voice notes and sounds.',
-          'Our servers can technically read message text. Messages are not end-to-end encrypted. The words or voice recording of a secret message are removed from the server after they are viewed or played, or when the sender takes it back before that; one that is never opened stays until then. We keep who sent it and when it was opened, and both of you can see that. Another phone can still photograph a screen.',
+          'Our servers can technically read message text. Messages are not end-to-end encrypted. The words, voice recording or chosen sticker of a secret message are removed from the server after they are viewed or played, or when the sender takes it back before that; one that is never opened stays until then. The sticker picture itself stays in your sticker panel like any other. We keep who sent it and when it was opened, and both of you can see that. Another phone can still photograph a screen.',
           'A nickname you give someone is private: only you can see it, except in a couple space, where the person it is for can see it too. Only you can change it.',
           'We do not sell your data and we do not show ads.',
         ],
@@ -79,6 +79,7 @@ export const POLICY: Record<Language, PolicyText> = {
           'من يرى بياناتك: أعضاء المساحة يرون المساحة وعاداتها واسم كل عضو وإنجازاته ووقت إنهائه. اللقب الذي تضعه لشخص خاص بك وحدك، إلا في مساحة الزوجين، حيث يراه أيضًا الشخص الذي وضعته له، ولا يغيّره غيرك. لا نبيع بياناتك ولا نعرض إعلانات. في مساحة الزوجين لا يرى الرسائل والصور إلا الطرفان، لكن خوادمنا تستطيع تقنيًا قراءة نص الرسائل (غير مشفّرة من طرف إلى طرف).',
           'أين تُخزَّن: Supabase (أوروبا، فرانكفورت)، وGoogle لتسجيل الدخول، وExpo وFirebase لإرسال الإشعارات. الاتصال مشفّر.',
           'الملصقات من الصور: تُقَص على هاتفك بأداة Google ML Kit ولا تُرفع الصورة الأصلية. ترسل ML Kit إلى Google بيانات أداء واستخدام (طراز الجهاز، إصدار التطبيق، معرّف لهذا التثبيت، زمن المعالجة، الأخطاء)، ولا ترسل صورك.',
+          'الرسائل السرية: تُمسح من الخادم كلماتها أو تسجيلها أو اختيار ملصقها بعد عرضها أو سماعها، أو حين يسترجعها صاحبها قبل ذلك، والتي لا تُفتح أبدًا تبقى حتى ذلك الحين. ونحتفظ بمن أرسلها ومتى فُتحت، ويراه كلاكما. أما صورة الملصق نفسها فتبقى في لوحة الملصقات كأي ملصق. ويمكن تصوير الشاشة بهاتف آخر.',
           'خياراتك: يمكنك تعديل اسمك وألقابك ومغادرة أي مساحة، وطلب حذف حسابك وبياناتك عبر البريد المذكور (خيار الحذف داخل التطبيق قيد الإضافة)، وإيقاف الإشعارات من إعدادات الهاتف. الرسالة التي تكتبها بلا إنترنت تُحفظ على هاتفك إلى أن تُرسل، وتُحذف عند تسجيل الخروج أو بعد سبعة أيام.',
           'التواريخ المميزة: ما تحفظانه منها في الغرفة (الاسم واليوم واختيارات التذكير) يُخزَّن ليراه كلاكما. والتاريخ الذي تختاران إظهاره في الصفحة الرئيسية يظهر هناك دون قفل الغرفة.',
           'الأطفال: التطبيق غير موجّه للأطفال دون ١٣ سنة.',

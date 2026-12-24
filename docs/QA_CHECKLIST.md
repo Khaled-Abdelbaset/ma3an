@@ -388,3 +388,7 @@ Add anything not covered above here, then report it in the QA session.
 - [ ] A takes back a voice note before it is opened. The lists show "Voice note"; the push says only that it is a secret message.
 - [ ] After recording, sending and playing, the app cache holds no `.m4a` of the secret.
 - [ ] Arabic and English: the Secret screen, the two questions and the pop-up.
+- [ ] (after migration 20261231300000) Sticker: "Write a secret" > "With a sticker": the panel fills the screen (no "make" tile), back goes one step, the chosen sticker shows above "how it vanishes". The sender's recent list does not gain it.
+- [ ] B opens it: envelope, sound, the sticker pops and bounces, hearts float. Try one of ours, an emoji, a server pack and a photo sticker (also one removed after sealing). Timer: the ring starts once the picture is there.
+- [ ] A phone with the older app taps a sticker secret: "That did not work", and it still opens after updating.
+- [ ] "Remove animations": the sticker is just there. The secret screens look soft and round in light and dark, Arabic and English.

@@ -139,10 +139,11 @@ A secret is a `room_secrets` row, not a chat message (since `20261229100000`), s
 
 - `send_secret(p_space, p_id, p_body, p_seconds)`: the phone chooses the id, so a repeated send is one secret. Same checks as `send_message`; chat messages and secrets count together towards the limit.
 - `send_voice_secret(p_space, p_id, p_audio, p_duration_ms)` (since `20261229100200`): a voice note instead of words. `p_audio` is the m4a file in base64, at most 100 KB decoded and checked for the file type; `p_duration_ms` 1000 to 10500. No timer. `room_secrets.kind` is `text` or `voice`; the bytes sit in `private.secret_bodies.audio`, so every wipe removes them.
-- `open_secret(p_secret, p_open_id)`: the receiver only. Returns the words (or `audio` in base64 and `duration_ms`) to one `p_open_id`; that same id may ask again until the deadline (two minutes for view once, the seconds plus 30 for a timer: the envelope's opening plays before the countdown starts).
+- `send_sticker_secret(p_space, p_id, p_item, p_seconds)` (since `20261231300000`): a sticker instead of words, any one `send_message` would accept. `kind` is `sticker`; only the id is kept, in `private.secret_bodies.body`, and it is wiped like words. The nightly sticker cleanup keeps the file of a photo sticker still sealed in one.
+- `open_secret(p_secret, p_open_id, p_stickers)`: the receiver only. For a sticker secret `p_stickers` must be true, else `update_app` and it stays sealed (an app from before could not draw it). Returns the words or the sticker id (or `audio` in base64 and `duration_ms`) to one `p_open_id`; that same id may ask again until the deadline (two minutes for view once, the seconds plus 30 for a timer: the envelope's opening plays before the countdown starts).
 - `close_secret(p_secret)`: the receiver removes the words after opening.
 - `take_back_secret(p_secret)`: the sender, any time before it is opened (`already_opened` after).
 - The words are also removed when the receiver leaves the Room, and by the `wipe_due_secrets` job (every minute, runs only when something is due).
 - A secret nobody opens stays until it is opened, taken back or the space is deleted.
 - `room_unread().secret` is true while one of my partner's is sealed. A new row calls `notify-new-message` with `{ secret_id }`.
-- Tests: `supabase/tests/secret_messages.sql` and `secret_voice.sql`.
+- Tests: `supabase/tests/secret_messages.sql`, `secret_voice.sql` and `secret_stickers.sql`.
