@@ -6,6 +6,9 @@ import {
   splitSecrets,
   TIMER_MAX,
   type Secret,
+  VOICE_SECRET_MAX_BYTES,
+  VOICE_SECRET_MAX_MS,
+  voiceUri,
 } from './logic';
 
 const AT = '2026-12-24T10:00:00.000Z';
@@ -16,6 +19,7 @@ function secret(over: Partial<Secret> = {}): Secret {
   return {
     id: 'x',
     sender_id: 'partner',
+    kind: 'text',
     seconds: null,
     sent_at: AT,
     opened_at: null,
@@ -99,5 +103,16 @@ describe('showForMs', () => {
     expect(showForMs(5, 2000, 500)).toBe(1500);
     expect(showForMs(5, 2000, 3000)).toBe(0);
     expect(showForMs(null, 120_000, 2000)).toBe(118_000);
+  });
+});
+
+describe('voice secrets', () => {
+  it('plays from memory, as a data link', () => {
+    expect(voiceUri('AAAA')).toBe('data:audio/mp4;base64,AAAA');
+  });
+
+  it('keeps the limits the database checks', () => {
+    expect(VOICE_SECRET_MAX_MS).toBe(10_000);
+    expect(VOICE_SECRET_MAX_BYTES).toBe(102400);
   });
 });

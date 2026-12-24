@@ -104,7 +104,7 @@ export default function SecretsScreen() {
                 <Pressable
                   key={secret.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`${t('secret.fromName', { name: nameOf(secret) })}. ${moment(secret.sent_at)}. ${t('secret.tapToOpen')}`}
+                  accessibilityLabel={`${t('secret.fromName', { name: nameOf(secret) })}. ${secret.kind === 'voice' ? `${t('secret.kind.voiceNote')}. ` : ''}${moment(secret.sent_at)}. ${t('secret.tapToOpen')}`}
                   onPress={() => setOpening(secret.id)}
                   style={({ pressed }) => [
                     styles.sealed,
@@ -117,6 +117,9 @@ export default function SecretsScreen() {
                     <AppText variant="bodyStrong">
                       {t('secret.fromName', { name: nameOf(secret) })}
                     </AppText>
+                    {secret.kind === 'voice' ? (
+                      <AppText variant="caption">{t('secret.kind.voiceNote')}</AppText>
+                    ) : null}
                     <AppText variant="caption" color="textSecondary">
                       {moment(secret.sent_at)}
                     </AppText>
@@ -166,6 +169,9 @@ export default function SecretsScreen() {
                             ? t('secret.fromMe', { name: partnerName })
                             : t('secret.fromName', { name: nameOf(secret) })}
                         </AppText>
+                        {secret.kind === 'voice' ? (
+                          <AppText variant="caption">{t('secret.kind.voiceNote')}</AppText>
+                        ) : null}
                         <AppText variant="caption" color={sealed ? 'coupleText' : 'textSecondary'}>
                           {secret.opened_at
                             ? t('secret.openedAt', { time: moment(secret.opened_at) })

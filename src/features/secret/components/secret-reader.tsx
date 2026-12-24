@@ -24,6 +24,10 @@ import { Hearts } from './hearts';
 import { HoldSeal } from './hold-seal';
 import { OpeningEnvelope } from './opening-envelope';
 import { TimerRing } from './timer-ring';
+import { VoiceSound } from './voice-sound';
+
+/** The length of `secret-open.wav`: the voice waits for it. */
+const CHIME_MS = 1300;
 
 type Props = {
   secret: Secret;
@@ -55,6 +59,11 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
   const [problem, setProblem] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>('sealed');
   const [body, setBody] = useState<string | null>(null);
+  const [voice, setVoice] = useState<{ audio: string; durationMs: number } | null>(null);
+  /** How much of the chime was left when the words were fully visible. */
+  const [chimeLeft, setChimeLeft] = useState(0);
+  const chimedAt = useRef(0);
+  const isVoice = secret.kind === 'voice';
   const [ms, setMs] = useState(0);
   const [words] = useState(() => new Animated.Value(0));
   /** What the server still allows, and when it said so. */
@@ -120,18 +129,22 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
       return;
     }
     forgetOpening(id);
-    if (result.data.status !== 'open' || result.data.body === null) {
+    const { status, body: text, audio, duration_ms: length } = result.data;
+    if (status !== 'open' || (text === null && audio === null)) {
       onGone();
       return;
     }
     unclosed.current = true;
     allowed.current = { ms: result.data.remaining_ms ?? 0, at: Date.now() };
-    setBody(result.data.body);
+    setBody(text);
+    if (audio !== null) setVoice({ audio, durationMs: length ?? 0 });
     setPhase('opening');
+    chimedAt.current = Date.now();
     chime();
   }
 
   const opened = useCallback(() => {
+    setChimeLeft(Math.max(0, CHIME_MS - (Date.now() - chimedAt.current)));
     setMs(showForMs(seconds, allowed.current.ms, Date.now() - allowed.current.at));
     // Closed with the back button before the words were there: stay closed.
     setPhase((now) => (now === 'opening' ? 'reading' : now));
@@ -168,9 +181,11 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
               {t(asking ? 'secret.opening' : 'secret.hold')}
             </AppText>
             <AppText variant="caption" color="textSecondary" style={styles.text}>
-              {seconds === null
-                ? t('secret.rule.once', { name: senderName })
-                : t('secret.rule.timer', { n: formatNumber(seconds), name: senderName })}
+              {isVoice
+                ? t('secret.rule.voice', { name: senderName })
+                : seconds === null
+                  ? t('secret.rule.once', { name: senderName })
+                  : t('secret.rule.timer', { n: formatNumber(seconds), name: senderName })}
             </AppText>
             <AppText variant="caption" color="textSecondary" style={styles.text}>
               {t(blocked === false ? 'secret.notBlocked' : 'secret.blocked')}
@@ -181,7 +196,7 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
 
         {/* Under the words, so a heart never covers one. */}
         {open ? <Hearts /> : null}
-        {body !== null ? (
+        {body !== null || voice !== null ? (
           <Animated.View style={[StyleSheet.absoluteFill, { opacity: words }]}>
             <View style={styles.clock}>
               {/* View once has a limit too, but it is only a backstop: no countdown for it. */}
@@ -191,13 +206,30 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
             </View>
             <Dissolve gone={phase === 'ending'} onGone={onClose}>
               <ScrollView contentContainerStyle={styles.body}>
-                <AppText
-                  variant={body.length > 160 ? 'heading' : 'title'}
-                  maxFontSizeMultiplier={1.6}
-                  style={styles.text}
-                >
-                  {body}
-                </AppText>
+                {body !== null ? (
+                  <AppText
+                    variant={body.length > 160 ? 'heading' : 'title'}
+                    maxFontSizeMultiplier={1.6}
+                    style={styles.text}
+                  >
+                    {body}
+                  </AppText>
+                ) : (
+                  <View style={styles.listen}>
+                    <AppText variant="title" style={styles.text}>
+                      {t('secret.voice.from', { name: senderName })}
+                    </AppText>
+                    {/* Only now, after the chime; gone again, and silent, as soon as it ends. */}
+                    {voice !== null && phase === 'reading' ? (
+                      <VoiceSound
+                        audio={voice.audio}
+                        durationMs={voice.durationMs}
+                        delayMs={chimeLeft}
+                        onEnd={finish}
+                      />
+                    ) : null}
+                  </View>
+                )}
               </ScrollView>
             </Dissolve>
           </Animated.View>
@@ -250,4 +282,5 @@ const styles = StyleSheet.create({
   clock: { alignItems: 'center', height: 56 },
   body: { flexGrow: 1, justifyContent: 'center', paddingVertical: Spacing.three },
   text: { textAlign: 'center' },
+  listen: { alignItems: 'center', gap: Spacing.four },
 });

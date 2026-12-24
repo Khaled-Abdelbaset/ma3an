@@ -646,6 +646,7 @@ export type Database = {
         Row: {
           hidden_by: string[];
           id: string;
+          kind: string;
           opened_at: string | null;
           pushed_at: string | null;
           seconds: number | null;
@@ -999,7 +1000,9 @@ export type Database = {
       open_secret: {
         Args: { p_open_id: string; p_secret: string };
         Returns: {
+          audio: string | null;
           body: string | null;
+          duration_ms: number | null;
           remaining_ms: number | null;
           seconds: number | null;
           status: string;
@@ -1007,6 +1010,10 @@ export type Database = {
       };
       send_secret: {
         Args: { p_body: string; p_id: string; p_seconds?: number; p_space: string };
+        Returns: Database['public']['Tables']['room_secrets']['Row'];
+      };
+      send_voice_secret: {
+        Args: { p_audio: string; p_duration_ms: number; p_id: string; p_space: string };
         Returns: Database['public']['Tables']['room_secrets']['Row'];
       };
       update_scheduled_message: {

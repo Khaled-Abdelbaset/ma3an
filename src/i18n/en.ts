@@ -1201,6 +1201,21 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'secret.send': 'Seal and send',
   'secret.honest':
     'It is erased from the server after it is read. Until then it waits, and you can take it back. Screenshots are blocked while it is shown, but nothing stops another phone from photographing it.',
+  'secret.kind.title': 'How do you want to tell {name}?',
+  'secret.kind.text': 'In words',
+  'secret.kind.textHint': 'Write something just for them',
+  'secret.kind.voice': 'In your voice',
+  'secret.kind.voiceHint': 'Record up to ten seconds',
+  'secret.kind.voiceNote': 'Voice note',
+  'secret.voice.title': 'Say it to {name}',
+  'secret.voice.limit': 'Ten seconds at most',
+  'secret.voice.ready': 'Ready to be sealed',
+  'secret.voice.listen': 'Listen back',
+  'secret.voice.from': '{name} is whispering to you',
+  'secret.voice.honest':
+    'It plays for them once. We cannot stop someone recording it with another phone.',
+  'secret.rule.voice':
+    'It plays once, then it is gone. Turn your volume up. {name} will see that you opened it.',
   'secret.sentTitle': 'Sealed with a heart',
   'secret.sentMessage': 'It is on its way. Only {name} can open it, and only once.',
   'secret.done': 'Done',

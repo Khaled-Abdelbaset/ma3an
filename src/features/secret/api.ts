@@ -11,7 +11,7 @@ export type OpenResult =
 type Result<T> = { data: T; error: null } | { data: null; error: string };
 
 /** The envelope only: the words are in no table the phone can read. */
-const ENVELOPE = 'id, sender_id, seconds, sent_at, opened_at, wiped_at, taken_back_at';
+const ENVELOPE = 'id, sender_id, kind, seconds, sent_at, opened_at, wiped_at, taken_back_at';
 const LIST_SIZE = 100;
 
 function fail(e: unknown): { data: null; error: string } {
@@ -40,7 +40,27 @@ export async function sendSecret(
   }
 }
 
-/** The words, once. The same `openId` may ask again after a lost answer. Never cache the result. */
+/** Seals a voice note (the m4a file in base64) for my partner. A repeated `id` sends once. */
+export async function sendVoiceSecret(
+  spaceId: string,
+  id: string,
+  audio: string,
+  durationMs: number,
+): Promise<Result<true>> {
+  try {
+    const { error } = await supabase.rpc('send_voice_secret', {
+      p_space: spaceId,
+      p_id: id,
+      p_audio: audio,
+      p_duration_ms: durationMs,
+    });
+    return error ? fail(error) : { data: true, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** The words or the voice, once. The same `openId` may ask again after a lost answer. Never cache the result. */
 export async function openSecret(id: string, openId: string): Promise<Result<OpenResult>> {
   try {
     const { data, error } = await supabase.rpc('open_secret', { p_secret: id, p_open_id: openId });

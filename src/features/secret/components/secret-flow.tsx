@@ -19,11 +19,12 @@ import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 import { haptic, spring, useMotion } from '@/lib/motion';
 
-import { sendSecret } from '../api';
+import { sendSecret, sendVoiceSecret } from '../api';
 import { SECRET_MAX, TIMER_DEFAULT, TIMER_MAX, TIMER_MIN } from '../logic';
 import { Envelope } from './envelope';
+import { VoiceRecord, type SecretVoice } from './voice-record';
 
-type Step = 'write' | 'vanish' | 'sent';
+type Step = 'kind' | 'write' | 'vanish' | 'record' | 'sent';
 
 type Props = { spaceId: string; partnerName: string; onClose: () => void };
 
@@ -43,12 +44,16 @@ function Stamped() {
   );
 }
 
-/** MA3-11 (SM1): the words, how they vanish, then sealed. The words live only in this screen. */
+/**
+ * MA3-11 (SM1): words or voice; then the words and how they vanish, or the recording; then
+ * sealed. What is being sent lives only in this screen.
+ */
 export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const [step, setStep] = useState<Step>('write');
+  const [step, setStep] = useState<Step>('kind');
   const [text, setText] = useState('');
+  const [voice, setVoice] = useState<SecretVoice | null>(null);
   const [timed, setTimed] = useState(false);
   const [seconds, setSeconds] = useState(TIMER_DEFAULT);
   const [sending, setSending] = useState(false);
@@ -56,16 +61,18 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
   // Kept across a retry of the same words, so a lost answer cannot send them twice.
   const id = useRef<string | null>(null);
 
-  function change<T>(set: (value: T) => void, value: T) {
+  const change = useCallback(<T,>(set: (value: T) => void, value: T) => {
     id.current = null;
     setError(null);
     set(value);
-  }
+  }, []);
+  const changeVoice = useCallback((value: SecretVoice | null) => change(setVoice, value), [change]);
 
   const back = useCallback(() => {
     if (sending) return;
     setError(null);
     if (step === 'vanish') setStep('write');
+    else if (step === 'write' || step === 'record') setStep('kind');
     else onClose();
   }, [sending, step, onClose]);
   // The phone's back button goes one question back, not out of the whole thing.
@@ -88,15 +95,34 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
     setSending(true);
     setError(null);
     id.current ??= newClientId();
-    const result = await sendSecret(spaceId, id.current, text, timed ? seconds : null);
+    const result =
+      step === 'record' && voice
+        ? await sendVoiceSecret(spaceId, id.current, voice.audio, voice.durationMs)
+        : await sendSecret(spaceId, id.current, text, timed ? seconds : null);
     setSending(false);
     if (result.error !== null) {
       setError(result.error);
       return;
     }
     setText('');
+    setVoice(null);
     setStep('sent');
   }
+
+  const footerButton =
+    step === 'sent' ? (
+      <Button title={t('secret.done')} size="lg" fullWidth onPress={onClose} />
+    ) : step === 'kind' ? null : (
+      <Button
+        title={t(step === 'write' ? 'later.continue' : 'secret.send')}
+        icon={step === 'write' ? undefined : 'email-seal-outline'}
+        size="lg"
+        fullWidth
+        loading={sending}
+        disabled={step === 'record' ? voice === null : text.trim() === ''}
+        onPress={() => void next()}
+      />
+    );
 
   return (
     <KeyboardScreen
@@ -104,19 +130,7 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
       footer={
         <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.two }]}>
           {error ? <Banner tone="error" message={error} /> : null}
-          {step === 'sent' ? (
-            <Button title={t('secret.done')} size="lg" fullWidth onPress={onClose} />
-          ) : (
-            <Button
-              title={t(step === 'write' ? 'later.continue' : 'secret.send')}
-              icon={step === 'write' ? undefined : 'email-seal-outline'}
-              size="lg"
-              fullWidth
-              loading={sending}
-              disabled={text.trim() === ''}
-              onPress={() => void next()}
-            />
-          )}
+          {footerButton}
         </View>
       }
     >
@@ -133,10 +147,44 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
       ) : (
         <ScreenHeader
           title={t('secret.title')}
-          subtitle={t('later.stepOf', { step: step === 'write' ? 1 : 2, total: 2 })}
+          subtitle={
+            step === 'write' || step === 'vanish'
+              ? t('later.stepOf', { step: step === 'write' ? 1 : 2, total: 2 })
+              : undefined
+          }
           onBack={back}
         />
       )}
+
+      {step === 'kind' ? (
+        <>
+          <AppText variant="title">{t('secret.kind.title', { name: partnerName })}</AppText>
+          <Choice
+            icon="pencil-outline"
+            title={t('secret.kind.text')}
+            detail={t('secret.kind.textHint')}
+            selected={false}
+            onPress={() => change(setStep, 'write')}
+          />
+          <Choice
+            icon="microphone"
+            title={t('secret.kind.voice')}
+            detail={t('secret.kind.voiceHint')}
+            selected={false}
+            onPress={() => change(setStep, 'record')}
+          />
+        </>
+      ) : null}
+
+      {step === 'record' ? (
+        <>
+          <AppText variant="title">{t('secret.voice.title', { name: partnerName })}</AppText>
+          <VoiceRecord value={voice} onChange={changeVoice} />
+          <AppText variant="caption" color="textSecondary">
+            {t('secret.voice.honest')}
+          </AppText>
+        </>
+      ) : null}
 
       {step === 'write' ? (
         <>

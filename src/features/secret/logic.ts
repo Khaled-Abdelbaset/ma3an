@@ -19,9 +19,21 @@ const TIMER_SPARE_SECONDS = 30;
  */
 export const OPENING = { seal: 220, flap: 560, letter: 700, words: 900 } as const;
 
+/** A voice note instead of words: this long at most, and this big (the database checks too). */
+export const VOICE_SECRET_MAX_MS = 10_000;
+export const VOICE_SECRET_MIN_MS = 1000;
+export const VOICE_SECRET_MAX_BYTES = 100 * 1024;
+
+/** The audio as the player takes it, straight from memory: no file is written to play it. */
+export function voiceUri(base64: string): string {
+  return `data:audio/mp4;base64,${base64}`;
+}
+
 export type Secret = {
   id: string;
   sender_id: string;
+  /** `text` or `voice`. */
+  kind: string;
   /** Null = view once. */
   seconds: number | null;
   sent_at: string;
