@@ -35,6 +35,12 @@ No EAS build was started for this. Until a new build is installed, the app hides
 
 Test after the build: first use downloads the model with progress (needs internet), cut-out of a person, a pet and an object, "use the whole photo", offline first use, size of the result.
 
+## Added for the couple's own sounds (MA3-11, 2026-12-24): needs a new build
+
+| Package | Version | Needed by | Config plugin | Cost | Risk |
+| --- | --- | --- | --- | --- | --- |
+| `expo-document-picker` | ~58.0.5 | Choosing an audio file from the phone (`src/features/room/sounds/pick-sound.ts`) | none needed on Android | negligible | Low. Opens Android's own file picker, so no storage permission. Loaded on use: a build without it still opens the Room and only says that the sound could not be opened |
+
 ## Left out (and why)
 
 | Package | Why not |
