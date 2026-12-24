@@ -98,6 +98,7 @@ export function StatusSheet({
       visible={visible}
       onDismiss={onDismiss}
       accessibilityLabel={t('status.title')}
+      keepOnSwipe={busy}
       keyboardAware
     >
       <AppText variant="title">{t('status.title')}</AppText>

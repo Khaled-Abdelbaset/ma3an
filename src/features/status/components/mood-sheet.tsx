@@ -129,6 +129,7 @@ export function MoodSheet({
       visible={visible}
       onDismiss={onDismiss}
       accessibilityLabel={t('mood.title')}
+      keepOnSwipe={busy !== null}
       keyboardAware
     >
       <AppText variant="title">{t('mood.title')}</AppText>
