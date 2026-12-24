@@ -3,6 +3,8 @@ import { useState } from 'react';
 
 import { Dialog, type DialogAction } from '@/components/ui';
 import { useSession } from '@/features/auth/session-provider';
+import { ReactionPicker } from '@/features/reactions/components/reaction-picker';
+import type { TargetReactions } from '@/features/reactions/logic';
 import { useTranslation } from '@/i18n';
 import { queryKeys } from '@/lib/query/keys';
 
@@ -15,13 +17,16 @@ type Props = {
   /** The long-pressed message, or null when closed. */
   messageId: string | null;
   onClose: () => void;
+  /** What the chosen message carries, and picking an emoji on it (MA3-10). */
+  reactions: TargetReactions;
+  onReact: (emoji: string) => void;
 };
 
 /**
- * MA3-180: what can be done with one message: copy, unsend for everyone (mine, for 15 minutes),
+ * MA3-180: what can be done with one message: react (my partner's, MA3-10), copy, unsend for everyone (mine, for 15 minutes),
  * delete for me. The dialog is also the confirmation, and it reports a failure.
  */
-export function MessageActions({ spaceId, messageId, onClose }: Props) {
+export function MessageActions({ spaceId, messageId, onClose, reactions, onReact }: Props) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const userId = useSession().session?.user.id ?? '';
@@ -89,7 +94,17 @@ export function MessageActions({ spaceId, messageId, onClose }: Props) {
         message={t('room.deleteHint')}
         actions={actions}
         onDismiss={onClose}
-      />
+      >
+        {opened && opened.message.sender_id !== userId && !opened.message.deleted_at ? (
+          <ReactionPicker
+            mine={reactions.mine}
+            onPick={(emoji) => {
+              onClose();
+              onReact(emoji);
+            }}
+          />
+        ) : null}
+      </Dialog>
       <Dialog
         visible={error !== null}
         title={t('room.actionFailed')}

@@ -945,4 +945,10 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'board.clearTitle': 'Clear the board?',
   'board.clearMessage': 'Everything goes, including what {name} drew. Undo does not bring it back.',
   'board.myMood': 'You: {status}',
+  'reaction.add': 'React {emoji}',
+  'reaction.remove': 'Remove reaction {emoji}',
+  'reaction.a11yTheirs': '{name} reacted {emoji}',
+  'reaction.hintStatus': 'Tap to react to this mood',
+  'reaction.failed': 'The reaction was not saved.',
+  'reaction.rateLimited': 'Too many reactions at once. Wait a moment.',
 };

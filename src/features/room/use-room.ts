@@ -59,6 +59,7 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     if (!userId) return;
     const messagesKey = queryKeys.roomMessages(userId, spaceId);
     const receiptsKey = queryKeys.roomReceipts(userId, spaceId);
+    const reactionsKey = queryKeys.roomReactions(userId, spaceId);
     return subscribeToRoom(spaceId, {
       onMessage: (message, isNew) => {
         client.setQueryData<History>(messagesKey, (data) =>
@@ -70,9 +71,11 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
         }
       },
       onReceipts: () => void client.invalidateQueries({ queryKey: receiptsKey }),
+      onReactions: () => void client.invalidateQueries({ queryKey: reactionsKey }),
       onSubscribed: () => {
         void client.invalidateQueries({ queryKey: messagesKey });
         void client.invalidateQueries({ queryKey: receiptsKey });
+        void client.invalidateQueries({ queryKey: reactionsKey });
       },
     });
   }, [client, userId, spaceId]);
