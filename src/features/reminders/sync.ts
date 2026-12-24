@@ -1,4 +1,7 @@
+import { loadSpecialDates } from '@/features/dates/api';
+import { buildDateReminders } from '@/features/dates/reminders';
 import { loadPreferences } from '@/features/notifications/api';
+import { isCategoryEnabled } from '@/features/notifications/channels';
 import { remindableHabits } from '@/features/notifications/logic';
 import { toLocalDateString } from '@/lib/date';
 
@@ -22,7 +25,7 @@ let running: Promise<SyncOutcome | null> | null = null;
 let again = false;
 
 /**
- * Reads my habits and re-schedules this phone's reminders from them. Runs one at a time: a call
+ * Reads my habits and special dates and re-schedules this phone's reminders from them. Runs one at a time: a call
  * that arrives while another is running makes it go once more afterwards, so the last change
  * always wins and two runs never schedule twice. Returns null when it could not load (offline);
  * the old reminders then stay as they are.
@@ -53,6 +56,9 @@ async function runOnce(userId: string): Promise<SyncOutcome | null> {
   const now = new Date();
   const source = await loadReminderSource(userId, toLocalDateString(now));
   if (source.error !== null) return null;
+  // Everything scheduled is replaced below, so half an answer must not replace anything.
+  const dates = await loadSpecialDates();
+  if (dates.error !== null) return null;
 
   const permission = await getPermissionState();
   // MA3-38: a space whose reminders are switched off keeps its habits but stays silent here.
@@ -60,14 +66,21 @@ async function runOnce(userId: string): Promise<SyncOutcome | null> {
   const prefs = await loadPreferences();
   const habits =
     prefs.error === null ? remindableHabits(source.data.habits, prefs.data) : source.data.habits;
+  const remindable =
+    prefs.error === null
+      ? dates.data.filter((d) => isCategoryEnabled(prefs.data, 'reminders', d.spaceId))
+      : dates.data;
   const plan =
     permission === 'granted'
-      ? buildReminderPlan({
-          habits,
-          spaceTitles: source.data.spaceTitles,
-          finishedToday: source.data.finishedToday,
-          now,
-        })
+      ? [
+          ...buildReminderPlan({
+            habits,
+            spaceTitles: source.data.spaceTitles,
+            finishedToday: source.data.finishedToday,
+            now,
+          }),
+          ...buildDateReminders(remindable, toLocalDateString(now), now),
+        ]
       : [];
   try {
     await replaceScheduledReminders(plan);
