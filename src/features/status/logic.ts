@@ -94,6 +94,19 @@ export function validateCustom(emoji: string, label: string): CustomProblem | nu
   return words > LABEL_MAX ? 'labelTooLong' : null;
 }
 
+/**
+ * What a status circle shows: the emoji with the name under it, or the name inside when there
+ * is no emoji. Empty when there is no status.
+ */
+export function statusFace(
+  status: { emoji: string; label: string } | null,
+): { kind: 'empty' } | { kind: 'emoji' | 'words'; circle: string; below: string } {
+  const emoji = status?.emoji.trim() ?? '';
+  const label = status?.label.trim() ?? '';
+  if (emoji) return { kind: 'emoji', circle: emoji, below: label };
+  return label ? { kind: 'words', circle: label, below: '' } : { kind: 'empty' };
+}
+
 /** A custom status message carries "emoji words" as its text. */
 export function splitCustomMessage(body: string): { emoji: string; label: string } {
   const space = body.indexOf(' ');
