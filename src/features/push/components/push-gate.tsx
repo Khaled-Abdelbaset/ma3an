@@ -37,10 +37,14 @@ export function PushGate() {
       const spaceId = spaceIdFromNotificationData(response.notification.request.content.data);
       if (!spaceId) return;
       handled.current = id;
-      router.push({
-        pathname: notificationPath(response.notification.request.content.data),
-        params: notificationParams(response.notification.request.content.data, spaceId),
-      });
+      const data = response.notification.request.content.data;
+      const target = {
+        pathname: notificationPath(data),
+        params: notificationParams(data, spaceId),
+      };
+      // A secret comes up over the Room home that is already on screen, not on a second one.
+      if ('secret' in target.params) router.navigate(target);
+      else router.push(target);
     }
 
     try {
