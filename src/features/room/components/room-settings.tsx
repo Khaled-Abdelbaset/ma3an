@@ -1,73 +1,34 @@
-import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Banner, Button, TextField } from '@/components/ui';
+import { AppText, KeyboardScreen, ScreenHeader } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { setNickname } from '@/features/profile/api';
-import { NICKNAME_MAX } from '@/features/profile/logic';
 import { LockSettings } from '@/features/room-lock/components/lock-settings';
 import { useTranslation } from '@/i18n';
-import { queryKeys } from '@/lib/query/keys';
 
 import { useCoupleRoom } from '../use-couple-room';
 import { LeaveRoom } from './leave-room';
+import { NicknameSettings } from './nickname-settings';
 
-/** The name I call my partner, which they see too. Blank goes back to their own name. */
-function PartnerNickname({
-  spaceId,
-  partnerId,
-  userId,
-  saved,
-}: {
-  spaceId: string;
-  partnerId: string;
-  userId: string;
-  saved: string;
-}) {
-  const client = useQueryClient();
-  const { t } = useTranslation();
-  /** Null until I type, so the saved name shows even if it loads late. */
-  const [draft, setDraft] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function save() {
-    if (draft === null) return;
-    setBusy(true);
-    setError(null);
-    const result = await setNickname(spaceId, partnerId, draft);
-    setBusy(false);
-    if (result.error !== null) return setError(result.error);
-    void client.invalidateQueries({ queryKey: queryKeys.peopleOf(userId, spaceId) });
-    setDraft(null);
-  }
-
-  return (
-    <View style={styles.section}>
-      <TextField
-        label={t('roomSettings.nickname')}
-        helper={t('roomSettings.nicknameHint')}
-        value={draft ?? saved}
-        onChangeText={setDraft}
-        maxLength={NICKNAME_MAX}
-      />
-      {error ? <Banner tone="error" message={error} /> : null}
-      {draft !== null && draft !== saved ? (
-        <Button title={t('common.save')} variant="secondary" loading={busy} onPress={save} />
-      ) : null}
-    </View>
-  );
-}
-
+/** MA3-322: rows only. Each thing is changed on its own screens. */
 export function RoomSettings({ spaceId }: { spaceId: string }) {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { userId, partnerId, partnerNickname, alone } = useCoupleRoom(spaceId);
 
   return (
-    <LockSettings spaceId={spaceId}>
+    <KeyboardScreen
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
+      ]}
+    >
+      <ScreenHeader title={t('roomSettings.title')} onBack={() => router.back()} />
+      <LockSettings spaceId={spaceId} />
       {userId && partnerId ? (
-        <PartnerNickname
+        <NicknameSettings
           spaceId={spaceId}
           partnerId={partnerId}
           userId={userId}
@@ -75,13 +36,16 @@ export function RoomSettings({ spaceId }: { spaceId: string }) {
         />
       ) : null}
       <View style={styles.section}>
+        <LeaveRoom spaceId={spaceId} alone={alone} row />
         <AppText variant="caption" color="textSecondary">
           {t('roomSettings.leaveHint')}
         </AppText>
-        <LeaveRoom spaceId={spaceId} alone={alone} />
       </View>
-    </LockSettings>
+    </KeyboardScreen>
   );
 }
 
-const styles = StyleSheet.create({ section: { gap: Spacing.two } });
+const styles = StyleSheet.create({
+  content: { paddingHorizontal: Spacing.three, gap: Spacing.four },
+  section: { gap: Spacing.two },
+});

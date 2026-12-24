@@ -91,7 +91,11 @@ export function LockScreen({ spaceId, state, receivedAt, onUnlocked, onChanged }
 
       {state.partnerAskedReset ? (
         // Whoever just chose the new answer is in.
-        <PartnerReset spaceId={spaceId} onDone={(lock) => unlocks.unlock(userId, spaceId, lock)} />
+        <PartnerReset
+          spaceId={spaceId}
+          state={state}
+          onDone={(lock) => unlocks.unlock(userId, spaceId, lock)}
+        />
       ) : null}
 
       {wait > 0 ? (

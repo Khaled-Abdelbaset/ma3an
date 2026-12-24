@@ -178,7 +178,7 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] (MA3-322) A new Room is empty; couple spaces in Tasks have no chat, board or statuses, and a person can have several of them.
 - [ ] (MA3-322) Date lock: one right answer lasts until the next 9:00 phone time, also after closing the app and restarting the phone; after 9:00 it asks again, also with the Room left on screen; a tapped push obeys the same rule; signing out and leaving the Room forget it; a question changed on the other phone asks again; 5 wrong tries start a wait.
 - [ ] (MA3-322) Forgot: one asks, the other chooses a new question on their phone. Alone in the Room, the lock screen offers to leave.
-- [ ] (MA3-322) Room settings: change the question, name the partner (they see it), leave the Room; the other phone goes back to waiting.
+- [ ] (MA3-322) Room settings show rows only. Question: current date, pick or write a question, pick its date. Answer: current date, new date (no question step). Nickname: tap a suggestion or type, save, the partner sees it; go back to their own name. Phone back goes one step back. Calendar and clock open over the steps, in Arabic and English, light and dark. Leave the Room; the other phone goes back to waiting.
 - [ ] A message appears on the other phone within a few seconds, both directions, in order.
 - [ ] Ticks: clock, one (sent), two (delivered, once the other phone is open), coloured only when the reader has «قراءة الرسائل» on in the privacy screen; switching it off removes the colour.
 - [ ] Airplane mode: a message shows «لم تُرسل», retry sends it once; history read before stays; after restarting offline there is no history.

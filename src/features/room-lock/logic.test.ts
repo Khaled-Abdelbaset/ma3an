@@ -5,6 +5,7 @@ import {
   timeFields,
   isRoomRoute,
   latinDigits,
+  lockSteps,
   parseAnswer,
   parseLockState,
   parseTryResult,
@@ -103,4 +104,15 @@ describe('picker values', () => {
     expect(answerToDate(chosen, now)).toEqual(picked);
     expect(parseAnswer(chosen, true)).toEqual({ date: '2019-02-28', time: '21:05' });
   });
+});
+
+describe('lockSteps', () => {
+  it.each([
+    ['question', true, ['current', 'question', 'date']],
+    ['answer', true, ['current', 'date']],
+    ['reset', true, ['question', 'date']],
+    ['question', false, ['question', 'date']],
+  ] as const)('%s, with a lock: %s', (edit, hasLock, steps) =>
+    expect(lockSteps(edit, hasLock)).toEqual(steps),
+  );
 });

@@ -120,3 +120,16 @@ export function parseTryResult(value: unknown): TryResult {
     waitSeconds: Number(row.wait_seconds) || 0,
   };
 }
+
+/** What is being changed: the question, only the date, or a forgotten lock of the partner's. */
+export type LockEdit = 'question' | 'answer' | 'reset';
+export type LockStep = 'current' | 'question' | 'date';
+
+/** One screen each. A Room without a lock has no date to remember, and a reset must not ask it. */
+export function lockSteps(edit: LockEdit, hasLock: boolean): LockStep[] {
+  const steps: LockStep[] = [];
+  if (hasLock && edit !== 'reset') steps.push('current');
+  if (edit !== 'answer') steps.push('question');
+  steps.push('date');
+  return steps;
+}
