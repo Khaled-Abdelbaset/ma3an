@@ -63,6 +63,8 @@ All text pairs meet WCAG AA (4.5:1) and `src/constants/theme.test.ts` checks eve
 
 **IBM Plex Sans Arabic** (Arabic and Latin in one family, so mixed text such as "٣ days" keeps one voice). Package `@expo-google-fonts/ibm-plex-sans-arabic`, weights 400, 500, 600, 700, loaded with `useBrandFonts()` (no native build needed). On Android each weight is its own font file: components choose a family from `FontFamily`; never set `fontWeight` on `AppText`.
 
+**Lemonada** 500 (`FontFamily.love`, package `@expo-google-fonts/lemonada`, SIL OFL 1.1) is only for the Room's name at the top of the Room home. It is soft and handwritten in both Arabic and Latin. Its letters are tall: keep the line height near 1.9 times the size.
+
 | Variant | Size / line (Arabic) | Size / line (Latin) | Weight | Use |
 | --- | --- | --- | --- | --- |
 | `display` | 28 / 44 | 28 / 38 | Bold | Big numbers, hero titles |

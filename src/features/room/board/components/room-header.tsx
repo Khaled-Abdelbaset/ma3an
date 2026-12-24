@@ -1,7 +1,7 @@
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Icon } from '@/components/ui';
-import { MinTarget, Spacing } from '@/constants/theme';
+import { FontFamily, MinTarget, Spacing } from '@/constants/theme';
 import { useLocalDay, useSpecialDates } from '@/features/dates/use-dates';
 import { StatusCircles } from '@/features/status/components/status-circles';
 import { useTranslation } from '@/i18n';
@@ -101,10 +101,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
   },
   title: {
-    // The phone's own serif: soft, and it needs no font file.
-    fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
-    fontSize: 19,
-    lineHeight: 28,
+    fontFamily: FontFamily.love,
+    fontSize: 18,
+    // Its Arabic letters reach far above and below the line.
+    lineHeight: 34,
     color: BOARD.text,
     textAlign: 'center',
   },
