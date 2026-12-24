@@ -67,6 +67,14 @@ export const queryKeys = {
   myRoom: (userId: string) => ['room', userId, 'mine'] as const,
   /** The Room's date lock (MA3-322). Kind 'room': memory only. */
   roomLock: (userId: string, spaceId: string) => ['room', userId, spaceId, 'lock'] as const,
+  /** Message search, and the chat around one result (SM7). Kind 'room': memory only. */
+  roomSearch: (userId: string, spaceId: string, term: string) =>
+    ['room', userId, spaceId, 'search', term] as const,
+  roomAround: (userId: string, spaceId: string, messageId: string) =>
+    ['room', userId, spaceId, 'around', messageId] as const,
+  /** One month of the mood log (CP6), under `statuses` so a new mood reloads it. */
+  moodMonth: (userId: string, spaceId: string, firstDay: string) =>
+    ['status', userId, spaceId, 'month', firstDay] as const,
   /** My pings of the last 24 hours (MA3-183). Kind 'room': memory only. */
   pingUsage: (userId: string) => ['room', userId, 'pingUsage'] as const,
   /** The newest status of each partner of a couple space. Memory only: a mood is private. */

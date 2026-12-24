@@ -1036,6 +1036,15 @@ export type Database = {
         Args: { p_space: string };
         Returns: undefined;
       };
+      search_messages: {
+        Args: {
+          p_before_at?: string;
+          p_before_id?: string;
+          p_query: string;
+          p_space: string;
+        };
+        Returns: Database['public']['Tables']['messages']['Row'][];
+      };
       room_statuses: {
         Args: { p_space: string };
         Returns: {
