@@ -1078,7 +1078,10 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'roomCard.noneHint':
     "A private Room for the two of you. Create it, or join your partner's with a code.",
   'roomCard.join': "Join my partner's",
-  'roomCard.paired': 'You and {name}',
+  'roomCard.daysOfUs': { one: '{count} day of us', other: '{count} days of us' },
+  'roomCard.pillChat': 'New message',
+  'roomCard.pillScheduled': 'Scheduled note',
+  'roomCard.pillSecret': 'A secret',
   'roomCard.enter': 'Tap to go in',
   'roomCard.ourPlace': 'Your little place',
   'roomCard.theirStatus': '{name}: {status}',

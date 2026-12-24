@@ -25,7 +25,7 @@ The Room card is at the top, with its own design. It always shows one of three s
 |---|---|
 | No partner | Invite or join |
 | Waiting | Waiting for the partner to join or approve |
-| Paired | The way into the Room: photos, names, days together, the next date, the partner's status, and a mark for each kind of new thing |
+| Paired | The way into the Room: two pictures joined by a string, the Room's name, days together, the next date, the partner's status, and a pill for each kind of new thing |
 
 Home is outside the date lock. Only dates marked "show on home" appear on the card, and a mark says
 only what kind of thing is new (chat, scheduled, secret), never its content or sender.

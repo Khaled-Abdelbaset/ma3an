@@ -1,10 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { useCallback } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
-import { AppText, Avatar, Button, Icon } from '@/components/ui';
-import { Radius, Spacing } from '@/constants/theme';
+import { AppText, Avatar, Button, Icon, type IconName } from '@/components/ui';
+import { initials } from '@/components/ui/avatar';
+import { FontFamily, Radius, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { usePeopleState } from '@/features/checkins/use-people';
 import { displayName } from '@/features/checkins/people';
@@ -18,8 +20,9 @@ import { queryKeys } from '@/lib/query/keys';
 import { spaceAccent } from '@/lib/space-accent';
 
 import { cardDates, cardLabel, cardMarks } from '../card-lines';
+import { useBeat } from '../board/components/use-beat';
 import { useRoomUnread } from '../menu/use-room-unread';
-import type { MyRoom } from '../my-room';
+import { roomTitle, type MyRoom } from '../my-room';
 import { useMyRoom } from '../use-my-room';
 
 /**
@@ -32,7 +35,7 @@ export function RoomCard() {
   const { t } = useTranslation();
   const { data: room, refetch } = useMyRoom();
   const accent = spaceAccent('couple', theme);
-  const surface = [styles.card, { backgroundColor: accent.soft, borderColor: accent.main }];
+  const surface = [styles.card, { backgroundColor: accent.soft }];
   const go = (path: string) => router.push(path as Href);
 
   useFocusEffect(
@@ -101,14 +104,8 @@ function WaitingCard({ room, surface }: { room: MyRoom; surface: object[] }) {
       <View style={styles.center}>
         <View style={styles.faces}>
           <Face name={displayName(userId, names)} uri={names.avatars?.[userId]} />
-          <View
-            style={[
-              styles.face,
-              styles.second,
-              styles.empty,
-              { borderColor: theme.coupleText, backgroundColor: theme.surface },
-            ]}
-          >
+          <LoveString waiting />
+          <View style={[styles.face, { backgroundColor: theme.surface }]}>
             <Icon name="heart-outline" size={28} color="coupleText" />
           </View>
         </View>
@@ -130,8 +127,8 @@ function WaitingCard({ room, surface }: { room: MyRoom; surface: object[] }) {
 }
 
 /**
- * The two of us: photos, names, our days, the next date, my partner's status and a mark for each
- * kind of new thing. Home is outside the Room lock, so it shows only dates chosen for home, and
+ * The two of us: photos on one string, the Room's name, our days, the next date, my partner's
+ * status and a pill for each kind of new thing. Home is outside the Room lock, so it shows only dates chosen for home, and
  * the marks never say more than the kind.
  */
 function PairedCard({
@@ -171,7 +168,7 @@ function PairedCard({
     }, [client, userId, room.id, refetchDates]),
   );
 
-  const title = t('roomCard.paired', { name: partnerName });
+  const title = roomTitle(room.name, displayName(userId, names), partnerName);
   const festive = dates.celebrations.length > 0;
   const noDates = !datesPending && !festive && !dates.days && !dates.next;
   return (
@@ -179,30 +176,21 @@ function PairedCard({
       onPress={() => router.push(`/spaces/${room.id}/room` as Href)}
       accessibilityRole="button"
       accessibilityLabel={cardLabel({ title, dates, status: statusText, marks })}
-      style={({ pressed }) => [
-        ...surface,
-        styles.center,
-        festive && styles.festive,
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [...surface, styles.center, pressed && styles.pressed]}
     >
       {festive ? <FloatingHearts /> : null}
       <View style={styles.faces}>
         <Face name={displayName(userId, names)} uri={names.avatars?.[userId]} />
-        <Face name={partnerName} uri={names.avatars?.[partnerId]} second />
+        {/* On a special day the string carries that day's own icon. */}
+        <LoveString keepsake={dates.celebrations[0]?.icon} />
+        <Face name={partnerName} uri={names.avatars?.[partnerId]} />
       </View>
-      {festive ? (
-        // Today's own icon, held between the two photos.
-        <View style={[styles.keepsake, { backgroundColor: accent.main, borderColor: accent.soft }]}>
-          <Icon name={dates.celebrations[0].icon} size={18} color="surface" />
-        </View>
-      ) : null}
-      <AppText variant="heading" numberOfLines={2} style={styles.centered}>
+      <AppText numberOfLines={2} style={[styles.centered, styles.roomName]}>
         {title}
       </AppText>
       {dates.celebrations.map((day) => (
         <View key={day.id} style={styles.center}>
-          <AppText variant="bodyStrong" numberOfLines={2} style={styles.centered}>
+          <AppText numberOfLines={2} style={styles.centered}>
             {day.title}
           </AppText>
           <AppText variant="label" color="coupleText" style={styles.centered}>
@@ -212,12 +200,9 @@ function PairedCard({
       ))}
       {dates.days ? (
         <View style={styles.center}>
-          <View style={styles.days}>
-            <Icon name="heart" size={14} color={accent.main} />
-            <AppText variant="bodyStrong" color="coupleText" style={styles.daysText}>
-              {dates.days}
-            </AppText>
-          </View>
+          <AppText color="coupleText" style={styles.centered}>
+            {dates.days}
+          </AppText>
           {dates.daysTitle ? (
             <AppText variant="caption" numberOfLines={2} style={styles.centered}>
               {dates.daysTitle}
@@ -238,51 +223,105 @@ function PairedCard({
       {statusText || marks.length > 0 ? (
         <View style={styles.footer}>
           {statusText ? (
-            <View style={[styles.chip, { backgroundColor: theme.surface }]}>
+            <View style={[styles.pill, { backgroundColor: theme.surface }]}>
               <AppText
                 variant="caption"
                 color="coupleText"
                 numberOfLines={3}
-                style={styles.centered}
+                style={[styles.centered, styles.pillText]}
               >
                 {statusText}
               </AppText>
             </View>
           ) : null}
-          {marks.length > 0 ? (
-            <View style={styles.marks}>
-              {marks.map((mark) => (
-                <View key={mark.kind} style={[styles.mark, { backgroundColor: accent.main }]}>
-                  <Icon name={mark.icon} size={18} color="surface" />
-                  {/* The chat bubble gets its heart, as on the Room home. */}
-                  {mark.kind === 'chat' ? (
-                    <View style={styles.inside}>
-                      <Icon name="heart" size={7} color="surface" />
-                    </View>
-                  ) : null}
-                </View>
-              ))}
+          {marks.map((mark) => (
+            <View key={mark.kind} style={[styles.pill, { backgroundColor: theme.surface }]}>
+              <View>
+                <Icon name={mark.icon} size={18} color={accent.main} />
+                {/* The chat bubble gets its heart, as on the Room home. */}
+                {mark.kind === 'chat' ? (
+                  <View style={styles.inside}>
+                    <Icon name="heart" size={7} color={accent.main} />
+                  </View>
+                ) : null}
+              </View>
+              <AppText variant="caption" color="coupleText" style={styles.pillText}>
+                {mark.short}
+              </AppText>
             </View>
-          ) : null}
+          ))}
         </View>
       ) : null}
     </Pressable>
   );
 }
 
-function Face({
-  name,
-  uri,
-  second = false,
-}: {
-  name: string;
-  uri: string | null | undefined;
-  second?: boolean;
-}) {
+/** A round picture in a soft ring; without a photo, the initials in the card's own colours. */
+function Face({ name, uri }: { name: string; uri: string | null | undefined }) {
   const theme = useTheme();
   return (
-    <View style={[styles.face, second && styles.second, { borderColor: theme.coupleSoft }]}>
-      <Avatar name={name} uri={uri} size={56} />
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={name}
+      style={[styles.face, { backgroundColor: theme.surface }]}
+    >
+      {uri ? (
+        <Avatar name={name} uri={uri} size={58} />
+      ) : (
+        <AppText variant="heading" color="coupleText" maxFontSizeMultiplier={1}>
+          {initials(name)}
+        </AppText>
+      )}
+    </View>
+  );
+}
+
+const STRING = { width: 96, height: 64, sag: 45 };
+/** From one picture to the other, hanging by its own weight; its low point is at `sag`. */
+const CURVE = `M 0 24 C 20 52 ${STRING.width - 20} 52 ${STRING.width} 24`;
+
+/**
+ * The curved string between the two pictures, with a beating heart at its low point (still when
+ * the phone asks for less motion). It is symmetric, so it needs no mirroring in Arabic.
+ */
+function LoveString({ waiting = false, keepsake }: { waiting?: boolean; keepsake?: IconName }) {
+  const theme = useTheme();
+  const beat = useBeat();
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={styles.string}
+    >
+      <Svg width={STRING.width} height={STRING.height}>
+        <Path
+          d={CURVE}
+          fill="none"
+          stroke={theme.couple}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeDasharray={waiting ? [2, 7] : undefined}
+        />
+      </Svg>
+      <View style={styles.knot}>
+        <Animated.View
+          style={[
+            styles.knotHeart,
+            // The outline heart is hollow, so it needs the card behind it to hide the string.
+            waiting && { backgroundColor: theme.coupleSoft },
+            keepsake && { backgroundColor: theme.couple },
+            { transform: [{ scale: beat }] },
+          ]}
+        >
+          <Icon
+            name={keepsake ?? (waiting ? 'heart-outline' : 'heart')}
+            size={keepsake ? 16 : 18}
+            color={keepsake ? 'surface' : 'couple'}
+          />
+        </Animated.View>
+      </View>
     </View>
   );
 }
@@ -308,54 +347,55 @@ const HEARTS = [
 ] as const;
 
 const styles = StyleSheet.create({
+  // No border and very round: a soft cushion of blush, not a box.
   card: {
-    borderRadius: Radius.xl,
-    borderWidth: 1,
-    padding: Spacing.three,
+    borderRadius: 40,
+    paddingVertical: Spacing.four,
+    paddingHorizontal: Spacing.three,
     gap: Spacing.snug,
   },
   center: { alignItems: 'center', gap: Spacing.one },
   centered: { textAlign: 'center' },
   pressed: { opacity: 0.85 },
-  faces: { flexDirection: 'row', marginBottom: Spacing.one },
-  face: { borderWidth: 3, borderRadius: 31 },
-  second: { marginStart: -Spacing.three },
-  empty: {
-    width: 62,
-    height: 62,
-    borderStyle: 'dashed',
+  faces: { flexDirection: 'row', justifyContent: 'center' },
+  face: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  string: { width: STRING.width, height: STRING.height, marginHorizontal: -Spacing.half },
+  knot: {
+    position: 'absolute',
+    top: STRING.sag - 14,
+    start: 0,
+    end: 0,
+    alignItems: 'center',
+  },
+  knotHeart: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roomName: {
+    fontFamily: FontFamily.love,
+    fontSize: 19,
+    // Its Arabic letters reach far above and below the line.
+    lineHeight: 36,
   },
   badge: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chip: {
-    maxWidth: '100%',
-    borderRadius: Radius.lg,
-    paddingHorizontal: Spacing.snug,
-    paddingVertical: Spacing.one,
-  },
-  festive: { borderWidth: 2 },
   hearts: { ...StyleSheet.absoluteFill },
   heart: { position: 'absolute' },
-  keepsake: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 3,
-    marginTop: -Spacing.four,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  days: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one, maxWidth: '100%' },
-  daysText: { flexShrink: 1, textAlign: 'center' },
   footer: {
-    maxWidth: '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
@@ -363,14 +403,16 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     marginTop: Spacing.one,
   },
-  marks: { flexDirection: 'row', gap: Spacing.one },
-  mark: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+  pill: {
+    maxWidth: '100%',
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: Spacing.one,
+    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.snug,
+    paddingVertical: Spacing.one,
   },
+  pillText: { flexShrink: 1 },
   inside: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   actions: { flexDirection: 'row', gap: Spacing.two },
   action: { flex: 1 },

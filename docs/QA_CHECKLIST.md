@@ -175,7 +175,7 @@ Never write passwords or tokens in this file or in a results table.
 
 - [ ] (MA3-322) Only the home's Room card (and a push tap) opens the Room: a couple space screen and its menu have no Room entry, status or mood, and its home tile has no mood badge.
 - [ ] (MA3-322) Card with no Room: create (question and date required) and join by code; waiting shows the code; paired opens the board. A couple space code is refused by the Room join and a Room code by the space join.
-- [ ] (MA3-322) Paired card with dates shown on home: the days together with that date's name, and one line for the next date, all inside the card. A date not shown on home never appears; with none there is no gap. On the day itself the card celebrates it. Tapping opens the Room home.
+- [ ] (MA3-322) Paired card with dates shown on home: "N days of us" with that date's name, and one line for the next date, all inside the card. A date not shown on home never appears; with none there is no gap. On the day itself the card celebrates it. Tapping opens the Room home.
 - [ ] (MA3-322) **2 phones** Card marks: a chat message, a scheduled message and a secret message each add their own icon, also while the Room is locked and after coming back to the app. Opening each one removes only its mark.
 - [ ] (MA3-322) Paired card in Arabic and English, light and dark, largest text size, long nickname and long date name: nothing overlaps, the days and the time left stay readable, and TalkBack reads all of it.
 - [ ] (MA3-322) A new Room is empty; couple spaces in Tasks have no chat, board or statuses, and a person can have several of them.

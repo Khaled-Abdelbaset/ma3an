@@ -238,7 +238,7 @@ Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text ab
 - Dates belong to the Room (not to couple spaces in Tasks). Either partner adds, changes and deletes them; adding needs both partners, and a later partner sees nothing from before joining.
 - The date lock is never read: its answer is not suggested, copied or shown as "our date". "Show on home" is off by default and warns that home is outside the lock.
 - Reminders are local notifications at 9:00 on each phone, under the "reminders" switch. A tap opens the dates, behind the lock. A banner shows on the day in the Room; on home the Room card itself celebrates it, for dates shown there.
-- On home, dates live inside the Room card: the days together with that date's name, and one line for the next date. Only dates marked "show on home" appear.
+- On home, dates live inside the Room card: the number of days together with that date's name, and one line for the next date. Only dates marked "show on home" appear.
 
 ## Out of scope
 

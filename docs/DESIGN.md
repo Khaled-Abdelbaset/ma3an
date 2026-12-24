@@ -160,7 +160,7 @@ Built from the pieces above and used by one feature only. Listed so nothing in t
 | `NicknameRow` | profile | One contact with my private nickname for them |
 | `ReminderField`, `TimePickerSheet`, `RemindersGate` | reminders | Reminder time field, the picker sheet, and the gate that syncs local reminders |
 | `PushGate` | push | Registers the push token and opens the right space from a tapped notification |
-| `RoomCard` | room | The Room on the home screen: none yet, waiting, or paired (photos, names, days together, next date, status, marks for what is new) |
+| `RoomCard` | room | The Room on the home screen: none yet, waiting, or paired (two pictures on a curved string with a beating heart, the Room's name in the love font, days of us, next date, status, pills for what is new). Soft: no border, very round corners |
 | `HomeSpaceRow`, `SpaceCard` | spaces | A space on the home screen (row and couple tile) |
 | `SpaceBackground`, `AppearanceEditor` | spaces | The space's colour or photo background, and the editor for it |
 
