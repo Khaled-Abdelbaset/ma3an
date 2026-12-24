@@ -525,6 +525,51 @@ export type Database = {
           },
         ];
       };
+      reactions: {
+        Row: {
+          created_at: string;
+          emoji: string | null;
+          id: string;
+          pushed_at: string | null;
+          space_id: string;
+          target_id: string;
+          target_type: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          emoji?: string | null;
+          id?: string;
+          pushed_at?: string | null;
+          space_id: string;
+          target_id: string;
+          target_type: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          emoji?: string | null;
+          id?: string;
+          pushed_at?: string | null;
+          space_id?: string;
+          target_id?: string;
+          target_type?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reactions_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       room_receipts: {
         Row: {
           delivered_at: string | null;
@@ -1034,6 +1079,10 @@ export type Database = {
       };
       clear_status: {
         Args: { p_space: string };
+        Returns: undefined;
+      };
+      set_reaction: {
+        Args: { p_space: string; p_target_type: string; p_target: string; p_emoji?: string };
         Returns: undefined;
       };
       room_statuses: {
