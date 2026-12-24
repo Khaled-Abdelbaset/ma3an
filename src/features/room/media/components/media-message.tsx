@@ -15,6 +15,8 @@ import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { unwrap } from '@/lib/query/unwrap';
 
 import type { ThreadItem } from '../../logic';
+import { OwnSoundMessage } from '../../sounds/components/own-sound-message';
+import { ownSoundId } from '../../sounds/logic';
 import { StickerSpace } from '../../stickers/space-context';
 import type { Tick } from '../../types';
 import { loadMedia } from '../api';
@@ -50,7 +52,7 @@ function useMediaRow(media: MessageMedia, pending: boolean) {
   });
 }
 
-/** A photo, voice note or built-in sound in the chat, with the time and my tick. */
+/** A photo, voice note or little sound in the chat, with the time and my tick. */
 export const MediaMessage = memo(function MediaMessage({
   item,
   partnerName,
@@ -90,6 +92,8 @@ export const MediaMessage = memo(function MediaMessage({
   // Very tall and very wide pictures are cropped in the list; the viewer shows all of it.
   const ratio = Math.min(1.8, Math.max(0.6, width / height));
   const uploading = item.tick === 'sending' && media.progress !== undefined;
+
+  const ownSound = media.kind === 'sound' ? ownSoundId(media.id) : null;
 
   let body;
   if (cleared) {
@@ -133,6 +137,8 @@ export const MediaMessage = memo(function MediaMessage({
         />
       </Pressable>
     );
+  } else if (ownSound) {
+    body = <OwnSoundMessage soundId={ownSound} onHold={hold} label={label} />;
   } else if (isSoundId(media.id)) {
     body = <SoundButton sound={media.id} onHold={hold} label={label} />;
   } else {
