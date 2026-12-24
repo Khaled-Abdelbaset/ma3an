@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Banner, Button, Dialog, Icon, OfflineBanner } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { RoomTodayBanner } from '@/features/dates/components/room-today-banner';
 import { PingButton } from '@/features/pings/components/ping-button';
 import { BoardButton } from '@/features/room/board/components/board-button';
 import { BoardCanvas, type Brush } from '@/features/room/board/components/board-canvas';
@@ -68,6 +69,7 @@ export default function RoomScreen() {
         partnerId={partnerId}
         partnerName={partnerName}
         onBack={() => router.back()}
+        onDates={() => router.push(`/spaces/${id}/room-dates` as Href)}
         onChat={() => router.push(`/spaces/${id}/room-chat` as Href)}
         // The lock settings screen of the date lock.
         onSettings={() => router.push(`/spaces/${id}/date-lock` as Href)}
@@ -107,6 +109,7 @@ export default function RoomScreen() {
         {/* Messages float over the top, so the board never moves under a finger. */}
         <View pointerEvents="box-none" style={styles.messages}>
           <OfflineBanner />
+          <RoomTodayBanner spaceId={id} />
           {alone ? (
             <>
               <Banner tone="warning" message={t('room.err.noPartner')} />
