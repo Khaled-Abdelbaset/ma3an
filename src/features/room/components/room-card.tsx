@@ -239,7 +239,12 @@ function PairedCard({
         <View style={styles.footer}>
           {statusText ? (
             <View style={[styles.chip, { backgroundColor: theme.surface }]}>
-              <AppText variant="caption" color="coupleText" numberOfLines={2}>
+              <AppText
+                variant="caption"
+                color="coupleText"
+                numberOfLines={3}
+                style={styles.centered}
+              >
                 {statusText}
               </AppText>
             </View>
