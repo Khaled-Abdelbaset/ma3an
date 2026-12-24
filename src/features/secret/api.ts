@@ -60,10 +60,40 @@ export async function sendVoiceSecret(
   }
 }
 
-/** The words or the voice, once. The same `openId` may ask again after a lost answer. Never cache the result. */
-export async function openSecret(id: string, openId: string): Promise<Result<OpenResult>> {
+/** Seals a sticker (its id only) for my partner. `seconds` null = view once. */
+export async function sendStickerSecret(
+  spaceId: string,
+  id: string,
+  stickerId: string,
+  seconds: number | null,
+): Promise<Result<true>> {
   try {
-    const { data, error } = await supabase.rpc('open_secret', { p_secret: id, p_open_id: openId });
+    const { error } = await supabase.rpc('send_sticker_secret', {
+      p_space: spaceId,
+      p_id: id,
+      p_item: stickerId,
+      ...(seconds === null ? {} : { p_seconds: seconds }),
+    });
+    return error ? fail(error) : { data: true, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** The words, the voice or the sticker's id, once. The same `openId` may ask again after a lost answer. Never cache the result. */
+export async function openSecret(
+  id: string,
+  openId: string,
+  sticker: boolean,
+): Promise<Result<OpenResult>> {
+  try {
+    const { data, error } = await supabase.rpc('open_secret', {
+      p_secret: id,
+      p_open_id: openId,
+      // Says this app can draw a sticker; without it the server keeps one sealed. Left out
+      // otherwise, so words and voice still open before the migration.
+      ...(sticker ? { p_stickers: true } : {}),
+    });
     if (error) return fail(error);
     return data[0] ? { data: data[0], error: null } : fail(null);
   } catch (e) {

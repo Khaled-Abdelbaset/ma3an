@@ -1046,7 +1046,7 @@ export type Database = {
         Returns: Database['public']['Tables']['scheduled_messages']['Row'];
       };
       open_secret: {
-        Args: { p_open_id: string; p_secret: string };
+        Args: { p_open_id: string; p_secret: string; p_stickers?: boolean };
         Returns: {
           audio: string | null;
           body: string | null;
@@ -1058,6 +1058,10 @@ export type Database = {
       };
       send_secret: {
         Args: { p_body: string; p_id: string; p_seconds?: number; p_space: string };
+        Returns: Database['public']['Tables']['room_secrets']['Row'];
+      };
+      send_sticker_secret: {
+        Args: { p_id: string; p_item: string; p_seconds?: number; p_space: string };
         Returns: Database['public']['Tables']['room_secrets']['Row'];
       };
       send_voice_secret: {
