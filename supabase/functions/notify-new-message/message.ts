@@ -42,9 +42,14 @@ export function buildMessagePush(input: {
     input.nickname?.trim() ||
     input.profileName?.trim() ||
     (input.lang === 'ar' ? 'شريكك' : 'Your partner');
-  // A sticker is only an id: its push says what it is, not which one.
+  // A sticker is only an id: its push says what it is, not which one. A secret (MA3-11) says
+  // only that it is one, whatever the preview setting.
   const text =
-    input.kind === 'sticker'
+    input.kind === 'secret'
+      ? input.lang === 'ar'
+        ? 'رسالة سرية'
+        : 'Secret message'
+      : input.kind === 'sticker'
       ? input.lang === 'ar'
         ? 'ملصق'
         : 'Sticker'
