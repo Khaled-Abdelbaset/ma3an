@@ -22,6 +22,10 @@ export function isSoundId(id: string): id is SoundId {
   return (SOUND_IDS as readonly string[]).includes(id);
 }
 
+/** One of the couple's own sounds in a message: `u/<id>` (see `../sounds/logic`). */
+export type OwnSoundItem = `u/${string}`;
+export type SoundItem = SoundId | OwnSoundItem;
+
 export type MediaKind = 'photo' | 'voice' | 'sound';
 
 export function isMediaKind(kind: string): kind is MediaKind {
@@ -40,7 +44,7 @@ export type LocalVoice = { uri: string; durationMs: number; waveform: number[] }
 
 export type MessageMedia = {
   kind: MediaKind;
-  /** The media id of a photo or voice note, else the sound's name. */
+  /** The media id of a photo or voice note, else the built-in sound's name or `u/<id>`. */
   id: string;
   /** Only while it is being sent. */
   photo?: LocalPhoto;

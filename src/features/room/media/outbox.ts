@@ -12,7 +12,7 @@ import {
   type LocalPhoto,
   type LocalVoice,
   type MessageMedia,
-  type SoundId,
+  type SoundItem,
 } from './logic';
 
 /**
@@ -148,7 +148,7 @@ export function sendVoice(room: Room, voice: LocalVoice): Promise<void> {
   return start(room, (id) => ({ kind: 'voice', id, voice, progress: 0 }));
 }
 
-export function sendSound(room: Room, sound: SoundId): Promise<void> {
+export function sendSound(room: Room, sound: SoundItem): Promise<void> {
   return start(room, () => ({ kind: 'sound', id: sound }));
 }
 

@@ -6,7 +6,7 @@ import { PRIVATE_META } from '@/lib/query/policy';
 
 import type { Outgoing } from '../types';
 import * as outbox from './outbox';
-import type { LocalPhoto, LocalVoice, SoundId } from './logic';
+import type { LocalPhoto, LocalVoice, SoundItem } from './logic';
 
 const NONE: Outgoing[] = [];
 
@@ -35,7 +35,7 @@ export function useMediaOutbox(userId: string, spaceId: string) {
     pending: pending.data ?? NONE,
     sendPhoto: useCallback((photo: LocalPhoto) => void outbox.sendPhoto(room, photo), [room]),
     sendVoice: useCallback((voice: LocalVoice) => void outbox.sendVoice(room, voice), [room]),
-    sendSound: useCallback((sound: SoundId) => void outbox.sendSound(room, sound), [room]),
+    sendSound: useCallback((sound: SoundItem) => void outbox.sendSound(room, sound), [room]),
     retry: useCallback((clientId: string) => void outbox.retryMedia(room, clientId), [room]),
     discard: useCallback((clientId: string) => outbox.discardMedia(room, clientId), [room]),
   };

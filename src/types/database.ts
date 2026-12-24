@@ -622,6 +622,51 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      room_sounds: {
+        Row: {
+          bytes: number;
+          created_at: string;
+          created_by: string;
+          duration_ms: number;
+          format: string;
+          icon: string;
+          id: string;
+          name: string;
+          space_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bytes: number;
+          created_at?: string;
+          created_by: string;
+          duration_ms: number;
+          format: string;
+          icon: string;
+          id: string;
+          name: string;
+          space_id: string;
+        };
+        Update: {
+          bytes?: number;
+          created_at?: string;
+          created_by?: string;
+          duration_ms?: number;
+          format?: string;
+          icon?: string;
+          id?: string;
+          name?: string;
+          space_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'room_sounds_space_id_fkey';
+            columns: ['space_id'];
+            isOneToOne: false;
+            referencedRelation: 'spaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       room_opened: {
         Row: {
           chat_at: string | null;
@@ -1217,6 +1262,57 @@ export type Database = {
         Returns: Json;
       };
       mark_rooms_delivered: { Args: Record<PropertyKey, never>; Returns: undefined };
+      add_room_sound: {
+        Args: {
+          p_duration_ms: number;
+          p_format: string;
+          p_icon: string;
+          p_id: string;
+          p_name: string;
+          p_space: string;
+        };
+        Returns: {
+          bytes: number;
+          created_at: string;
+          created_by: string;
+          duration_ms: number;
+          format: string;
+          icon: string;
+          id: string;
+          name: string;
+          space_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'room_sounds';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      list_room_sounds: {
+        Args: { p_space: string };
+        Returns: {
+          bytes: number;
+          created_at: string;
+          created_by: string;
+          duration_ms: number;
+          format: string;
+          icon: string;
+          id: string;
+          name: string;
+          space_id: string;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'room_sounds';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      remove_room_sound: {
+        Args: { p_id: string };
+        Returns: undefined;
+      };
       remove_sticker: {
         Args: { p_id: string };
         Returns: undefined;
@@ -1293,6 +1389,7 @@ export type Database = {
           old_voice_bytes: number;
           percent: number;
           photo_bytes: number;
+          sound_bytes: number;
           sticker_bytes: number;
           voice_bytes: number;
         }[];
