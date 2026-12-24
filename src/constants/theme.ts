@@ -130,6 +130,8 @@ export const FontFamily = {
   medium: 'IBMPlexSansArabic_500Medium',
   semibold: 'IBMPlexSansArabic_600SemiBold',
   bold: 'IBMPlexSansArabic_700Bold',
+  /** Lemonada, soft and handwritten in Arabic and Latin. Only for the Room's name. */
+  love: 'Lemonada_500Medium',
 } as const;
 
 export type TextVariant =
