@@ -219,6 +219,8 @@ Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text ab
   empty. One Room per person. Couple spaces are tasks only, with no limit on how many.
 - A Room card at the top of home: create or join, waiting for partner, or paired. Room settings
   hold the lock, the partner's nickname and leaving the Room.
+- The paired card has one mark for each kind of new thing from the partner (chat, scheduled,
+  secret), also while the Room is locked. It never shows content or who sent it.
 - The Room's home is a **live shared board** (pen, colours, eraser, undo of my own stroke); either
   partner can erase anything; drawing sends no notification. Chat, Nudge and Settings are separate.
 - **Date lock:** the answer is a date with an optional time, both can change it (with the current
@@ -235,7 +237,8 @@ Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text ab
 - A date has a name, a day, an icon, one of three kinds (countdown, yearly anniversary, days together with milestones at 100, 365, 500 and 1000 days), reminder days (on the day, 1, 3, 7 or 30 days before) and "show on home". A Room keeps at most 50.
 - Dates belong to the Room (not to couple spaces in Tasks). Either partner adds, changes and deletes them; adding needs both partners, and a later partner sees nothing from before joining.
 - The date lock is never read: its answer is not suggested, copied or shown as "our date". "Show on home" is off by default and warns that home is outside the lock.
-- Reminders are local notifications at 9:00 on each phone, under the "reminders" switch. A tap opens the dates, behind the lock. A banner shows on the day in the Room, and on home for dates shown there.
+- Reminders are local notifications at 9:00 on each phone, under the "reminders" switch. A tap opens the dates, behind the lock. A banner shows on the day in the Room; on home the Room card itself celebrates it, for dates shown there.
+- On home, dates live inside the Room card: the days together with that date's name, and one line for the next date. Only dates marked "show on home" appear.
 
 ## Out of scope
 
