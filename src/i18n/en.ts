@@ -1250,6 +1250,13 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'secret.kind.voice': 'In your voice',
   'secret.kind.voiceHint': 'Record up to ten seconds',
   'secret.kind.voiceNote': 'Voice note',
+  'secret.kind.sticker': 'With a sticker',
+  'secret.kind.stickerHint': 'One little picture that says it',
+  'secret.kind.stickerNote': 'Sticker',
+  'secret.sticker.title': 'Pick a sticker for {name}',
+  'secret.sticker.stays':
+    'The sticker stays in your sticker panel. Only that you sent it here disappears.',
+  'secret.sticker.from': '{name} sent you a little something',
   'secret.voice.title': 'Say it to {name}',
   'secret.voice.limit': 'Ten seconds at most',
   'secret.voice.ready': 'Ready to be sealed',
