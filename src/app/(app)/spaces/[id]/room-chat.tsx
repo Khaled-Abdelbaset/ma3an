@@ -23,7 +23,6 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { PingButton } from '@/features/pings/components/ping-button';
 import { ReactionChips } from '@/features/reactions/components/reaction-chips';
 import { useReactions } from '@/features/reactions/use-reactions';
 import { setOpenRoom } from '@/features/room/active-room';
@@ -273,7 +272,6 @@ function RoomChat({ id }: { id: string }) {
                 {partnerId ? partnerName : t('room.title')}
               </AppText>
             </StatusCircles>
-            {partnerId ? <PingButton spaceId={id} partnerName={partnerName} /> : null}
             <ChatMore spaceId={id} />
           </View>
           {selected ? (
