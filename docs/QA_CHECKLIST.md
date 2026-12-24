@@ -238,6 +238,14 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Drawing is smooth on a mid-range phone, also with a few hundred strokes.
 - [ ] Drawing sends no notification. A message push opens the chat, a ping push opens the board.
 
+## Permissions and seen ticks (MA3-322) **2 phones**
+
+- [ ] Fresh install and sign in (Android 13+): one screen each for notifications, read receipts, mood and message text. "Turn on" on notifications shows the Android dialog; "Not now" changes nothing.
+- [ ] After closing and reopening, no answered question comes back. Updating over an older build asks only for what is still off.
+- [ ] Profile shows the card with what is still off; each "Turn on" removes its row; a blocked notification permission opens phone settings, and coming back updates the card. The card is gone when all are on.
+- [ ] With read receipts on for the reader, the two ticks turn blue on the sender's phone, on text and stickers, in light and dark.
+- [ ] Arabic and English, large text and TalkBack: the question screens and the card read and fit.
+
 ## Rough edges found
 
 Add anything not covered above here, then report it in the QA session.
