@@ -21,6 +21,7 @@ import {
 import { Spacing } from '@/constants/theme';
 import { signOut } from '@/features/auth/api';
 import { useSession } from '@/features/auth/session-provider';
+import { SetupCard } from '@/features/permissions/components/setup-card';
 import { updateMyName } from '@/features/profile/api';
 import { removeMyAvatar, setMyAvatar } from '@/features/profile/avatar-api';
 import { useMyAvatarUrl, useMyProfile } from '@/features/profile/use-my-profile';
@@ -192,6 +193,8 @@ export default function ProfileScreen() {
             />
           </>
         ) : null}
+
+        <SetupCard />
 
         <FormSection title={t('forms.profile.account')}>
           <TextField
