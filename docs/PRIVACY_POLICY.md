@@ -34,6 +34,7 @@ Draft written from how the app works. Have it reviewed and fill in the two place
 - You can ask for your account and data to be deleted by writing to the contact email above (the in-app deletion option is planned).
 - You can turn notifications off in your phone's settings, and mute categories inside the app.
 - You can delete a message for yourself, or unsend it for the other person within 15 minutes.
+- A message you write without internet is kept on your phone until it is sent, and is removed when you sign out or after seven days.
 - For the Room's date lock we store your question and a scrambled (hashed) form of the answer, never the date itself.
 - When the in-app account deletion is released, it will also remove your messages, photos and voice notes, and you will be able to export your photos and messages first.
 - We keep text messages until you delete them or delete the space or account. Voice notes may be removed earlier when storage is nearly full.
@@ -57,5 +58,5 @@ We will update this page and its date when the policy changes.
 - **من يرى بياناتك:** أعضاء المساحة يرون المساحة وعاداتها واسم كل عضو وإنجازاته ووقت إنهائه. اللقب الذي تضعه لشخص خاص بك وحدك، إلا في مساحة الزوجين، حيث يراه أيضًا الشخص الذي وضعته له، ولا يغيّره غيرك. لا نبيع بياناتك ولا نعرض إعلانات. في مساحة الزوجين لا يرى الرسائل والصور إلا الطرفان، لكن خوادمنا تستطيع تقنيًا قراءة نص الرسائل (غير مشفّرة من طرف إلى طرف).
 - **أين تُخزَّن:** Supabase (أوروبا، فرانكفورت)، وGoogle لتسجيل الدخول، وExpo وFirebase لإرسال الإشعارات. الاتصال مشفّر.
 - **الملصقات من الصور:** تُقَص على هاتفك بأداة Google ML Kit ولا تُرفع الصورة الأصلية. ترسل ML Kit إلى Google بيانات أداء واستخدام (طراز الجهاز، إصدار التطبيق، معرّف لهذا التثبيت، زمن المعالجة، الأخطاء)، ولا ترسل صورك.
-- **خياراتك:** يمكنك تعديل اسمك وألقابك ومغادرة أي مساحة، وطلب حذف حسابك وبياناتك عبر البريد المذكور (خيار الحذف داخل التطبيق قيد الإضافة)، وإيقاف الإشعارات من إعدادات الهاتف.
+- **خياراتك:** يمكنك تعديل اسمك وألقابك ومغادرة أي مساحة، وطلب حذف حسابك وبياناتك عبر البريد المذكور (خيار الحذف داخل التطبيق قيد الإضافة)، وإيقاف الإشعارات من إعدادات الهاتف. الرسالة التي تكتبها بلا إنترنت تُحفظ على هاتفك إلى أن تُرسل، وتُحذف عند تسجيل الخروج أو بعد سبعة أيام.
 - **الأطفال:** التطبيق غير موجّه للأطفال دون ١٣ سنة.
