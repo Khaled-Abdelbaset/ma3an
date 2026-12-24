@@ -127,4 +127,29 @@ export const assets = defineAssets({
     file: 'noto-u1f48b.png',
     source: require('../../assets/stickers/noto-u1f48b.png'),
   },
+  heartbeat: {
+    kind: 'sound',
+    file: 'heartbeat.wav',
+    source: require('../../assets/sounds/heartbeat.wav'),
+  },
+  kiss: {
+    kind: 'sound',
+    file: 'kiss.wav',
+    source: require('../../assets/sounds/kiss.wav'),
+  },
+  chime: {
+    kind: 'sound',
+    file: 'chime.wav',
+    source: require('../../assets/sounds/chime.wav'),
+  },
+  bird: {
+    kind: 'sound',
+    file: 'bird.wav',
+    source: require('../../assets/sounds/bird.wav'),
+  },
+  knock: {
+    kind: 'sound',
+    file: 'knock.wav',
+    source: require('../../assets/sounds/knock.wav'),
+  },
 });
