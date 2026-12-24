@@ -979,7 +979,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'moods.month.11': 'November',
   'moods.month.12': 'December',
   'chatMore.open': 'More',
-  'chatMore.title': 'In this chat',
   'presence.typing': '{name} is typing',
   'presence.here': '{name} is here with you',
   'mood.title': 'How do you feel?',

@@ -23,3 +23,4 @@ export * from './skeletons';
 export * from './switch-row';
 export * from './keyboard-screen';
 export * from './guided-step';
+export * from './dropdown-menu';

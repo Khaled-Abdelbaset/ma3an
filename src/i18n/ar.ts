@@ -1037,7 +1037,6 @@ export const ar = {
   'moods.month.11': 'نوفمبر',
   'moods.month.12': 'ديسمبر',
   'chatMore.open': 'المزيد',
-  'chatMore.title': 'في الشات ده',
   'presence.typing': '{name} بيكتب دلوقتي',
   'presence.here': '{name} معاك هنا دلوقتي',
   'mood.title': 'ما شعورك؟',
