@@ -135,10 +135,11 @@ Typing and "here now" (MA3-11, SM6) are not tables: they are Broadcast and Prese
 A secret is a `room_secrets` row, not a chat message (since `20261229100000`), so the chat, its search, pins, replies and unread mark cannot see it. The row holds who sent it, `seconds` (null = view once, else 3 to 10) and when it was opened, taken back or wiped; both partners read it, and it is in Realtime. The words (at most 1000 characters) are in `private.secret_bodies`, which no client can read.
 
 - `send_secret(p_space, p_id, p_body, p_seconds)`: the phone chooses the id, so a repeated send is one secret. Same checks as `send_message`; chat messages and secrets count together towards the limit.
-- `open_secret(p_secret, p_open_id)`: the receiver only. Returns the words to one `p_open_id`; that same id may ask again until the deadline (two minutes for view once, the seconds plus 30 for a timer: the envelope's opening plays before the countdown starts).
+- `send_voice_secret(p_space, p_id, p_audio, p_duration_ms)` (since `20261229100200`): a voice note instead of words. `p_audio` is the m4a file in base64, at most 100 KB decoded and checked for the file type; `p_duration_ms` 1000 to 10500. No timer. `room_secrets.kind` is `text` or `voice`; the bytes sit in `private.secret_bodies.audio`, so every wipe removes them.
+- `open_secret(p_secret, p_open_id)`: the receiver only. Returns the words (or `audio` in base64 and `duration_ms`) to one `p_open_id`; that same id may ask again until the deadline (two minutes for view once, the seconds plus 30 for a timer: the envelope's opening plays before the countdown starts).
 - `close_secret(p_secret)`: the receiver removes the words after opening.
 - `take_back_secret(p_secret)`: the sender, any time before it is opened (`already_opened` after).
 - The words are also removed when the receiver leaves the Room, and by the `wipe_due_secrets` job (every minute, runs only when something is due).
 - A secret nobody opens stays until it is opened, taken back or the space is deleted.
 - `room_unread().secret` is true while one of my partner's is sealed. A new row calls `notify-new-message` with `{ secret_id }`.
-- Tests: `supabase/tests/secret_messages.sql`.
+- Tests: `supabase/tests/secret_messages.sql` and `secret_voice.sql`.

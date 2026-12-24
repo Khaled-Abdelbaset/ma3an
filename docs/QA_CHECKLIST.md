@@ -297,7 +297,7 @@ Never write passwords or tokens in this file or in a results table.
 
 Add anything not covered above here, then report it in the QA session.
 
-## Secret messages (MA3-11) **2 phones**, new build on both, after migrations 20261229100000 and 20261229100100
+## Secret messages (MA3-11) **2 phones**, new build on both, after migrations 20261229100000, 20261229100100 and 20261229100200
 
 - [ ] The chat has no secret button and no envelopes. A secret sealed before the update waits in the Secret screen and still opens.
 - [ ] Room home > Secret icon > "Write a secret": the words, how it vanishes, then "Sealed with a heart". A's history says "Not opened yet".
@@ -317,4 +317,10 @@ Add anything not covered above here, then report it in the QA session.
 - [ ] A takes back a sealed one: it leaves both lists and B's dot goes. Taking back one just opened says it is too late.
 - [ ] A long secret (1000 characters) scrolls; large font does not clip; a narrow phone fits.
 - [ ] "Remove animations" on: no hearts, no movement, short fades only.
+- [ ] Voice: "Write a secret" > "In your voice". The microphone is asked for only on the record button; refusing shows how to allow it. Recording stops by itself at 10 seconds; listen back, record again, seal.
+- [ ] B holds the heart: envelope and chime first, then the voice plays once and the letter dissolves. Neither phone can play it again, also after restarting.
+- [ ] B on silent: no chime, the voice is still heard. B with no internet on opening: Retry, and the note is not lost.
+- [ ] Home button or a call while it plays: the sound stops and it cannot be reopened. Home button while recording: the recording is thrown away.
+- [ ] A takes back a voice note before it is opened. The lists show "Voice note"; the push says only that it is a secret message.
+- [ ] After recording, sending and playing, the app cache holds no `.m4a` of the secret.
 - [ ] Arabic and English: the Secret screen, the two questions and the pop-up.
