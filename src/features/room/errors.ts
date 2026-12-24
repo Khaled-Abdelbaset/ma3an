@@ -17,3 +17,12 @@ export function roomErrorMessage(
   if (/network|fetch|timeout/i.test(message)) return t('room.err.network');
   return t(fallback);
 }
+
+/** A failed edit (MA3-322). Offline it is refused, never queued: the window would pass. */
+export function editErrorMessage(error: { message?: string } | null | undefined): string {
+  const message = error?.message ?? '';
+  if (/too_late/.test(message)) return t('room.err.editTooLate');
+  if (/not_found|not_editable/.test(message)) return t('room.err.editGone');
+  if (/network|fetch|timeout|abort/i.test(message)) return t('room.err.editOffline');
+  return roomErrorMessage(error, 'room.err.editFailed');
+}

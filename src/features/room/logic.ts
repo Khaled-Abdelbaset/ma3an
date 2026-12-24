@@ -88,6 +88,8 @@ export type ThreadItem =
       id: string | null;
       /** Set for a photo, voice note or sound (MA3-11): drawn by its own bubble. */
       media?: MessageMedia;
+      /** The sender changed the words after sending (MA3-322). */
+      edited?: boolean;
       /** The message this one answers (MA3-11). */
       replyTo?: string;
       /** Set for a secret message (MA3-11): its mode, 'once' or 'timer-5'. Never its words. */
@@ -147,6 +149,7 @@ export function buildThread(
       ...(!m.deleted_at && isMediaKind(m.kind) && m.item_id
         ? { media: { kind: m.kind, id: m.item_id } }
         : {}),
+      ...(m.edited_at && !m.deleted_at ? { edited: true } : {}),
       ...(m.reply_to && !m.deleted_at ? { replyTo: m.reply_to } : {}),
       ...(m.kind === 'secret' && !m.deleted_at && m.item_id ? { secret: m.item_id } : {}),
       ...(m.kind === 'status' && !m.deleted_at

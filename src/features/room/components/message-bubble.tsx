@@ -83,14 +83,15 @@ export const MessageBubble = memo(function MessageBubble({
   }
   const failed = item.tick === 'failed';
   const time = formatClockTime(item.createdAt);
+  const stamp = item.edited ? `${t('room.edited')} · ${time}` : time;
   // A status sticker (MA3-182): a big emoji with its words under it.
   const status = item.status ? describeStatusMessage(item.status, t) : null;
   const note = item.text === null && !status;
   const text = status?.label ?? item.text ?? t(item.deleted ? 'room.deleted' : 'room.unsupported');
   const state = item.tick ? t(`room.tick.${item.tick}` as MessageKey) : '';
   const label = item.mine
-    ? t('room.a11yMine', { text, time, state })
-    : t('room.a11yTheirs', { name: partnerName, text, time });
+    ? t('room.a11yMine', { text, time: stamp, state })
+    : t('room.a11yTheirs', { name: partnerName, text, time: stamp });
 
   return (
     <View style={[styles.row, item.mine ? styles.mine : styles.theirs]}>
@@ -118,7 +119,7 @@ export const MessageBubble = memo(function MessageBubble({
         </AppText>
         <View style={styles.meta}>
           <AppText variant="caption" color="textSecondary">
-            {time}
+            {stamp}
           </AppText>
           {item.tick ? (
             <Icon

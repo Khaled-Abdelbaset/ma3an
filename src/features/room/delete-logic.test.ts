@@ -14,6 +14,7 @@ const message = (extra: Partial<Message> = {}): Message => ({
   item_id: null,
   created_at: new Date(SENT).toISOString(),
   deleted_at: null,
+  edited_at: null,
   reply_to: null,
   pinned_at: null,
   pinned_by: null,

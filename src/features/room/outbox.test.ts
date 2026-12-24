@@ -26,6 +26,7 @@ const row = (clientId: string, body: string): Message => ({
   item_id: null,
   created_at: '2026-12-23T10:00:00+00:00',
   deleted_at: null,
+  edited_at: null,
   reply_to: null,
   pinned_at: null,
   pinned_by: null,

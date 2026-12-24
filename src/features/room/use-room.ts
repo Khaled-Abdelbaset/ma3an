@@ -10,6 +10,7 @@ import { loadMessages, loadReceipts, markRoomRead, subscribeToRoom } from './api
 import { useMediaOutbox } from './media/use-media-outbox';
 import { allMessages, buildThread, newestFromPartner, nextCursor, withMessage } from './logic';
 import * as outbox from './outbox';
+import { refreshDerived } from './refresh-derived';
 import type { Cursor, History, Outgoing } from './types';
 import { useHiddenIds } from './use-delete-message';
 
@@ -62,11 +63,9 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     const messagesKey = queryKeys.roomMessages(userId, spaceId);
     const receiptsKey = queryKeys.roomReceipts(userId, spaceId);
     const reactionsKey = queryKeys.roomReactions(userId, spaceId);
-    // A pin, an unpin or an unsent message changes the pinned list and older quotes (MA3-11).
-    const refreshPinsAndQuotes = () => {
-      void client.invalidateQueries({ queryKey: queryKeys.roomPins(userId, spaceId) });
-      void client.invalidateQueries({ queryKey: queryKeys.roomQuotedOf(userId, spaceId) });
-    };
+    // A pin, an edit or an unsent message changes the pinned list and older quotes (MA3-11),
+    // and what a search found (MA3-322).
+    const refreshPinsAndQuotes = () => refreshDerived(client, userId, spaceId);
     return subscribeToRoom(spaceId, {
       onMessage: (message, isNew) => {
         if (!isNew) refreshPinsAndQuotes();
