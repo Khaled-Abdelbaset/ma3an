@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from 'react';
 import { Animated, Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useFadeIn } from '@/lib/motion';
 
@@ -11,7 +11,7 @@ function Highlight() {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[styles.highlight, { backgroundColor: theme.primarySoft }, fade]}
+      style={[styles.highlight, { backgroundColor: theme.blush, borderColor: theme.couple }, fade]}
     />
   );
 }
@@ -61,7 +61,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    start: -Spacing.three,
-    end: -Spacing.three,
+    start: -Spacing.two,
+    end: -Spacing.two,
+    borderWidth: 1.5,
+    borderRadius: Radius.lg,
+    // A soft rose glow behind the chosen message.
+    opacity: 0.55,
   },
 });

@@ -51,6 +51,7 @@ import {
 } from '@/features/room/selection/components/action-bar';
 import { DeleteDialog } from '@/features/room/selection/components/delete-dialog';
 import { EditComposer } from '@/features/room/selection/components/edit-composer';
+import { HeartBurst } from '@/features/room/selection/components/heart-burst';
 import { FloatingReactions } from '@/features/room/selection/components/floating-reactions';
 import { MessageInfo } from '@/features/room/selection/components/message-info';
 import { SelectableRow } from '@/features/room/selection/components/selectable-row';
@@ -142,6 +143,9 @@ function RoomChat({ id }: { id: string }) {
   const list = useRef<FlatList<ThreadItem>>(null);
   const [stickersOpen, setStickersOpen] = useState(false);
   const [sheet, setSheet] = useState<ComposerSheet | null>(null);
+  /** Counts reactions picked, so each gets its own burst of hearts. */
+  const [burst, setBurst] = useState(0);
+  const endBurst = useCallback(() => setBurst(0), [setBurst]);
   const toNewest = () => list.current?.scrollToOffset({ offset: 0, animated: false });
   const closeStickers = useCallback(() => setStickersOpen(false), []);
   const quotes = useQuotes(id, room.messages);
@@ -371,6 +375,7 @@ function RoomChat({ id }: { id: string }) {
                   onPick={(emoji) => {
                     selection.clear();
                     reactions.toggle({ type: 'message', id: selected.id }, emoji);
+                    setBurst((n) => n + 1);
                   }}
                   onMore={() => {
                     setReactingTo(selected.id);
@@ -378,6 +383,7 @@ function RoomChat({ id }: { id: string }) {
                   }}
                 />
               ) : null}
+              {burst > 0 ? <HeartBurst key={burst} onDone={endBurst} /> : null}
             </View>
           )}
         </View>
@@ -462,6 +468,7 @@ function RoomChat({ id }: { id: string }) {
           mine={reactingTo ? reactions.of({ type: 'message', id: reactingTo }).mine : null}
           onPick={(emoji) => {
             if (reactingTo) reactions.toggle({ type: 'message', id: reactingTo }, emoji);
+            setBurst((n) => n + 1);
             setReactingTo(null);
           }}
           onClose={() => setReactingTo(null)}

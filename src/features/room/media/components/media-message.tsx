@@ -10,6 +10,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { formatClockTime } from '@/lib/date';
 import { formatNumber } from '@/lib/format';
+import { useMotion } from '@/lib/motion';
 import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { unwrap } from '@/lib/query/unwrap';
@@ -23,7 +24,7 @@ import { loadMedia } from '../api';
 import { isSoundId, photoPath, voicePath, type MessageMedia } from '../logic';
 import { useMediaFile } from '../use-media-file';
 import { PhotoViewer } from './photo-viewer';
-import { SoundButton } from './sound-button';
+import { BuiltinSoundMessage } from './sound-button';
 import { VoicePlayer } from './voice-player';
 
 const PHOTO_WIDTH = 220;
@@ -63,6 +64,7 @@ export const MediaMessage = memo(function MediaMessage({
 }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const { policy } = useMotion();
   const spaceId = useContext(StickerSpace) ?? '';
   const { media } = item;
   const failed = item.tick === 'failed';
@@ -110,6 +112,12 @@ export const MediaMessage = memo(function MediaMessage({
         accessibilityHint={hold ? t('room.holdForOptions') : undefined}
         onPress={failed ? () => onRetry(item.clientId) : () => setViewing(true)}
         onLongPress={hold}
+        // A little snapshot, resting at a slight angle.
+        style={[
+          styles.snapshot,
+          { backgroundColor: theme.pill, borderColor: theme.border },
+          policy.transforms && { transform: [{ rotate: item.mine ? '1.5deg' : '-1.5deg' }] },
+        ]}
       >
         <Image
           source={local ? { uri: local.thumbUri } : thumb}
@@ -127,7 +135,7 @@ export const MediaMessage = memo(function MediaMessage({
     body = (
       <Pressable
         onLongPress={hold}
-        style={[styles.note, { backgroundColor: item.mine ? theme.coupleSoft : theme.surfaceSoft }]}
+        style={[styles.voice, { backgroundColor: item.mine ? theme.blush : theme.pill }]}
       >
         <VoicePlayer
           uri={media.voice?.uri ?? voice?.uri ?? null}
@@ -140,7 +148,7 @@ export const MediaMessage = memo(function MediaMessage({
   } else if (ownSound) {
     body = <OwnSoundMessage soundId={ownSound} onHold={hold} label={label} />;
   } else if (isSoundId(media.id)) {
-    body = <SoundButton sound={media.id} onHold={hold} label={label} />;
+    body = <BuiltinSoundMessage sound={media.id} onHold={hold} label={label} />;
   } else {
     body = <AppText color="textSecondary">{t('room.unsupported')}</AppText>;
   }
@@ -198,7 +206,20 @@ const styles = StyleSheet.create({
   row: { paddingVertical: Spacing.half, gap: Spacing.half },
   mine: { alignItems: 'flex-end' },
   theirs: { alignItems: 'flex-start' },
-  photo: { width: PHOTO_WIDTH, borderRadius: Radius.lg },
+  photo: { width: PHOTO_WIDTH, borderRadius: Radius.sm },
+  snapshot: {
+    padding: Spacing.snug / 2,
+    paddingBottom: Spacing.three,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: Radius.md,
+    marginHorizontal: Spacing.one,
+  },
+  voice: {
+    maxWidth: '86%',
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.two,
+    borderRadius: Radius.pill,
+  },
   note: {
     maxWidth: '86%',
     paddingHorizontal: Spacing.snug,

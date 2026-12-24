@@ -263,6 +263,16 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] An older APK shows the new text, without "Edited".
 - [ ] Light and dark, Arabic (mirrored bar and reply arrow) and English, largest font, "remove animations", TalkBack (hears "Message selected"; every icon has a name; the old header is skipped).
 
+## Chat screen redesign (MA3-322) **2 phones**, new build on both (camera permission)
+
+- [ ] Header: partner's status emoji and words; tap it to react. No status, or it expired: their picture and name. It changes live, and truncates a long one.
+- [ ] Message bar: sticker at the left, camera inside at the right, round button beside it (mic when empty, send with words), in Arabic too. No nudge heart, plus or paperclip.
+- [ ] Camera: take a photo (first time asks permission; refusing shows the kind message) and choose a photo. Both send as before.
+- [ ] Mic opens the voice recorder; record, listen, send, throw away.
+- [ ] Panel tabs Stickers / Sounds: send a built-in and an own sound, "Make your own" opens, back closes the panel. Three dots: search, moods, space used.
+- [ ] Looks: rose and white bubbles, white voice pill, gold round sound with rings while playing (still with "remove animations"), tilted photo frame (straight with animations removed), bare sticker.
+- [ ] Picking a reaction from the row or "+" sheet bursts a few hearts. The "+" sheet shows recent first.
+
 ## Reply and pin (MA3-11, SM5) **2 phones**
 
 - [ ] Swipe a message towards the end of the line (right in English, left in Arabic): the quote appears above the composer. Scrolling the chat does not trigger it.

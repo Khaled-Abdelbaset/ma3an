@@ -94,7 +94,7 @@ export const MessageBubble = memo(function MessageBubble({
         accessibilityHint={item.id === null ? undefined : t('room.holdForOptions')}
         style={[
           styles.bubble,
-          { backgroundColor: item.mine ? theme.coupleSoft : theme.surfaceSoft },
+          { backgroundColor: item.mine ? theme.blush : theme.pill },
           failed && { borderWidth: 1, borderColor: theme.error },
         ]}
       >
