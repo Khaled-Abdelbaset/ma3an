@@ -1,0 +1,42 @@
+import { yearsAndDays, type SpecialDate } from '@/features/dates/logic';
+
+import { daysOfUs } from './days-of-us';
+
+const together = (date: string): SpecialDate => ({
+  id: date,
+  spaceId: 's',
+  title: 'us',
+  date,
+  kind: 'together',
+  icon: 'heart',
+  offsets: [],
+  showOnHome: false,
+});
+
+describe('yearsAndDays', () => {
+  it('counts whole years and the days since the last anniversary', () => {
+    expect(yearsAndDays('2024-03-10', '2026-03-12')).toEqual({ years: 2, days: 2 });
+    expect(yearsAndDays('2024-03-10', '2026-03-09')).toEqual({ years: 1, days: 364 });
+    expect(yearsAndDays('2026-03-10', '2026-03-10')).toEqual({ years: 0, days: 0 });
+  });
+
+  it('keeps 29 February on 28 February in other years', () => {
+    expect(yearsAndDays('2024-02-29', '2025-02-28')).toEqual({ years: 1, days: 0 });
+  });
+
+  it('never counts backwards', () => {
+    expect(yearsAndDays('2027-01-01', '2026-01-01')).toEqual({ years: 0, days: 0 });
+  });
+});
+
+describe('daysOfUs', () => {
+  it('is null without a "days together" date', () => {
+    expect(daysOfUs([], '2026-01-01')).toBeNull();
+  });
+
+  it('counts from the earliest one', () => {
+    const text = daysOfUs([together('2025-01-01'), together('2024-01-01')], '2026-01-01');
+    expect(text).toBe(daysOfUs([together('2024-01-01')], '2026-01-01'));
+    expect(text).not.toBe(daysOfUs([together('2025-01-01')], '2026-01-01'));
+  });
+});

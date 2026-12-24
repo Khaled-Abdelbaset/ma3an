@@ -1,16 +1,23 @@
-import { useIsFocused, useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import {
+  useFocusEffect,
+  useIsFocused,
+  useLocalSearchParams,
+  useRouter,
+  type Href,
+} from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Banner, Button, Dialog, Icon, OfflineBanner } from '@/components/ui';
-import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { AppText, Banner, Button, Dialog, OfflineBanner } from '@/components/ui';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { RoomTodayBanner } from '@/features/dates/components/room-today-banner';
 import { PingButton } from '@/features/pings/components/ping-button';
-import { BoardButton } from '@/features/room/board/components/board-button';
 import { BoardCanvas, type Brush } from '@/features/room/board/components/board-canvas';
-import { BoardHeader } from '@/features/room/board/components/board-header';
+import { NightSky } from '@/features/room/board/components/night-sky';
+import { RoomHeader } from '@/features/room/board/components/room-header';
+import { NudgePill, PlacesPill } from '@/features/room/board/components/side-pills';
 import { ToolBar } from '@/features/room/board/components/tool-bar';
 import { EraserPanel, PenPanel } from '@/features/room/board/components/tool-panel';
 import type { Pen } from '@/features/room/board/logic';
@@ -18,21 +25,11 @@ import { BOARD, PEN_COLORS, toRgb } from '@/features/room/board/palette';
 import { useBoard } from '@/features/room/board/use-board';
 import { useSavedColors } from '@/features/room/board/use-saved-colors';
 import { useRoomUnread } from '@/features/room/menu/use-room-unread';
+import { roomTitle } from '@/features/room/my-room';
+import { RoomNameSheet } from '@/features/room/name/room-name-sheet';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
-import { StatusCircles } from '@/features/status/components/status-circles';
+import { useMyRoom } from '@/features/room/use-my-room';
 import { useTranslation } from '@/i18n';
-
-/** The room kept under the board for the floating bar, so no drawing hides behind it. */
-const BAR_SPACE = 68;
-
-const STATUS_COLORS = {
-  fill: BOARD.panel,
-  line: BOARD.line,
-  text: BOARD.text,
-  muted: BOARD.muted,
-  accent: BOARD.accent,
-  halo: BOARD.background,
-};
 
 /** MA3-322: the Room home, a dark board the couple draw on together. Drawing notifies nobody. */
 export default function RoomScreen() {
@@ -41,10 +38,19 @@ export default function RoomScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
-  const { space, partnerId, partnerName, alone } = useCoupleRoom(id);
+  const { space, partnerId, partnerName, myName, roomName, alone } = useCoupleRoom(id);
   const board = useBoard(id, partnerId);
   const saved = useSavedColors(board.userId);
   const unread = useRoomUnread(id);
+  const [naming, setNaming] = useState(false);
+  // The other one may have renamed the Room meanwhile.
+  const { refetch: refetchRoom } = useMyRoom();
+  useFocusEffect(
+    useCallback(() => {
+      void refetchRoom();
+    }, [refetchRoom]),
+  );
+  const go = (place: string) => router.push(`/spaces/${id}/${place}` as Href);
 
   const [erasing, setErasing] = useState(false);
   const [panel, setPanel] = useState<'pen' | 'eraser' | null>(null);
@@ -70,22 +76,14 @@ export default function RoomScreen() {
   }
 
   const failed = !board.loading && !board.loaded && board.strokes.length === 0;
-  const bottom = insets.bottom + Spacing.two;
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + Spacing.one }]}>
       {focused ? <StatusBar style="light" /> : null}
-      <BoardHeader
-        partnerId={partnerId}
-        partnerName={partnerName}
-        onBack={() => router.back()}
-        unread={unread}
-        // `date-lock` is the settings screen of the Room.
-        onOpen={(place) => router.push(`/spaces/${id}/${place}` as Href)}
-      />
+      <NightSky />
 
       <View style={styles.stage}>
-        <View style={[styles.flex, { paddingBottom: bottom + BAR_SPACE }]}>
+        <View style={[styles.flex, { paddingBottom: insets.bottom }]}>
           {board.loading ? (
             <View style={styles.center}>
               <ActivityIndicator color={BOARD.accent} accessibilityLabel={t('room.loading')} />
@@ -107,7 +105,7 @@ export default function RoomScreen() {
               strokes={board.strokes}
               brush={brush}
               disabled={!partnerId}
-              hint={t('board.hint', { name: partnerName })}
+              hint={t('board.hint')}
               label={t('board.label')}
               onStart={() => setPanel(null)}
               onDraw={board.draw}
@@ -115,13 +113,34 @@ export default function RoomScreen() {
           )}
         </View>
 
-        {/* Statuses and messages float over the top, so the board keeps the whole screen. */}
-        <View pointerEvents="box-none" style={styles.messages}>
-          <StatusCircles
-            spaceId={space ? id : null}
+        {/* Everything floats over the board, so it keeps the whole screen. */}
+        {panel ? null : (
+          <>
+            <View pointerEvents="box-none" style={[styles.side, styles.sideEnd]}>
+              <PlacesPill unread={unread} onOpen={go} />
+            </View>
+            {partnerId ? (
+              <View pointerEvents="box-none" style={[styles.side, styles.sideStart]}>
+                <PingButton
+                  spaceId={id}
+                  partnerName={partnerName}
+                  renderTrigger={(send) => <NudgePill onNudge={send} />}
+                />
+              </View>
+            ) : null}
+          </>
+        )}
+
+        <View pointerEvents="box-none" style={styles.top}>
+          <RoomHeader
+            spaceId={id}
+            statusesOf={space ? id : null}
             partnerId={partnerId}
             partnerName={partnerName}
-            palette={STATUS_COLORS}
+            title={roomTitle(roomName, myName, partnerId ? partnerName : null)}
+            onBack={() => router.back()}
+            onRename={() => setNaming(true)}
+            onDates={() => go('room-dates')}
           />
           <OfflineBanner />
           <RoomTodayBanner spaceId={id} />
@@ -144,21 +163,10 @@ export default function RoomScreen() {
           ) : null}
         </View>
 
-        {partnerId && !panel ? (
-          <View style={[styles.nudge, { bottom: bottom + BAR_SPACE }]}>
-            <PingButton
-              spaceId={id}
-              partnerName={partnerName}
-              renderTrigger={(send) => (
-                <BoardButton label={t('board.nudge')} onPress={send} style={styles.heart}>
-                  <Icon name="heart" size={28} color={BOARD.onAccent} />
-                </BoardButton>
-              )}
-            />
-          </View>
-        ) : null}
-
-        <View pointerEvents="box-none" style={[styles.dock, { bottom }]}>
+        <View
+          pointerEvents="box-none"
+          style={[styles.dock, { bottom: insets.bottom + Spacing.two }]}
+        >
           {panel === 'pen' ? (
             <PenPanel
               pen={pen}
@@ -183,11 +191,20 @@ export default function RoomScreen() {
             color={color}
             onPen={() => open('pen')}
             onEraser={() => open('eraser')}
-            onColor={() => open('pen')}
+            onColor={(hex) => {
+              setErasing(false);
+              setColor(hex);
+              setPanel(null);
+            }}
+            onMoreColors={() => open('pen')}
             onUndo={board.undo}
           />
         </View>
       </View>
+
+      {naming ? (
+        <RoomNameSheet spaceId={id} saved={roomName} onClose={() => setNaming(false)} />
+      ) : null}
 
       <Dialog
         visible={confirmClear}
@@ -224,15 +241,16 @@ const styles = StyleSheet.create({
   },
   text: { color: BOARD.text, textAlign: 'center' },
   muted: { color: BOARD.muted, textAlign: 'center' },
-  messages: {
+  top: {
     position: 'absolute',
     top: 0,
     start: Spacing.snug,
     end: Spacing.snug,
     gap: Spacing.two,
   },
-  nudge: { position: 'absolute', end: Spacing.three },
-  heart: { width: 56, height: 56, backgroundColor: BOARD.accent, borderRadius: Radius.pill },
+  side: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
+  sideStart: { start: Spacing.two },
+  sideEnd: { end: Spacing.two },
   dock: {
     position: 'absolute',
     start: Spacing.snug,

@@ -1,14 +1,20 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Radius, Spacing } from '@/constants/theme';
+import { Icon } from '@/components/ui';
+import { MinTarget, Radius, Spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 
 import type { Pen } from '../logic';
-import { BOARD } from '../palette';
+import { BOARD, PEN_COLORS, QUICK_COLORS } from '../palette';
 import { BoardButton } from './board-button';
+import { Fold } from './fold';
 import { PEN_ICONS } from './tool-panel';
 
-/** The floating bar: pen, eraser, the current colour, and undo of my own last action. */
+/**
+ * The floating bar, foldable: the warm colour dots, and under them pen, eraser and undo of my
+ * own last action.
+ */
 export function ToolBar({
   erasing,
   pen,
@@ -16,6 +22,7 @@ export function ToolBar({
   onPen,
   onEraser,
   onColor,
+  onMoreColors,
   onUndo,
 }: {
   erasing: boolean;
@@ -23,49 +30,80 @@ export function ToolBar({
   color: string;
   onPen: () => void;
   onEraser: () => void;
-  onColor: () => void;
+  onColor: (hex: string) => void;
+  onMoreColors: () => void;
   /** Missing when there is nothing of mine to undo. */
   onUndo: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(true);
   return (
     <View style={styles.bar}>
       <BoardButton
-        icon={PEN_ICONS[pen]}
-        label={t(`board.${pen}`)}
-        selected={!erasing}
-        onPress={onPen}
-      />
-      <BoardButton icon="eraser" label={t('board.eraser')} selected={erasing} onPress={onEraser} />
-      <BoardButton label={t('board.currentColor')} onPress={onColor}>
-        <View style={[styles.color, { backgroundColor: color }]} />
+        label={t(open ? 'roomHome.fold' : 'roomHome.unfold')}
+        onPress={() => setOpen(!open)}
+        style={styles.handle}
+      >
+        <Icon name={open ? 'chevron-down' : 'chevron-up'} size={18} color={BOARD.muted} />
       </BoardButton>
-      <BoardButton
-        icon="undo"
-        label={t('board.undo')}
-        disabled={!onUndo}
-        onPress={() => onUndo?.()}
-      />
+      <Fold open={open}>
+        <View style={styles.row}>
+          {QUICK_COLORS.map((index) => (
+            <BoardButton
+              key={index}
+              label={t(`board.color.${index}`)}
+              selected={!erasing && color === PEN_COLORS[index]}
+              onPress={() => onColor(PEN_COLORS[index])}
+              style={styles.dot}
+            >
+              <View style={[styles.color, { backgroundColor: PEN_COLORS[index] }]} />
+            </BoardButton>
+          ))}
+          <BoardButton
+            icon="plus"
+            label={t('board.addColor')}
+            onPress={onMoreColors}
+            style={styles.dot}
+          />
+        </View>
+        <View style={styles.row}>
+          <BoardButton
+            icon={PEN_ICONS[pen]}
+            label={t(`board.${pen}`)}
+            selected={!erasing}
+            onPress={onPen}
+          />
+          <BoardButton
+            icon="eraser"
+            label={t('board.eraser')}
+            selected={erasing}
+            onPress={onEraser}
+          />
+          <BoardButton
+            icon="undo"
+            label={t('board.undo')}
+            disabled={!onUndo}
+            onPress={() => onUndo?.()}
+          />
+        </View>
+      </Fold>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   bar: {
-    flexDirection: 'row',
-    gap: Spacing.two,
+    alignItems: 'center',
     paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
+    paddingBottom: 2,
     backgroundColor: BOARD.panel,
     borderWidth: 1,
     borderColor: BOARD.line,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.xl,
   },
-  color: {
-    width: 28,
-    height: 28,
-    borderWidth: 2,
-    borderColor: BOARD.text,
-    borderRadius: Radius.pill,
-  },
+  // Short to look at; the slop keeps the touch area full.
+  handle: { width: 64, minHeight: MinTarget / 2 + Spacing.two },
+  row: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.one },
+  dot: { minWidth: 40 },
+  color: { width: 20, height: 20, borderRadius: Radius.pill },
 });

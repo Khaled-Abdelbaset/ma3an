@@ -199,3 +199,13 @@ export function toggleOffset(offsets: readonly number[], offset: number): number
     ? offsets.filter((o) => o !== offset)
     : [...offsets, offset].sort((a, b) => a - b);
 }
+
+/** Whole years from `start`, and the days since the last of those anniversaries. */
+export function yearsAndDays(start: string, today: string): { years: number; days: number } {
+  if (today <= start) return { years: 0, days: 0 };
+  const startYear = parts(start)[0];
+  let years = parts(today)[0] - startYear;
+  if (inYear(start, startYear + years) > today) years -= 1;
+  const last = years === 0 ? start : inYear(start, startYear + years);
+  return { years, days: daysBetween(last, today) };
+}
