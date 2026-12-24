@@ -387,7 +387,7 @@ function RoomChat({ id }: { id: string }) {
                   ) : undefined
                 }
               />
-              {selected && selection.spot && canReact(selected, userId ?? '') ? (
+              {selected && selection.spot && canReact(selected) ? (
                 <FloatingReactions
                   key={selected.id}
                   spot={selection.spot}
@@ -404,6 +404,7 @@ function RoomChat({ id }: { id: string }) {
                 />
               ) : null}
               {burst > 0 ? <HeartBurst key={burst} onDone={endBurst} /> : null}
+                  own={selected.sender_id === userId}
               {jump.busy ? (
                 <ActivityIndicator
                   color={theme.primary}
