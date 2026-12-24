@@ -279,10 +279,7 @@ function RoomChat({ id }: { id: string }) {
           <View
             importantForAccessibility={selected ? 'no-hide-descendants' : 'auto'}
             accessibilityElementsHidden={!!selected}
-            style={[
-              styles.header,
-              { paddingTop: insets.top + Spacing.two, borderColor: theme.border },
-            ]}
+            style={[styles.header, { paddingTop: insets.top + Spacing.two }]}
           >
             <IconButton
               icon="arrow-left"
@@ -561,7 +558,6 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     paddingHorizontal: Spacing.two,
     paddingBottom: Spacing.two,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   body: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   center: { flex: 1, justifyContent: 'center' },

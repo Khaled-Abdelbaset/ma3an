@@ -388,3 +388,9 @@ Add anything not covered above here, then report it in the QA session.
 - [ ] A takes back a voice note before it is opened. The lists show "Voice note"; the push says only that it is a secret message.
 - [ ] After recording, sending and playing, the app cache holds no `.m4a` of the secret.
 - [ ] Arabic and English: the Secret screen, the two questions and the pop-up.
+
+## The soft Room (MA3-322)
+
+- [ ] Chat: round bubbles with no outlines; a failed one is tinted red and can still be retried. Replying opens one rounded panel with the quote inside and the close button at the far edge. Long press: round buttons, the reaction pill by the message, a soft glow with no outline (check the glow shows on the phone). Light, dark, Arabic, largest text.
+- [ ] Scheduled messages: "Write for later" floats only on Pending; the last card scrolls clear of it. Pending cards are amber (paused ones quiet), Sent cards blue, delivered purple, seen green, each with its word and icon. Edit, pause, resume and delete work from the small buttons.
+- [ ] Other Room screens (dates, moods, pins, search, settings, lock, sticker maker, sounds): soft buttons and cards with no hard borders, fields still show focus and errors. Secret screens and Tasks look as before.

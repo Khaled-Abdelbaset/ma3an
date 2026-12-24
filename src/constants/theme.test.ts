@@ -31,6 +31,7 @@ const TEXT_PAIRS: [ThemeColor, ThemeColor][] = [
   ['accent', 'accentSoft'],
   ['success', 'surface'],
   ['success', 'successSoft'],
+  ['lilac', 'lilacSoft'],
   ['warning', 'surface'],
   ['warning', 'warningSoft'],
   ['error', 'surface'],

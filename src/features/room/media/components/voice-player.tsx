@@ -168,6 +168,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     alignItems: 'center',
     borderRadius: Radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
   },
 });

@@ -1,3 +1,4 @@
+import { useSoft } from '@/components/ui/soft';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
@@ -22,8 +23,13 @@ export function ReactionChips({
   const theme = useTheme();
   const { t } = useTranslation();
   const { mine, theirs } = reactions;
+  const soft = useSoft();
   if (!mine && !theirs) return null;
-  const chip = [styles.chip, { backgroundColor: theme.surface, borderColor: theme.border }];
+  const chip = [
+    styles.chip,
+    { backgroundColor: theme.surface, borderColor: theme.border },
+    soft && { borderWidth: 0, backgroundColor: theme.pill },
+  ];
   return (
     <View style={styles.row}>
       {theirs ? (
@@ -41,7 +47,7 @@ export function ReactionChips({
           accessibilityLabel={t('reaction.remove', { emoji: mine })}
           hitSlop={hitSlopFor(HEIGHT)}
           onPress={() => onRemove(mine)}
-          style={[chip, { borderColor: theme.couple }]}
+          style={[chip, { borderColor: theme.couple }, soft && { backgroundColor: theme.blush }]}
         >
           <AppText variant="caption">{mine}</AppText>
         </Pressable>

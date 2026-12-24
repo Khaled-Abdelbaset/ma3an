@@ -3,12 +3,13 @@ import { useCallback, useEffect, useSyncExternalStore, type ReactNode } from 're
 import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
 
 import { Button, EmptyState } from '@/components/ui';
+import { SoftContext } from '@/components/ui/soft';
 import { Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
-import { isRoomRoute } from '../logic';
+import { isRoomRoute, isSoftRoute } from '../logic';
 import { unlocks } from '../unlock';
 import { useLockState } from '../use-lock-state';
 import { LockScreen } from './lock-screen';
@@ -104,9 +105,11 @@ export function roomScreenLayout({ route, children }: ScreenLayoutProps) {
   const { id } = (route.params ?? {}) as { id?: string };
   if (!id) return children;
   return (
-    <RoomLockGate key={id} spaceId={id}>
-      {children}
-    </RoomLockGate>
+    <SoftContext.Provider value={isSoftRoute(route.name)}>
+      <RoomLockGate key={id} spaceId={id}>
+        {children}
+      </RoomLockGate>
+    </SoftContext.Provider>
   );
 }
 

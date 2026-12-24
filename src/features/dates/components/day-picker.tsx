@@ -46,7 +46,7 @@ export function DayPicker({
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={() => setOpen(true)}
-        style={[styles.button, { backgroundColor: theme.surface, borderColor: theme.border }]}
+        style={[styles.button, { backgroundColor: theme.pill }]}
       >
         <Icon name="calendar-heart" size={28} color="coupleText" />
         <AppText variant="heading" color={value ? 'text' : 'textSecondary'}>
@@ -80,7 +80,6 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     minHeight: Sizes.field + Spacing.three,
     paddingHorizontal: Spacing.three,
-    borderWidth: 1,
-    borderRadius: Radius.md,
+    borderRadius: Radius.xl + Spacing.one,
   },
 });

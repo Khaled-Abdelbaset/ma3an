@@ -145,7 +145,6 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     padding: Spacing.two,
     borderRadius: Radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
   },
   image: { flex: 1 },
 });

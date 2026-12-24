@@ -78,7 +78,12 @@ export function ContextView({
                   }
                 : undefined
             }
-            style={item.id === target.id && [styles.hit, { borderColor: theme.couple }]}
+            style={
+              item.id === target.id && [
+                styles.hit,
+                { backgroundColor: theme.blush, boxShadow: `0 0 16px 2px ${theme.couple}55` },
+              ]
+            }
           >
             {/* No ticks and no options: this is for reading. */}
             <MessageBubble
@@ -98,5 +103,5 @@ export function ContextView({
 const styles = StyleSheet.create({
   list: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   day: { alignSelf: 'center', paddingVertical: Spacing.two },
-  hit: { borderWidth: 2, borderRadius: Radius.lg, paddingHorizontal: Spacing.one },
+  hit: { borderRadius: Radius.xl, paddingHorizontal: Spacing.one },
 });

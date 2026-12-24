@@ -810,6 +810,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'later.tab.pending': 'Pending',
   'later.tab.sent': 'Sent',
   'later.tab.received': 'Received',
+  'later.status.waiting': 'Waiting',
   'later.status.sent': 'Sent',
   'later.status.delivered': 'Delivered, not opened',
   'later.status.seen': 'Seen',

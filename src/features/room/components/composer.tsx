@@ -12,7 +12,8 @@ import {
 } from 'react-native';
 
 import { Banner, Icon } from '@/components/ui';
-import { MinTarget, Radius, Spacing, typeStyle } from '@/constants/theme';
+import { MinTarget, Radius, Spacing, elevation, typeStyle } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useScreenReader } from '@/hooks/use-screen-reader';
 import { useTheme } from '@/hooks/use-theme';
 import { getLanguage, useTranslation } from '@/i18n';
@@ -63,6 +64,7 @@ export function Composer({
   onVoice,
 }: Props) {
   const theme = useTheme();
+  const dark = useColorScheme() === 'dark';
   const { t } = useTranslation();
   const [text, setText] = useState('');
   const empty = text.trim() === '';
@@ -139,8 +141,8 @@ export function Composer({
             {
               flexDirection: numberLineRow(I18nManager.isRTL),
               backgroundColor: theme.pill,
-              borderColor: theme.border,
             },
+            elevation('low', dark),
           ]}
         >
           <Pressable
@@ -234,7 +236,8 @@ export function Composer({
 const styles = StyleSheet.create({
   box: { gap: Spacing.two },
   row: { alignItems: 'flex-end', gap: Spacing.two },
-  bar: { flex: 1, alignItems: 'flex-end', borderWidth: 1, borderRadius: Radius.xl },
+  // No outline: a soft pill that floats a little.
+  bar: { flex: 1, alignItems: 'flex-end', borderRadius: Radius.xl + Spacing.one },
   input: {
     flex: 1,
     minHeight: MinTarget,

@@ -79,7 +79,7 @@ export function MessageInfo({
       {message ? (
         <>
           {/* A little love letter: the words, then what happened to them. */}
-          <View style={[styles.letter, { backgroundColor: theme.pill, borderColor: theme.couple }]}>
+          <View style={[styles.letter, { backgroundColor: theme.pill }]}>
             <View style={styles.seal}>
               <Icon name="email-heart-outline" size={28} color="couple" />
               <AppText variant="heading" accessibilityRole="header">
@@ -111,7 +111,7 @@ export function MessageInfo({
 }
 
 const styles = StyleSheet.create({
-  letter: { borderWidth: 1, borderRadius: Radius.xl, padding: Spacing.three, gap: Spacing.snug },
+  letter: { borderRadius: Radius.xl + Spacing.one, padding: Spacing.three, gap: Spacing.snug },
   seal: { alignItems: 'center', gap: Spacing.one },
   quote: { borderRadius: Radius.lg, padding: Spacing.snug },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },

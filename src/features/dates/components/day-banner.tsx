@@ -23,7 +23,7 @@ export function DayBanner({
   const line = todayLine(view);
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.coupleSoft, borderColor: theme.couple }]}>
+    <View style={[styles.card, { backgroundColor: theme.coupleSoft }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${view.date.title}. ${line}`}
@@ -51,8 +51,7 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl + Spacing.one,
     padding: Spacing.snug,
   },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, minHeight: 56 },

@@ -4,6 +4,7 @@ import { memo, useContext, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Icon, type IconName } from '@/components/ui';
+import { SOFT_RADIUS } from '@/components/ui/soft';
 import { MinTarget, Radius, Spacing, hitSlopFor } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { useTheme } from '@/hooks/use-theme';
@@ -203,15 +204,14 @@ export const MediaMessage = memo(function MediaMessage({
 });
 
 const styles = StyleSheet.create({
-  row: { paddingVertical: Spacing.half, gap: Spacing.half },
+  row: { paddingVertical: 3, gap: Spacing.half },
   mine: { alignItems: 'flex-end' },
   theirs: { alignItems: 'flex-start' },
-  photo: { width: PHOTO_WIDTH, borderRadius: Radius.sm },
+  photo: { width: PHOTO_WIDTH, borderRadius: SOFT_RADIUS },
   snapshot: {
     padding: Spacing.snug / 2,
     paddingBottom: Spacing.three,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: Radius.md,
+    borderRadius: SOFT_RADIUS,
     marginHorizontal: Spacing.one,
   },
   voice: {
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     maxWidth: '86%',
     paddingHorizontal: Spacing.snug,
     paddingVertical: Spacing.two,
-    borderRadius: Radius.lg,
+    borderRadius: SOFT_RADIUS,
   },
   meta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   failed: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, maxWidth: '82%' },

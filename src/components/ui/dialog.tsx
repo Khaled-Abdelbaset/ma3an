@@ -5,6 +5,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Button, type ButtonVariant } from './button';
+import { SOFT_RADIUS, useSoft } from './soft';
 import { AppText } from './text';
 
 export type DialogAction = {
@@ -32,6 +33,7 @@ export type DialogProps = {
 /** A confirmation sheet in the app's style (the system Alert cannot be themed). */
 export function Dialog({ visible, title, message, children, actions, onDismiss }: DialogProps) {
   const theme = useTheme();
+  const soft = useSoft();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
       <KeyboardAvoidingView
@@ -46,7 +48,11 @@ export function Dialog({ visible, title, message, children, actions, onDismiss }
         />
         <View
           accessibilityViewIsModal
-          style={[styles.box, { backgroundColor: theme.surface, borderColor: theme.border }]}
+          style={[
+            styles.box,
+            { backgroundColor: theme.surface, borderColor: theme.border },
+            soft && { borderWidth: 0, borderRadius: SOFT_RADIUS + Spacing.one },
+          ]}
         >
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <AppText variant="heading" accessibilityRole="header">

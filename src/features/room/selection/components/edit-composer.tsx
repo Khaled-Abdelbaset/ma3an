@@ -72,7 +72,7 @@ export function EditComposer({
   return (
     <View style={styles.box}>
       {error ? <Banner tone="error" message={error} /> : null}
-      <View style={[styles.old, { backgroundColor: theme.surface, borderColor: theme.primary }]}>
+      <View style={[styles.old, { backgroundColor: theme.pill }]}>
         <Icon name="pencil-outline" size={20} color="primary" />
         <View style={styles.flex}>
           <AppText variant="caption" color="primary" accessibilityLiveRegion="polite">
@@ -101,7 +101,7 @@ export function EditComposer({
           style={[
             typeStyle('body', getLanguage()),
             styles.input,
-            { color: theme.text, backgroundColor: theme.surface, borderColor: theme.border },
+            { color: theme.text, backgroundColor: theme.pill },
           ]}
         />
         <Pressable
@@ -124,15 +124,14 @@ export function EditComposer({
 }
 
 const styles = StyleSheet.create({
-  box: { gap: Spacing.two },
+  box: { gap: Spacing.two, marginTop: Spacing.two },
   old: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    borderStartWidth: 3,
-    borderRadius: Radius.sm,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
+    borderRadius: Radius.xl + Spacing.one,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
   },
   flex: { flex: 1 },
   row: { alignItems: 'flex-end', gap: Spacing.two },
@@ -142,7 +141,6 @@ const styles = StyleSheet.create({
     maxHeight: 120,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    borderWidth: 1,
     borderRadius: Radius.xl,
   },
   save: {

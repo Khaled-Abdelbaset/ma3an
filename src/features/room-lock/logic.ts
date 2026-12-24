@@ -7,6 +7,11 @@ export function isRoomRoute(name: string): boolean {
   return /^spaces\/\[id\]\/(room([-/].*)?|make-sticker|date-lock)$/.test(name);
 }
 
+/** The Room screens in the soft look: all but the secret ones, which have their own. */
+export function isSoftRoute(name: string): boolean {
+  return isRoomRoute(name) && !/\/room-secrets?$/.test(name);
+}
+
 /** What the person typed, each part on its own. */
 export type AnswerFields = {
   day: string;

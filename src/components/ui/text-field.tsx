@@ -8,6 +8,7 @@ import { isLatinInput } from '@/lib/direction';
 import { START_ALIGN } from '@/lib/rtl';
 
 import { Icon } from './icon';
+import { SOFT_RADIUS, useSoft } from './soft';
 import { AppText } from './text';
 
 export type TextFieldProps = Omit<TextInputProps, 'style'> & {
@@ -30,13 +31,20 @@ export function TextField({
   ...rest
 }: TextFieldProps) {
   const theme = useTheme();
+  const soft = useSoft();
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
   const isSecret = !!secureTextEntry;
   // Email, password and URL are typed left-to-right in both languages, but still start at the
   // start edge so they line up with the label.
   const latin = isLatinInput({ ...rest, secureTextEntry });
-  const borderColor = error ? theme.error : focused ? theme.primary : theme.border;
+  const borderColor = error
+    ? theme.error
+    : focused
+      ? theme.primary
+      : soft
+        ? 'transparent'
+        : theme.border;
 
   return (
     <View style={styles.wrap}>
@@ -47,6 +55,7 @@ export function TextField({
         style={[
           styles.box,
           { backgroundColor: theme.surface, borderColor, borderWidth: focused || error ? 2 : 1 },
+          soft && { backgroundColor: theme.pill, borderRadius: SOFT_RADIUS },
         ]}
       >
         <TextInput

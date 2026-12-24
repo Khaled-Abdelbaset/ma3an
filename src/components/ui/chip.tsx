@@ -4,6 +4,7 @@ import { Radius, Sizes, Spacing, hitSlopFor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Icon, type IconName } from './icon';
+import { useSoft } from './soft';
 import { AppText } from './text';
 
 export type ChipProps = {
@@ -16,7 +17,8 @@ export type ChipProps = {
 /** A pill filter/option. Looks 32dp tall; hitSlop brings the touch target to 48dp. */
 export function Chip({ label, selected = false, onPress, icon }: ChipProps) {
   const theme = useTheme();
-  const fg = selected ? theme.onPrimary : theme.text;
+  const soft = useSoft();
+  const fg = selected ? (soft ? theme.onBlush : theme.onPrimary) : theme.text;
   return (
     <Pressable
       onPress={onPress}
@@ -31,6 +33,7 @@ export function Chip({ label, selected = false, onPress, icon }: ChipProps) {
           backgroundColor: selected ? theme.primary : theme.surface,
           borderColor: selected ? theme.primary : theme.border,
         },
+        soft && { borderWidth: 0, backgroundColor: selected ? theme.blush : theme.pill },
       ]}
     >
       {icon ? <Icon name={icon} size={16} color={fg} /> : null}

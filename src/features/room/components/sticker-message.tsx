@@ -91,7 +91,7 @@ export const StickerMessage = memo(function StickerMessage({
 });
 
 const styles = StyleSheet.create({
-  row: { paddingVertical: Spacing.half, gap: Spacing.half },
+  row: { paddingVertical: 3, gap: Spacing.half },
   mine: { alignItems: 'flex-end' },
   theirs: { alignItems: 'flex-start' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },

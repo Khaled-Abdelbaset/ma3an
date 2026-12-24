@@ -859,6 +859,7 @@ export const ar = {
   'later.tab.pending': 'في الانتظار',
   'later.tab.sent': 'المرسلة',
   'later.tab.received': 'المستلمة',
+  'later.status.waiting': 'في الانتظار',
   'later.status.sent': 'أُرسلت',
   'later.status.delivered': 'وصلت ولم تُفتح',
   'later.status.seen': 'شوهدت',

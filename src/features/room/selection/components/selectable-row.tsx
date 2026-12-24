@@ -11,7 +11,12 @@ function Highlight() {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[styles.highlight, { backgroundColor: theme.blush, borderColor: theme.couple }, fade]}
+      style={[
+        styles.highlight,
+        // A soft light of the couple's colour around the row, with no edge.
+        { backgroundColor: theme.blush, boxShadow: `0 0 16px 2px ${theme.couple}66` },
+        fade,
+      ]}
     />
   );
 }
@@ -64,11 +69,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    start: -Spacing.two,
-    end: -Spacing.two,
-    borderWidth: 1.5,
-    borderRadius: Radius.lg,
-    // A soft rose glow behind the chosen message.
+    start: -Spacing.one,
+    end: -Spacing.one,
+    borderRadius: Radius.xl + Spacing.one,
     opacity: 0.55,
   },
 });

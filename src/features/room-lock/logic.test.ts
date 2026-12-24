@@ -4,6 +4,7 @@ import {
   dateFields,
   timeFields,
   isRoomRoute,
+  isSoftRoute,
   latinDigits,
   lockSteps,
   parseAnswer,
@@ -122,4 +123,14 @@ describe('lockSteps', () => {
   ] as const)('%s, with a lock: %s', (edit, hasLock, steps) =>
     expect(lockSteps(edit, hasLock)).toEqual(steps),
   );
+});
+
+describe('isSoftRoute', () => {
+  it('softens the Room screens, but not the secret ones or Tasks', () => {
+    expect(isSoftRoute('spaces/[id]/room-chat')).toBe(true);
+    expect(isSoftRoute('spaces/[id]/room')).toBe(true);
+    expect(isSoftRoute('spaces/[id]/room-secret')).toBe(false);
+    expect(isSoftRoute('spaces/[id]/room-secrets')).toBe(false);
+    expect(isSoftRoute('spaces/[id]/settings')).toBe(false);
+  });
 });
