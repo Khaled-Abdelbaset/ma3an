@@ -195,7 +195,7 @@ Never write passwords or tokens in this file or in a results table.
 ## 14. Pings (MA3-183) **2 phones**
 
 - [ ] Room header heart: thinking of you, gentle nudge, long nudge; none of them appears in the chat on either phone, and old ping lines are gone.
-- [ ] Receiver with the app closed: one push per ping (never also "new message"), with your nickname for the sender; the three vibrate differently; tapping opens the Room.
+- [ ] Receiver with the app closed: one push per ping (never also "new message"), with your nickname for the sender; the gentle nudge vibrates about 3 s, the long one 5 s, thinking of you 7 s (check on the Samsung); tapping opens the Room.
 - [ ] Receiver with that Room open: the phone still vibrates.
 - [ ] The phone's notification settings list four ping channels; the «التنبيهات الخفيفة» switch off, or quiet hours, stops the push.
 - [ ] "Sent in the last 24 hours" counts up; the 4th ping to the partner within 5 minutes is refused with a message.
