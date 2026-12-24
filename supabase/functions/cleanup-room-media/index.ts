@@ -2,11 +2,15 @@
 //
 // Called by the nightly job private.cleanup_media_files. Deployed with verify_jwt = false, like
 // the other functions the database calls. The request body is ignored: WHICH files to remove is
-// decided by the database (public.stale_media_files, service role only), so a stranger calling
-// this can only run the cleanup early.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+// decided by the database (public.stale_media_files and public.stale_sound_files, service role
+// only), so a stranger calling this can only run the cleanup early.
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
-const BUCKET = 'room-media';
+// Photos and voice notes first: a failure with the couple's own sounds must not hold them up.
+const SOURCES = [
+  { bucket: 'room-media', lookup: 'stale_media_files' },
+  { bucket: 'room-sounds', lookup: 'stale_sound_files' },
+];
 const BATCH = 100;
 const MAX_BATCHES = 10;
 
@@ -15,6 +19,25 @@ function json(body: unknown, status = 200): Response {
     status,
     headers: { 'Content-Type': 'application/json' },
   });
+}
+
+async function clean(
+  admin: SupabaseClient,
+  { bucket, lookup }: (typeof SOURCES)[number],
+): Promise<{ removed: number; error?: string }> {
+  let removed = 0;
+  for (let i = 0; i < MAX_BATCHES; i++) {
+    const { data, error } = await admin.rpc(lookup, { p_limit: BATCH });
+    if (error) return { removed, error: 'lookup_failed' };
+    const names = ((data ?? []) as { name: string }[]).map((row) => row.name);
+    if (names.length === 0) break;
+    const result = await admin.storage.from(bucket).remove(names);
+    if (result.error) return { removed, error: 'remove_failed' };
+    // Nothing removed means the same names would come back: stop instead of looping.
+    if ((result.data?.length ?? 0) === 0) break;
+    removed += result.data.length;
+  }
+  return { removed };
 }
 
 Deno.serve(async (request) => {
@@ -27,16 +50,11 @@ Deno.serve(async (request) => {
   );
 
   let removed = 0;
-  for (let i = 0; i < MAX_BATCHES; i++) {
-    const { data, error } = await admin.rpc('stale_media_files', { p_limit: BATCH });
-    if (error) return json({ error: 'lookup_failed', removed }, 500);
-    const names = ((data ?? []) as { name: string }[]).map((row) => row.name);
-    if (names.length === 0) break;
-    const result = await admin.storage.from(BUCKET).remove(names);
-    if (result.error) return json({ error: 'remove_failed', removed }, 502);
-    // Nothing removed means the same names would come back: stop instead of looping.
-    if ((result.data?.length ?? 0) === 0) break;
-    removed += result.data.length;
+  let error: string | undefined;
+  for (const source of SOURCES) {
+    const result = await clean(admin, source);
+    removed += result.removed;
+    error ??= result.error;
   }
-  return json({ removed });
+  return error ? json({ error, removed }, 502) : json({ removed });
 });
