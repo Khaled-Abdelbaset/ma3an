@@ -40,6 +40,7 @@ All text pairs meet WCAG AA (4.5:1) and `src/constants/theme.test.ts` checks eve
 | `textSecondary` | `#64564D` | `#BDAEA2` | Captions |
 | `primary` / `onPrimary` | `#0F6B5C` / `#FFFFFF` | `#4FC3A7` / `#06241E` | Check circle, main button |
 | `primarySoft` / `primaryText` | `#DDEFE9` / `#0B5246` | `#1C3B33` / `#8FE0CB` | Tonal buttons, info banners |
+| `seen` | `#0B6BCB` | `#64B5FF` | The two "seen" ticks in the chat |
 | `couple` / `coupleSoft` / `coupleText` | `#A63D4F` / `#F8E2E0` / `#8C2F40` | `#F28C9B` / `#3E2328` / `#F7A8B3` | Couple spaces, "both done" tint |
 | `group` / `groupSoft` | `#8A5A00` / `#F6E8C8` | `#E3B04B` / `#3A2F14` | Group spaces (gold) |
 | `personal` / `personalSoft` | `#2F6B8A` / `#DEEBF2` | `#7FC0E0` / `#1B3140` | Personal spaces |

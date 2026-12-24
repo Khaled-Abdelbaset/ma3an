@@ -98,6 +98,17 @@ describe('theme tokens', () => {
     }
   });
 
+  it('seen ticks are a visible blue on my bubble and under a sticker', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const c = Colors[mode];
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.seen.slice(i, i + 2), 16));
+      expect(b).toBeGreaterThan(Math.max(r, g));
+      for (const bg of [c.coupleSoft, c.background]) {
+        expect(contrastRatio(c.seen, bg)).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
   it('keeps old names as aliases of the new ones', () => {
     for (const mode of ['light', 'dark'] as const) {
       const c = Colors[mode];

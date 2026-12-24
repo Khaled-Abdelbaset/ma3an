@@ -38,7 +38,7 @@ export function useConsents() {
   }, [refetch]);
 
   const change = useCallback(
-    async (flag: ConsentFlag, value: boolean) => {
+    async (flag: ConsentFlag, value: boolean): Promise<boolean> => {
       queryClient.setQueryData<Consents>(key, (current) => ({
         ...(current ?? DEFAULT_CONSENTS),
         [flag]: value,
@@ -47,10 +47,11 @@ export function useConsents() {
       if (result.error === null) {
         queryClient.setQueryData<Consents>(key, result.data);
         setActionError(null);
-      } else {
-        setActionError(t('privacy.saveFailed'));
-        await reload();
+        return true;
       }
+      setActionError(t('privacy.saveFailed'));
+      await reload();
+      return false;
     },
     [queryClient, key, reload],
   );
@@ -58,6 +59,8 @@ export function useConsents() {
   return {
     consents: query.data ?? DEFAULT_CONSENTS,
     loaded: !query.isPending,
+    /** The server really answered: unlike `loaded`, false after a failed first load. */
+    ready: query.data !== undefined,
     error: actionError ?? (query.error ? query.error.message : null),
     reload,
     change,
