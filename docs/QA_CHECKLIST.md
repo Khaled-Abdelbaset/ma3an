@@ -265,6 +265,15 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Profile shows the card with what is still off; each "Turn on" removes its row; a blocked notification permission opens phone settings, and coming back updates the card. The card is gone when all are on.
 - [ ] With read receipts on for the reader, the two ticks turn blue on the sender's phone, on text and stickers, in light and dark.
 - [ ] Arabic and English, large text and TalkBack: the question screens and the card read and fit.
+## Search, typing and mood history (MA3-11) **2 phones**, new build on both
+
+- [ ] With "Show when you are online or typing" off (the default), the other phone never shows "typing" or "here".
+- [ ] Switch it on: the partner sees "is here with you" in the chat, and dots while you type; both go when you leave the chat.
+- [ ] Switch it off with the partner in the chat: your line disappears.
+- [ ] More (chat header) opens search and moods; both ask the lock question after leaving the Room.
+- [ ] Search finds Arabic words typed without harakat or hamza; unsent and deleted-for-me messages never appear.
+- [ ] A result opens at that message, marked; back returns to the results.
+- [ ] Our moods: both faces on the right days, earlier months, a tapped day lists every mood of it. Right to left in Arabic.
 
 ## Rough edges found
 

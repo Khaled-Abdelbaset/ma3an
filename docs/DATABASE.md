@@ -66,6 +66,7 @@ Call them with `supabase.rpc(name, args)` (argument names start with `p_`). Erro
 | `set_consent(p_flag, p_value)` | The only way to change a consent flag: checks the flag name, saves it and writes the `consent_log` row. Returns the person's `profile_consents` row. | `invalid_input` |
 | `unsend_message(p_message)` | Unsends my own message for both within 15 minutes of sending (server clock): content cleared, `deleted_at` set, row kept. A repeat succeeds. No message kind stores a file today; a media kind must delete its file here. | `not_found`, `too_late` |
 | `delete_message_for_me(p_message)` | Hides any message of my room from me only. | `not_found` |
+| `search_messages(p_space, p_query, p_before_at, p_before_id)` | One page (30) of text messages matching the words, newest first (MA3-11, SM7). Arabic spellings and digits are folded. Security invoker, so the read policy of `messages` applies. Only kind `text` is searched, so unsent messages and any later kind (secret messages) never appear. | none; an outsider gets no rows |
 | `send_message(p_space, p_client_id, p_body, p_kind, p_item)` | The only way to send in a Room. Text of 1..4000 characters, or a sticker (`p_kind` sticker, `p_item` an id like `pack/name`, no text); needs both partners, 30 a minute and 2000 a day. The same `p_client_id` returns the first message again. | `not_member`, `not_couple`, `no_partner`, `invalid_input`, `invalid_kind`, `rate_limited` |
 | `send_ping(p_space, p_client_id, p_kind, p_target)` | The only way to ping. `thinking`/`nudge_soft`/`nudge_long` go to the couple partner and show in the Room; `habit` goes to `p_target` in a couple or group. Per sender: 3 to the partner in 5 minutes, and 200 in 24 hours for all kinds together; 3 habit reminders in 24 hours to one person in a space. | `not_member`, `not_couple`, `not_shared`, `no_partner`, `no_target`, `invalid_input`, `invalid_kind`, `rate_limited`, `reminder_limit` |
 | `set_reaction(p_space, p_target_type, p_target, p_emoji)` | Adds, changes or (null emoji) removes my reaction to the partner's message or status. Six emojis; 20 changes a minute and 300 a day (counts in `private.reaction_usage`). | `not_member`, `not_couple`, `not_found`, `invalid_input`, `rate_limited` |
@@ -85,6 +86,8 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 ## Realtime
 
 `checkins`, `habits` and `space_members` are in the `supabase_realtime` publication with replica identity full; `messages`, `statuses` and `room_receipts` (MA3-178) too, with the default replica identity so a delete carries no content, and `board_strokes` (MA3-322), where erasing is an update, and `reactions` (MA3-10), where removing is an update. Note: `checkins` has no `space_id` column, so a Realtime filter by space is not possible on it. Subscribe without a filter (RLS already limits events to your spaces) or filter on `habit_id`.
+
+Typing and "here now" (MA3-11, SM6) are not tables: they are Broadcast and Presence on a **private** channel `presence:<space id>`. Policies on `realtime.messages` let a member of the Room receive, and only a member with `presence_visible` on send (off by default).
 
 ## Known advisor notes
 

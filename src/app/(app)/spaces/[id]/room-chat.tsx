@@ -28,11 +28,14 @@ import { ReactionChips } from '@/features/reactions/components/reaction-chips';
 import { NO_REACTIONS } from '@/features/reactions/logic';
 import { useReactions } from '@/features/reactions/use-reactions';
 import { setOpenRoom } from '@/features/room/active-room';
+import { ChatMore } from '@/features/room/components/chat-more';
 import { Composer } from '@/features/room/components/composer';
 import { MessageActions } from '@/features/room/components/message-actions';
 import { MessageBubble } from '@/features/room/components/message-bubble';
 import { StickerTray } from '@/features/room/components/sticker-tray';
 import { dayLabel } from '@/features/room/day-label';
+import { PartnerPresence } from '@/features/room/presence/components/partner-presence';
+import { usePresence } from '@/features/room/presence/use-presence';
 import { StickerSpace } from '@/features/room/stickers/space-context';
 import type { ThreadItem } from '@/features/room/logic';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
@@ -115,6 +118,8 @@ function RoomChat({ id }: { id: string }) {
   const seen = useBeingSeen(id);
   const room = useRoom(id, partnerId, seen);
   const reactions = useReactions(id);
+  const theirNewest = room.thread.find((item) => item.type === 'message' && !item.mine)?.key;
+  const presence = usePresence(id, userId, partnerId, seen, theirNewest ?? null);
   const list = useRef<FlatList<ThreadItem>>(null);
   /** The message whose delete and unsend choices are open. */
   const [chosen, setChosen] = useState<string | null>(null);
@@ -195,6 +200,7 @@ function RoomChat({ id }: { id: string }) {
             </AppText>
           </StatusCircles>
           {partnerId ? <PingButton spaceId={id} partnerName={partnerName} /> : null}
+          <ChatMore spaceId={id} />
         </View>
 
         <View style={styles.body}>
@@ -264,6 +270,8 @@ function RoomChat({ id }: { id: string }) {
           )}
         </View>
 
+        <PartnerPresence state={presence.partner} name={partnerName} />
+
         <View
           style={[
             styles.composer,
@@ -272,6 +280,7 @@ function RoomChat({ id }: { id: string }) {
         >
           <Composer
             onSend={send}
+            onType={presence.typed}
             disabled={alone}
             stickersOpen={stickersOpen}
             onToggleStickers={toggleStickers}
