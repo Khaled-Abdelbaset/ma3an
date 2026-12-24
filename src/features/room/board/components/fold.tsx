@@ -4,6 +4,8 @@ import { Animated, StyleSheet, View } from 'react-native';
 import { Motion } from '@/constants/theme';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
+import { foldSize } from '../fold-size';
+
 /**
  * Slides its content shut and open. At once when the phone asks for less motion. With `sideways`
  * the width closes too, so what holds it can shrink to a small button; that content must keep
@@ -51,7 +53,8 @@ export function Fold({
     >
       <View
         onLayout={(e) => {
-          setHeight(e.nativeEvent.layout.height);
+          const measured = e.nativeEvent.layout.height;
+          setHeight((last) => foldSize(last, measured));
           // The first width is the natural one. It is then held, so closing cannot squeeze it.
           if (width === 0) setWidth(e.nativeEvent.layout.width);
         }}
