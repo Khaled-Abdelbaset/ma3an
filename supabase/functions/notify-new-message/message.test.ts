@@ -33,6 +33,13 @@ describe('notify-new-message helpers', () => {
     );
   });
 
+  it('names a photo, a voice note and a sound, never their ids', () => {
+    const base = { nickname: null, profileName: 'Sara', body: null, lang: 'en' as const };
+    expect(['photo', 'voice', 'sound'].map((kind) => buildMessagePush({ ...base, kind }).body)).toEqual(
+      ['Photo', 'Voice note', 'A sound'],
+    );
+  });
+
   it('says a sticker is a sticker', () => {
     const base = { nickname: null, profileName: 'Sara', body: null, kind: 'sticker' };
     expect(buildMessagePush({ ...base, lang: 'ar' }).body).toBe('ملصق');

@@ -26,6 +26,13 @@ export function preview(text: string): string {
   return chars.length <= PREVIEW_MAX ? chars.join('') : `${chars.slice(0, PREVIEW_MAX).join('')}…`;
 }
 
+const KIND_TEXT: Record<string, Record<Lang, string>> = {
+  sticker: { ar: 'ملصق', en: 'Sticker' },
+  photo: { ar: 'صورة', en: 'Photo' },
+  voice: { ar: 'رسالة صوتية', en: 'Voice note' },
+  sound: { ar: 'صوت', en: 'A sound' },
+};
+
 /**
  * The push text: the sender as the receiver knows them (the receiver's own nickname, else the
  * sender's name) and the start of the message. Only used when the receiver allows previews; the
@@ -42,12 +49,11 @@ export function buildMessagePush(input: {
     input.nickname?.trim() ||
     input.profileName?.trim() ||
     (input.lang === 'ar' ? 'شريكك' : 'Your partner');
-  // A sticker is only an id: its push says what it is, not which one.
+  // A sticker, photo or sound is only an id: its push says what it is, not which one.
+  const named = input.kind ? KIND_TEXT[input.kind]?.[input.lang] : undefined;
   const text =
-    input.kind === 'sticker'
-      ? input.lang === 'ar'
-        ? 'ملصق'
-        : 'Sticker'
+    named !== undefined
+      ? named
       : input.body
         ? preview(input.body)
         : input.lang === 'ar'
