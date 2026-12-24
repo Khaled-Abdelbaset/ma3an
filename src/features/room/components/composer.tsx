@@ -19,6 +19,8 @@ import { useKeyboardStickers } from '../stickers/use-keyboard-stickers';
 
 type Props = {
   onSend: (text: string) => void;
+  /** Words are being written (SM6). */
+  onType?: () => void;
   disabled?: boolean;
   stickersOpen: boolean;
   onToggleStickers: () => void;
@@ -34,6 +36,7 @@ type Props = {
  */
 export function Composer({
   onSend,
+  onType,
   disabled = false,
   stickersOpen,
   onToggleStickers,
@@ -83,7 +86,10 @@ export function Composer({
             onFocus();
           }}
           value={text}
-          onChangeText={setText}
+          onChangeText={(next) => {
+            setText(next);
+            if (next.trim()) onType?.();
+          }}
           multiline
           editable={!disabled}
           maxLength={MESSAGE_MAX}

@@ -24,11 +24,14 @@ import {
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { PingButton } from '@/features/pings/components/ping-button';
 import { setOpenRoom } from '@/features/room/active-room';
+import { ChatMore } from '@/features/room/components/chat-more';
 import { Composer } from '@/features/room/components/composer';
 import { MessageActions } from '@/features/room/components/message-actions';
 import { MessageBubble } from '@/features/room/components/message-bubble';
 import { StickerTray } from '@/features/room/components/sticker-tray';
 import { dayLabel } from '@/features/room/day-label';
+import { PartnerPresence } from '@/features/room/presence/components/partner-presence';
+import { usePresence } from '@/features/room/presence/use-presence';
 import { StickerSpace } from '@/features/room/stickers/space-context';
 import type { ThreadItem } from '@/features/room/logic';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
@@ -100,6 +103,8 @@ export default function RoomChatScreen() {
   const { userId, space, partnerId, partnerName, partnerAvatar, alone } = useCoupleRoom(id);
   const seen = useBeingSeen(id);
   const room = useRoom(id, partnerId, seen);
+  const theirNewest = room.thread.find((item) => item.type === 'message' && !item.mine)?.key;
+  const presence = usePresence(id, userId, partnerId, seen, theirNewest ?? null);
   const list = useRef<FlatList<ThreadItem>>(null);
   /** The message whose delete and unsend choices are open. */
   const [chosen, setChosen] = useState<string | null>(null);
@@ -165,6 +170,7 @@ export default function RoomChatScreen() {
             {partnerId ? partnerName : t('room.title')}
           </AppText>
           {partnerId ? <PingButton spaceId={id} partnerName={partnerName} /> : null}
+          <ChatMore spaceId={id} />
         </View>
 
         <View style={styles.body}>
@@ -239,6 +245,8 @@ export default function RoomChatScreen() {
           )}
         </View>
 
+        <PartnerPresence state={presence.partner} name={partnerName} />
+
         <View
           style={[
             styles.composer,
@@ -247,6 +255,7 @@ export default function RoomChatScreen() {
         >
           <Composer
             onSend={send}
+            onType={presence.typed}
             disabled={alone}
             stickersOpen={stickersOpen}
             onToggleStickers={toggleStickers}
