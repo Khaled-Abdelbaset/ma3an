@@ -212,6 +212,7 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Original unsent, or deleted for me: a kind notice, no scrolling. In airplane mode with an unloaded original: the notice asks to check the connection.
 - [ ] While a message is selected, tapping a quote moves the selection instead. Swipe to reply still works on a message with a quote.
 - [ ] Arabic and English, large text and TalkBack: the quote reads as a button.
+- [ ] The «replying to» bar above the message box is full width, with its close button at the far edge: right in English, left in Arabic, also with a short and a very long quote.
 
 ## 14. Status and daily mood (MA3-182) **2 phones**
 

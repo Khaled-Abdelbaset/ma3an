@@ -55,7 +55,13 @@ export function QuotePreview({ message, author, onPress, onCancel }: Props) {
   const { t } = useTranslation();
   const text = useQuoteText(quoteOf(message));
   return (
-    <View style={[styles.box, { backgroundColor: theme.surface, borderColor: theme.couple }]}>
+    <View
+      style={[
+        styles.box,
+        onCancel && styles.bar,
+        { backgroundColor: theme.surface, borderColor: theme.couple },
+      ]}
+    >
       <Pressable
         accessible
         accessibilityRole={onPress ? 'button' : undefined}
@@ -63,7 +69,7 @@ export function QuotePreview({ message, author, onPress, onCancel }: Props) {
         onPress={onPress}
         hitSlop={onPress ? Spacing.two : undefined}
         accessibilityLabel={t('reply.a11yQuote', { name: author, text })}
-        style={styles.words}
+        style={[styles.words, onCancel && styles.fill]}
       >
         {message ? (
           <AppText variant="caption" color="primary" numberOfLines={1}>
@@ -98,4 +104,8 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   words: { flexShrink: 1 },
+  // Above the message bar: full width, so the close button sits at the far edge (the row mirrors
+  // itself in Arabic).
+  bar: { alignSelf: 'stretch', maxWidth: '100%' },
+  fill: { flex: 1 },
 });
