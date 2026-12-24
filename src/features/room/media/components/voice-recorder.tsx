@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, Banner, Button } from '@/components/ui';
@@ -13,12 +13,24 @@ import { VoicePlayer } from './voice-player';
 const LIMITS = { minMs: VOICE_MIN_MS, maxMs: VOICE_MAX_MS, maxBytes: VOICE_MAX_BYTES };
 
 /** Record, listen, then send or throw away. */
-export function VoiceRecorder({ onSend }: { onSend: (voice: LocalVoice) => void }) {
+export function VoiceRecorder({
+  onSend,
+  onUnsent,
+}: {
+  onSend: (voice: LocalVoice) => void;
+  /** True while there is a recording that closing would throw away. */
+  onUnsent?: (unsent: boolean) => void;
+}) {
   const { t } = useTranslation();
   const [done, setDone] = useState<LocalVoice | null>(null);
   const mic = useRecording(LIMITS, ({ uri, durationMs, waveform }) =>
     setDone({ uri, durationMs, waveform }),
   );
+
+  const unsent = mic.recording || mic.busy || done !== null;
+  useEffect(() => {
+    onUnsent?.(unsent);
+  }, [unsent, onUnsent]);
 
   function start() {
     setDone(null);

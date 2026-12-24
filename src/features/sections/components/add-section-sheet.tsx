@@ -52,6 +52,7 @@ export function AddSectionSheet({ visible, spaceId, onDismiss, onAdded }: Props)
       visible={visible}
       onDismiss={onDismiss}
       accessibilityLabel={t('formR13.sectionAdd')}
+      keepOnSwipe={busy}
     >
       <AppText variant="heading" accessibilityRole="header">
         {t('formR13.sectionAdd')}

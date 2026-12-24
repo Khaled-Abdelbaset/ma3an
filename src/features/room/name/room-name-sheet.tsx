@@ -37,7 +37,12 @@ export function RoomNameSheet({
   }
 
   return (
-    <BottomSheet visible onDismiss={onClose} accessibilityLabel={t('roomHome.name')}>
+    <BottomSheet
+      visible
+      onDismiss={onClose}
+      keepOnSwipe={busy}
+      accessibilityLabel={t('roomHome.name')}
+    >
       <AppText variant="heading" accessibilityRole="header">
         {t('roomHome.name')}
       </AppText>

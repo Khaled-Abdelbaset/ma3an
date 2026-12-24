@@ -25,6 +25,8 @@ export function ComposerSheets({
 }) {
   const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
+  /** A recording is running, or waits to be sent. */
+  const [unsent, setUnsent] = useState(false);
 
   async function photo(from: () => Promise<LocalPhoto | null>) {
     onClose();
@@ -50,6 +52,7 @@ export function ComposerSheets({
       <BottomSheet
         visible={sheet !== null}
         onDismiss={onClose}
+        keepOnSwipe={sheet === 'voice' && unsent}
         accessibilityLabel={t(sheet === 'voice' ? 'media.voice.title' : 'media.camera.open')}
       >
         {sheet === 'camera' ? (
@@ -68,6 +71,7 @@ export function ComposerSheets({
           </View>
         ) : sheet === 'voice' ? (
           <VoiceRecorder
+            onUnsent={setUnsent}
             onSend={(voice) => {
               onClose();
               onVoice(voice);
