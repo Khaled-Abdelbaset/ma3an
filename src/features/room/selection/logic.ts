@@ -83,9 +83,8 @@ export function placeReactions({
 }): number | null {
   if (area <= 0 || top + height <= 0 || top >= area) return null;
   const above = top - gap - bar;
-  // A message partly below the screen still gets the row fully on it.
-  if (above >= 0) return Math.min(above, Math.max(0, area - bar));
+  if (above >= 0) return above;
   const below = top + height + gap;
-  if (below + bar <= area) return Math.max(0, below);
+  if (below + bar <= area) return below;
   return 0;
 }

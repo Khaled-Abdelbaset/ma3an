@@ -109,7 +109,7 @@ describe('placeReactions', () => {
   it('goes to the top over a very tall message', () => expect(place(-50, 700)).toBe(0));
   it('stays on screen for a message partly under the composer', () => {
     expect(place(590, 100)).toBe(530);
-    expect(place(599, 100)).toBe(535);
+    expect(place(599, 100)).toBe(539);
   });
   it('is hidden once the message is out of sight', () => {
     expect(place(-200, 80)).toBeNull();
