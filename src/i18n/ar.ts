@@ -1,4 +1,5 @@
 import type { MessageValue } from './types';
+import { mediaAr } from './media.ar';
 
 /**
  * Arabic is the source language: `en.ts` must have exactly the same keys (the compiler and
@@ -6,6 +7,7 @@ import type { MessageValue } from './types';
  * `{name}` is filled from the params; numbers passed as params are formatted per language.
  */
 export const ar = {
+  ...mediaAr,
   // Common
   'common.appName': 'معًا',
   'common.cancel': 'إلغاء',

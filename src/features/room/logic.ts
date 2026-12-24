@@ -1,6 +1,8 @@
 import { isPartnerPing, type PartnerPing } from '@/features/pings/logic';
 import { toLocalDateString } from '@/lib/date';
 
+import { isMediaKind, type MessageMedia } from './media/logic';
+
 import type { Cursor, History, Message, Outgoing, Receipt, Tick } from './types';
 
 export const PAGE_SIZE = 30;
@@ -85,6 +87,8 @@ export type ThreadItem =
       clientId: string;
       /** The server's id, or null while the server has not confirmed the message. */
       id: string | null;
+      /** Set for a photo, voice note or sound (MA3-11): drawn by its own bubble. */
+      media?: MessageMedia;
       /** Set for a ping (MA3-183): the bubble shows its own text for it. */
       ping?: PartnerPing;
       /** Set for a status sticker (MA3-182): a preset id, or the custom text. */
@@ -110,8 +114,9 @@ export function buildThread(
       type: 'message',
       key: `mine-${o.clientId}`,
       mine: true,
-      text: o.itemId ? null : o.body,
+      text: o.itemId || o.media ? null : o.body,
       stickerId: o.itemId ?? null,
+      ...(o.media ? { media: o.media } : {}),
       deleted: false,
       createdAt: o.createdAt,
       tick: o.status,
@@ -135,6 +140,9 @@ export function buildThread(
       error: null,
       clientId: m.client_id,
       id: m.id,
+      ...(!m.deleted_at && isMediaKind(m.kind) && m.item_id
+        ? { media: { kind: m.kind, id: m.item_id } }
+        : {}),
       // A deleted ping has no item_id, so it reads as a deleted message.
       ...(m.kind === 'ping' && isPartnerPing(m.item_id) ? { ping: m.item_id } : {}),
       ...(m.kind === 'status' && !m.deleted_at

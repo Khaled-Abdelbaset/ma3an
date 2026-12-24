@@ -7,6 +7,7 @@ import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { errorText, unwrap } from '@/lib/query/unwrap';
 
 import { loadMessages, loadReceipts, markRoomRead, subscribeToRoom } from './api';
+import { useMediaOutbox } from './media/use-media-outbox';
 import { allMessages, buildThread, newestFromPartner, nextCursor, withMessage } from './logic';
 import * as outbox from './outbox';
 import type { Cursor, History, Outgoing } from './types';
@@ -83,10 +84,14 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     [history.data, hidden],
   );
   const partnerReceipt = receipts.data?.find((r) => r.user_id === partnerId);
-  const thread = useMemo(
-    () => buildThread(messages, outgoing.data ?? NO_OUTGOING, userId, partnerReceipt),
-    [messages, outgoing.data, userId, partnerReceipt],
-  );
+  const media = useMediaOutbox(userId, spaceId);
+  const thread = useMemo(() => {
+    // Both outboxes, oldest first, as the thread expects.
+    const waiting = [...(outgoing.data ?? NO_OUTGOING), ...media.pending].sort((a, b) =>
+      a.createdAt.localeCompare(b.createdAt),
+    );
+    return buildThread(messages, waiting, userId, partnerReceipt);
+  }, [messages, outgoing.data, media.pending, userId, partnerReceipt]);
 
   const lastRead = useRef<string | null>(null);
   const unreadId = newestFromPartner(messages, userId)?.id;
@@ -109,8 +114,22 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     (itemId: string) => void outbox.sendSticker(room, itemId),
     [room],
   );
-  const retry = useCallback((clientId: string) => void outbox.retry(room, clientId), [room]);
-  const discard = useCallback((clientId: string) => outbox.discard(room, clientId), [room]);
+  // Each outbox ignores an id that is not its own.
+  const { retry: retryMedia, discard: discardMedia } = media;
+  const retry = useCallback(
+    (clientId: string) => {
+      void outbox.retry(room, clientId);
+      retryMedia(clientId);
+    },
+    [room, retryMedia],
+  );
+  const discard = useCallback(
+    (clientId: string) => {
+      outbox.discard(room, clientId);
+      discardMedia(clientId);
+    },
+    [room, discardMedia],
+  );
 
   const { refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isFetching } = history;
   const loadOlder = useCallback(() => {
@@ -129,6 +148,9 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     olderFailed: history.isFetchNextPageError,
     send,
     sendSticker,
+    sendPhoto: media.sendPhoto,
+    sendVoice: media.sendVoice,
+    sendSound: media.sendSound,
     retry,
     discard,
   };
