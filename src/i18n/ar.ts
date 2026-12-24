@@ -1128,6 +1128,7 @@ export const ar = {
   'sticker.tab.recent': 'الأخيرة',
   'sticker.tab.favorite': 'المفضلة',
   'sticker.tab.emoji': 'الرموز',
+  'sticker.tab.moods': 'حالاتنا',
   'sticker.favorite': 'أضف إلى المفضلة',
   'sticker.unfavorite': 'أزل من المفضلة',
   'sticker.emptyRecent': 'ما ترسلونه من ملصقات يظهر هنا.',

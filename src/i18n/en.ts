@@ -1059,6 +1059,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'sticker.tab.recent': 'Recent',
   'sticker.tab.favorite': 'Favourites',
   'sticker.tab.emoji': 'Emoji',
+  'sticker.tab.moods': 'Our moods',
   'sticker.favorite': 'Add to favourites',
   'sticker.unfavorite': 'Remove from favourites',
   'sticker.emptyRecent': 'Stickers you send show up here.',
