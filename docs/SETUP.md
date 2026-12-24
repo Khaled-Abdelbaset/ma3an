@@ -77,3 +77,4 @@ eas build --profile development --platform android
 - Android delivery needs the FCM V1 key uploaded to Expo and `GOOGLE_SERVICES_JSON` as an EAS file variable (see above). If the Expo project enables "enhanced push security", the function must send an access token (`Authorization: Bearer`) from a Supabase secret named `EXPO_ACCESS_TOKEN`; it does not today.
 - Deploy: `supabase functions deploy notify-new-habit --no-verify-jwt`.
 - **Pings (MA3-183)**: the trigger `on_ping_created_notify` calls `notify-ping` the same way. Deploy it with `supabase functions deploy notify-ping --no-verify-jwt`.
+- **Status (MA3-322)**: the trigger `on_status_created_notify` calls `notify-status` the same way. Deploy it with `supabase functions deploy notify-status --no-verify-jwt`.

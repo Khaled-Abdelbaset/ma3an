@@ -2,6 +2,7 @@ import type { Message } from '../types';
 import {
   SWIPE_MAX,
   canPin,
+  crossing,
   isReplySwipe,
   missingQuoteIds,
   quoteOf,
@@ -29,16 +30,22 @@ function message(over: Partial<Message> = {}): Message {
 }
 
 describe('swipe to reply', () => {
-  it('goes right in English and left in Arabic', () => {
-    expect(swipeTravel(30, false)).toBe(30);
-    expect(swipeTravel(-30, false)).toBe(0);
-    expect(swipeTravel(-30, true)).toBe(30);
-    expect(swipeTravel(30, true)).toBe(0);
-    expect(swipeTravel(500, false)).toBe(SWIPE_MAX);
+  it('goes left to right in both languages', () => {
+    for (const rtl of [false, true]) {
+      expect(swipeTravel(30, rtl)).toBe(30);
+      expect(swipeTravel(500, rtl)).toBe(SWIPE_MAX);
+    }
   });
 
-  it('leaves a scroll alone', () => {
+  it('also takes right to left in Arabic only', () => {
+    expect(swipeTravel(-30, true)).toBe(-30);
+    expect(swipeTravel(-500, true)).toBe(-SWIPE_MAX);
+    expect(swipeTravel(-30, false)).toBe(0);
+  });
+
+  it('starts on a sideways drag, not on a scroll or a still finger', () => {
     expect(isReplySwipe(20, 2, false)).toBe(true);
+    expect(isReplySwipe(-20, 2, true)).toBe(true);
     expect(isReplySwipe(20, 30, false)).toBe(false);
     expect(isReplySwipe(4, 0, false)).toBe(false);
   });
@@ -94,4 +101,15 @@ it('asks only for quoted messages that are not loaded', () => {
     message({ id: 'd', reply_to: 'y', deleted_at: 'x' }),
   ];
   expect(missingQuoteIds(rows)).toEqual(['z']);
+});
+
+it('ticks once each time a swipe passes the threshold', () => {
+  const threshold = crossing();
+  expect([false, true, true, false, true].map((past) => threshold.crossed(past))).toEqual([
+    false,
+    true,
+    false,
+    false,
+    true,
+  ]);
 });

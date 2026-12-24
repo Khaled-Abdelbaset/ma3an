@@ -205,12 +205,23 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Couple and group: tapping the face of someone with habits left today offers «تذكير بالعادات»; not for yourself, not once they finished; the 4th in a day to the same person is refused; tapping the push opens the space.
 - [ ] TalkBack reads the heart button and each option.
 
+## Tap a quote to reach the original (MA3-322) **2 phones**
+
+- [ ] Tap the quote inside a reply whose original is close: the chat scrolls to it and marks it for about two seconds. A quoted text, photo, voice note, sound and sticker all work.
+- [ ] Reply to a message more than 30 back, reopen the chat and tap the quote: a small spinner, then the chat arrives at the original.
+- [ ] Original unsent, or deleted for me: a kind notice, no scrolling. In airplane mode with an unloaded original: the notice asks to check the connection.
+- [ ] While a message is selected, tapping a quote moves the selection instead. Swipe to reply still works on a message with a quote.
+- [ ] Arabic and English, large text and TalkBack: the quote reads as a button.
+- [ ] The «replying to» bar above the message box is full width, with its close button at the far edge: right in English, left in Arabic, also with a short and a very long quote.
+
 ## 14. Status and daily mood (MA3-182) **2 phones**
 
 - [ ] A status circle each shows on the board and in the chat header, and nowhere in Tasks. Theirs is at the start edge, mine at the end edge; an empty one is dashed. Tapping mine opens the picker, and drawing right beside and under a circle still works.
 - [ ] First use with «مشاركة مزاجك» off: the picker explains it, the buttons are off, and allowing it in the picker enables them.
 - [ ] Set each of a preset and a custom status: the other phone shows it within a few seconds in the Room; no message appears in the chat.
-- [ ] «إرسال إلى الغرفة»: a big status sticker appears in both chats (with ticks and a push) and the circles change too.
+- [ ] (MA3-322, needs the migration and `notify-status`) The picker has one save button. The partner gets one «المزاج» notification: generic text with push previews off, the status with them on; tapping it opens the Room. No message appears in either chat.
+- [ ] (MA3-322) With «المزاج» switched off, or in quiet hours, the circles still change and no notification comes. No notification for your own status.
+- [ ] (MA3-322) Status messages sent by an older build are gone from the chat, pins and search, and the Room card shows no «new message» mark for them.
 - [ ] Set one for an hour (or «اليوم» just before midnight): it disappears by itself on both phones without a refresh.
 - [ ] With no status my circle is a dashed «+» with «حدّد حالتك»; theirs is a dashed circle with «بدون حالة».
 - [ ] Switch «مشاركة مزاجك» off: my status disappears from the other phone.
@@ -243,7 +254,8 @@ Never write passwords or tokens in this file or in a results table.
 
 ## Reactions and moods (MA3-10) **2 phones**
 
-- [ ] Long-press the partner's message: six emojis float by it. The pick shows under the bubble on both phones; picking it again, or tapping my chip, removes it. My own messages offer none.
+- [ ] Long-press the partner's message: six emojis float by it. The pick shows under the bubble on both phones; picking it again, or tapping my chip, removes it.
+- [ ] (MA3-322, after migration 20261230100100) My own messages offer them too, floating on my side; the "+" sheet works; both people's chips show on both phones; reacting to my own message notifies nobody.
 - [ ] Tap the partner's mood in the chat: react. It shows on their mood chip on both phones.
 - [ ] First reaction on a message or mood sends one push; changing or removing sends none. Muting Room messages mutes it; with previews off the text is generic.
 - [ ] Unsending a message removes its reaction on both phones.
@@ -280,7 +292,9 @@ Never write passwords or tokens in this file or in a results table.
 
 ## Reply and pin (MA3-11, SM5) **2 phones**
 
-- [ ] Swipe a message towards the end of the line (right in English, left in Arabic): the quote appears above the composer. Scrolling the chat does not trigger it.
+- [ ] Swipe a message left to right, in English and in Arabic (Arabic also right to left): one light tap at the threshold, the quote appears above the composer and the keyboard opens, also after the keyboard was closed with back. Try text, photo, voice note, sound, sticker, mine and theirs, a short swipe and a slow one. Scrolling the chat does not trigger it.
+- [ ] A reply has clear space above and below, and its quote sits on its own message: mine and theirs, every type, large text, Arabic.
+- [ ] Pin three messages: taps on the bar go to the latest pin, then the one before, then the oldest, then round again, and the bar shows the next one with its place. The list button opens the pins; tapping one returns to the chat at that message.
 - [ ] Send a text and a sticker as replies; both phones show the quote. The × drops the reply.
 - [ ] Long press: Reply, Pin or Unpin, and Copy in the top bar (paste it somewhere).
 - [ ] A pin shows on both phones without reopening the chat; the bar opens the pinned list; unpin from there.

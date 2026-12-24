@@ -75,10 +75,10 @@ describe('edit window', () => {
   });
 });
 
-it("reacts to the partner's live messages only", () => {
-  expect(canReact(theirs, 'me')).toBe(true);
-  expect(canReact(text, 'me')).toBe(false);
-  expect(canReact({ ...deleted, sender_id: 'you' }, 'me')).toBe(false);
+it('reacts to any live message, mine too', () => {
+  expect(canReact(theirs)).toBe(true);
+  expect(canReact(text)).toBe(true);
+  expect(canReact(deleted)).toBe(false);
 });
 
 describe('splitActions', () => {

@@ -32,9 +32,9 @@ export function actionsFor(message: Message, myId: string, now: number): Action[
   return ACTIONS.filter((action) => applies[action]);
 }
 
-/** Only my partner's messages: `set_reaction()` refuses my own. */
-export function canReact(message: Message, myId: string): boolean {
-  return message.sender_id !== myId && message.deleted_at === null;
+/** Any message still there, mine or my partner's. */
+export function canReact(message: Message): boolean {
+  return message.deleted_at === null;
 }
 
 /** "Delete for everyone" is offered beside "delete for me" under the same rule as unsend. */

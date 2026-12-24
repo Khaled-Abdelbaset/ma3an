@@ -62,9 +62,6 @@ export function useStatusActions(spaceId: string) {
         result.data,
       ]);
       void client.invalidateQueries({ queryKey: key });
-      if (input.send) {
-        void client.invalidateQueries({ queryKey: queryKeys.roomMessages(userId, spaceId) });
-      }
       return null;
     },
     [client, userId, spaceId],

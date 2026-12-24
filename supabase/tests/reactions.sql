@@ -77,12 +77,14 @@ begin
   perform pg_temp.check_('refused: the wrong kind for an id', pg_temp.throws(
     format('select public.set_reaction(%L, %L, %L, %L)', k, 'status', m2.id, '❤️'), 'not_found'));
   perform pg_temp.act(b);
-  perform pg_temp.check_('refused: my own message', pg_temp.throws(
-    format('select public.set_reaction(%L, %L, %L, %L)', k, 'message', m2.id, '❤️'), 'not_found'));
+  perform public.set_reaction(k, 'message', m2.id, '❤️');
+  perform pg_temp.check_('add: on my own message',
+    (select count(*) = 1 from public.reactions where target_id = m2.id and user_id = b));
+  perform public.set_reaction(k, 'message', m2.id);
   perform pg_temp.check_('refused: my own status', pg_temp.throws(
     format('select public.set_reaction(%L, %L, %L, %L)', k, 'status', s.id, '❤️'), 'not_found'));
   perform pg_temp.check_('read: the partner sees my reactions',
-    (select count(*) = 2 from public.reactions where space_id = k));
+    (select count(*) = 2 from public.reactions where space_id = k and user_id = a));
 
   -- outsiders
   perform pg_temp.act(c);

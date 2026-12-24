@@ -93,17 +93,14 @@ begin
   perform pg_temp.check_('read: an outsider gets nothing',
     (select count(*) = 0 from public.room_statuses(k)));
 
-  -- send
+  -- an installed app may still ask to "send": no chat message either way (MA3-322)
   perform pg_temp.act(b);
   s1 := public.set_status(k, cl, today, 'love', p_send => true);
   s2 := public.set_status(k, cl, today, 'love', p_send => true);
-  perform pg_temp.check_('send: one status message, also after a retry',
-    (select count(*) = 1 and bool_and(kind = 'status' and item_id = 'love' and body is null)
-       from public.messages where space_id = k and sender_id = b));
+  perform pg_temp.check_('send: a retry adds nothing', s2.id = s1.id);
   s2 := public.set_status(k, gen_random_uuid(), today, p_emoji => '☕', p_label => 'coffee', p_send => true);
-  perform pg_temp.check_('send: a custom status carries its text',
-    exists (select 1 from public.messages
-      where space_id = k and kind = 'status' and body = '☕ coffee' and item_id is null));
+  perform pg_temp.check_('send: no chat message',
+    (select count(*) = 0 from public.messages where space_id = k));
 
   -- current status
   perform pg_temp.check_('read: the newest entry of each partner',
@@ -125,8 +122,6 @@ begin
   -- alone
   perform pg_temp.act(d);
   perform public.set_consent('mood_sharing', true);
-  perform pg_temp.check_('send: alone, nothing to send to', pg_temp.throws(
-    format('select public.set_status(%L, gen_random_uuid(), %L, %L, p_send => true)', alone, today, 'happy'), 'no_partner'));
   s1 := public.set_status(alone, gen_random_uuid(), today, 'happy');
   perform pg_temp.check_('set: alone, a status can still be set', s1.id is not null);
   for i in 1..9 loop
@@ -144,6 +139,10 @@ begin
 end $$;
 
 reset role;
+
+select pg_temp.check_('push: the trigger is in place',
+  exists (select 1 from pg_trigger
+    where tgname = 'on_status_created_notify' and tgrelid = 'public.statuses'::regclass));
 
 select pg_temp.check_('grants: anon calls no status function',
   not has_function_privilege('anon', 'public.set_status(uuid, uuid, date, text, text, text, integer, boolean)', 'execute')

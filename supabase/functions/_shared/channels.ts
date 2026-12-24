@@ -67,7 +67,7 @@ export const CHANNELS: readonly ChannelDef[] = [
   // The habit reminder stays one short buzz: it is not a partner calling.
   { category: 'ping', androidId: 'ping_reminder_v1', nameKey: 'ping_reminder', status: 'live', importance: 'high', sensitive: false, vibration: SOFT },
   { category: 'special_date', androidId: 'special_date_v1', status: 'planned', importance: 'default', sensitive: false, vibration: SOFT },
-  { category: 'mood', androidId: 'mood_v1', status: 'planned', importance: 'low', sensitive: true, vibration: [] },
+  { category: 'mood', androidId: 'mood_v1', status: 'live', importance: 'default', sensitive: true, vibration: SOFT },
 ];
 
 /** Android ids that older builds created and that the app deletes at startup. */

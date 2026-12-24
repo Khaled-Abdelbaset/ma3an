@@ -40,9 +40,11 @@ import {
   type ComposerSheet,
 } from '@/features/room/media/components/composer-sheets';
 import { StorageWarning } from '@/features/room/media/components/storage-warning';
+import { takePendingJump } from '@/features/room/reply/pending-jump';
 import { PinnedBar } from '@/features/room/reply/components/pinned-bar';
 import { QuotePreview } from '@/features/room/reply/components/quote-preview';
 import { SwipeToReply } from '@/features/room/reply/components/swipe-to-reply';
+import { useJump } from '@/features/room/reply/use-jump';
 import { useQuotes } from '@/features/room/reply/use-reply-data';
 import {
   ActionBar,
@@ -149,8 +151,22 @@ function RoomChat({ id }: { id: string }) {
   const toNewest = () => list.current?.scrollToOffset({ offset: 0, animated: false });
   const closeStickers = useCallback(() => setStickersOpen(false), []);
   const quotes = useQuotes(id, room.messages);
+  const jump = useJump({ list, thread: room.thread, reach: room.reach });
+  const { jumpTo } = jump;
+  // Back from the pinned list with one chosen.
+  useFocusEffect(
+    useCallback(() => {
+      const pin = takePendingJump(id);
+      if (pin) void jumpTo(pin.id, pin);
+    }, [id, jumpTo]),
+  );
   /** The message being answered. Dropped if it is unsent or deleted meanwhile. */
   const [replyingId, setReplyingId] = useState<string | null>(null);
+  const [focusAsk, setFocusAsk] = useState(0);
+  const startReply = useCallback((messageId: string | null) => {
+    setReplyingId(messageId);
+    if (messageId) setFocusAsk((n) => n + 1);
+  }, []);
   const found = replyingId ? quotes.get(replyingId) : undefined;
   const replying = found && !found.deleted_at ? found : undefined;
   const authorOf = (senderId: string | undefined) =>
@@ -159,7 +175,7 @@ function RoomChat({ id }: { id: string }) {
     spaceId: id,
     userId: userId ?? '',
     messages: room.messages,
-    onReply: setReplyingId,
+    onReply: startReply,
   });
   const { selection, editing } = acts;
   const selected = selection.message;
@@ -199,48 +215,60 @@ function RoomChat({ id }: { id: string }) {
     setStickersOpen(!stickersOpen);
   }
 
+  const problemText = {
+    deleted: ['reply.jumpDeletedTitle', 'reply.jumpDeleted'],
+    gone: ['reply.jumpGoneTitle', 'reply.jumpGone'],
+    failed: ['reply.jumpFailedTitle', 'reply.jumpFailed'],
+  } as const;
+
   const renderItem = ({ item }: { item: ThreadItem }) =>
     item.type === 'day' ? (
       <AppText variant="caption" color="textSecondary" style={styles.day}>
         {dayLabel(item.day)}
       </AppText>
     ) : (
-      <SelectableRow
-        messageId={item.id}
-        selectedId={selected?.id ?? null}
-        rowRef={rowRef}
-        onSelect={selection.select}
-        onClear={selection.clear}
-      >
-        <SwipeToReply messageId={item.deleted ? null : item.id} onReply={acts.reply}>
-          {item.replyTo ? (
-            <View style={item.mine ? styles.end : styles.start}>
-              <QuotePreview
-                message={quotes.get(item.replyTo)}
-                author={authorOf(quotes.get(item.replyTo)?.sender_id)}
-              />
-            </View>
-          ) : null}
-          <MessageBubble
-            item={item}
-            partnerName={partnerName}
-            onRetry={room.retry}
-            onDiscard={room.discard}
-            onLongPress={selection.select}
-          />
-          {item.id ? (
-            <View style={item.mine ? styles.end : styles.start}>
-              <ReactionChips
-                reactions={reactions.of({ type: 'message', id: item.id })}
-                partnerName={partnerName}
-                onRemove={(emoji) =>
-                  reactions.toggle({ type: 'message', id: item.id as string }, emoji)
-                }
-              />
-            </View>
-          ) : null}
-        </SwipeToReply>
-      </SelectableRow>
+      <View style={item.replyTo ? styles.replyGroup : null}>
+        <SelectableRow
+          messageId={item.id}
+          selectedId={selected?.id ?? null}
+          flashed={item.id !== null && item.id === jump.flashed}
+          rowRef={rowRef}
+          onSelect={selection.select}
+          onClear={selection.clear}
+        >
+          <SwipeToReply messageId={item.deleted ? null : item.id} onReply={acts.reply}>
+            {item.replyTo ? (
+              <View style={item.mine ? styles.quoteMine : styles.quoteTheirs}>
+                <QuotePreview
+                  message={quotes.get(item.replyTo)}
+                  author={authorOf(quotes.get(item.replyTo)?.sender_id)}
+                  onPress={() =>
+                    void jump.jumpTo(item.replyTo as string, quotes.get(item.replyTo as string))
+                  }
+                />
+              </View>
+            ) : null}
+            <MessageBubble
+              item={item}
+              partnerName={partnerName}
+              onRetry={room.retry}
+              onDiscard={room.discard}
+              onLongPress={selection.select}
+            />
+            {item.id ? (
+              <View style={item.mine ? styles.end : styles.start}>
+                <ReactionChips
+                  reactions={reactions.of({ type: 'message', id: item.id })}
+                  partnerName={partnerName}
+                  onRemove={(emoji) =>
+                    reactions.toggle({ type: 'message', id: item.id as string }, emoji)
+                  }
+                />
+              </View>
+            ) : null}
+          </SwipeToReply>
+        </SelectableRow>
+      </View>
     );
 
   return (
@@ -286,7 +314,11 @@ function RoomChat({ id }: { id: string }) {
         <View style={styles.body}>
           <OfflineBanner />
           {alone ? null : <StorageWarning spaceId={id} />}
-          <PinnedBar spaceId={id} onOpen={() => router.push(`/spaces/${id}/room-pins` as Href)} />
+          <PinnedBar
+            spaceId={id}
+            onJump={(pin) => void jumpTo(pin.id, pin)}
+            onOpen={() => router.push(`/spaces/${id}/room-pins` as Href)}
+          />
           {alone && room.thread.length > 0 ? (
             <Banner tone="warning" message={t('room.err.noPartner')} />
           ) : null}
@@ -344,6 +376,7 @@ function RoomChat({ id }: { id: string }) {
                 onMomentumScrollBegin={selection.hide}
                 onMomentumScrollEnd={selection.measure}
                 onContentSizeChange={selection.measure}
+                onScrollToIndexFailed={jump.onScrollToIndexFailed}
                 onEndReached={room.loadOlder}
                 onEndReachedThreshold={0.4}
                 // Keeps the place when a message arrives while older ones are being read.
@@ -367,10 +400,11 @@ function RoomChat({ id }: { id: string }) {
                   ) : undefined
                 }
               />
-              {selected && selection.spot && canReact(selected, userId ?? '') ? (
+              {selected && selection.spot && canReact(selected) ? (
                 <FloatingReactions
                   key={selected.id}
                   spot={selection.spot}
+                  own={selected.sender_id === userId}
                   mine={reactions.of({ type: 'message', id: selected.id }).mine}
                   onPick={(emoji) => {
                     selection.clear();
@@ -384,6 +418,13 @@ function RoomChat({ id }: { id: string }) {
                 />
               ) : null}
               {burst > 0 ? <HeartBurst key={burst} onDone={endBurst} /> : null}
+              {jump.busy ? (
+                <ActivityIndicator
+                  color={theme.primary}
+                  accessibilityLabel={t('room.loading')}
+                  style={styles.seeking}
+                />
+              ) : null}
             </View>
           )}
         </View>
@@ -422,6 +463,7 @@ function RoomChat({ id }: { id: string }) {
               stickersOpen={stickersOpen}
               onToggleStickers={toggleStickers}
               onFocus={composerFocused}
+              focusAsk={focusAsk}
               onCamera={() => {
                 Keyboard.dismiss();
                 setSheet('camera');
@@ -486,6 +528,13 @@ function RoomChat({ id }: { id: string }) {
           onClose={acts.closeInfo}
         />
         <Dialog
+          visible={jump.problem !== null}
+          title={jump.problem ? t(problemText[jump.problem][0]) : ''}
+          message={jump.problem ? t(problemText[jump.problem][1]) : undefined}
+          actions={[{ label: t('room.ok'), onPress: jump.clearProblem }]}
+          onDismiss={jump.clearProblem}
+        />
+        <Dialog
           visible={acts.error !== null}
           title={t('room.actionFailed')}
           message={acts.error ?? undefined}
@@ -529,4 +578,10 @@ const styles = StyleSheet.create({
   start: { alignSelf: 'flex-start' },
   end: { alignSelf: 'flex-end' },
   hidden: { display: 'none' },
+  replyGroup: { marginVertical: Spacing.two },
+  // Full width, so the quote's own width is measured against the chat.
+  quoteMine: { alignItems: 'flex-end' },
+  quoteTheirs: { alignItems: 'flex-start' },
+  // Over the chat while older pages are fetched for a tapped quote.
+  seeking: { position: 'absolute', top: Spacing.two, alignSelf: 'center' },
 });

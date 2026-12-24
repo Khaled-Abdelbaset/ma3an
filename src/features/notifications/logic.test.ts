@@ -15,6 +15,7 @@ const SPACE = 'a0000000-0000-4000-8000-000000000001';
 describe('spaceCategories', () => {
   it('has no Room messages and keeps the habit reminders', () => {
     expect(spaceCategories()).not.toContain('message');
+    expect(spaceCategories()).not.toContain('mood');
     expect(spaceCategories()).toEqual(expect.arrayContaining(['reminders', 'ping']));
   });
 });
@@ -27,6 +28,7 @@ describe('settingsCategories', () => {
       'reminders',
       'message',
       'ping',
+      'mood',
     ]);
   });
 });

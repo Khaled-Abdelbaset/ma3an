@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
   I18nManager,
+  Keyboard,
   PanResponder,
   Pressable,
   StyleSheet,
@@ -35,6 +36,8 @@ type Props = {
   onCamera: () => void;
   /** A voice note, recorded on the bar itself. */
   onVoice: (voice: LocalVoice) => void;
+  /** Goes up each time a reply is started: the keyboard opens (MA3-322). */
+  focusAsk?: number;
   /** Typing closes the sticker panel. */
   onFocus: () => void;
 };
@@ -55,6 +58,7 @@ export function Composer({
   stickersOpen,
   onToggleStickers,
   onFocus,
+  focusAsk = 0,
   onCamera,
   onVoice,
 }: Props) {
@@ -90,6 +94,15 @@ export function Composer({
     }),
   );
   const { inputRef, attach, busy, error: keyboardError, dismissError } = useKeyboardStickers();
+
+  useEffect(() => {
+    if (focusAsk === 0) return;
+    const input = inputRef.current;
+    // Still focused after the keyboard was closed: focusing again would do nothing.
+    if (input?.isFocused() && !Keyboard.isVisible()) input.blur();
+    const frame = requestAnimationFrame(() => input?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [focusAsk, inputRef]);
 
   function submit() {
     if (disabled || empty) return;

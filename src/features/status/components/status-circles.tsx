@@ -245,7 +245,6 @@ export function StatusCircles({
           userId={userId}
           rows={rows}
           now={now}
-          canSend={!!partnerId}
           onDismiss={() => setOpen(false)}
         />
       ) : null}

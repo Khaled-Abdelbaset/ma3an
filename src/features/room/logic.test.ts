@@ -118,18 +118,19 @@ describe('buildThread', () => {
     expect(thread[0]).toMatchObject({ mine: true, tick: 'delivered' });
   });
 
-  it('marks a status sticker, and not one that was unsent', () => {
+  it('leaves out the status messages older versions wrote, keeping the rest', () => {
     const thread = buildThread(
       [
         message('u', T3, { kind: 'status', body: null, deleted_at: T3 }),
         message('p', T2, { kind: 'status', body: null, item_id: 'love' }),
+        message('t', T1, {}),
       ],
       [],
-      ME,
+      'me',
       undefined,
     );
-    expect(thread[0]).not.toHaveProperty('status');
-    expect(thread[1]).toMatchObject({ status: { presetId: 'love', body: null } });
+    expect(thread.filter((item) => item.type === 'message')).toHaveLength(1);
+    expect(thread.filter((item) => item.type === 'day')).toHaveLength(1);
   });
 
   it('shows no text for a deleted or a not yet supported message', () => {

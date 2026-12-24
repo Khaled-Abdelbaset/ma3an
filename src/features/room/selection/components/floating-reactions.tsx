@@ -11,16 +11,19 @@ import { placeReactions } from '../logic';
 import type { Spot } from '../use-selection';
 
 /**
- * The emojis, floating by the selected message (my partner's, so at the start of the line).
+ * The emojis, floating by the selected message, on its side of the chat.
  * They pop in; with animations removed they only fade.
  */
 export function FloatingReactions({
   spot,
+  own,
   mine,
   onPick,
   onMore,
 }: {
   spot: Spot;
+  /** My own message: the row sits at the end of the line. */
+  own: boolean;
   mine: string | null;
   onPick: (emoji: string) => void;
   /** The "+": every reaction there is. */
@@ -51,7 +54,7 @@ export function FloatingReactions({
   });
   if (top === null) return null;
   return (
-    <View pointerEvents="box-none" style={[styles.line, { top }]}>
+    <View pointerEvents="box-none" style={[styles.line, own && styles.own, { top }]}>
       <Animated.View
         onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
         // A tap between two emojis is not a tap on empty space.
@@ -71,5 +74,6 @@ export function FloatingReactions({
 
 const styles = StyleSheet.create({
   line: { position: 'absolute', start: Spacing.one, end: Spacing.one, alignItems: 'flex-start' },
+  own: { alignItems: 'flex-end' },
   pill: { maxWidth: '100%', borderWidth: 1, borderRadius: Radius.pill, padding: Spacing.half },
 });

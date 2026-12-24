@@ -905,6 +905,8 @@ export const ar = {
   'later.err.generic': 'لم يتم الحفظ.',
   'notif.category.message': 'رسائل الغرفة',
   'notif.category.message.hint': 'حين يرسل لك شريكك رسالة',
+  'notif.category.mood': 'المزاج',
+  'notif.category.mood.hint': 'حين يغيّر شريكك حالته',
   // MA3-183: pings
   'notifChannels.ping_thinking': 'أنت في بالي',
   'notifChannels.ping_nudge_soft': 'نكزة خفيفة',
@@ -1087,7 +1089,6 @@ export const ar = {
   'mood.expiry.fourHours': '٤ ساعات',
   'mood.expiry.today': 'اليوم',
   'mood.set': 'تعيين الحالة',
-  'mood.send': 'إرسال إلى الغرفة',
   'mood.remove': 'إزالة حالتي',
   'mood.consentNeeded': 'لا يرى شريكك حالتك إلا إذا شاركت مزاجك. يمكنك إيقاف ذلك من الخصوصية.',
   'mood.consentAllow': 'مشاركة مزاجي',

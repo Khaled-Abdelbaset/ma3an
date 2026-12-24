@@ -12,11 +12,11 @@ export function settingsCategories(): CategoryId[] {
 }
 
 /**
- * The switches of one space's screen, which belongs to Tasks: Room messages have none there
- * (MA3-322). "ping" stays for the habit reminders; the general screen keeps every category.
+ * The switches of one space's screen, which belongs to Tasks: Room messages and moods have none
+ * there (MA3-322). "ping" stays for the habit reminders; the general screen keeps every category.
  */
 export function spaceCategories(): CategoryId[] {
-  return settingsCategories().filter((category) => category !== 'message');
+  return settingsCategories().filter((category) => category !== 'message' && category !== 'mood');
 }
 
 /**

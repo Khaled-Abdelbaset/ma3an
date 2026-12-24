@@ -1,4 +1,5 @@
 import { isMediaKind, type MediaKind } from '../media/logic';
+import { isChatKind } from '../logic';
 import type { Message } from '../types';
 
 /** The database refuses the 21st pin of a room (`set_message_pin`). */
@@ -6,19 +7,34 @@ export const PIN_LIMIT = 20;
 
 /** How far a bubble follows the finger, and how far it must go to start a reply. */
 export const SWIPE_MAX = 72;
-export const SWIPE_TRIGGER = 48;
+export const SWIPE_TRIGGER = 40;
+/** How far the finger moves before the drag is taken from whatever is under it. */
+const SWIPE_START = 6;
 
 /**
- * How far along the reading direction the finger has gone, clamped. Swiping to reply goes
- * towards the end of the line: right in English, left in Arabic.
+ * How far the bubble moves for this drag, clamped; positive is to the right. Left to right
+ * replies in both languages, as in WhatsApp; Arabic also takes right to left, the end of its line.
  */
 export function swipeTravel(dx: number, rtl: boolean): number {
-  return Math.min(SWIPE_MAX, Math.max(0, rtl ? -dx : dx));
+  if (dx > 0) return Math.min(SWIPE_MAX, dx);
+  return rtl && dx < 0 ? Math.max(-SWIPE_MAX, dx) : 0;
+}
+
+/** Says true once each time the drag goes past the threshold. */
+export function crossing() {
+  let was = false;
+  return {
+    crossed(past: boolean): boolean {
+      const now = past && !was;
+      was = past;
+      return now;
+    },
+  };
 }
 
 /** A sideways drag, not the start of a scroll. */
 export function isReplySwipe(dx: number, dy: number, rtl: boolean): boolean {
-  return swipeTravel(dx, rtl) > 8 && Math.abs(dx) > Math.abs(dy) * 1.5;
+  return Math.abs(swipeTravel(dx, rtl)) > SWIPE_START && Math.abs(dx) > Math.abs(dy) * 1.2;
 }
 
 /** What a quote or a pinned row shows. It comes from the quoted row itself, never from a copy. */
@@ -65,6 +81,12 @@ export function missingQuoteIds(messages: Message[]): string[] {
 /** The pinned list without what is unpinned, unsent or hidden by me, newest pin first. */
 export function visiblePins(rows: Message[], hidden: string[]): Message[] {
   return rows
-    .filter((m) => m.pinned_at !== null && m.deleted_at === null && !hidden.includes(m.id))
+    .filter(
+      (m) =>
+        m.pinned_at !== null &&
+        m.deleted_at === null &&
+        isChatKind(m.kind) &&
+        !hidden.includes(m.id),
+    )
     .sort((a, b) => Date.parse(b.pinned_at as string) - Date.parse(a.pinned_at as string));
 }

@@ -856,6 +856,8 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'later.err.generic': 'It was not saved.',
   'notif.category.message': 'Room messages',
   'notif.category.message.hint': 'When your partner sends you a message',
+  'notif.category.mood': 'Mood',
+  'notif.category.mood.hint': 'When your partner changes their status',
   // MA3-183: pings
   'notifChannels.ping_thinking': 'Thinking of you',
   'notifChannels.ping_nudge_soft': 'Gentle nudge',
@@ -1015,7 +1017,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'mood.expiry.fourHours': '4 hours',
   'mood.expiry.today': 'Today',
   'mood.set': 'Set status',
-  'mood.send': 'Send to the room',
   'mood.remove': 'Remove my status',
   'mood.consentNeeded':
     'Your partner can see your status only if you share your mood. You can switch this off in Privacy.',
