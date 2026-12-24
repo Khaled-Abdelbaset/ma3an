@@ -15,9 +15,16 @@ import { stickerLink } from '../stickers/photo-api';
 import { PACK_BUCKET } from '../stickers/packs';
 import { photoStickerId, STICKER_BUCKET, stickerPath } from '../stickers/photo';
 import { StickerSpace } from '../stickers/space-context';
+import { statusSticker } from '../stickers/status-catalog';
 import { useStickerPacks } from '../stickers/use-sticker-packs';
+import { StatusStickerArt } from './status-sticker-art';
 
-type Props = { id: string; size: number };
+type Props = {
+  id: string;
+  size: number;
+  /** Our own drawn stickers move in the chat; the others are still pictures. */
+  animate?: boolean;
+};
 
 type Stored = { bucket: string; path: string };
 
@@ -46,7 +53,8 @@ function useStoredSource(stored: Stored | null) {
 function useStoredSticker(id: string): Stored | null {
   const spaceId = useContext(StickerSpace);
   const photoId = photoStickerId(id);
-  const fromPack = builtinSticker(id) === undefined && photoId === null;
+  const fromPack =
+    builtinSticker(id) === undefined && statusSticker(id) === undefined && photoId === null;
   const { byId, loaded, refetch } = useStickerPacks(fromPack);
   const sticker = fromPack ? byId.get(id) : undefined;
 
@@ -66,10 +74,12 @@ function useStoredSticker(id: string): Stored | null {
  * The picture of a sticker id. The box keeps its size while loading, so the list does not jump.
  * A placeholder stands in while it downloads, and for an id that is unknown or not reachable.
  */
-export function StickerArt({ id, size }: Props) {
+export function StickerArt({ id, size, animate }: Props) {
   const theme = useTheme();
   const builtin = builtinSticker(id);
   const stored = useStoredSource(useStoredSticker(id));
+  const drawn = statusSticker(id);
+  if (drawn) return <StatusStickerArt key={id} sticker={drawn} size={size} animate={animate} />;
   const source = builtin?.source ?? stored;
   if (!source) {
     return (
