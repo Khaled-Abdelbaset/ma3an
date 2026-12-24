@@ -84,6 +84,8 @@ export type ThreadItem =
       clientId: string;
       /** The server's id, or null while the server has not confirmed the message. */
       id: string | null;
+      /** Set for a secret message (MA3-11): its mode, 'once' or 'timer-5'. Never its words. */
+      secret?: string;
       /** Set for a status sticker (MA3-182): a preset id, or the custom text. */
       status?: { presetId: string | null; body: string | null };
     };
@@ -134,6 +136,7 @@ export function buildThread(
       error: null,
       clientId: m.client_id,
       id: m.id,
+      ...(m.kind === 'secret' && !m.deleted_at && m.item_id ? { secret: m.item_id } : {}),
       ...(m.kind === 'status' && !m.deleted_at
         ? { status: { presetId: m.item_id, body: m.body } }
         : {}),
