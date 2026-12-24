@@ -47,8 +47,8 @@ export function buildPingPush(input: {
 }
 
 /**
- * The routing data. Pings between partners open the Room, where they appear (`ping` lets the
- * phone show it even while that Room is open); a habit reminder opens the space's habits.
+ * The routing data. Pings between partners open the Room (`ping` lets the phone show it even
+ * while that chat is open); a habit reminder opens the space's habits.
  */
 export function pingPushData(spaceId: string, kind: PingKind): Record<string, string> {
   return kind === 'habit' ? { spaceId } : { spaceId, room: '1', ping: '1' };

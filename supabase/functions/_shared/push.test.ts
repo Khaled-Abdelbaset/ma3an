@@ -20,6 +20,10 @@ describe('buildExpoPush', () => {
       data: { spaceId: 's1' },
     });
   });
+  it('asks Android to wake a sleeping phone only when told to', () => {
+    expect(buildExpoPush({ ...base, priority: 'high' }).priority).toBe('high');
+    expect(buildExpoPush(base)).not.toHaveProperty('priority');
+  });
   it('hides the content but keeps routing when asked, in the receiver language', () => {
     const hidden = buildExpoPush({ ...base, hideContent: true });
     expect(hidden.title).toBe('Ma3an');

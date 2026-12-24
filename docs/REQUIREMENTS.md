@@ -227,7 +227,8 @@ Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text ab
   or a changed question or date asks again. Settings change the lock one question per screen. A forgotten answer: one asks, the other chooses a new
   question. Stored in `room_locks` and `room_lock_tries`, reached only through functions.
 - **Keyboard stickers:** images sent by the keyboard arrive as stickers, saved for both.
-- Pings: 3 to the partner in 5 minutes, 200 a day.
+- Pings: 3 to the partner in 5 minutes, 200 a day. They are notifications only and never appear
+  in the chat.
 
 ## Special dates in the Room (CP2, CP3)
 
@@ -356,7 +357,7 @@ The MVP rule (MA3-16: a member who joins today counts toward "done together" and
 
 ### Notification rules
 
-- **Channels.** A versioned registry of Android channels (for example `messages_v1`, `ping_thinking_v1`, `ping_nudge_soft_v1`, `ping_nudge_long_v1`, `countdown_v1`, `mood_v1`, `habit_v1`), created at app start and capped at about 12, because channel sound and vibration cannot change after creation. Release A ships three vibration patterns only.
+- **Channels.** A versioned registry of Android channels (for example `messages_v1`, `ping_thinking_v2`, `ping_nudge_soft_v2`, `ping_nudge_long_v2`, `countdown_v1`, `mood_v1`, `habit_v1`), created at app start and capped at about 12, because channel sound and vibration cannot change after creation. Release A ships three vibration patterns only: a gentle nudge rings for about 3 s, a long nudge for 5 s and "thinking of you" for 7 s. Silent mode and Do Not Disturb still apply.
 - **Preferences.** Per-category mute and quiet hours in settings, and per-space settings (P2, MA3-38). A muted category or quiet hour suppresses the push, not the data.
 - **Sender and receiver.** The sender never gets a push for their own action (F20). The text uses the receiver's private nickname for the sender and the receiver's language. Tapping a push opens that space or room.
 - **Content.** No secret or locked content in a payload. A setting hides message text in every push.

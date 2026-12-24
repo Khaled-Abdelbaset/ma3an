@@ -8,9 +8,9 @@ describe('planChannelSetup', () => {
       'habit_finished_v1',
       'reminders_v1',
       'message_v1',
-      'ping_thinking_v1',
-      'ping_nudge_soft_v1',
-      'ping_nudge_long_v1',
+      'ping_thinking_v2',
+      'ping_nudge_soft_v2',
+      'ping_nudge_long_v2',
       'ping_reminder_v1',
     ]);
   });
@@ -20,6 +20,7 @@ describe('planChannelSetup', () => {
       'reminders',
       'default',
     ]);
-    expect(planChannelSetup(['reminders_v1']).remove).toEqual([]);
+    expect(planChannelSetup(['reminders_v1', 'ping_reminder_v1']).remove).toEqual([]);
+    expect(planChannelSetup(['ping_nudge_soft_v1']).remove).toEqual(['ping_nudge_soft_v1']);
   });
 });

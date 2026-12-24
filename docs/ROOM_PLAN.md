@@ -50,7 +50,8 @@ The Room's home is a **shared live board**, not the chat.
 - Simple and good looking. No layers, shapes or photos in this version.
 
 **Chat** holds messages and stickers. **Nudge** is its own button, one tap from the board.
-Limits (built): 3 pings in 5 minutes, 200 a day.
+Limits (built): 3 pings in 5 minutes, 200 a day. A nudge is a notification only; it is not a
+chat message.
 
 **Nicknames** (built rule): each of you names the other, and the person named can see it.
 
