@@ -269,3 +269,17 @@ Never write passwords or tokens in this file or in a results table.
 ## Rough edges found
 
 Add anything not covered above here, then report it in the QA session.
+
+## Secret messages (MA3-11) **2 phones**, build with expo-screen-capture
+
+- [ ] A writes a secret (view once). Both phones show a sealed envelope; no words anywhere, also not in the notification with previews on.
+- [ ] B opens it by holding the seal; early release does nothing. "Open without holding" works too, and so does TalkBack.
+- [ ] While it is open, a screenshot and a screen recording on B show nothing (also in recent apps).
+- [ ] Close: it dissolves; B cannot open it again, also after restarting the app. A sees "Opened" with the time.
+- [ ] Timer 3 s and 10 s: the ring counts down and the text goes by itself.
+- [ ] Home button, back key and a phone call while it is open: it closes and cannot be reopened.
+- [ ] Airplane mode on before opening: an error with Retry; after reconnecting it opens.
+- [ ] A unsends an unopened secret: B sees "message deleted".
+- [ ] A long secret (1000 characters) scrolls; large font does not clip.
+- [ ] "Remove animations" on: no flecks, no ring motion, short fade only.
+- [ ] Arabic and English: bubble, composer, reader mirror correctly; the composer row fits on the narrow phone.
