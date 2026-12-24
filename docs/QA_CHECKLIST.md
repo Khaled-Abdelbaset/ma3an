@@ -238,6 +238,16 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Drawing is smooth on a mid-range phone, also with a few hundred strokes.
 - [ ] Drawing sends no notification. A message push opens the chat, a ping push opens the board.
 
+## Search, typing and mood history (MA3-11) **2 phones**, new build on both
+
+- [ ] With "Show when you are online or typing" off (the default), the other phone never shows "typing" or "here".
+- [ ] Switch it on: the partner sees "is here with you" in the chat, and dots while you type; both go when you leave the chat.
+- [ ] Switch it off with the partner in the chat: your line disappears.
+- [ ] More (chat header) opens search and moods; both ask the lock question after leaving the Room.
+- [ ] Search finds Arabic words typed without harakat or hamza; unsent and deleted-for-me messages never appear.
+- [ ] A result opens at that message, marked; back returns to the results.
+- [ ] Our moods: both faces on the right days, earlier months, a tapped day lists every mood of it. Right to left in Arabic.
+
 ## Rough edges found
 
 Add anything not covered above here, then report it in the QA session.
