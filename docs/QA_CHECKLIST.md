@@ -268,7 +268,12 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Header: partner's status emoji and words; tap it to react. No status, or it expired: their picture and name. It changes live, and truncates a long one.
 - [ ] Message bar: sticker at the left, camera inside at the right, round button beside it (mic when empty, send with words), in Arabic too. No nudge heart, plus or paperclip.
 - [ ] Camera: take a photo (first time asks permission; refusing shows the kind message) and choose a photo. Both send as before.
-- [ ] Mic opens the voice recorder; record, listen, send, throw away.
+- [ ] Hold the mic: it records at once with a light buzz, the time runs, letting go sends. First time it asks for the microphone, then says to hold again.
+- [ ] A tap says "hold to record"; under a second is thrown away with a hint. Nothing is sent.
+- [ ] Slide left: thrown away. Slide up: locked. In the locked bar: pause, resume (one message, both parts), listen, delete, send. Arabic and English.
+- [ ] Locked or holding, press Home, take a call, pull the notification shade: nothing is sent, the recording waits paused (or locked) and does not restart by itself.
+- [ ] Two minutes: it stops and offers send or delete. With the keyboard open and with stickers open, holding still works and the list does not scroll.
+- [ ] TalkBack: a double tap on the mic starts recording; every button is read and works. With "remove animations" nothing pulses or grows.
 - [ ] Panel tabs Stickers / Sounds: send a built-in and an own sound, "Make your own" opens, back closes the panel. Three dots: search, moods, space used.
 - [ ] Looks: rose and white bubbles, white voice pill, gold round sound with rings while playing (still with "remove animations"), tilted photo frame (straight with animations removed), bare sticker.
 - [ ] Picking a reaction from the row or "+" sheet bursts a few hearts. The "+" sheet shows recent first.
