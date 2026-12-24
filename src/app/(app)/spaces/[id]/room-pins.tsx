@@ -1,0 +1,154 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AppText, Button, Dialog, EmptyState, IconButton, OfflineBanner } from '@/components/ui';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { useSession } from '@/features/auth/session-provider';
+import { dayLabel } from '@/features/room/day-label';
+import { useQuoteText } from '@/features/room/reply/components/quote-preview';
+import { quoteOf } from '@/features/room/reply/logic';
+import { setPin } from '@/features/room/reply/pin';
+import { usePins } from '@/features/room/reply/use-reply-data';
+import type { Message } from '@/features/room/types';
+import { useCoupleRoom } from '@/features/room/use-couple-room';
+import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
+import { formatClockTime, toLocalDateString } from '@/lib/date';
+
+function PinRow({
+  message,
+  author,
+  onCopy,
+  onUnpin,
+}: {
+  message: Message;
+  author: string;
+  onCopy: (text: string) => void;
+  onUnpin: () => void;
+}) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const text = useQuoteText(quoteOf(message));
+  const day = dayLabel(toLocalDateString(new Date(message.created_at)));
+  const body = message.body;
+  return (
+    <View style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+      <AppText variant="caption" color="textSecondary">
+        {`${author} · ${day} · ${formatClockTime(message.created_at)}`}
+      </AppText>
+      <AppText>{text}</AppText>
+      <View style={styles.actions}>
+        {body ? (
+          <Button title={t('room.copy')} variant="ghost" size="md" onPress={() => onCopy(body)} />
+        ) : null}
+        <Button title={t('reply.unpin')} variant="ghost" size="md" onPress={onUnpin} />
+      </View>
+    </View>
+  );
+}
+
+/** MA3-11 (SM5): the pinned messages of the Room, newest pin first. Behind the Room's lock. */
+export default function RoomPinsScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const client = useQueryClient();
+  const userId = useSession().session?.user.id ?? '';
+  const { partnerName } = useCoupleRoom(id);
+  const { pins, loading, error, reload } = usePins(id);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  async function copy(text: string) {
+    try {
+      // expo-clipboard is a native module: absent in a build made before it was added.
+      const Clipboard = await import('expo-clipboard');
+      await Clipboard.setStringAsync(text);
+    } catch {
+      setFailed(t('room.err.copyFailed'));
+    }
+  }
+
+  return (
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <View
+        style={[styles.header, { paddingTop: insets.top + Spacing.two, borderColor: theme.border }]}
+      >
+        <IconButton
+          icon="arrow-left"
+          size={24}
+          accessibilityLabel={t('common.back')}
+          onPress={() => router.back()}
+        />
+        <AppText variant="heading" accessibilityRole="header" style={styles.flex}>
+          {t('reply.pinnedTitle')}
+        </AppText>
+      </View>
+      <View style={styles.body}>
+        <OfflineBanner />
+        {loading ? (
+          <ActivityIndicator color={theme.primary} accessibilityLabel={t('room.loading')} />
+        ) : error && pins.length === 0 ? (
+          <EmptyState
+            icon="cloud-off-outline"
+            title={t('room.loadFailed')}
+            message={error}
+            actionLabel={t('common.retry')}
+            onAction={reload}
+          />
+        ) : (
+          <FlatList
+            data={pins}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + Spacing.three }]}
+            ListEmptyComponent={
+              <EmptyState
+                icon="pin-outline"
+                title={t('reply.noPinsTitle')}
+                message={t('reply.noPinsMessage')}
+              />
+            }
+            renderItem={({ item }) => (
+              <PinRow
+                message={item}
+                author={item.sender_id === userId ? t('reply.you') : partnerName}
+                onCopy={(text) => void copy(text)}
+                onUnpin={() =>
+                  void setPin({ client, userId, spaceId: id }, item, false).then(setFailed)
+                }
+              />
+            )}
+          />
+        )}
+      </View>
+      <Dialog
+        visible={failed !== null}
+        title={t('room.actionFailed')}
+        message={failed ?? undefined}
+        actions={[{ label: t('room.ok'), onPress: () => setFailed(null) }]}
+        onDismiss={() => setFailed(null)}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  screen: { flex: 1 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.two,
+    paddingBottom: Spacing.two,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  body: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
+  list: { padding: Spacing.three, gap: Spacing.two },
+  row: { borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.snug, gap: Spacing.one },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.two },
+});

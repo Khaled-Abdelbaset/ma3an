@@ -10,6 +10,8 @@ import { queryKeys } from '@/lib/query/keys';
 
 import { canUnsend, findMessage } from '../delete-logic';
 import { deleteForMe, unsend } from '../delete-message';
+import { canPin } from '../reply/logic';
+import { setPin } from '../reply/pin';
 import type { History, Message } from '../types';
 
 type Props = {
@@ -20,13 +22,22 @@ type Props = {
   /** What the chosen message carries, and picking an emoji on it (MA3-10). */
   reactions: TargetReactions;
   onReact: (emoji: string) => void;
+  /** Starts a reply to the chosen message (MA3-11). */
+  onReply: (messageId: string) => void;
 };
 
 /**
- * MA3-180: what can be done with one message: react (my partner's, MA3-10), copy, unsend for everyone (mine, for 15 minutes),
+ * MA3-180: what can be done with one message: react (my partner's, MA3-10), reply, pin, copy, unsend for everyone (mine, for 15 minutes),
  * delete for me. The dialog is also the confirmation, and it reports a failure.
  */
-export function MessageActions({ spaceId, messageId, onClose, reactions, onReact }: Props) {
+export function MessageActions({
+  spaceId,
+  messageId,
+  onClose,
+  reactions,
+  onReact,
+  onReply,
+}: Props) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const userId = useSession().session?.user.id ?? '';
@@ -68,6 +79,23 @@ export function MessageActions({ spaceId, messageId, onClose, reactions, onReact
   if (opened) {
     const { message, unsendable } = opened;
     const body = message.deleted_at ? null : message.body;
+    if (!message.deleted_at) {
+      actions.push({
+        label: t('reply.action'),
+        onPress: () => {
+          onClose();
+          onReply(message.id);
+        },
+      });
+    }
+    if (canPin(message)) {
+      const pinned = message.pinned_at !== null;
+      actions.push({
+        label: t(pinned ? 'reply.unpin' : 'reply.pin'),
+        variant: 'ghost',
+        onPress: () => run(() => setPin(room, message, !pinned)),
+      });
+    }
     if (body) {
       actions.push({ label: t('room.copy'), variant: 'ghost', onPress: () => void copy(body) });
     }

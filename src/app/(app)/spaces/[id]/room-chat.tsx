@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -33,6 +33,10 @@ import { MessageActions } from '@/features/room/components/message-actions';
 import { MessageBubble } from '@/features/room/components/message-bubble';
 import { StickerTray } from '@/features/room/components/sticker-tray';
 import { dayLabel } from '@/features/room/day-label';
+import { PinnedBar } from '@/features/room/reply/components/pinned-bar';
+import { QuotePreview } from '@/features/room/reply/components/quote-preview';
+import { SwipeToReply } from '@/features/room/reply/components/swipe-to-reply';
+import { useQuotes } from '@/features/room/reply/use-reply-data';
 import { StickerSpace } from '@/features/room/stickers/space-context';
 import type { ThreadItem } from '@/features/room/logic';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
@@ -120,14 +124,23 @@ function RoomChat({ id }: { id: string }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const [stickersOpen, setStickersOpen] = useState(false);
   const closeStickers = useCallback(() => setStickersOpen(false), []);
+  const quotes = useQuotes(id, room.messages);
+  /** The message being answered. Dropped if it is unsent or deleted meanwhile. */
+  const [replyingId, setReplyingId] = useState<string | null>(null);
+  const found = replyingId ? quotes.get(replyingId) : undefined;
+  const replying = found && !found.deleted_at ? found : undefined;
+  const authorOf = (senderId: string | undefined) =>
+    senderId === userId ? t('reply.you') : partnerName;
 
   function send(text: string) {
-    room.send(text);
+    room.send(text, replying?.id);
+    setReplyingId(null);
     list.current?.scrollToOffset({ offset: 0, animated: false });
   }
 
   function sendSticker(stickerId: string) {
-    room.sendSticker(stickerId);
+    room.sendSticker(stickerId, replying?.id);
+    setReplyingId(null);
     list.current?.scrollToOffset({ offset: 0, animated: false });
   }
 
@@ -143,7 +156,15 @@ function RoomChat({ id }: { id: string }) {
         {dayLabel(item.day)}
       </AppText>
     ) : (
-      <View>
+      <SwipeToReply messageId={item.deleted ? null : item.id} onReply={setReplyingId}>
+        {item.replyTo ? (
+          <View style={item.mine ? styles.end : styles.start}>
+            <QuotePreview
+              message={quotes.get(item.replyTo)}
+              author={authorOf(quotes.get(item.replyTo)?.sender_id)}
+            />
+          </View>
+        ) : null}
         <MessageBubble
           item={item}
           partnerName={partnerName}
@@ -162,7 +183,7 @@ function RoomChat({ id }: { id: string }) {
             />
           </View>
         ) : null}
-      </View>
+      </SwipeToReply>
     );
 
   return (
@@ -195,6 +216,7 @@ function RoomChat({ id }: { id: string }) {
 
         <View style={styles.body}>
           <OfflineBanner />
+          <PinnedBar spaceId={id} onOpen={() => router.push(`/spaces/${id}/room-pins` as Href)} />
           {space?.type === 'couple' ? (
             <View style={styles.statuses}>
               <StatusStrip spaceId={id} partnerId={partnerId} partnerName={partnerName} />
@@ -271,6 +293,13 @@ function RoomChat({ id }: { id: string }) {
             { paddingBottom: (keyboardOpen || stickersOpen ? 0 : insets.bottom) + Spacing.two },
           ]}
         >
+          {replying ? (
+            <QuotePreview
+              message={replying}
+              author={authorOf(replying.sender_id)}
+              onCancel={() => setReplyingId(null)}
+            />
+          ) : null}
           <Composer
             onSend={send}
             disabled={alone}
@@ -285,6 +314,7 @@ function RoomChat({ id }: { id: string }) {
           </View>
         ) : null}
         <MessageActions
+          onReply={setReplyingId}
           spaceId={id}
           messageId={chosen}
           onClose={() => setChosen(null)}
