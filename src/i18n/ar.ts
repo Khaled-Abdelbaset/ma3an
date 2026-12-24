@@ -804,8 +804,6 @@ export const ar = {
   'mood.none': 'بدون حالة',
   'mood.setMine': 'حدّد حالتك',
   'mood.you': 'أنت',
-  'mood.prompt': 'ما شعورك اليوم؟',
-  'mood.add': 'اختر حالة',
   'mood.checkedIn': 'سجّلت مزاجك اليوم.',
   'mood.notCheckedIn': 'أي حالة تختارها اليوم تُحسب تسجيلًا لمزاجك.',
   'mood.preset.love': 'بحبك',
@@ -830,7 +828,6 @@ export const ar = {
   'mood.remove': 'إزالة حالتي',
   'mood.consentNeeded': 'لا يرى شريكك حالتك إلا إذا شاركت مزاجك. يمكنك إيقاف ذلك من الخصوصية.',
   'mood.consentAllow': 'مشاركة مزاجي',
-  'mood.of': '{name}: {status}',
   'mood.a11yMine': 'حالتك: {status}',
   'mood.a11yTheirs': 'حالة {name}: {status}',
   'mood.err.emoji': 'أضف رمزًا تعبيريًا واحدًا.',
@@ -979,5 +976,4 @@ export const ar = {
   'board.clear': 'مسح اللوحة',
   'board.clearTitle': 'مسح اللوحة كلها؟',
   'board.clearMessage': 'سيُمسح كل شيء، ومنه رسم {name}. ولا يمكن التراجع عن ذلك.',
-  'board.myMood': 'أنت: {status}',
 } satisfies Record<string, MessageValue>;

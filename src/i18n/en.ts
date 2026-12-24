@@ -773,8 +773,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'mood.none': 'No status yet',
   'mood.setMine': 'Set yours',
   'mood.you': 'You',
-  'mood.prompt': 'How do you feel today?',
-  'mood.add': 'Set a status',
   'mood.checkedIn': "Today's mood check-in is done.",
   'mood.notCheckedIn': "A status set today is today's mood check-in.",
   'mood.preset.love': 'Love you',
@@ -800,7 +798,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'mood.consentNeeded':
     'Your partner can see your status only if you share your mood. You can switch this off in Privacy.',
   'mood.consentAllow': 'Share my mood',
-  'mood.of': '{name}: {status}',
   'mood.a11yMine': 'Your status: {status}',
   'mood.a11yTheirs': "{name}'s status: {status}",
   'mood.err.emoji': 'Add one emoji.',
@@ -947,5 +944,4 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'board.clear': 'Clear the board',
   'board.clearTitle': 'Clear the board?',
   'board.clearMessage': 'Everything goes, including what {name} drew. Undo does not bring it back.',
-  'board.myMood': 'You: {status}',
 };
