@@ -34,6 +34,7 @@ declare
   b constant uuid := 'bbbbbbbb-0000-0000-0000-000000000002';
   c constant uuid := 'cccccccc-0000-0000-0000-000000000003';
   k uuid; other uuid; couple uuid; codek text; codeother text; codecouple text; r jsonb; i int;
+  stamp text;
   today date := current_date;
 begin
   -- couple spaces are only Tasks now: any number of them, and none is a Room
@@ -134,6 +135,28 @@ begin
   perform pg_temp.check_('check: the next wait is double', (r ->> 'wait_seconds')::int = 1800);
   reset role;
   update public.room_lock_tries set locked_until = null where space_id = k;
+
+  -- when the lock last changed: how a phone notices a new date under the same question.
+  -- now() stands still inside this transaction, so the old value is moved back first.
+  reset role;
+  update public.room_locks set updated_at = now() - interval '1 day' where space_id = k;
+  perform pg_temp.act(a);
+  stamp := public.room_lock_state(k) ->> 'changed_at';
+  perform pg_temp.check_('changed_at: the state says it', stamp is not null);
+  perform public.check_room_lock(k, '2024-05-01');
+  perform pg_temp.check_('changed_at: answering does not move it',
+    public.room_lock_state(k) ->> 'changed_at' = stamp);
+  perform public.set_room_lock(k, 'When?', '2024-05-02', null, '2000-01-01');
+  perform pg_temp.check_('changed_at: a refused change does not move it',
+    public.room_lock_state(k) ->> 'changed_at' = stamp);
+  perform public.set_room_lock(k, 'When?', '2024-05-02', null, '2024-05-01');
+  r := public.room_lock_state(k);
+  perform pg_temp.check_('changed_at: a new date alone moves it',
+    r ->> 'question' = 'When?' and r ->> 'changed_at' <> stamp);
+  perform pg_temp.act(b);
+  perform pg_temp.check_('changed_at: the partner reads the same',
+    public.room_lock_state(k) ->> 'changed_at' = r ->> 'changed_at');
+  perform public.set_room_lock(k, 'When?', '2024-05-01', null, '2024-05-02');
 
   -- changing needs the current answer; a time becomes part of the answer
   perform pg_temp.act(b);
