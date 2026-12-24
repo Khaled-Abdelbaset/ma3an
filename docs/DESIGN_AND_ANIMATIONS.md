@@ -78,6 +78,8 @@ When a status is set (M4), the room takes on that mood: colors, a background eff
 
 **Whose status drives the theme:** the most recent status wins. Whichever partner set a status last, the room takes that mood for both of them, until either partner sets a new one or it expires. If the latest status expires, the room falls back to the other partner's status if it is still active, otherwise to the default theme.
 
+**As built (MA3-10):** only the Room chat takes the mood (grounds, lines, mood chips and bubbles; the ground crossfades). The board stays dark, and Tasks and the home screen are unchanged by the owner's decision. One palette covers every custom status. Ambient effects, sticker animations, mood haptics and the photo ring are later stories.
+
 ---
 
 ## 3. Messages and the Room
