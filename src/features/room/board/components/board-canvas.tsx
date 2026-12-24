@@ -188,12 +188,13 @@ export function BoardCanvas({
 
 const styles = StyleSheet.create({
   area: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  board: { backgroundColor: BOARD.background, overflow: 'hidden' },
+  // See-through: the night sky behind it is not part of the drawing.
+  board: { overflow: 'hidden' },
   hint: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
     padding: Spacing.four,
   },
-  hintText: { color: BOARD.muted, textAlign: 'center' },
+  hintText: { color: BOARD.muted, textAlign: 'center', opacity: 0.6 },
 });

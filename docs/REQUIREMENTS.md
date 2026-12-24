@@ -331,7 +331,7 @@ These apply to every story in the expansion. The server can read what is stored 
 | Voice notes | Kept, may expire when storage is near full | Expiry, delete, or the space or account is deleted |
 | Photos, album, letters, timeline, plans | Kept | Deleted by the owner of the item, or the space or account is deleted. Locked letters are kept until opened or dated |
 | Secret messages | Never kept after viewing | Wiped on view or when the timer ends; a server job removes the body |
-| Scheduled messages | Until delivered | Delivered, cancelled, or the sender leaves the space |
+| Scheduled messages | Until delivered; a delivered one is kept in the scheduled messages list | Waiting ones: cancelled, or the sender leaves the space. Delivered ones: the space or account is deleted |
 | Status | Until it expires or changes | Expiry or replacement |
 | Backgrounds and other storage objects | While referenced | The space or account is deleted. An orphan-cleanup job removes unreferenced files |
 

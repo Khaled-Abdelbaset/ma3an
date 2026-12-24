@@ -622,6 +622,18 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      room_opened: {
+        Row: {
+          chat_at: string | null;
+          scheduled_at: string | null;
+          space_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       room_receipts: {
         Row: {
           delivered_at: string | null;
@@ -655,11 +667,22 @@ export type Database = {
           },
         ];
       };
-      scheduled_deliveries: {
-        Row: { delivered_at: string; message_id: string; space_id: string };
+      scheduled_arrivals: {
+        Row: {
+          body: string;
+          delivered_at: string;
+          hidden_by: string[];
+          id: string;
+          pushed_at: string | null;
+          received_at: string | null;
+          seen_at: string | null;
+          seen_by: string | null;
+          sender_id: string;
+          space_id: string;
+        };
         ComputedFields: never;
-        Insert: { delivered_at?: string; message_id: string; space_id: string };
-        Update: { delivered_at?: string; message_id?: string; space_id?: string };
+        Insert: never;
+        Update: never;
         Relationships: [];
       };
       scheduled_messages: {
@@ -871,6 +894,7 @@ export type Database = {
           invite_code: string | null;
           max_members: number;
           owner_id: string;
+          room_name: string | null;
           status_icon: string | null;
           status_text: string | null;
           status_tone: string | null;
@@ -886,6 +910,7 @@ export type Database = {
           invite_code?: string | null;
           max_members: number;
           owner_id: string;
+          room_name?: string | null;
           status_icon?: string | null;
           status_text?: string | null;
           status_tone?: string | null;
@@ -900,6 +925,7 @@ export type Database = {
           invite_code?: string | null;
           max_members?: number;
           owner_id?: string;
+          room_name?: string | null;
           status_icon?: string | null;
           status_text?: string | null;
           status_tone?: string | null;
@@ -1125,6 +1151,7 @@ export type Database = {
           owner_id: string;
           status_icon: string | null;
           status_text: string | null;
+          room_name: string | null;
           status_tone: string | null;
           title: string;
           type: string;
@@ -1160,6 +1187,7 @@ export type Database = {
           owner_id: string;
           status_icon: string | null;
           status_text: string | null;
+          room_name: string | null;
           status_tone: string | null;
           title: string;
           type: string;
@@ -1175,6 +1203,18 @@ export type Database = {
       mark_room_read: {
         Args: { p_message: string; p_space: string };
         Returns: undefined;
+      };
+      set_room_name: {
+        Args: { p_name: string; p_space: string };
+        Returns: string;
+      };
+      mark_scheduled_seen: {
+        Args: { p_space: string; p_upto: string };
+        Returns: undefined;
+      };
+      room_unread: {
+        Args: { p_space: string };
+        Returns: Json;
       };
       mark_rooms_delivered: { Args: Record<PropertyKey, never>; Returns: undefined };
       remove_sticker: {

@@ -30,6 +30,7 @@ export function BoardButton({
       accessibilityLabel={label}
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
+      hitSlop={4}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,

@@ -15,7 +15,7 @@ export async function loadMyRoom(userId: string): Promise<Result<MyRoom | null>>
   try {
     const { data, error } = await supabase
       .from('spaces')
-      .select('id, title, invite_code, owner_id, space_members(user_id)')
+      .select('id, title, room_name, invite_code, owner_id, space_members(user_id)')
       .eq('type', 'room')
       .limit(1)
       .maybeSingle();

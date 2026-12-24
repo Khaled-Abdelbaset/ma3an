@@ -9,6 +9,8 @@ import {
   toggleDay,
   toInstant,
   type Draft,
+  arrivalStatus,
+  seenUpTo,
 } from './logic';
 
 const noon = new Date(2026, 11, 24, 12, 0);
@@ -90,5 +92,23 @@ describe('scheduled message logic', () => {
 
   it('builds the local instant', () => {
     expect(toInstant('2026-12-24', '22:05')).toEqual(new Date(2026, 11, 24, 22, 5));
+  });
+});
+
+describe('arrived messages', () => {
+  it('says seen only when the receiver shared it', () => {
+    expect(arrivalStatus({ received_at: null, seen_at: null })).toBe('sent');
+    expect(arrivalStatus({ received_at: 'x', seen_at: null })).toBe('delivered');
+    expect(arrivalStatus({ received_at: 'x', seen_at: 'y' })).toBe('seen');
+  });
+
+  it('marks up to the newest one sent to me, never by my own', () => {
+    const list = [
+      { sender_id: 'me', delivered_at: '3' },
+      { sender_id: 'them', delivered_at: '2' },
+      { sender_id: 'them', delivered_at: '1' },
+    ];
+    expect(seenUpTo(list, 'me')).toBe('2');
+    expect(seenUpTo(list.slice(0, 1), 'me')).toBeNull();
   });
 });

@@ -258,8 +258,15 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] The board and every Tasks screen look as before, whatever the mood.
 ## Scheduled and offline messages (MS7, MS8) **2 phones**, after the three MS7 migrations
 
-- [ ] Clock button with text in the box: the four questions; after saving, the box is empty and the message is in "Saved for later"
-- [ ] Clock button with an empty box: the list opens
+- [ ] The chat composer has no clock button; Room home menu > "Saved for later" > the four questions; after saving it is under Pending
+- [ ] A delivered one is under Received (and the sender's Sent), and nowhere in the chat, its search or pinned list
+- [ ] Tapping its push opens the Received tab
+- [ ] "Seen" reaches the sender only after the Received tab is opened with read receipts on; reading the chat does not do it
+- [ ] Room home side bar: a dot for a new chat message and for a new scheduled one, gone after opening each; the dot stays on the chevron when folded
+- [ ] Room home in Arabic and English: the bars swap sides in Arabic; bars fold smoothly and at once with "remove animations"; small screen: nothing overlaps; the board fills the screen and drawing stays smooth
+- [ ] Stars never block drawing; the eraser leaves the night colour
+- [ ] Rename the Room on one phone (title and settings); the other sees it; "Use our two names" brings back the default
+- [ ] With a "days together" date the line counts years and days; without one it invites adding it
 - [ ] A message set 2 minutes ahead arrives with a push while the sender's phone is off; the partner sees nothing before
 - [ ] Repeat on chosen days, with an end day; pause, resume, edit, delete
 - [ ] The date and time pickers, and the phone's back button (one question back)

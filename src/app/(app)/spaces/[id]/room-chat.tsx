@@ -328,13 +328,6 @@ function RoomChat({ id }: { id: string }) {
             stickersOpen={stickersOpen}
             onToggleStickers={toggleStickers}
             onFocus={closeStickers}
-            onSchedule={(text) =>
-              router.push(
-                (text
-                  ? { pathname: `/spaces/${id}/room-schedule`, params: { text } }
-                  : `/spaces/${id}/room-scheduled`) as Href,
-              )
-            }
             leading={
               <AttachButton
                 spaceId={id}

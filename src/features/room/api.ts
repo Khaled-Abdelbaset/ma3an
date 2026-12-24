@@ -183,13 +183,23 @@ export function subscribeToRoom(
   };
 }
 
-/** New messages in any of my rooms, and reconnections: when to move my delivered marks. */
+/**
+ * New messages and arrived scheduled messages in any of my rooms, and reconnections: when to
+ * move my delivered marks and to look again for what is new.
+ */
 export function subscribeToIncoming(myId: string, onIncoming: () => void): () => void {
   const channel = supabase
     .channel(`room-delivery-${++subscriptionCount}`)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
       if ((payload.new as Message).sender_id !== myId) onIncoming();
-    });
+    })
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'scheduled_arrivals' },
+      (payload) => {
+        if ((payload.new as { sender_id: string }).sender_id !== myId) onIncoming();
+      },
+    );
   channel.subscribe((status) => {
     if (status === 'SUBSCRIBED') onIncoming();
   });

@@ -3,14 +3,17 @@
  * same on both phones, and nothing here comes from the theme.
  */
 export const BOARD = {
-  background: '#121016',
-  panel: '#211C27',
-  line: '#3A3243',
+  background: '#1C1530',
+  panel: '#2B2143',
+  line: '#4A3866',
   text: '#F5EEF8',
-  muted: '#B5ABBF',
+  muted: '#B9AFCD',
   accent: '#F28FB0',
   onAccent: '#2A0F19',
-  selected: '#3A2632',
+  selected: '#43305C',
+  /** The stars of the night sky, and the dot that says something is new. */
+  star: '#FFE2A8',
+  fresh: '#FFD27A',
 } as const;
 
 /**
@@ -18,6 +21,9 @@ export const BOARD = {
  * black, now a light ink): add colours at the end only.
  */
 export const PEN_COLORS = ['#F5EEF8', '#F28FB0', '#FFB36B', '#7DDBA3', '#82C7F5', '#C3A6FF'];
+
+/** The bar's dots, as entries of the list above: pink, cream, lilac, sky, honey. */
+export const QUICK_COLORS = [1, 0, 5, 4, 2] as const;
 
 /** Own colours kept in the row. */
 export const MAX_SAVED_COLORS = 6;

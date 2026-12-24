@@ -1,12 +1,15 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, KeyboardScreen, ScreenHeader } from '@/components/ui';
+import { AppText, Icon, KeyboardScreen, ListRow, ScreenHeader } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { LockSettings } from '@/features/room-lock/components/lock-settings';
 import { useTranslation } from '@/i18n';
 
+import { roomTitle } from '../my-room';
+import { RoomNameSheet } from '../name/room-name-sheet';
 import { useCoupleRoom } from '../use-couple-room';
 import { LeaveRoom } from './leave-room';
 import { NicknameSettings } from './nickname-settings';
@@ -16,7 +19,9 @@ export function RoomSettings({ spaceId }: { spaceId: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const { userId, partnerId, partnerNickname, alone } = useCoupleRoom(spaceId);
+  const { userId, partnerId, partnerName, partnerNickname, myName, roomName, alone } =
+    useCoupleRoom(spaceId);
+  const [naming, setNaming] = useState(false);
 
   return (
     <KeyboardScreen
@@ -26,6 +31,21 @@ export function RoomSettings({ spaceId }: { spaceId: string }) {
       ]}
     >
       <ScreenHeader title={t('roomSettings.title')} onBack={() => router.back()} />
+      <View style={styles.section}>
+        <AppText variant="heading" accessibilityRole="header">
+          {t('roomHome.name')}
+        </AppText>
+        <ListRow
+          leading={<Icon name="home-heart" color="coupleText" />}
+          title={roomTitle(roomName, myName, partnerId ? partnerName : null)}
+          trailing={<Icon name="pencil-outline" size={20} color="textSecondary" />}
+          accessibilityLabel={`${t('common.edit')}: ${t('roomHome.name')}`}
+          onPress={() => setNaming(true)}
+        />
+        {naming ? (
+          <RoomNameSheet spaceId={spaceId} saved={roomName} onClose={() => setNaming(false)} />
+        ) : null}
+      </View>
       <LockSettings spaceId={spaceId} />
       {userId && partnerId ? (
         <NicknameSettings

@@ -12,15 +12,27 @@ export function spaceIdFromNotificationData(data: unknown): string | null {
 
 /**
  * The screen of that space a tapped push opens (MA3-322): a message opens the Room chat, a ping
- * opens the Room home (the board), a special-date reminder the dates, anything else the space.
+ * opens the Room home (the board), a special-date reminder the dates, an arrived scheduled message its Received tab (never the
+ * chat), anything else the space.
  */
 export function notificationPath(data: unknown) {
-  const { room, ping, date } = (typeof data === 'object' && data !== null ? data : {}) as {
+  const { room, ping, date, scheduled } = (
+    typeof data === 'object' && data !== null ? data : {}
+  ) as {
     room?: unknown;
     ping?: unknown;
     date?: unknown;
+    scheduled?: unknown;
   };
   if (room !== '1') return '/spaces/[id]' as const;
   if (date === '1') return '/spaces/[id]/room-dates' as const;
+  if (scheduled === '1') return '/spaces/[id]/room-scheduled' as const;
   return ping === '1' ? ('/spaces/[id]/room' as const) : ('/spaces/[id]/room-chat' as const);
+}
+
+/** The route params of that screen. */
+export function notificationParams(data: unknown, spaceId: string) {
+  return notificationPath(data) === '/spaces/[id]/room-scheduled'
+    ? { id: spaceId, tab: 'received' }
+    : { id: spaceId };
 }

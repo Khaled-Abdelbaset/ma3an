@@ -149,11 +149,12 @@ begin
   perform pg_temp.check_('deliver: running again sends nothing',
     private.deliver_scheduled_messages() = 0);
   perform pg_temp.act(b);
-  perform pg_temp.check_('deliver: the partner can list what arrived as scheduled',
-    (select count(*) = 2 from public.scheduled_deliveries where space_id = k));
-  perform pg_temp.check_('deliver: the partner now reads a normal message from the sender',
-    (select count(*) = 1 from public.messages
-      where space_id = k and sender_id = a and body = 'every day' and kind = 'text'));
+  perform pg_temp.check_('deliver: the partner can list what arrived',
+    (select count(*) = 2 from public.scheduled_arrivals where space_id = k)
+    and (select count(*) = 1 from public.scheduled_arrivals
+          where space_id = k and sender_id = a and body = 'every day'));
+  perform pg_temp.check_('deliver: nothing lands in the chat',
+    (select count(*) = 0 from public.messages where space_id = k));
 
   perform pg_temp.act(a);
   perform public.set_scheduled_message_paused(once, false);
@@ -162,7 +163,7 @@ begin
   perform private.deliver_scheduled_messages();
   perform pg_temp.check_('deliver: a one-time message is removed once sent',
     not exists (select 1 from public.scheduled_messages where id = once)
-    and exists (select 1 from public.messages where space_id = k and body = 'edited'));
+    and exists (select 1 from public.scheduled_arrivals where space_id = k and body = 'edited'));
   perform pg_temp.act(a);
   perform pg_temp.check_('edit: a delivered one-time message cannot be edited back', pg_temp.throws(
     format('select public.update_scheduled_message(%L, %L, current_date + 1, %L, %L)',

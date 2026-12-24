@@ -25,7 +25,9 @@ Recorded 2026-12-16 (updated the same day) from the owner's answers to the quest
 
 As built (MS7, 2026-12-24). This replaces the first sketch, a `messages` row hidden until due: a schedule now lives in its own table, so the partner cannot see it early by any route and ticks, unsend and delete need no special case.
 
-- A schedule is a row of `scheduled_messages`, readable by its sender only. When it is due a normal `messages` row is inserted, which pushes like any new message. A one-time schedule is then deleted; a repeating one moves to its next day.
+- A schedule is a row of `scheduled_messages`, readable by its sender only. A one-time schedule is deleted once delivered; a repeating one moves to its next day.
+- **A feature apart from the chat** (owner, 2026-12-24). A delivered one is a row of `scheduled_arrivals`, never a `messages` row, so the chat, its unread mark, search, pins, replies and reactions do not have it. Its push (notify-new-message, `scheduled_id`) opens the Received tab. "Seen" comes from opening that tab (`mark_scheduled_seen`), only with the receiver's read receipts consent, never from reading the chat. It cannot be unsent or deleted yet.
+- The Room home is "our night sky" (owner approved, 2026-12-24): a slim side bar for chat, scheduled messages, our dates and settings, another for nudge, both foldable; the two status circles, the Room's name (either partner sets it, `set_room_name`) and the days since the "days together" date float over the board. The unread marks come from `room_unread()` and `room_opened`, which only its owner can read, so they work with read receipts off.
 - The sender chooses date and time. The default is **one time**. The optional repeat is `daily` or `weekly` on chosen days, with an end date or "until I stop it", and the sender's time zone name so daylight saving is handled.
 - A `pg_cron` SQL job runs each minute and does nothing unless something is due. No Edge Function of its own. Nothing depends on the sender's phone. Occurrences missed by an outage are sent once, not in a burst.
 - Limits: 20 schedules waiting per sender, 30 creations or edits an hour, a repeat at most daily.

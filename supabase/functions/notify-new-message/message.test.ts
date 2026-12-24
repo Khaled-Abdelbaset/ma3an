@@ -1,4 +1,4 @@
-import { buildMessagePush, isFresh, parseMessageId, preview } from './message';
+import { buildMessagePush, isFresh, parseMessageId, parseScheduledId, preview } from './message';
 
 const ID = 'a0000000-0000-4000-8000-000000000001';
 
@@ -7,6 +7,12 @@ describe('notify-new-message helpers', () => {
     expect(parseMessageId({ message_id: ID.toUpperCase() })).toBe(ID);
     expect(parseMessageId({ message_id: 'x' })).toBeNull();
     expect(parseMessageId(null)).toBeNull();
+  });
+
+  it('tells an arrived scheduled message from a chat message', () => {
+    expect(parseScheduledId({ scheduled_id: ID })).toBe(ID);
+    expect(parseScheduledId({ message_id: ID })).toBeNull();
+    expect(parseMessageId({ scheduled_id: ID })).toBeNull();
   });
 
   it('pushes only a message sent moments ago', () => {
