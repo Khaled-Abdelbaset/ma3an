@@ -6,6 +6,8 @@ Allowed: assets we drew ourselves, or open-licence assets whose licence allows *
 
 For assets drawn by us, write `own work` as the source URL and `Ma3an (own)` as the licence.
 
+Art drawn in code has no file and so no row: the status stickers (`src/features/room/stickers/status-art.ts`) are own work, Ma3an (own), drawn 2026-12-24.
+
 | Asset (path under `assets/`) | Source URL | Licence | Commercial use OK | Modifications OK | Notes (author, date added, changes made) |
 | ---------------------------- | ---------- | ------- | ----------------- | ---------------- | ---------------------------------------- |
 | stickers/noto-u2764.png | https://raw.githubusercontent.com/googlefonts/noto-emoji/v2026-09-24-unicode18_0/2D/png/512/emoji_u2764.png | Apache-2.0 (project README); repository LICENSE: SIL OFL 1.1 | yes | yes | Google (Noto Emoji), added 2026-12-23, unchanged |
