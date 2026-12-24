@@ -231,6 +231,31 @@ export type Database = {
           },
         ];
       };
+      message_secrets: {
+        Row: {
+          message_id: string;
+          opened_at: string | null;
+          sent_at: string;
+          space_id: string;
+          wiped_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          message_id: string;
+          opened_at?: string | null;
+          sent_at: string;
+          space_id: string;
+          wiped_at?: string | null;
+        };
+        Update: {
+          message_id?: string;
+          opened_at?: string | null;
+          sent_at?: string;
+          space_id?: string;
+          wiped_at?: string | null;
+        };
+        Relationships: [];
+      };
       messages: {
         Row: {
           body: string | null;
@@ -1151,6 +1176,30 @@ export type Database = {
           to: 'pings';
           isOneToOne: true;
           isSetofReturn: false;
+        };
+      };
+      close_secret: { Args: { p_message: string }; Returns: undefined };
+      open_secret: {
+        Args: { p_message: string; p_open_id: string };
+        Returns: {
+          body: string | null;
+          remaining_ms: number | null;
+          seconds: number | null;
+          status: string;
+        }[];
+      };
+      send_secret: {
+        Args: { p_body: string; p_client_id: string; p_seconds?: number; p_space: string };
+        Returns: {
+          body: string | null;
+          client_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          item_id: string | null;
+          kind: string;
+          sender_id: string;
+          space_id: string;
         };
       };
       send_message: {
