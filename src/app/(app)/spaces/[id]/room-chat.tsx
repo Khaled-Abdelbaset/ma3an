@@ -18,6 +18,7 @@ import {
   Dialog,
   DropdownMenu,
   EmptyState,
+  Icon,
   IconButton,
   OfflineBanner,
   Skeleton,
@@ -183,7 +184,8 @@ function RoomChat({ id }: { id: string }) {
   /** The selection whose "more" menu is open: moving or ending it closes the menu. */
   const [moreFor, setMoreFor] = useState<number | null>(null);
   const moreOpen = !!selected && moreFor === selection.at;
-  const moreItems = useMoreItems(more, !!selected?.pinned_at, acts.run);
+  const selectedStarred = !!selected && acts.starredIds.has(selected.id);
+  const moreItems = useMoreItems(more, !!selected?.pinned_at, selectedStarred, acts.run);
   const [headerHeight, setHeaderHeight] = useState(0);
   /** The message the "More reactions" sheet is open for. */
   const [reactingTo, setReactingTo] = useState<string | null>(null);
@@ -255,6 +257,15 @@ function RoomChat({ id }: { id: string }) {
               onDiscard={room.discard}
               onLongPress={selection.select}
             />
+            {item.id && acts.starredIds.has(item.id) ? (
+              <View
+                accessible
+                accessibilityLabel={t('stars.marked')}
+                style={item.mine ? styles.end : styles.start}
+              >
+                <Icon name="star" size={14} color="textSecondary" />
+              </View>
+            ) : null}
             {item.id ? (
               <View style={item.mine ? styles.end : styles.start}>
                 <ReactionChips
@@ -305,6 +316,7 @@ function RoomChat({ id }: { id: string }) {
               hasMore={more.length > 0}
               pinned={selected.pinned_at !== null}
               onAction={acts.run}
+              starred={selectedStarred}
               onMore={() => setMoreFor(moreOpen ? null : selection.at)}
               onClose={selection.clear}
             />

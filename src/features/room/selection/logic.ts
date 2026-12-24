@@ -3,7 +3,7 @@ import { canPin } from '../reply/logic';
 import type { Message } from '../types';
 
 /** In the order the bar shows them. */
-export const ACTIONS = ['reply', 'copy', 'edit', 'info', 'pin', 'delete'] as const;
+export const ACTIONS = ['reply', 'copy', 'edit', 'info', 'star', 'pin', 'delete'] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** The server's limit (`edit_message`), the same as unsend's. Here only to decide what to offer. */
@@ -18,7 +18,7 @@ export function canEdit(message: Message, myId: string, now: number): boolean {
   );
 }
 
-/** What applies to this message and to me. "Pin" also stands for unpin. */
+/** What applies to this message and to me. "Pin" and "star" also stand for taking it back. */
 export function actionsFor(message: Message, myId: string, now: number): Action[] {
   const live = message.deleted_at === null;
   const applies: Record<Action, boolean> = {
@@ -26,6 +26,8 @@ export function actionsFor(message: Message, myId: string, now: number): Action[
     copy: live && !!message.body,
     edit: canEdit(message, myId, now),
     info: live && message.sender_id === myId,
+    // The same messages that can be kept for both can be kept for me.
+    star: canPin(message) && message.kind !== 'status',
     pin: canPin(message),
     delete: true,
   };
@@ -41,7 +43,7 @@ export function canReact(message: Message): boolean {
 export const canDeleteForEveryone = canUnsend;
 
 /** The least used go under "more" first. */
-const KEEP_FIRST: Action[] = ['reply', 'delete', 'edit', 'copy', 'pin', 'info'];
+const KEEP_FIRST: Action[] = ['reply', 'delete', 'edit', 'copy', 'star', 'pin', 'info'];
 
 /**
  * Which actions fit in a bar `width` wide next to the close button, each with a full `target` to

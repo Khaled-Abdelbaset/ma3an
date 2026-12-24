@@ -83,6 +83,10 @@ export const queryKeys = {
   boardHiding: (userId: string, spaceId: string) =>
     ['room', userId, spaceId, 'boardHiding'] as const,
   /** The pinned messages, and quoted ones older than the loaded history (MA3-11). */
+  /** My starred messages (MA3-322). */
+  roomStars: (userId: string, spaceId: string) => ['room', userId, spaceId, 'stars'] as const,
+  /** The photos of the chat, newest first. */
+  roomPhotos: (userId: string, spaceId: string) => ['room', userId, spaceId, 'photos'] as const,
   roomPins: (userId: string, spaceId: string) => ['room', userId, spaceId, 'pins'] as const,
   roomQuoted: (userId: string, spaceId: string, idsKey: string) =>
     ['room', userId, spaceId, 'quoted', idsKey] as const,

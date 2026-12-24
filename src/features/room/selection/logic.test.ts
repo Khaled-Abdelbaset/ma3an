@@ -39,6 +39,7 @@ describe('actionsFor', () => {
       'copy',
       'edit',
       'info',
+      'star',
       'pin',
       'delete',
     ]);
@@ -47,10 +48,10 @@ describe('actionsFor', () => {
     expect(actionsFor(text, 'me', late)).not.toContain('edit');
   });
   it("offers neither edit nor info on my partner's", () => {
-    expect(actionsFor(theirs, 'me', soon)).toEqual(['reply', 'copy', 'pin', 'delete']);
+    expect(actionsFor(theirs, 'me', soon)).toEqual(['reply', 'copy', 'star', 'pin', 'delete']);
   });
   it('has nothing to copy or edit on a sticker', () => {
-    expect(actionsFor(sticker, 'me', soon)).toEqual(['reply', 'info', 'pin', 'delete']);
+    expect(actionsFor(sticker, 'me', soon)).toEqual(['reply', 'info', 'star', 'pin', 'delete']);
   });
   it('can only delete a deleted message', () => {
     expect(actionsFor(deleted, 'me', soon)).toEqual(['delete']);
@@ -83,13 +84,19 @@ it('reacts to any live message, mine too', () => {
 
 describe('splitActions', () => {
   const all = actionsFor(text, 'me', soon);
-  it('shows all six beside close on a 360 dp phone', () => {
-    expect(splitActions(all, 352, 48)).toEqual({ shown: all, more: [] });
+  it('puts info and pin under "more" on a 360 dp phone', () => {
+    expect(splitActions(all, 352, 48)).toEqual({
+      shown: ['reply', 'copy', 'edit', 'star', 'delete'],
+      more: ['info', 'pin'],
+    });
+  });
+  it('shows all seven where there is room', () => {
+    expect(splitActions(all, 400, 48)).toEqual({ shown: all, more: [] });
   });
   it('moves the least used under "more" when narrower', () => {
     expect(splitActions(all, 312, 48)).toEqual({
       shown: ['reply', 'copy', 'edit', 'delete'],
-      more: ['info', 'pin'],
+      more: ['info', 'star', 'pin'],
     });
   });
   it('never loses one', () => {

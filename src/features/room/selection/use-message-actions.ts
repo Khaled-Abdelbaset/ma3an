@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { deleteForMe, unsend } from '../delete-message';
 import { saveEdit } from '../edit-message';
 import { setPin } from '../reply/pin';
+import { useStars } from '../stars/use-stars';
 import type { Message } from '../types';
 import { copyMessage } from './copy';
 import { actionsFor, canDeleteForEveryone, type Action } from './logic';
@@ -32,6 +33,7 @@ export function useMessageActions({
   const [infoId, setInfoId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const stars = useStars(spaceId);
   const room = { client, userId, spaceId };
   const found = editingId ? messages.find((m) => m.id === editingId) : undefined;
 
@@ -61,6 +63,9 @@ export function useMessageActions({
       case 'info':
         setInfoId(message.id);
         break;
+      case 'star':
+        void stars.setStar(message, !stars.ids.has(message.id)).then(setError);
+        break;
       case 'pin':
         void setPin(room, message, message.pinned_at === null).then(setError);
         break;
@@ -78,6 +83,8 @@ export function useMessageActions({
     rowRef,
     selection,
     actions: message ? actionsFor(message, userId, at) : [],
+    /** The ids I starred, for the marks in the chat and the bar's wording. */
+    starredIds: stars.ids,
     run,
     reply,
     editing,
