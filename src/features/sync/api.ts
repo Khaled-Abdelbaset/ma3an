@@ -3,7 +3,8 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 
 /** The tables whose changes keep the cache fresh. */
-export type ChangedTable = 'space_members' | 'habits' | 'checkins' | 'spaces' | 'statuses';
+export type ChangedTable =
+  'space_members' | 'habits' | 'checkins' | 'spaces' | 'statuses' | 'special_dates';
 
 /** One Realtime event, reduced to what the cache bridge needs. */
 export type TableChange = {
@@ -19,7 +20,14 @@ export type TableChange = {
 // callbacks to a subscribed channel throws. So every subscription gets its own topic.
 let subscriptionCount = 0;
 
-const TABLES: ChangedTable[] = ['space_members', 'habits', 'checkins', 'spaces', 'statuses'];
+const TABLES: ChangedTable[] = [
+  'space_members',
+  'habits',
+  'checkins',
+  'spaces',
+  'statuses',
+  'special_dates',
+];
 
 /**
  * One channel for the whole signed-in app. Every event is already limited to my spaces by RLS,

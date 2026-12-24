@@ -12,7 +12,15 @@ export type CacheAction =
   | { kind: 'patch-checkin'; eventType: TableChange['eventType']; row: CheckinRow }
   | {
       kind: 'invalidate';
-      what: 'spaces' | 'today' | 'sections' | 'members' | 'people' | 'appearance' | 'statuses';
+      what:
+        | 'spaces'
+        | 'today'
+        | 'sections'
+        | 'members'
+        | 'people'
+        | 'appearance'
+        | 'statuses'
+        | 'dates';
       /** Null when the event does not say which space (a delete carries only its key). */
       spaceId: string | null;
     };
@@ -57,6 +65,9 @@ export function actionsForChange(change: TableChange): CacheAction[] {
         { kind: 'invalidate', what: 'spaces', spaceId },
       ];
     }
+    // A delete carries only the id, so it may name no space.
+    case 'special_dates':
+      return [{ kind: 'invalidate', what: 'dates', spaceId: text(source.space_id) }];
     case 'statuses':
       return [{ kind: 'invalidate', what: 'statuses', spaceId: text(source.space_id) }];
     case 'spaces': {
@@ -112,6 +123,7 @@ function invalidate(client: QueryClient, userId: string, action: CacheAction) {
     appearance: () =>
       spaceId ? queryKeys.appearance(userId, spaceId) : (['appearance', userId] as const),
     statuses: () => (spaceId ? queryKeys.statuses(userId, spaceId) : (['status', userId] as const)),
+    dates: () => (spaceId ? queryKeys.roomDates(userId, spaceId) : queryKeys.allRoomDates(userId)),
   }[what]();
   void client.invalidateQueries({ queryKey: keyFor });
   // A partner who joins or leaves the Room changes its card (MA3-322).
