@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, IconButton } from '@/components/ui';
+import { SOFT_RADIUS } from '@/components/ui/soft';
 import { Radius, Spacing } from '@/constants/theme';
 import { describeStatusMessage } from '@/features/status/describe';
 import { useTheme } from '@/hooks/use-theme';
@@ -58,8 +59,9 @@ export function QuotePreview({ message, author, onPress, onCancel }: Props) {
     <View
       style={[
         styles.box,
-        onCancel && styles.bar,
-        { backgroundColor: theme.surface, borderColor: theme.couple },
+        onCancel
+          ? [styles.bar, { backgroundColor: theme.pill }]
+          : { backgroundColor: theme.surface },
       ]}
     >
       <Pressable
@@ -69,10 +71,10 @@ export function QuotePreview({ message, author, onPress, onCancel }: Props) {
         onPress={onPress}
         hitSlop={onPress ? Spacing.two : undefined}
         accessibilityLabel={t('reply.a11yQuote', { name: author, text })}
-        style={[styles.words, onCancel && styles.fill]}
+        style={[styles.words, onCancel && [styles.inner, { backgroundColor: theme.blush }]]}
       >
         {message ? (
-          <AppText variant="caption" color="primary" numberOfLines={1}>
+          <AppText variant="label" color="onBlush" numberOfLines={1}>
             {author}
           </AppText>
         ) : null}
@@ -97,15 +99,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     maxWidth: '82%',
-    borderStartWidth: 3,
-    borderRadius: Radius.sm,
-    paddingHorizontal: Spacing.two,
+    borderRadius: Radius.lg,
+    paddingHorizontal: Spacing.snug,
     paddingVertical: Spacing.one,
     gap: Spacing.two,
   },
   words: { flexShrink: 1 },
   // Above the message bar: full width, so the close button sits at the far edge (the row mirrors
   // itself in Arabic).
-  bar: { alignSelf: 'stretch', maxWidth: '100%' },
-  fill: { flex: 1 },
+  bar: {
+    alignSelf: 'stretch',
+    maxWidth: '100%',
+    marginTop: Spacing.two,
+    padding: Spacing.two,
+    borderRadius: SOFT_RADIUS,
+  },
+  inner: {
+    flex: 1,
+    borderRadius: Radius.lg,
+    paddingHorizontal: Spacing.snug,
+    paddingVertical: Spacing.two,
+  },
 });
