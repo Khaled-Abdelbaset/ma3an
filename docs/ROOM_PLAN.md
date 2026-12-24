@@ -145,18 +145,20 @@ Steps 2 and 3 need new native code, so they share one new APK.
 
 ## 10. Upcoming sprints: Room or Tasks (2026-12-24)
 
-The Room and Tasks are separate, so every story still to be built belongs to one side. Former "couple only" stories are Room stories: they require a Room (`spaces.type = 'room'`), live inside it behind the date lock, and never change a Tasks screen. Alarm stories are removed and left out. Sprint numbers follow ROADMAP_PLAN.md; Jira holds the current assignment.
+The Room and Tasks are separate, so every story still to be built belongs to one side. Former "couple only" stories are Room stories: they require a Room (`spaces.type = 'room'`), live inside it behind the date lock, and never change a Tasks screen. Alarm stories are removed and left out.
 
-| Sprint | Room | Tasks | Whole app |
-| --- | --- | --- | --- |
-| Release A (building now) | MS7, MS8, CP1, CP2, CP3, MO1 | - | X12 |
-| 10 | X7, SM5, SM6 | - | - |
-| 11 | SM1, SM2, SM3, SM4, SM7, CP6, MO6 | - | X8 |
-| 12 | SM8, PL1, PL2, PL3, PL6, PL7 | HB2, HB3 | - |
-| 13 | PL4, PL5, PL8, ME1, ME2, ME3, MO4 | - | - |
-| 14 | WG2, WG3, WG4 | HB1 | WG1 |
-| 15 | MO2, MO3, MO5 | MO7, MO8 | MO11 |
-| 16 | ME4, MO9 | HB4, HB5 | - |
+Jira holds the order below (reordered 2026-12-24): Room sprints first, then Tasks sprints, none mixing the two. It replaces the sprint numbers of ROADMAP_PLAN.md for unfinished work.
+
+| Jira sprint | Stories | Points |
+| --- | --- | --- |
+| Room 1: Release A | MS7, MS8, CP1, CP2, CP3, MO1, then X12 | 42 |
+| Room 2: Media and secrets | X7, X8, SM5, SM6, SM3, SM4, SM1, SM2, MO6, SM7, CP6 | 57 |
+| Room 3: Plans | PL1, PL2, PL3, PL4, PL5, PL6, PL7 | 39 |
+| Room 4: Memories | ME1, PL8, ME2, ME3, ME4, SM8, MO4, MO9 | 38 |
+| Room 5: Motion and sounds | MO2, MO3, MO5, MO11, LC6 | 29 |
+| Room 6: Widgets | WG1, WG2, WG3, WG4 | 29 |
+| Tasks 1: Habits | HB1, HB2, HB3, P1, MO7 | 27 |
+| Tasks 2: Misbaha | MO8, HB5, HB4 | 16 |
 
 - WG3 and WG4 (draw and send, canvas widget) overlap the live board already built: re-scope them to "the board on a widget".
 - **Open:** a home-screen widget or an app-home banner would show Room things without the date lock. Until the owner decides, Room content stays inside the Room.
