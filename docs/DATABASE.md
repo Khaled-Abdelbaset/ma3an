@@ -109,6 +109,7 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 | --- | --- |
 | `nicknames.sql` | per-space nicknames: a couple partner reads theirs, a group target and a third person read nothing, the target never writes, membership rules, `updated_at`, clear, cascade, grants |
 | `rls_and_checkins.sql` | profile trigger, nobody reads a space they are not in, direct check-in writes denied, `bump_checkin` clamping and `completed_at`, habit constraints, nicknames, push tokens, RLS and Realtime present |
+| `scheduled_messages.sql` | only the sender reads a schedule, next send time across daylight saving, delivery once, repeat moves on, limits, leaving stops or pauses |
 | `scheduled_jobs.sql` | job runner logging, queue claim once, backoff and dead letter, cleanup job, cron registration, privileges |
 | `habit_days.sql` | `habits.days` default, range check and client updates of the schedule columns |
 | `notification_preferences.sql` | own-rows-only RLS, one switch per scope, space switch needs membership, quiet-hour ranges |

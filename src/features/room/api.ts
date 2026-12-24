@@ -1,5 +1,6 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
+import { isOnline } from '@/lib/query/connectivity';
 import { supabase } from '@/lib/supabase';
 
 import { roomErrorMessage } from './errors';
@@ -7,6 +8,15 @@ import { PAGE_SIZE } from './logic';
 import type { Cursor, Message, Receipt } from './types';
 
 export type Result<T> = { data: T; error: null } | { data: null; error: string };
+
+/** A send that may work later: no network, a sign-in still refreshing, or too many at once. */
+export function isTransient(e: unknown, online: boolean): boolean {
+  const message = (e as { message?: string } | null)?.message ?? '';
+  return !online || /network|fetch|timeout|abort|rate_limited|jwt|not_authenticated/i.test(message);
+}
+
+export type SendResult =
+  { data: Message; error: null } | { data: null; error: string; transient?: boolean };
 
 function fail(e: unknown): { data: null; error: string } {
   return { data: null, error: roomErrorMessage(e as { message?: string }) };
@@ -46,16 +56,17 @@ export async function sendMessage(
   clientId: string,
   body: string,
   itemId?: string,
-): Promise<Result<Message>> {
+): Promise<SendResult> {
+  const failSend = (e: unknown) => ({ ...fail(e), transient: isTransient(e, isOnline()) });
   try {
     const { data, error } = await supabase.rpc('send_message', {
       p_space: spaceId,
       p_client_id: clientId,
       ...(itemId ? { p_kind: 'sticker', p_item: itemId } : { p_body: body }),
     });
-    return error ? fail(error) : { data, error: null };
+    return error ? failSend(error) : { data, error: null };
   } catch (e) {
-    return fail(e);
+    return failSend(e);
   }
 }
 

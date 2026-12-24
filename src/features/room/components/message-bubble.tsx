@@ -11,9 +11,11 @@ import { formatClockTime } from '@/lib/date';
 import type { ThreadItem } from '../logic';
 import type { Tick } from '../types';
 import { StickerMessage } from './sticker-message';
+import { WaitingNote } from './waiting-note';
 
 const TICK_ICONS: Record<Tick, IconName> = {
   sending: 'clock-outline',
+  waiting: 'clock-outline',
   failed: 'alert-circle-outline',
   sent: 'check',
   delivered: 'check-all',
@@ -105,6 +107,7 @@ export const MessageBubble = memo(function MessageBubble({
           ) : null}
         </View>
       </Pressable>
+      {item.tick === 'waiting' ? <WaitingNote onCancel={() => onDiscard(item.clientId)} /> : null}
       {failed ? (
         <View style={styles.failed}>
           <AppText variant="caption" color="error" style={styles.failedText}>

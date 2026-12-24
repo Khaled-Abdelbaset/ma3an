@@ -9,6 +9,7 @@ import { formatClockTime } from '@/lib/date';
 import type { ThreadItem } from '../logic';
 import { useStickerName } from '../stickers/use-sticker-name';
 import { StickerArt } from './sticker-art';
+import { WaitingNote } from './waiting-note';
 import type { Tick } from '../types';
 
 /** docs/STICKERS.md: about 140 to 160 dp in the chat. */
@@ -67,6 +68,7 @@ export const StickerMessage = memo(function StickerMessage({
           />
         ) : null}
       </View>
+      {item.tick === 'waiting' ? <WaitingNote onCancel={() => onDiscard(item.clientId)} /> : null}
       {failed ? (
         <View style={styles.failed}>
           <AppText variant="caption" color="error" style={styles.failedText}>

@@ -247,6 +247,17 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Each of the nine moods and a custom one colours the chat in light and dark, Arabic and English; text stays readable. The ground fades; with "remove animations" on, only a short fade.
 - [ ] The latest mood wins; when it expires or is removed the other one, then the default, returns.
 - [ ] The board and every Tasks screen look as before, whatever the mood.
+## Scheduled and offline messages (MS7, MS8) **2 phones**, after the three MS7 migrations
+
+- [ ] Clock button with text in the box: the four questions; after saving, the box is empty and the message is in "Saved for later"
+- [ ] Clock button with an empty box: the list opens
+- [ ] A message set 2 minutes ahead arrives with a push while the sender's phone is off; the partner sees nothing before
+- [ ] Repeat on chosen days, with an end day; pause, resume, edit, delete
+- [ ] The date and time pickers, and the phone's back button (one question back)
+- [ ] Airplane mode: send three messages (clock icon), close the app, reopen, turn internet on: they arrive once each, in order
+- [ ] Airplane mode: cancel a waiting message; it never arrives
+- [ ] Sign out with a message waiting, sign in again: it is gone
+- [ ] Arabic and English, light and dark
 
 ## Rough edges found
 

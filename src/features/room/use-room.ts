@@ -17,7 +17,8 @@ const NO_OUTGOING: Outgoing[] = [];
 /**
  * One couple room: the history (30 at a time, older pages on demand), live messages and ticks,
  * and sending. Everything stays in memory: Room data is never written to the phone's disk, so
- * offline it shows what was loaded since the app started.
+ * offline it shows what was loaded since the app started. Only
+ * messages not yet sent are kept on disk (`outbox.ts`, MS8).
  *
  * `active` is true while the person can actually see the chat; only then are messages marked read.
  */

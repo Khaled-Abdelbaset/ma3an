@@ -57,6 +57,9 @@ export const queryKeys = {
   roomOutbox: (userId: string, spaceId: string) => ['room', userId, spaceId, 'outbox'] as const,
   roomReactions: (userId: string, spaceId: string) =>
     ['room', userId, spaceId, 'reactions'] as const,
+  /** My scheduled messages (MS7). */
+  roomScheduled: (userId: string, spaceId: string) =>
+    ['room', userId, spaceId, 'scheduled'] as const,
   /** The couple's shared board (MA3-322), and my changes on their way. Memory only. */
   boardStrokes: (userId: string, spaceId: string) => ['room', userId, spaceId, 'board'] as const,
   boardPending: (userId: string, spaceId: string) =>

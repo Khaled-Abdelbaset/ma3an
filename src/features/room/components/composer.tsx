@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   I18nManager,
@@ -15,6 +15,7 @@ import { getLanguage, useTranslation } from '@/i18n';
 import { numberLineRow } from '@/lib/direction';
 
 import { MESSAGE_MAX } from '../logic';
+import { onScheduled } from '../scheduled/saved';
 import { useKeyboardStickers } from '../stickers/use-keyboard-stickers';
 
 type Props = {
@@ -22,6 +23,8 @@ type Props = {
   disabled?: boolean;
   stickersOpen: boolean;
   onToggleStickers: () => void;
+  /** Send later (MS7): opens with what is written so far. */
+  onSchedule: (text: string) => void;
   /** Typing closes the sticker panel. */
   onFocus: () => void;
 };
@@ -38,10 +41,13 @@ export function Composer({
   stickersOpen,
   onToggleStickers,
   onFocus,
+  onSchedule,
 }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [text, setText] = useState('');
+  // The words moved into a scheduled message: do not send them a second time by hand.
+  useEffect(() => onScheduled(() => setText('')), []);
   const empty = text.trim() === '';
   const off = disabled || empty;
   const { inputRef, attach, busy, error: keyboardError, dismissError } = useKeyboardStickers();
@@ -74,6 +80,16 @@ export function Composer({
               color="textSecondary"
             />
           )}
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('later.open')}
+          accessibilityState={{ disabled }}
+          disabled={disabled}
+          onPress={() => onSchedule(text.trim())}
+          style={[styles.send, disabled && styles.off]}
+        >
+          <Icon name="clock-plus-outline" size={24} color="textSecondary" />
         </Pressable>
         <TextInput
           ref={inputRef}
