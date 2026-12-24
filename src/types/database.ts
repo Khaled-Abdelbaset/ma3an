@@ -645,6 +645,12 @@ export type Database = {
           },
         ];
       };
+      message_stars: {
+        Row: { created_at: string; message_id: string; space_id: string; user_id: string };
+        Insert: { created_at?: string; message_id: string; space_id: string; user_id: string };
+        Update: { created_at?: string; message_id?: string; space_id?: string; user_id?: string };
+        Relationships: [];
+      };
       room_opened: {
         Row: {
           chat_at: string | null;
@@ -1546,6 +1552,14 @@ export type Database = {
       set_reaction: {
         Args: { p_space: string; p_target_type: string; p_target: string; p_emoji?: string };
         Returns: undefined;
+      };
+      set_message_star: {
+        Args: { p_message: string; p_starred: boolean };
+        Returns: undefined;
+      };
+      starred_messages: {
+        Args: { p_space: string };
+        Returns: Database['public']['Tables']['messages']['Row'][];
       };
       search_messages: {
         Args: {
