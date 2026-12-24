@@ -105,13 +105,14 @@ A secret message must feel different from the first frame to the last.
 
 | Stage | Design and motion |
 | --- | --- |
-| Composing | Turning on "secret" tints the input field dark with a lock icon; a small switch picks "disappear on close" or a timer (3–10 s, a dial) |
-| Sending | The message folds into a **sealed envelope** with a wax heart seal, then flies off with a sparkle trail |
-| In the chat (both sides) | A sealed envelope bubble with a soft shimmer that passes over it every few seconds; no preview of the content anywhere, push included |
-| Opening | Partner presses and holds the seal: it cracks, the envelope opens, and the content rises out on a dark, blurred background (screenshots blocked) |
+| Composing | Its own screen, one question at a time: words or voice; then the words and how they vanish, or a recording of at most 10 seconds to listen back to |
+| Sending | A **sealed envelope**; the seal is pressed onto it with a spring |
+| Waiting | Never in the chat: a dot on the Room's Secret icon and an envelope in the Secret screen; no preview of the content anywhere, push included |
+| Opening | Over the night sky, the same in light and dark: a floating envelope, "A secret, just for you". Partner presses and holds the heart: the flap lifts, the letter rises, the words fade in, hearts float up and a soft sound plays once (screenshots blocked). The timer starts when the words are fully visible |
+| Voice note | The same envelope and sound; then "{name} is whispering to you" with a microphone and moving bars while it plays once, and the letter dissolves |
 | Timer mode | A ring around the content counts down with the seconds; for the last 2 seconds the ring turns red and pulses |
 | Disappearing | The content breaks into particles that drift up and fade (Skia dissolve), over about 600 ms |
-| After | The bubble turns into a small grey "opened 10:42 م" chip with a burnt-out seal icon, on both sides |
+| After | A line in the Secret screen's history, on both sides: who sent it and when it was opened |
 
 ### 3.3 Couple taps
 

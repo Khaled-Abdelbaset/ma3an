@@ -63,6 +63,8 @@ All text pairs meet WCAG AA (4.5:1) and `src/constants/theme.test.ts` checks eve
 
 **IBM Plex Sans Arabic** (Arabic and Latin in one family, so mixed text such as "٣ days" keeps one voice). Package `@expo-google-fonts/ibm-plex-sans-arabic`, weights 400, 500, 600, 700, loaded with `useBrandFonts()` (no native build needed). On Android each weight is its own font file: components choose a family from `FontFamily`; never set `fontWeight` on `AppText`.
 
+**Lemonada** 500 (`FontFamily.love`, package `@expo-google-fonts/lemonada`, SIL OFL 1.1) is only for the Room's name at the top of the Room home. It is soft and handwritten in both Arabic and Latin. Its letters are tall: keep the line height near 1.9 times the size.
+
 | Variant | Size / line (Arabic) | Size / line (Latin) | Weight | Use |
 | --- | --- | --- | --- | --- |
 | `display` | 28 / 44 | 28 / 38 | Bold | Big numbers, hero titles |
@@ -158,6 +160,7 @@ Built from the pieces above and used by one feature only. Listed so nothing in t
 | `NicknameRow` | profile | One contact with my private nickname for them |
 | `ReminderField`, `TimePickerSheet`, `RemindersGate` | reminders | Reminder time field, the picker sheet, and the gate that syncs local reminders |
 | `PushGate` | push | Registers the push token and opens the right space from a tapped notification |
+| `RoomCard` | room | The Room on the home screen: none yet, waiting, or paired (photos, names, days together, next date, status, marks for what is new) |
 | `HomeSpaceRow`, `SpaceCard` | spaces | A space on the home screen (row and couple tile) |
 | `SpaceBackground`, `AppearanceEditor` | spaces | The space's colour or photo background, and the editor for it |
 

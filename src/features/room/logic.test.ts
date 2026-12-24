@@ -185,33 +185,3 @@ it('carries what a message answers into its row, unless it was unsent (MA3-11)',
   expect(second).toMatchObject({ replyTo: 'a' });
   expect(first).not.toHaveProperty('replyTo');
 });
-
-describe('buildThread with a secret message', () => {
-  const row: Message = {
-    id: 'm1',
-    space_id: 's',
-    sender_id: 'partner',
-    client_id: 'c1',
-    kind: 'secret',
-    body: null,
-    item_id: 'timer-5',
-    created_at: '2026-12-24T10:00:00.000Z',
-    deleted_at: null,
-    edited_at: null,
-    reply_to: null,
-    pinned_at: null,
-    pinned_by: null,
-  };
-
-  it('carries the mode and no words', () => {
-    const [first] = buildThread([row], [], 'me', undefined);
-    expect(first).toMatchObject({ type: 'message', secret: 'timer-5', text: null });
-  });
-
-  it('reads as deleted once unsent', () => {
-    const unsent = { ...row, item_id: null, deleted_at: '2026-12-24T10:01:00.000Z' };
-    const [first] = buildThread([unsent], [], 'me', undefined);
-    expect(first).toMatchObject({ deleted: true });
-    expect(first).not.toHaveProperty('secret');
-  });
-});

@@ -25,7 +25,10 @@ The Room card is at the top, with its own design. It always shows one of three s
 |---|---|
 | No partner | Invite or join |
 | Waiting | Waiting for the partner to join or approve |
-| Paired | The way into the Room |
+| Paired | The way into the Room: photos, names, days together, the next date, the partner's status, and a mark for each kind of new thing |
+
+Home is outside the date lock. Only dates marked "show on home" appear on the card, and a mark says
+only what kind of thing is new (chat, scheduled, secret), never its content or sender.
 
 **One room per person.** It exists once the partner accepts. It uses the couple space's pairing,
 so the one visible change to Tasks is that a person cannot have a second couple space.

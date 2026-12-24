@@ -171,15 +171,23 @@ export function sortDates(dates: readonly SpecialDate[], today: string): DateVie
     );
 }
 
+/** The "days together" date a couple counts from: the earliest one. */
+export function firstTogether(dates: readonly SpecialDate[]): SpecialDate | null {
+  return dates
+    .filter((date) => date.kind === 'together')
+    .reduce<SpecialDate | null>(
+      (first, date) => (first === null || date.date < first.date ? date : first),
+      null,
+    );
+}
+
 /** What home may show: only dates the couple chose to show outside the lock. */
 export function homeDates(dates: readonly SpecialDate[], today: string) {
-  const views = sortDates(
-    dates.filter((date) => date.showOnHome),
-    today,
-  );
+  const shown = dates.filter((date) => date.showOnHome);
+  const views = sortDates(shown, today);
   return {
     today: views.filter((v) => v.isToday),
-    together: views.find((v) => v.date.kind === 'together' && !v.isToday) ?? null,
+    together: firstTogether(shown),
     next:
       views.find((v) => v.date.kind !== 'together' && !v.isToday && v.daysToNext !== null) ?? null,
   };

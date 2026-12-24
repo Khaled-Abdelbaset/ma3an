@@ -58,7 +58,6 @@ import type { ThreadItem } from '@/features/room/logic';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useRoom } from '@/features/room/use-room';
 import { RoomMood } from '@/features/status/components/room-mood';
-import { SecretLayer } from '@/features/secret/components/secret-layer';
 import { StatusCircles } from '@/features/status/components/status-circles';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -115,18 +114,8 @@ function RoomSkeleton() {
   );
 }
 
-/** The secret messages' reader and writing sheet (MA3-11) sit around the chat. */
-export default function RoomChatRoute() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return (
-    <SecretLayer spaceId={id}>
-      <RoomChatScreen />
-    </SecretLayer>
-  );
-}
-
 /** MA3-179: the Room's chat, messages and stickers. The Room home is the board (room.tsx). */
-function RoomChatScreen() {
+export default function RoomChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   return (
     <RoomMood spaceId={id}>

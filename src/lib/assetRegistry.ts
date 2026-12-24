@@ -142,6 +142,11 @@ export const assets = defineAssets({
     file: 'chime.wav',
     source: require('../../assets/sounds/chime.wav'),
   },
+  'secret-open': {
+    kind: 'sound',
+    file: 'secret-open.wav',
+    source: require('../../assets/sounds/secret-open.wav'),
+  },
   bird: {
     kind: 'sound',
     file: 'bird.wav',

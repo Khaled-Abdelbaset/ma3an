@@ -92,8 +92,6 @@ export type ThreadItem =
       edited?: boolean;
       /** The message this one answers (MA3-11). */
       replyTo?: string;
-      /** Set for a secret message (MA3-11): its mode, 'once' or 'timer-5'. Never its words. */
-      secret?: string;
       /** Set for a status sticker (MA3-182): a preset id, or the custom text. */
       status?: { presetId: string | null; body: string | null };
     };
@@ -151,7 +149,6 @@ export function buildThread(
         : {}),
       ...(m.edited_at && !m.deleted_at ? { edited: true } : {}),
       ...(m.reply_to && !m.deleted_at ? { replyTo: m.reply_to } : {}),
-      ...(m.kind === 'secret' && !m.deleted_at && m.item_id ? { secret: m.item_id } : {}),
       ...(m.kind === 'status' && !m.deleted_at
         ? { status: { presetId: m.item_id, body: m.body } }
         : {}),

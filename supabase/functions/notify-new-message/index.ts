@@ -2,7 +2,8 @@
 //
 // Called by the database trigger `on_message_created_notify` with `{ message_id }`, and by
 // `on_scheduled_arrival_notify` with `{ scheduled_id }` (an arrived scheduled message, which is
-// not a chat message: its push opens the scheduled messages screen). It sends an
+// not a chat message: its push opens the scheduled messages screen), and by `on_room_secret_notify`
+// with `{ secret_id }` (a secret message: its push opens that one over the Room home). It sends an
 // Expo push to the OTHER partner of the couple space. Deployed with verify_jwt = false, like
 // notify-new-habit, because the database calls it without a token. That is safe because the body
 // is never trusted: the message is read from the database, must be under two minutes old, and is
@@ -17,7 +18,14 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { channelFor } from '../_shared/channels.ts';
 import { decidePush, type PrefRow, type QuietHours } from '../_shared/prefs.ts';
 import { buildExpoPush, pushLang, shouldHideContent, type ExpoPush } from '../_shared/push.ts';
-import { buildMessagePush, isFresh, parseMessageId, parseScheduledId } from './message.ts';
+import {
+  buildMessageData,
+  buildMessagePush,
+  isFresh,
+  parseMessageId,
+  parseScheduledId,
+  parseSecretId,
+} from './message.ts';
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 
@@ -39,7 +47,8 @@ Deno.serve(async (request) => {
   }
   const messageId = parseMessageId(payload);
   const scheduledId = parseScheduledId(payload);
-  if (!messageId && !scheduledId) return json({ error: 'invalid_message_id' }, 400);
+  const secretId = parseSecretId(payload);
+  if (!messageId && !scheduledId && !secretId) return json({ error: 'invalid_message_id' }, 400);
 
   const admin = createClient(
     Deno.env.get('SUPABASE_URL')!,
@@ -66,6 +75,26 @@ Deno.serve(async (request) => {
     if (!claimed) return json({ skipped: 'not_found_or_already_sent' });
     if (!isFresh(claimed.delivered_at, Date.now())) return json({ skipped: 'not_fresh' });
     message = { ...claimed, kind: 'text' };
+  } else if (secretId) {
+    // The words are never read here. Opened or taken back meanwhile: nothing to announce.
+    const { data: claimed, error } = await admin
+      .from('room_secrets')
+      .update({ pushed_at: new Date().toISOString() })
+      .eq('id', secretId)
+      .is('pushed_at', null)
+      .is('opened_at', null)
+      .is('wiped_at', null)
+      .select('space_id, sender_id, sent_at')
+      .maybeSingle();
+    if (error) return json({ error: 'message_lookup_failed' }, 500);
+    if (!claimed) return json({ skipped: 'not_found_or_already_sent' });
+    if (!isFresh(claimed.sent_at, Date.now())) return json({ skipped: 'not_fresh' });
+    message = {
+      space_id: claimed.space_id,
+      sender_id: claimed.sender_id,
+      kind: 'secret',
+      body: null,
+    };
   } else {
     const { data: found, error: messageError } = await admin
       .from('messages')
@@ -144,11 +173,7 @@ Deno.serve(async (request) => {
       lang,
       title,
       body,
-      data: {
-        spaceId: message.space_id,
-        room: '1',
-        ...(scheduledId ? { scheduled: '1' } : {}),
-      },
+      data: buildMessageData(message.space_id, { scheduledId, secretId }),
       hideContent,
     });
   });

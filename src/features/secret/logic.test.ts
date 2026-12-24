@@ -1,70 +1,118 @@
-import { canOpen, secretLine, secretSeconds, secretState, showForMs } from './logic';
+import {
+  canOpen,
+  isSealed,
+  OPENING,
+  showForMs,
+  splitSecrets,
+  TIMER_MAX,
+  type Secret,
+  VOICE_SECRET_MAX_BYTES,
+  VOICE_SECRET_MAX_MS,
+  voiceUri,
+} from './logic';
 
 const AT = '2026-12-24T10:00:00.000Z';
 const T = Date.parse(AT);
-const sealed = { opened_at: null, wiped_at: null };
-const opened = { opened_at: AT, wiped_at: null };
-const seen = { opened_at: AT, wiped_at: AT };
-const removed = { opened_at: null, wiped_at: AT };
+const ME = 'me';
 
-describe('secretSeconds', () => {
-  it('reads the mode from the item id', () => {
-    expect(secretSeconds('once')).toBeNull();
-    expect(secretSeconds('timer-3')).toBe(3);
-    expect(secretSeconds('timer-10')).toBe(10);
-  });
-});
+function secret(over: Partial<Secret> = {}): Secret {
+  return {
+    id: 'x',
+    sender_id: 'partner',
+    kind: 'text',
+    seconds: null,
+    sent_at: AT,
+    opened_at: null,
+    wiped_at: null,
+    taken_back_at: null,
+    ...over,
+  };
+}
+const later = (minutes: number) => new Date(T + minutes * 60_000).toISOString();
+const never = () => false;
 
-describe('secretState', () => {
-  it('is sent until opened, however long that takes', () => {
-    expect(secretState(sealed, null, T + 1e9)).toBe('sent');
-  });
-
-  it('keeps a view-once text two minutes after opening, then it is expired', () => {
-    expect(secretState(opened, null, T + 119_999)).toBe('opened');
-    expect(secretState(opened, null, T + 120_000)).toBe('expired');
-  });
-
-  it('keeps a timer text its seconds and 15 spare', () => {
-    expect(secretState(opened, 5, T + 19_999)).toBe('opened');
-    expect(secretState(opened, 5, T + 20_000)).toBe('expired');
-  });
-
-  it('is wiped once the text is removed, opened or not', () => {
-    expect(secretState(seen, null, T)).toBe('wiped');
-    expect(secretState(removed, 5, T)).toBe('wiped');
-  });
-});
-
-describe('secretLine', () => {
-  it('tells each side what it can', () => {
-    expect(secretLine(undefined, null, false, T)).toEqual({ key: 'secret.sealed' });
-    expect(secretLine(sealed, null, false, T)).toEqual({ key: 'secret.tapToOpen' });
-    expect(secretLine(sealed, null, true, T)).toEqual({ key: 'secret.waiting' });
-    expect(secretLine(seen, null, true, T)).toEqual({ key: 'secret.openedAt', at: AT });
-    expect(secretLine(removed, null, false, T)).toEqual({ key: 'secret.removedUnopened' });
+describe('isSealed', () => {
+  it('is over once opened, wiped or taken back', () => {
+    expect(isSealed(secret())).toBe(true);
+    expect(isSealed(secret({ opened_at: AT }))).toBe(false);
+    expect(isSealed(secret({ wiped_at: AT }))).toBe(false);
+    expect(isSealed(secret({ taken_back_at: AT, wiped_at: AT }))).toBe(false);
   });
 });
 
 describe('canOpen', () => {
-  it('opens only my partner’s sealed envelope', () => {
-    expect(canOpen(sealed, null, false, false, T)).toBe(true);
-    expect(canOpen(sealed, null, true, false, T)).toBe(false);
-    expect(canOpen(undefined, null, false, false, T)).toBe(false);
-    expect(canOpen(seen, null, false, false, T)).toBe(false);
+  it('opens only a sealed one of my partner, however old', () => {
+    expect(canOpen(secret(), ME, false, T + 1e11)).toBe(true);
+    expect(canOpen(secret({ sender_id: ME }), ME, false, T)).toBe(false);
+    expect(canOpen(secret({ opened_at: AT, wiped_at: AT }), ME, true, T)).toBe(false);
+    expect(canOpen(secret({ taken_back_at: AT, wiped_at: AT }), ME, false, T)).toBe(false);
   });
 
-  it('retries a lost answer only while the server keeps the text', () => {
-    expect(canOpen(opened, null, false, false, T)).toBe(false);
-    expect(canOpen(opened, null, false, true, T + 1000)).toBe(true);
-    expect(canOpen(opened, null, false, true, T + 121_000)).toBe(false);
+  it('retries a lost answer only while the server keeps the words', () => {
+    const once = secret({ opened_at: AT });
+    expect(canOpen(once, ME, false, T + 1000)).toBe(false);
+    expect(canOpen(once, ME, true, T + 119_999)).toBe(true);
+    expect(canOpen(once, ME, true, T + 120_000)).toBe(false);
+    const timed = secret({ opened_at: AT, seconds: 5 });
+    expect(canOpen(timed, ME, true, T + 34_999)).toBe(true);
+    expect(canOpen(timed, ME, true, T + 35_000)).toBe(false);
+  });
+});
+
+describe('splitSecrets', () => {
+  it('lists what waits for me oldest first, and the rest as history', () => {
+    const list = [
+      secret({ id: 'new', sent_at: later(9) }),
+      secret({ id: 'old', sent_at: later(1) }),
+      secret({ id: 'opened-early', opened_at: later(2), wiped_at: later(3) }),
+      secret({ id: 'opened-late', sender_id: ME, opened_at: later(8), wiped_at: later(8) }),
+      secret({ id: 'mine-sealed', sender_id: ME }),
+    ];
+    const { forMe, history } = splitSecrets(list, ME, never, T);
+    expect(forMe.map((s) => s.id)).toEqual(['old', 'new']);
+    expect(history.map((s) => s.id)).toEqual(['mine-sealed', 'opened-late', 'opened-early']);
+  });
+
+  it('hides what was taken back, and what vanished unread from the one it was for', () => {
+    const list = [
+      secret({ id: 'back', sender_id: ME, taken_back_at: AT, wiped_at: AT }),
+      secret({ id: 'lost', wiped_at: AT }),
+      secret({ id: 'my-lost', sender_id: ME, wiped_at: AT }),
+    ];
+    const { forMe, history } = splitSecrets(list, ME, never, T);
+    expect(forMe).toEqual([]);
+    expect(history.map((s) => s.id)).toEqual(['my-lost']);
+  });
+
+  it('keeps one whose answer was lost among those to open', () => {
+    const list = [secret({ opened_at: AT })];
+    expect(splitSecrets(list, ME, () => true, T + 1000).forMe).toHaveLength(1);
+    expect(splitSecrets(list, ME, never, T + 1000).history).toHaveLength(1);
   });
 });
 
 describe('showForMs', () => {
-  it('shows a timer for its seconds and view once until the server drops it', () => {
-    expect(showForMs(5, 20_000)).toBe(5000);
-    expect(showForMs(5, 2000)).toBe(2000);
-    expect(showForMs(null, 120_000)).toBe(120_000);
+  it('gives a timer its full seconds after the longest opening', () => {
+    const opening = OPENING.seal + OPENING.flap + OPENING.letter + OPENING.words;
+    for (const seconds of [3, TIMER_MAX]) {
+      expect(showForMs(seconds, (seconds + 30) * 1000, opening)).toBe(seconds * 1000);
+    }
+  });
+
+  it('never outlives the server', () => {
+    expect(showForMs(5, 2000, 500)).toBe(1500);
+    expect(showForMs(5, 2000, 3000)).toBe(0);
+    expect(showForMs(null, 120_000, 2000)).toBe(118_000);
+  });
+});
+
+describe('voice secrets', () => {
+  it('plays from memory, as a data link', () => {
+    expect(voiceUri('AAAA')).toBe('data:audio/mp4;base64,AAAA');
+  });
+
+  it('keeps the limits the database checks', () => {
+    expect(VOICE_SECRET_MAX_MS).toBe(10_000);
+    expect(VOICE_SECRET_MAX_BYTES).toBe(102400);
   });
 });
