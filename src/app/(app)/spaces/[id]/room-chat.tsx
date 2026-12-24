@@ -161,7 +161,12 @@ function RoomChat({ id }: { id: string }) {
     spaceId: id,
     userId: userId ?? '',
     messages: room.messages,
-    onReply: setReplyingId,
+    onReply: startReply,
+  const [focusAsk, setFocusAsk] = useState(0);
+  const startReply = useCallback((messageId: string | null) => {
+    setReplyingId(messageId);
+    if (messageId) setFocusAsk((n) => n + 1);
+  }, []);
   });
   const { selection, editing } = acts;
   const selected = selection.message;
@@ -458,6 +463,7 @@ function RoomChat({ id }: { id: string }) {
             <ChatPanel
               spaceId={id}
               userId={userId}
+              focusAsk={focusAsk}
               onSticker={sendSticker}
               onSound={(sound) => {
                 room.sendSound(sound);
