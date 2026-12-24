@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Button, Dialog, EmptyState, IconButton, OfflineBanner } from '@/components/ui';
@@ -10,6 +10,7 @@ import { useSession } from '@/features/auth/session-provider';
 import { dayLabel } from '@/features/room/day-label';
 import { useQuoteText } from '@/features/room/reply/components/quote-preview';
 import { quoteOf } from '@/features/room/reply/logic';
+import { setPendingJump } from '@/features/room/reply/pending-jump';
 import { setPin } from '@/features/room/reply/pin';
 import { usePins } from '@/features/room/reply/use-reply-data';
 import type { Message } from '@/features/room/types';
@@ -21,11 +22,13 @@ import { formatClockTime, toLocalDateString } from '@/lib/date';
 function PinRow({
   message,
   author,
+  onOpen,
   onCopy,
   onUnpin,
 }: {
   message: Message;
   author: string;
+  onOpen: () => void;
   onCopy: (text: string) => void;
   onUnpin: () => void;
 }) {
@@ -36,10 +39,17 @@ function PinRow({
   const body = message.body;
   return (
     <View style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-      <AppText variant="caption" color="textSecondary">
-        {`${author} · ${day} · ${formatClockTime(message.created_at)}`}
-      </AppText>
-      <AppText>{text}</AppText>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint={t('reply.jumpHint')}
+        onPress={onOpen}
+        style={styles.words}
+      >
+        <AppText variant="caption" color="textSecondary">
+          {`${author} · ${day} · ${formatClockTime(message.created_at)}`}
+        </AppText>
+        <AppText>{text}</AppText>
+      </Pressable>
       <View style={styles.actions}>
         {body ? (
           <Button title={t('room.copy')} variant="ghost" size="md" onPress={() => onCopy(body)} />
@@ -116,6 +126,10 @@ export default function RoomPinsScreen() {
               <PinRow
                 message={item}
                 author={item.sender_id === userId ? t('reply.you') : partnerName}
+                onOpen={() => {
+                  setPendingJump(id, item);
+                  router.back();
+                }}
                 onCopy={(text) => void copy(text)}
                 onUnpin={() =>
                   void setPin({ client, userId, spaceId: id }, item, false).then(setFailed)
@@ -150,5 +164,6 @@ const styles = StyleSheet.create({
   body: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   list: { padding: Spacing.three, gap: Spacing.two },
   row: { borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.snug, gap: Spacing.one },
+  words: { gap: Spacing.one },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.two },
 });

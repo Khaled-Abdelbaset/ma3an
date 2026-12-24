@@ -9,6 +9,8 @@ export const replyEn: Record<keyof typeof replyAr, string> = {
   'reply.sticker': 'Sticker: {name}',
   'reply.unavailable': 'Message not available',
   'reply.a11yQuote': 'Reply to {name}: {text}',
+  'reply.pinsAll': 'See all pinned messages',
+  'reply.pinNext': 'Goes to this pinned message, {at} of {count}',
   'reply.jumpHint': 'Goes to the original message',
   'reply.jumpDeletedTitle': 'It was deleted',
   'reply.jumpDeleted': 'The original message was deleted, so there is nothing to go back to.',

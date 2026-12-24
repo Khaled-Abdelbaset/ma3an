@@ -7,6 +7,8 @@ export const replyAr = {
   'reply.sticker': 'ملصق: {name}',
   'reply.unavailable': 'الرسالة غير متاحة',
   'reply.a11yQuote': 'رد على {name}: {text}',
+  'reply.pinsAll': 'كل الرسائل المثبتة',
+  'reply.pinNext': 'ينقلك إلى هذه الرسالة المثبتة، {at} من {count}',
   'reply.jumpHint': 'ينقلك إلى الرسالة الأصلية',
   'reply.jumpDeletedTitle': 'تم حذفها',
   'reply.jumpDeleted': 'حُذفت الرسالة الأصلية، فلا يوجد ما نعود إليه.',
