@@ -1,5 +1,5 @@
 -- MA3-183 tests: pings. Who may send which kind, the limits counted in the database, who can read
--- a ping, and the couple ping showing in the Room without a second push.
+-- a ping, and a ping never showing in the Room chat.
 -- Same rules as rls_and_checkins.sql: one transaction that ends in ROLLBACK; every row of the
 -- final SELECT must be ok = true.
 begin;
@@ -62,14 +62,8 @@ begin
   p2 := public.send_ping(k, cl, 'thinking');
   perform pg_temp.check_('send: the same client id again is one ping',
     p2.id = p1.id and (select count(*) = 1 from public.pings where sender_id = a));
-  perform pg_temp.check_('room: a couple ping is a ping message',
-    (select count(*) = 1 from public.messages
-     where space_id = k and kind = 'ping' and item_id = 'thinking' and body is null));
-  reset role;
-  perform pg_temp.check_('room: the ping message is never pushed as a new message',
-    exists (select 1 from public.message_push_log l join public.messages m on m.id = l.message_id
-            where m.space_id = k and m.kind = 'ping'));
-  perform pg_temp.act(a);
+  perform pg_temp.check_('room: a couple ping is not a chat message',
+    (select count(*) = 0 from public.messages where space_id = k));
   perform pg_temp.check_('send: unknown kind refused', pg_temp.throws(
     format('select public.send_ping(%L, gen_random_uuid(), %L)', k, 'shout'), 'invalid_kind'));
   perform pg_temp.check_('send: send_message still refuses a ping', pg_temp.throws(
