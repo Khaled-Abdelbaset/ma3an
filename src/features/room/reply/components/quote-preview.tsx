@@ -10,6 +10,8 @@ import { useStickerName } from '../../stickers/use-sticker-name';
 import type { Message } from '../../types';
 import { quoteOf, type Quote } from '../logic';
 
+const MEDIA_MARKS = { photo: '📷', voice: '🎤', sound: '🎵' } as const;
+
 /** One line that says what a message is. */
 export function useQuoteText(quote: Quote): string {
   const { t } = useTranslation();
@@ -23,6 +25,8 @@ export function useQuoteText(quote: Quote): string {
       const status = describeStatusMessage(quote, t);
       return `${status.emoji} ${status.label}`.trim();
     }
+    case 'media':
+      return `${MEDIA_MARKS[quote.media]} ${t(`media.kind.${quote.media}`)}`;
     case 'ping':
       return t(`ping.bubble.${quote.itemId}` as MessageKey);
     case 'deleted':

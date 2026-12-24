@@ -56,9 +56,13 @@ describe('quoteOf', () => {
 
   it('only names a kind it does not know', () => {
     expect(quoteOf(message({ kind: 'secret', body: null }))).toEqual({ kind: 'other' });
-    expect(quoteOf(message({ kind: 'photo', body: null, item_id: 'x' }))).toEqual({
-      kind: 'other',
-    });
+  });
+
+  it('says whether a photo, a voice note or a sound is quoted', () => {
+    for (const kind of ['photo', 'voice', 'sound']) {
+      const quoted = message({ kind, body: null, item_id: 'x' });
+      expect(quoteOf(quoted)).toEqual({ kind: 'media', media: kind });
+    }
   });
 });
 
