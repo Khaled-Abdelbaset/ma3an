@@ -12,6 +12,12 @@ export function parseMessageId(body: unknown): string | null {
   return typeof id === 'string' && UUID.test(id) ? id.toLowerCase() : null;
 }
 
+/** The arrival id from `{ scheduled_id }`, sent by the trigger of scheduled_arrivals. */
+export function parseScheduledId(body: unknown): string | null {
+  if (typeof body !== 'object' || body === null) return null;
+  return parseMessageId({ message_id: (body as { scheduled_id?: unknown }).scheduled_id });
+}
+
 /** Only a message sent moments ago may trigger a push. */
 export function isFresh(createdAt: string, now: number, windowMs = 120_000): boolean {
   const created = Date.parse(createdAt);

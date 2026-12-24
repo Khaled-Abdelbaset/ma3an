@@ -1,6 +1,8 @@
 // Edge Function notify-new-message (MA3-179, M2).
 //
-// Called by the database trigger `on_message_created_notify` with `{ message_id }`. It sends an
+// Called by the database trigger `on_message_created_notify` with `{ message_id }`, and by
+// `on_scheduled_arrival_notify` with `{ scheduled_id }` (an arrived scheduled message, which is
+// not a chat message: its push opens the scheduled messages screen). It sends an
 // Expo push to the OTHER partner of the couple space. Deployed with verify_jwt = false, like
 // notify-new-habit, because the database calls it without a token. That is safe because the body
 // is never trusted: the message is read from the database, must be under two minutes old, and is
@@ -15,7 +17,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { channelFor } from '../_shared/channels.ts';
 import { decidePush, type PrefRow, type QuietHours } from '../_shared/prefs.ts';
 import { buildExpoPush, pushLang, shouldHideContent, type ExpoPush } from '../_shared/push.ts';
-import { buildMessagePush, isFresh, parseMessageId } from './message.ts';
+import { buildMessagePush, isFresh, parseMessageId, parseScheduledId } from './message.ts';
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 
@@ -36,7 +38,8 @@ Deno.serve(async (request) => {
     return json({ error: 'invalid_json' }, 400);
   }
   const messageId = parseMessageId(payload);
-  if (!messageId) return json({ error: 'invalid_message_id' }, 400);
+  const scheduledId = parseScheduledId(payload);
+  if (!messageId && !scheduledId) return json({ error: 'invalid_message_id' }, 400);
 
   const admin = createClient(
     Deno.env.get('SUPABASE_URL')!,
@@ -44,20 +47,42 @@ Deno.serve(async (request) => {
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
 
-  const { data: message, error: messageError } = await admin
-    .from('messages')
-    .select('id, space_id, sender_id, kind, body, created_at, deleted_at')
-    .eq('id', messageId)
-    .maybeSingle();
-  if (messageError) return json({ error: 'message_lookup_failed' }, 500);
-  if (!message || message.deleted_at) return json({ skipped: 'message_not_found' });
-  if (!isFresh(message.created_at, Date.now())) return json({ skipped: 'not_fresh' });
-
-  // First writer wins: a repeated call for the same message stops here.
-  const { error: logError } = await admin
-    .from('message_push_log')
-    .insert({ message_id: message.id });
-  if (logError) return json({ skipped: logError.code === '23505' ? 'already_sent' : 'log_failed' });
+  // What is pushed, and first writer wins: a repeated call for the same one stops here.
+  let message: {
+    space_id: string;
+    sender_id: string;
+    kind: string;
+    body: string | null;
+  };
+  if (scheduledId) {
+    const { data: claimed, error } = await admin
+      .from('scheduled_arrivals')
+      .update({ pushed_at: new Date().toISOString() })
+      .eq('id', scheduledId)
+      .is('pushed_at', null)
+      .select('space_id, sender_id, body, delivered_at')
+      .maybeSingle();
+    if (error) return json({ error: 'message_lookup_failed' }, 500);
+    if (!claimed) return json({ skipped: 'not_found_or_already_sent' });
+    if (!isFresh(claimed.delivered_at, Date.now())) return json({ skipped: 'not_fresh' });
+    message = { ...claimed, kind: 'text' };
+  } else {
+    const { data: found, error: messageError } = await admin
+      .from('messages')
+      .select('id, space_id, sender_id, kind, body, created_at, deleted_at')
+      .eq('id', messageId)
+      .maybeSingle();
+    if (messageError) return json({ error: 'message_lookup_failed' }, 500);
+    if (!found || found.deleted_at) return json({ skipped: 'message_not_found' });
+    if (!isFresh(found.created_at, Date.now())) return json({ skipped: 'not_fresh' });
+    const { error: logError } = await admin
+      .from('message_push_log')
+      .insert({ message_id: found.id });
+    if (logError) {
+      return json({ skipped: logError.code === '23505' ? 'already_sent' : 'log_failed' });
+    }
+    message = found;
+  }
 
   const { data: members } = await admin
     .from('space_members')
@@ -119,7 +144,11 @@ Deno.serve(async (request) => {
       lang,
       title,
       body,
-      data: { spaceId: message.space_id, room: '1' },
+      data: {
+        spaceId: message.space_id,
+        room: '1',
+        ...(scheduledId ? { scheduled: '1' } : {}),
+      },
       hideContent,
     });
   });
