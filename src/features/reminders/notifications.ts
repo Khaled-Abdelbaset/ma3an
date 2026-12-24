@@ -6,6 +6,8 @@ import { t, type MessageKey } from '@/i18n';
 import { planChannelSetup } from '@/features/notifications/android';
 import { channelFor, type ChannelImportance } from '@/features/notifications/channels';
 
+import type { DateReminder } from '@/features/dates/reminders';
+
 import type { PlannedReminder } from './plan';
 
 /**
@@ -134,7 +136,9 @@ function toTrigger(
   return { type: N.SchedulableTriggerInputTypes.DATE, date: trigger.at, channelId } as const;
 }
 
-export async function replaceScheduledReminders(plan: PlannedReminder[]): Promise<void> {
+export async function replaceScheduledReminders(
+  plan: (PlannedReminder | DateReminder)[],
+): Promise<void> {
   const N = loadNotifications();
   if (!N) return;
   await N.cancelAllScheduledNotificationsAsync();
@@ -144,7 +148,7 @@ export async function replaceScheduledReminders(plan: PlannedReminder[]): Promis
       content: {
         title: item.title,
         body: item.body,
-        data: { spaceId: item.spaceId, habitId: item.habitId },
+        data: 'data' in item ? item.data : { spaceId: item.spaceId, habitId: item.habitId },
       },
       trigger: toTrigger(N, item.trigger),
     });

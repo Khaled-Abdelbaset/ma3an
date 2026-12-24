@@ -79,13 +79,14 @@ function Moods({
   );
 }
 
-/** Back, the partner's nickname with both moods under it, then Chat and Settings. */
+/** Back, the partner's nickname with both moods under it, then Dates, Chat and Settings. */
 export function BoardHeader({
   spaceId,
   ready,
   partnerId,
   partnerName,
   onBack,
+  onDates,
   onChat,
   onSettings,
 }: {
@@ -95,6 +96,7 @@ export function BoardHeader({
   partnerId: string | undefined;
   partnerName: string;
   onBack: () => void;
+  onDates: () => void;
   onChat: () => void;
   onSettings: () => void;
 }) {
@@ -108,6 +110,12 @@ export function BoardHeader({
         </AppText>
         {ready ? <Moods spaceId={spaceId} partnerId={partnerId} partnerName={partnerName} /> : null}
       </View>
+      <BoardButton
+        icon="calendar-heart"
+        label={t('dates.title')}
+        onPress={onDates}
+        style={styles.round}
+      />
       <BoardButton
         icon="chat-outline"
         label={t('board.chat')}

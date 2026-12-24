@@ -657,6 +657,52 @@ export type Database = {
           },
         ];
       };
+      special_dates: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          date: string;
+          direction: string;
+          icon: string;
+          id: string;
+          reminder_offsets: number[];
+          repeat: string;
+          show_on_home: boolean;
+          space_id: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          date: string;
+          direction?: string;
+          icon?: string;
+          id?: string;
+          reminder_offsets?: number[];
+          repeat?: string;
+          show_on_home?: boolean;
+          space_id: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          date?: string;
+          direction?: string;
+          icon?: string;
+          id?: string;
+          reminder_offsets?: number[];
+          repeat?: string;
+          show_on_home?: boolean;
+          space_id?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       sticker_packs: {
         Row: {
           created_at: string;

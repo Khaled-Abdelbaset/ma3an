@@ -1,0 +1,201 @@
+/**
+ * CP2/CP3: pure rules of the couple's special dates. A day is `YYYY-MM-DD` on the phone's local
+ * calendar, so all counting is done on calendar days (never on hours, which DST would bend).
+ */
+
+export const TITLE_MAX = 60;
+export const MILESTONES = [100, 365, 500, 1000];
+export const REMINDER_OFFSETS = [0, 1, 3, 7, 30] as const;
+export const DEFAULT_OFFSETS = [0, 1];
+export const DATE_ICONS = ['heart', 'ring', 'cake', 'plane', 'star'] as const;
+export const DATE_KINDS = ['countdown', 'anniversary', 'together'] as const;
+
+export type DateIcon = (typeof DATE_ICONS)[number];
+export type DateKind = (typeof DATE_KINDS)[number];
+
+export type SpecialDate = {
+  id: string;
+  spaceId: string;
+  title: string;
+  /** For an anniversary, the first one. */
+  date: string;
+  kind: DateKind;
+  icon: DateIcon;
+  offsets: number[];
+  showOnHome: boolean;
+};
+
+/** A row of `special_dates`, as far as the app reads it. */
+export type SpecialDateRow = {
+  id: string;
+  space_id: string;
+  title: string;
+  date: string;
+  repeat: string;
+  direction: string;
+  icon: string;
+  reminder_offsets: number[];
+  show_on_home: boolean;
+};
+
+export function dateFromRow(row: SpecialDateRow): SpecialDate {
+  return {
+    id: row.id,
+    spaceId: row.space_id,
+    title: row.title,
+    date: row.date,
+    kind:
+      row.repeat === 'yearly'
+        ? 'anniversary'
+        : row.direction === 'since'
+          ? 'together'
+          : 'countdown',
+    icon: (DATE_ICONS as readonly string[]).includes(row.icon) ? (row.icon as DateIcon) : 'heart',
+    offsets: row.reminder_offsets,
+    showOnHome: row.show_on_home,
+  };
+}
+
+/** How a kind is stored. */
+export function kindColumns(kind: DateKind): { repeat: string; direction: string } {
+  return {
+    repeat: kind === 'anniversary' ? 'yearly' : 'none',
+    direction: kind === 'together' ? 'since' : 'until',
+  };
+}
+
+function parts(day: string): [number, number, number] {
+  const [year, month, date] = day.split('-').map(Number);
+  return [year, month, date];
+}
+
+const pad = (value: number, width: number) => String(value).padStart(width, '0');
+
+function toDay(utc: number): string {
+  const d = new Date(utc);
+  return `${pad(d.getUTCFullYear(), 4)}-${pad(d.getUTCMonth() + 1, 2)}-${pad(d.getUTCDate(), 2)}`;
+}
+
+function toUtc(day: string): number {
+  const [year, month, date] = parts(day);
+  return Date.UTC(year, month - 1, date);
+}
+
+export function addDays(day: string, count: number): string {
+  return toDay(toUtc(day) + count * 86_400_000);
+}
+
+/** Whole calendar days from `from` to `to`; negative when `to` is earlier. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((toUtc(to) - toUtc(from)) / 86_400_000);
+}
+
+/** The anniversary of `date` in `year`. 29 February is kept on 28 February in other years. */
+function inYear(date: string, year: number): string {
+  const [, month, day] = parts(date);
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${pad(year, 4)}-${pad(month, 2)}-${pad(Math.min(day, last), 2)}`;
+}
+
+/** The first yearly occurrence on or after `from`; a date still ahead is its own first one. */
+export function nextAnniversary(date: string, from: string): string {
+  if (date >= from) return date;
+  const year = parts(from)[0];
+  const thisYear = inYear(date, year);
+  return thisYear >= from ? thisYear : inYear(date, year + 1);
+}
+
+export type DateView = {
+  date: SpecialDate;
+  /** The next day worth marking: the countdown's day, the anniversary, or the next milestone. */
+  next: string | null;
+  /** Days from today to `next`; 0 is today. Null when nothing is ahead. */
+  daysToNext: number | null;
+  /** Days since the start of a "days together" date; 0 on the first day. */
+  elapsed: number;
+  /** Which anniversary `next` is (0 for the first day itself). */
+  years: number;
+  /** The milestone reached exactly today. */
+  milestone: number | null;
+  /** The milestone `next` stands for. */
+  nextMilestone: number | null;
+  passed: boolean;
+  /** Today is the day: the banner shows. */
+  isToday: boolean;
+};
+
+export function viewDate(date: SpecialDate, today: string): DateView {
+  const view: DateView = {
+    date,
+    next: null,
+    daysToNext: null,
+    elapsed: 0,
+    years: 0,
+    milestone: null,
+    nextMilestone: null,
+    passed: false,
+    isToday: false,
+  };
+
+  if (date.kind === 'together') {
+    view.elapsed = Math.max(0, daysBetween(date.date, today));
+    view.milestone = MILESTONES.find((m) => m === view.elapsed) ?? null;
+    view.nextMilestone = MILESTONES.find((m) => m >= view.elapsed) ?? null;
+    if (view.nextMilestone !== null) view.next = addDays(date.date, view.nextMilestone);
+    view.isToday = view.milestone !== null;
+  } else if (date.kind === 'anniversary') {
+    view.next = nextAnniversary(date.date, today);
+    view.years = parts(view.next)[0] - parts(date.date)[0];
+    view.isToday = view.next === today;
+  } else if (date.date >= today) {
+    view.next = date.date;
+    view.isToday = date.date === today;
+  } else {
+    view.passed = true;
+  }
+
+  if (view.next !== null) view.daysToNext = daysBetween(today, view.next);
+  return view;
+}
+
+/** Today's first, then by how soon; "days together" keeps to the top; passed countdowns last. */
+export function sortDates(dates: readonly SpecialDate[], today: string): DateView[] {
+  const rank = (v: DateView) => (v.isToday ? 0 : v.date.kind === 'together' ? 1 : v.passed ? 3 : 2);
+  return dates
+    .map((date) => viewDate(date, today))
+    .sort(
+      (a, b) =>
+        rank(a) - rank(b) ||
+        (a.daysToNext ?? Infinity) - (b.daysToNext ?? Infinity) ||
+        a.date.title.localeCompare(b.date.title),
+    );
+}
+
+/** What home may show: only dates the couple chose to show outside the lock. */
+export function homeDates(dates: readonly SpecialDate[], today: string) {
+  const views = sortDates(
+    dates.filter((date) => date.showOnHome),
+    today,
+  );
+  return {
+    today: views.filter((v) => v.isToday),
+    together: views.find((v) => v.date.kind === 'together' && !v.isToday) ?? null,
+    next:
+      views.find((v) => v.date.kind !== 'together' && !v.isToday && v.daysToNext !== null) ?? null,
+  };
+}
+
+/** What is wrong with a chosen day for its kind, or null. */
+export function dayProblem(kind: DateKind, day: string | null, today: string) {
+  if (!day) return 'missing' as const;
+  if (kind === 'countdown' && day < today) return 'past' as const;
+  if (kind === 'together' && day > today) return 'future' as const;
+  return null;
+}
+
+/** An offset switched on or off, kept in order. */
+export function toggleOffset(offsets: readonly number[], offset: number): number[] {
+  return offsets.includes(offset)
+    ? offsets.filter((o) => o !== offset)
+    : [...offsets, offset].sort((a, b) => a - b);
+}
