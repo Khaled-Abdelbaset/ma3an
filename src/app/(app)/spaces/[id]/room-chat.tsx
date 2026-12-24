@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -251,6 +251,13 @@ export default function RoomChatScreen() {
             stickersOpen={stickersOpen}
             onToggleStickers={toggleStickers}
             onFocus={closeStickers}
+            onSchedule={(text) =>
+              router.push(
+                (text
+                  ? { pathname: `/spaces/${id}/room-schedule`, params: { text } }
+                  : `/spaces/${id}/room-scheduled`) as Href,
+              )
+            }
           />
         </View>
         {stickersOpen && !alone && userId ? (
