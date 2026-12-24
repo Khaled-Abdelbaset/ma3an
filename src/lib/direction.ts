@@ -16,6 +16,7 @@ const MIRRORED_ICONS: ReadonlySet<string> = new Set([
   'undo',
   'redo',
   'logout',
+  'reply',
   'login',
   'send',
 ]);

@@ -25,12 +25,10 @@ import {
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { PingButton } from '@/features/pings/components/ping-button';
 import { ReactionChips } from '@/features/reactions/components/reaction-chips';
-import { NO_REACTIONS } from '@/features/reactions/logic';
 import { useReactions } from '@/features/reactions/use-reactions';
 import { setOpenRoom } from '@/features/room/active-room';
 import { ChatMore } from '@/features/room/components/chat-more';
 import { Composer } from '@/features/room/components/composer';
-import { MessageActions } from '@/features/room/components/message-actions';
 import { MessageBubble } from '@/features/room/components/message-bubble';
 import { StickerTray } from '@/features/room/components/sticker-tray';
 import { dayLabel } from '@/features/room/day-label';
@@ -42,6 +40,18 @@ import { PinnedBar } from '@/features/room/reply/components/pinned-bar';
 import { QuotePreview } from '@/features/room/reply/components/quote-preview';
 import { SwipeToReply } from '@/features/room/reply/components/swipe-to-reply';
 import { useQuotes } from '@/features/room/reply/use-reply-data';
+import {
+  ActionBar,
+  MoreMenu,
+  useSplitActions,
+} from '@/features/room/selection/components/action-bar';
+import { DeleteDialog } from '@/features/room/selection/components/delete-dialog';
+import { EditComposer } from '@/features/room/selection/components/edit-composer';
+import { FloatingReactions } from '@/features/room/selection/components/floating-reactions';
+import { MessageInfo } from '@/features/room/selection/components/message-info';
+import { SelectableRow } from '@/features/room/selection/components/selectable-row';
+import { canReact } from '@/features/room/selection/logic';
+import { useMessageActions } from '@/features/room/selection/use-message-actions';
 import { StickerSpace } from '@/features/room/stickers/space-context';
 import type { ThreadItem } from '@/features/room/logic';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
@@ -138,8 +148,6 @@ function RoomChat({ id }: { id: string }) {
   const theirNewest = room.thread.find((item) => item.type === 'message' && !item.mine)?.key;
   const presence = usePresence(id, userId, partnerId, seen, theirNewest ?? null);
   const list = useRef<FlatList<ThreadItem>>(null);
-  /** The message whose delete and unsend choices are open. */
-  const [chosen, setChosen] = useState<string | null>(null);
   const [stickersOpen, setStickersOpen] = useState(false);
   const closeStickers = useCallback(() => setStickersOpen(false), []);
   const quotes = useQuotes(id, room.messages);
@@ -149,14 +157,35 @@ function RoomChat({ id }: { id: string }) {
   const replying = found && !found.deleted_at ? found : undefined;
   const authorOf = (senderId: string | undefined) =>
     senderId === userId ? t('reply.you') : partnerName;
+  const { areaRef, rowRef, ...acts } = useMessageActions({
+    spaceId: id,
+    userId: userId ?? '',
+    messages: room.messages,
+    onReply: setReplyingId,
+  });
+  const { selection, editing } = acts;
+  const selected = selection.message;
+  const { shown, more } = useSplitActions(acts.actions);
+  /** The selection whose "more" menu is open: moving or ending it closes the menu. */
+  const [moreFor, setMoreFor] = useState<number | null>(null);
+  const moreOpen = !!selected && moreFor === selection.at;
+  const infoRow = room.thread.find((item) => item.type === 'message' && item.id === acts.info?.id);
+
+  // Typing a new message ends the selection, and closes the stickers as before.
+  function composerFocused() {
+    selection.clear();
+    closeStickers();
+  }
 
   function send(text: string) {
+    selection.clear();
     room.send(text, replying?.id);
     setReplyingId(null);
     list.current?.scrollToOffset({ offset: 0, animated: false });
   }
 
   function sendSticker(stickerId: string) {
+    selection.clear();
     room.sendSticker(stickerId, replying?.id);
     setReplyingId(null);
     list.current?.scrollToOffset({ offset: 0, animated: false });
@@ -174,67 +203,89 @@ function RoomChat({ id }: { id: string }) {
         {dayLabel(item.day)}
       </AppText>
     ) : (
-      <SwipeToReply messageId={item.deleted ? null : item.id} onReply={setReplyingId}>
-        {item.replyTo ? (
-          <View style={item.mine ? styles.end : styles.start}>
-            <QuotePreview
-              message={quotes.get(item.replyTo)}
-              author={authorOf(quotes.get(item.replyTo)?.sender_id)}
-            />
-          </View>
-        ) : null}
-        <MessageBubble
-          item={item}
-          partnerName={partnerName}
-          onRetry={room.retry}
-          onDiscard={room.discard}
-          onLongPress={setChosen}
-        />
-        {item.id ? (
-          <View style={item.mine ? styles.end : styles.start}>
-            <ReactionChips
-              reactions={reactions.of({ type: 'message', id: item.id })}
-              partnerName={partnerName}
-              onRemove={(emoji) =>
-                reactions.toggle({ type: 'message', id: item.id as string }, emoji)
-              }
-            />
-          </View>
-        ) : null}
-      </SwipeToReply>
+      <SelectableRow
+        messageId={item.id}
+        selectedId={selected?.id ?? null}
+        rowRef={rowRef}
+        onSelect={selection.select}
+        onClear={selection.clear}
+      >
+        <SwipeToReply messageId={item.deleted ? null : item.id} onReply={acts.reply}>
+          {item.replyTo ? (
+            <View style={item.mine ? styles.end : styles.start}>
+              <QuotePreview
+                message={quotes.get(item.replyTo)}
+                author={authorOf(quotes.get(item.replyTo)?.sender_id)}
+              />
+            </View>
+          ) : null}
+          <MessageBubble
+            item={item}
+            partnerName={partnerName}
+            onRetry={room.retry}
+            onDiscard={room.discard}
+            onLongPress={selection.select}
+          />
+          {item.id ? (
+            <View style={item.mine ? styles.end : styles.start}>
+              <ReactionChips
+                reactions={reactions.of({ type: 'message', id: item.id })}
+                partnerName={partnerName}
+                onRemove={(emoji) =>
+                  reactions.toggle({ type: 'message', id: item.id as string }, emoji)
+                }
+              />
+            </View>
+          ) : null}
+        </SwipeToReply>
+      </SelectableRow>
     );
 
   return (
     <StickerSpace.Provider value={id}>
       {/* No background here: RoomMood paints it, so a change of mood can fade. */}
       <KeyboardAvoidingView behavior="padding" style={styles.flex}>
-        <View
-          style={[
-            styles.header,
-            { paddingTop: insets.top + Spacing.two, borderColor: theme.border },
-          ]}
-        >
-          <IconButton
-            icon="arrow-left"
-            size={24}
-            accessibilityLabel={t('common.back')}
-            onPress={() => router.back()}
-          />
-          <StatusCircles
-            compact
-            spaceId={space?.type === 'couple' ? id : null}
-            partnerId={partnerId}
-            partnerName={partnerName}
-            style={styles.flex}
-            reactions={reactions}
+        <View>
+          <View
+            importantForAccessibility={selected ? 'no-hide-descendants' : 'auto'}
+            accessibilityElementsHidden={!!selected}
+            style={[
+              styles.header,
+              { paddingTop: insets.top + Spacing.two, borderColor: theme.border },
+            ]}
           >
-            {partnerId ? <Avatar name={partnerName} uri={partnerAvatar} size={32} /> : null}
-            <AppText variant="heading" accessibilityRole="header" numberOfLines={1}>
-              {partnerId ? partnerName : t('room.title')}
-            </AppText>
-          </StatusCircles>
-          {partnerId ? <PingButton spaceId={id} partnerName={partnerName} /> : null}
-          <ChatMore spaceId={id} />
+            <IconButton
+              icon="arrow-left"
+              size={24}
+              accessibilityLabel={t('common.back')}
+              onPress={() => router.back()}
+            />
+            <StatusCircles
+              compact
+              spaceId={space?.type === 'couple' ? id : null}
+              partnerId={partnerId}
+              partnerName={partnerName}
+              style={styles.flex}
+              reactions={reactions}
+            >
+              {partnerId ? <Avatar name={partnerName} uri={partnerAvatar} size={32} /> : null}
+              <AppText variant="heading" accessibilityRole="header" numberOfLines={1}>
+                {partnerId ? partnerName : t('room.title')}
+              </AppText>
+            </StatusCircles>
+            {partnerId ? <PingButton spaceId={id} partnerName={partnerName} /> : null}
+            <ChatMore spaceId={id} />
+          </View>
+          {selected ? (
+            <ActionBar
+              shown={shown}
+              hasMore={more.length > 0}
+              pinned={selected.pinned_at !== null}
+              onAction={acts.run}
+              onMore={() => setMoreFor(moreOpen ? null : selection.at)}
+              onClose={selection.clear}
+            />
+          ) : null}
         </View>
 
         <View style={styles.body}>
@@ -275,34 +326,72 @@ function RoomChat({ id }: { id: string }) {
               )}
             </View>
           ) : (
-            <FlatList
-              ref={list}
-              inverted
-              data={room.thread}
-              keyExtractor={(item) => item.key}
-              renderItem={renderItem}
-              contentContainerStyle={styles.list}
-              keyboardShouldPersistTaps="handled"
-              onEndReached={room.loadOlder}
-              onEndReachedThreshold={0.4}
-              // Keeps the place when a message arrives while older ones are being read.
-              maintainVisibleContentPosition={{
-                minIndexForVisible: 0,
-                autoscrollToTopThreshold: 60,
-              }}
-              ListFooterComponent={
-                room.olderFailed ? (
-                  <Button
-                    title={t('common.retry')}
-                    variant="ghost"
-                    size="md"
-                    onPress={room.loadOlder}
-                  />
-                ) : room.loadingOlder ? (
-                  <ActivityIndicator color={theme.primary} accessibilityLabel={t('room.loading')} />
-                ) : undefined
-              }
-            />
+            <View
+              ref={areaRef}
+              collapsable={false}
+              style={styles.flex}
+              onLayout={selection.measure}
+              // A tap that no message took: empty space ends the selection.
+              onStartShouldSetResponder={() => !!selected}
+              onResponderRelease={selection.clear}
+            >
+              <FlatList
+                ref={list}
+                inverted
+                data={room.thread}
+                keyExtractor={(item) => item.key}
+                renderItem={renderItem}
+                contentContainerStyle={styles.list}
+                keyboardShouldPersistTaps="handled"
+                // The reactions follow the selected message: away while it moves.
+                onScrollBeginDrag={selection.hide}
+                onScrollEndDrag={selection.measure}
+                onMomentumScrollBegin={selection.hide}
+                onMomentumScrollEnd={selection.measure}
+                onContentSizeChange={selection.measure}
+                onEndReached={room.loadOlder}
+                onEndReachedThreshold={0.4}
+                // Keeps the place when a message arrives while older ones are being read.
+                maintainVisibleContentPosition={{
+                  minIndexForVisible: 0,
+                  autoscrollToTopThreshold: 60,
+                }}
+                ListFooterComponent={
+                  room.olderFailed ? (
+                    <Button
+                      title={t('common.retry')}
+                      variant="ghost"
+                      size="md"
+                      onPress={room.loadOlder}
+                    />
+                  ) : room.loadingOlder ? (
+                    <ActivityIndicator
+                      color={theme.primary}
+                      accessibilityLabel={t('room.loading')}
+                    />
+                  ) : undefined
+                }
+              />
+              {selected && selection.spot && canReact(selected, userId ?? '') ? (
+                <FloatingReactions
+                  key={selected.id}
+                  spot={selection.spot}
+                  mine={reactions.of({ type: 'message', id: selected.id }).mine}
+                  onPick={(emoji) => {
+                    selection.clear();
+                    reactions.toggle({ type: 'message', id: selected.id }, emoji);
+                  }}
+                />
+              ) : null}
+              {selected && moreOpen ? (
+                <MoreMenu
+                  actions={more}
+                  pinned={selected.pinned_at !== null}
+                  onAction={acts.run}
+                  onClose={() => setMoreFor(null)}
+                />
+              ) : null}
+            </View>
           )}
         </View>
 
@@ -311,51 +400,74 @@ function RoomChat({ id }: { id: string }) {
         <View
           style={[
             styles.composer,
-            { paddingBottom: (keyboardOpen || stickersOpen ? 0 : insets.bottom) + Spacing.two },
+            {
+              paddingBottom:
+                (keyboardOpen || (stickersOpen && !editing) ? 0 : insets.bottom) + Spacing.two,
+            },
           ]}
         >
-          {replying ? (
-            <QuotePreview
-              message={replying}
-              author={authorOf(replying.sender_id)}
-              onCancel={() => setReplyingId(null)}
+          {editing ? (
+            <EditComposer
+              key={editing.id}
+              original={editing.body ?? ''}
+              onSave={acts.saveEdit}
+              onClose={acts.stopEditing}
             />
           ) : null}
-          <Composer
-            onSend={send}
-            onType={presence.typed}
-            disabled={alone}
-            stickersOpen={stickersOpen}
-            onToggleStickers={toggleStickers}
-            onFocus={closeStickers}
-            leading={
-              <AttachButton
-                spaceId={id}
-                disabled={alone}
-                onPhoto={(photo) => {
-                  room.sendPhoto(photo);
-                  list.current?.scrollToOffset({ offset: 0, animated: false });
-                }}
-                onVoice={room.sendVoice}
-                onSound={room.sendSound}
+          <View style={editing ? styles.hidden : null}>
+            {replying ? (
+              <QuotePreview
+                message={replying}
+                author={authorOf(replying.sender_id)}
+                onCancel={() => setReplyingId(null)}
               />
-            }
-          />
+            ) : null}
+            <Composer
+              onSend={send}
+              onType={presence.typed}
+              disabled={alone}
+              stickersOpen={stickersOpen}
+              onToggleStickers={toggleStickers}
+              onFocus={composerFocused}
+              leading={
+                <AttachButton
+                  spaceId={id}
+                  disabled={alone}
+                  onPhoto={(photo) => {
+                    room.sendPhoto(photo);
+                    list.current?.scrollToOffset({ offset: 0, animated: false });
+                  }}
+                  onVoice={room.sendVoice}
+                  onSound={room.sendSound}
+                />
+              }
+            />
+          </View>
         </View>
-        {stickersOpen && !alone && userId ? (
+        {stickersOpen && !editing && !alone && userId ? (
           <View style={{ paddingBottom: insets.bottom }}>
             <StickerTray userId={userId} onSend={sendSticker} onClose={closeStickers} />
           </View>
         ) : null}
-        <MessageActions
-          onReply={setReplyingId}
-          spaceId={id}
-          messageId={chosen}
-          onClose={() => setChosen(null)}
-          reactions={chosen ? reactions.of({ type: 'message', id: chosen }) : NO_REACTIONS}
-          onReact={(emoji) => {
-            if (chosen) reactions.toggle({ type: 'message', id: chosen }, emoji);
-          }}
+        <DeleteDialog
+          visible={acts.deleting !== null}
+          everyone={acts.deleting?.everyone ?? false}
+          onEveryone={acts.deleteForEveryone}
+          onForMe={acts.deleteForMe}
+          onClose={acts.closeDelete}
+        />
+        <MessageInfo
+          message={acts.info}
+          tick={infoRow?.type === 'message' ? infoRow.tick : null}
+          partnerName={partnerName}
+          onClose={acts.closeInfo}
+        />
+        <Dialog
+          visible={acts.error !== null}
+          title={t('room.actionFailed')}
+          message={acts.error ?? undefined}
+          actions={[{ label: t('room.ok'), onPress: acts.clearError }]}
+          onDismiss={acts.clearError}
         />
         <Dialog
           visible={reactions.error !== null}
@@ -393,4 +505,5 @@ const styles = StyleSheet.create({
   skeleton: { flex: 1, justifyContent: 'flex-end', gap: Spacing.two, padding: Spacing.three },
   start: { alignSelf: 'flex-start' },
   end: { alignSelf: 'flex-end' },
+  hidden: { display: 'none' },
 });

@@ -1,0 +1,67 @@
+import type { ReactNode, Ref } from 'react';
+import { Animated, Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
+
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useFadeIn } from '@/lib/motion';
+
+function Highlight() {
+  const theme = useTheme();
+  const fade = useFadeIn({ duration: 120 });
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.highlight, { backgroundColor: theme.primarySoft }, fade]}
+    />
+  );
+}
+
+/**
+ * A message's row in the chat. The selected one is marked. While anything is selected a tap on a
+ * row moves the selection (or ends it, on the selected one) instead of playing or opening; a
+ * screen reader still reaches the message underneath.
+ */
+export function SelectableRow({
+  messageId,
+  selectedId,
+  rowRef,
+  onSelect,
+  onClear,
+  children,
+}: {
+  /** Null for a message that cannot be selected (not sent yet). */
+  messageId: string | null;
+  selectedId: string | null;
+  rowRef: Ref<ViewInstance>;
+  onSelect: (messageId: string) => void;
+  onClear: () => void;
+  children: ReactNode;
+}) {
+  const selected = messageId !== null && messageId === selectedId;
+  return (
+    <View ref={selected ? rowRef : undefined} collapsable={false}>
+      {selected ? <Highlight /> : null}
+      {children}
+      {selectedId !== null && messageId !== null ? (
+        <Pressable
+          accessible={false}
+          importantForAccessibility="no"
+          style={StyleSheet.absoluteFill}
+          onPress={() => (selected ? onClear() : onSelect(messageId))}
+          onLongPress={() => onSelect(messageId)}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  // Out to the edges of the screen: the list is padded by the same.
+  highlight: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    start: -Spacing.three,
+    end: -Spacing.three,
+  },
+});
