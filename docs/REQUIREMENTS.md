@@ -234,7 +234,7 @@ Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text ab
 These are deliberately left out so the MVP can ship in weeks rather than months.
 
 - Groups above the member limit.
-- Group chat. The Room (private messages) exists for **couple spaces only**; see [Expansion scope](#expansion-scope-amendments-of-2026-12-16). (Chat in general was removed from this list on 2026-12-16.)
+- Group chat. The Room (private messages) exists only as **its own space for two people**, separate from couple spaces ([ROOM_PLAN.md](ROOM_PLAN.md) sections 9 and 10); see [Expansion scope](#expansion-scope-amendments-of-2026-12-16). (Chat in general was removed from this list on 2026-12-16.)
 - An alarm clock module (personal alarms, alarm groups, partner alarms, dismiss challenges, wake-up check, bedtime reminder, sleep sounds, prayer presets). Removed by the owner on 2026-12-16; the Jira issues are kept marked `[Removed]`.
 - The daily question for couples (CP4, CP5). Dropped by the owner.
 - Voice or video calls, an in-app map, video messages, GIF search, AI features, paid fonts, paid animation packs: they need paid services or too much storage.
@@ -277,7 +277,7 @@ After phone testing of the MVP the owner changed the order: **redesign first, ex
 | Statistics, pause, archive, saved counters | Yes | Yes | Yes |
 | Habit-finished push (P1), per-space notification settings (P2) | n/a | Yes | Yes |
 | Nudge button (P3) | n/a | Yes | Yes |
-| Room (messages, stickers, secret, photos, voice, sounds) | No | **Yes, couple only** | No |
+| Room (messages, stickers, secret, photos, voice, sounds) | No | **Yes, the Room only** | No |
 | Status, mood, pings (thinking of you, nudge) | No | Yes | No |
 | Reactions on finished habits | No | Yes | Possible later; not scheduled |
 | Special dates, mood themes, letters, album, timeline | No | Yes | No |
@@ -285,7 +285,7 @@ After phone testing of the MVP the owner changed the order: **redesign first, ex
 | Widgets | Habits widget (P8) | Status, countdown, canvas, habits | Habits widget |
 | Live location | No | Backlog, opt-in | No |
 
-"Couple only" is enforced in the database, not the app: every Room policy checks `spaces.type = 'couple'`, so a future group cannot inherit a room. Everything is keyed by `space_id`, so a group version stays possible without a rewrite. A person's own settings (language, theme, notification categories, privacy switches) are per user, not per space.
+"Room only" is enforced in the database, not the app: every Room policy checks `spaces.type = 'room'` (since 2026-12-24; older "couple space" wording about Room features means the Room), so a future group cannot inherit a room. Everything is keyed by `space_id`, so a group version stays possible without a rewrite. A person's own settings (language, theme, notification categories, privacy switches) are per user, not per space.
 
 ### Distribution and cost rule
 
@@ -462,7 +462,7 @@ The biggest risk is the routine itself, not the tech: if the habit list is too l
 
 **Decisions (2026-12-16)**, recorded in [DECISIONS.md](DECISIONS.md):
 
-- The Room is for couple spaces only (Q1). Text is kept (Q5). Unsend window is 15 minutes (Q9). The server can read messages (Q15).
+- The Room is its own space for two people (Q1, changed 2026-12-24). Text is kept (Q5). Unsend window is 15 minutes (Q9). The server can read messages (Q15).
 - APK first; the Play release waits for testers (Q2, revised). Assets are open-licence or drawn in code (Q3, Q4).
 - The alarm module is removed. The daily question is dropped. Live location stays in the backlog (Q14).
 - Redesign comes before the expansion: Sprints 6-8 are the redesign, the Room starts in Sprint 9.
