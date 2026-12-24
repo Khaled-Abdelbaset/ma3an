@@ -2,6 +2,8 @@ import type { InfiniteData } from '@tanstack/react-query';
 
 import type { Database } from '@/types/database';
 
+import type { MessageMedia } from './media/logic';
+
 export type Message = Database['public']['Tables']['messages']['Row'];
 export type Receipt = Database['public']['Tables']['room_receipts']['Row'];
 
@@ -18,6 +20,8 @@ export type Outgoing = {
   body: string;
   /** Set for a sticker message only. */
   itemId?: string;
+  /** Set for a photo, voice note or sound only (MA3-11). */
+  media?: MessageMedia;
   /** The phone's clock, for the time shown while sending. */
   createdAt: string;
   /** `waiting`: the server cannot be reached yet (MS8). */

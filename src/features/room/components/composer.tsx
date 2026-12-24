@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   I18nManager,
@@ -27,6 +27,8 @@ type Props = {
   onToggleStickers: () => void;
   /** Send later (MS7): opens with what is written so far. */
   onSchedule: (text: string) => void;
+  /** A button before the sticker button: photos, voice and sounds (MA3-11). */
+  leading?: ReactNode;
   /** Typing closes the sticker panel. */
   onFocus: () => void;
 };
@@ -45,6 +47,7 @@ export function Composer({
   onToggleStickers,
   onFocus,
   onSchedule,
+  leading,
 }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -66,6 +69,7 @@ export function Composer({
     <View style={styles.box}>
       {keyboardError ? <Banner tone="error" message={keyboardError} /> : null}
       <View style={[styles.row, { flexDirection: numberLineRow(I18nManager.isRTL) }]}>
+        {leading}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('sticker.open')}

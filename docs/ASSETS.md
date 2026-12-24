@@ -8,7 +8,7 @@ Rule: **nothing ships without a licence row.** We only use things we drew oursel
 | --- | --- | --- |
 | `assets/lottie/` | Lottie animations | `.json`, under 100 KB each |
 | `assets/stickers/` | Sticker images and sticker Lottie files | `.png`, `.webp` or `.json` |
-| `assets/sounds/` | Short UI sounds | `.mp3` or `.m4a`, a second or two |
+| `assets/sounds/` | Short UI sounds | `.mp3`, `.m4a` or a small `.wav`, a second or two |
 
 File names are lowercase kebab-case: `check-mark.json`, `soft-pop.mp3`. Skia effects drawn in code are not files; they need no row.
 

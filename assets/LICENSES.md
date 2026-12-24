@@ -64,3 +64,8 @@ Packs downloaded from the `sticker-packs` bucket (docs/STICKERS.md, "Server pack
 | Pack id | Source URL | Licence | Commercial use OK | Modifications OK | Notes (author, date added) |
 | ------- | ---------- | ------- | ----------------- | ---------------- | -------------------------- |
 | hearts, food, animals | rows above | Apache-2.0 (project README); repository LICENSE: SIL OFL 1.1 | yes | yes | Google (Noto Emoji), 2026-12-23, unchanged |
+| sounds/heartbeat.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |
+| sounds/kiss.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |
+| sounds/chime.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |
+| sounds/bird.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |
+| sounds/knock.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |

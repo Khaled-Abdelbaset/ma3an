@@ -1,0 +1,139 @@
+import { supabase } from '@/lib/supabase';
+import type { Database } from '@/types/database';
+
+import type { Result } from '../api';
+import type { Message } from '../types';
+import { mediaErrorMessage } from './errors';
+import { MEDIA_BUCKET } from './logic';
+
+export type RoomMedia = Database['public']['Tables']['room_media']['Row'];
+export type StorageUsage = Database['public']['Functions']['room_storage_usage']['Returns'][number];
+
+function fail(e: unknown): { data: null; error: string } {
+  return { data: null, error: mediaErrorMessage(e as { message?: string }) };
+}
+
+/**
+ * Uploads one file with progress (0 to 1). supabase-js reports none, so this is the same request
+ * it makes, over XMLHttpRequest. A file that is already there is a retry that did arrive.
+ */
+export async function uploadMedia(
+  path: string,
+  bytes: ArrayBuffer,
+  contentType: 'image/jpeg' | 'audio/mp4',
+  onProgress: (share: number) => void,
+): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return mediaErrorMessage({ message: 'not_authenticated' });
+
+  return new Promise((resolve) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(
+      'POST',
+      `${process.env.EXPO_PUBLIC_SUPABASE_URL}/storage/v1/object/${MEDIA_BUCKET}/${path}`,
+    );
+    xhr.setRequestHeader('apikey', process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '');
+    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.setRequestHeader('Content-Type', contentType);
+    // The path is new for every file and files never change.
+    xhr.setRequestHeader('Cache-Control', 'max-age=31536000');
+    xhr.timeout = 60_000;
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total);
+    };
+    xhr.onload = () => {
+      const ok = xhr.status >= 200 && xhr.status < 300;
+      if (ok || /exists|duplicate/i.test(xhr.responseText)) return resolve(null);
+      resolve(mediaErrorMessage({ message: xhr.responseText }));
+    };
+    xhr.onerror = xhr.ontimeout = () => resolve(mediaErrorMessage({ message: 'network' }));
+    xhr.send(bytes);
+  });
+}
+
+export async function sendMediaMessage(args: {
+  spaceId: string;
+  id: string;
+  kind: 'photo' | 'voice';
+  durationMs?: number;
+  width?: number;
+  height?: number;
+  waveform?: number[];
+}): Promise<Result<Message>> {
+  try {
+    const { data, error } = await supabase.rpc('send_media_message', {
+      p_space: args.spaceId,
+      p_id: args.id,
+      p_kind: args.kind,
+      p_duration_ms: args.durationMs,
+      p_width: args.width,
+      p_height: args.height,
+      p_waveform: args.waveform,
+    });
+    return error ? fail(error) : { data, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function sendSoundMessage(
+  spaceId: string,
+  clientId: string,
+  sound: string,
+): Promise<Result<Message>> {
+  try {
+    const { data, error } = await supabase.rpc('send_sound', {
+      p_space: spaceId,
+      p_client_id: clientId,
+      p_sound: sound,
+    });
+    return error ? fail(error) : { data, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** The details of one photo or voice note, or null when it was cleared or unsent. */
+export async function loadMedia(id: string): Promise<Result<RoomMedia | null>> {
+  try {
+    const { data, error } = await supabase
+      .from('room_media')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+    return error ? fail(error) : { data, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** A link to a private file, good for an hour. */
+export async function mediaLink(path: string): Promise<Result<string>> {
+  try {
+    const { data, error } = await supabase.storage.from(MEDIA_BUCKET).createSignedUrl(path, 3600);
+    return error ? fail(error) : { data: data.signedUrl, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function loadStorageUsage(spaceId: string): Promise<Result<StorageUsage>> {
+  try {
+    const { data, error } = await supabase.rpc('room_storage_usage', { p_space: spaceId });
+    if (error) return fail(error);
+    return data[0] ? { data: data[0], error: null } : fail(null);
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Removes voice notes older than 30 days; returns how many. */
+export async function cleanOldVoiceNotes(spaceId: string): Promise<Result<number>> {
+  try {
+    const { data, error } = await supabase.rpc('clean_old_voice_notes', { p_space: spaceId });
+    return error ? fail(error) : { data, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}

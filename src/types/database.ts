@@ -570,6 +570,24 @@ export type Database = {
           },
         ];
       };
+      room_media: {
+        Row: {
+          bytes: number;
+          created_at: string;
+          created_by: string;
+          duration_ms: number | null;
+          height: number | null;
+          id: string;
+          kind: string;
+          space_id: string;
+          waveform: number[] | null;
+          width: number | null;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       room_receipts: {
         Row: {
           delivered_at: string | null;
@@ -1151,6 +1169,57 @@ export type Database = {
           to: 'pings';
           isOneToOne: true;
           isSetofReturn: false;
+        };
+      };
+      clean_old_voice_notes: {
+        Args: { p_space: string };
+        Returns: number;
+      };
+      room_storage_usage: {
+        Args: { p_space: string };
+        Returns: {
+          budget_bytes: number;
+          old_voice_bytes: number;
+          percent: number;
+          photo_bytes: number;
+          sticker_bytes: number;
+          voice_bytes: number;
+        }[];
+      };
+      send_media_message: {
+        Args: {
+          p_duration_ms?: number;
+          p_height?: number;
+          p_id: string;
+          p_kind: string;
+          p_space: string;
+          p_waveform?: number[];
+          p_width?: number;
+        };
+        Returns: {
+          body: string | null;
+          client_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          item_id: string | null;
+          kind: string;
+          sender_id: string;
+          space_id: string;
+        };
+      };
+      send_sound: {
+        Args: { p_client_id: string; p_sound: string; p_space: string };
+        Returns: {
+          body: string | null;
+          client_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          item_id: string | null;
+          kind: string;
+          sender_id: string;
+          space_id: string;
         };
       };
       send_message: {

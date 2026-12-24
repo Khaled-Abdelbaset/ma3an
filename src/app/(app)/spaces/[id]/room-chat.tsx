@@ -36,6 +36,8 @@ import { StickerTray } from '@/features/room/components/sticker-tray';
 import { dayLabel } from '@/features/room/day-label';
 import { PartnerPresence } from '@/features/room/presence/components/partner-presence';
 import { usePresence } from '@/features/room/presence/use-presence';
+import { AttachButton } from '@/features/room/media/components/attach-button';
+import { StorageWarning } from '@/features/room/media/components/storage-warning';
 import { StickerSpace } from '@/features/room/stickers/space-context';
 import type { ThreadItem } from '@/features/room/logic';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
@@ -205,6 +207,7 @@ function RoomChat({ id }: { id: string }) {
 
         <View style={styles.body}>
           <OfflineBanner />
+          {alone ? null : <StorageWarning spaceId={id} />}
           {alone && room.thread.length > 0 ? (
             <Banner tone="warning" message={t('room.err.noPartner')} />
           ) : null}
@@ -291,6 +294,18 @@ function RoomChat({ id }: { id: string }) {
                   ? { pathname: `/spaces/${id}/room-schedule`, params: { text } }
                   : `/spaces/${id}/room-scheduled`) as Href,
               )
+            }
+            leading={
+              <AttachButton
+                spaceId={id}
+                disabled={alone}
+                onPhoto={(photo) => {
+                  room.sendPhoto(photo);
+                  list.current?.scrollToOffset({ offset: 0, animated: false });
+                }}
+                onVoice={room.sendVoice}
+                onSound={room.sendSound}
+              />
             }
           />
         </View>

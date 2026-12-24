@@ -60,6 +60,12 @@ export const queryKeys = {
   /** My scheduled messages (MS7). */
   roomScheduled: (userId: string, spaceId: string) =>
     ['room', userId, spaceId, 'scheduled'] as const,
+  /** My photos, voice notes and sounds on their way (MA3-11). Memory only. */
+  roomMediaOutbox: (userId: string, spaceId: string) =>
+    ['room', userId, spaceId, 'mediaOutbox'] as const,
+  /** One photo or voice note's details, and the Room's storage use. Memory only. */
+  roomMedia: (userId: string, mediaId: string) => ['room', userId, 'media', mediaId] as const,
+  roomStorage: (userId: string, spaceId: string) => ['room', userId, spaceId, 'storage'] as const,
   /** The couple's shared board (MA3-322), and my changes on their way. Memory only. */
   boardStrokes: (userId: string, spaceId: string) => ['room', userId, spaceId, 'board'] as const,
   boardPending: (userId: string, spaceId: string) =>

@@ -9,6 +9,7 @@ import { useTranslation, type MessageKey } from '@/i18n';
 import { formatClockTime } from '@/lib/date';
 
 import type { ThreadItem } from '../logic';
+import { MediaMessage } from '../media/components/media-message';
 import type { Tick } from '../types';
 import { StickerMessage } from './sticker-message';
 import { WaitingNote } from './waiting-note';
@@ -45,6 +46,18 @@ export const MessageBubble = memo(function MessageBubble({
 }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
+  if (item.media) {
+    return (
+      <MediaMessage
+        item={{ ...item, media: item.media }}
+        partnerName={partnerName}
+        tickIcons={TICK_ICONS}
+        onRetry={onRetry}
+        onDiscard={onDiscard}
+        onLongPress={onLongPress}
+      />
+    );
+  }
   if (item.stickerId) {
     return (
       <StickerMessage
