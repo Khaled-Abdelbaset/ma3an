@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
-import { MinTarget, Radius, Spacing, elevation } from '@/constants/theme';
+import { MinTarget, Radius, Spacing } from '@/constants/theme';
 import { ReactionPicker } from '@/features/reactions/components/reaction-picker';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { spring, useFadeIn, useMotion } from '@/lib/motion';
 
@@ -30,7 +29,6 @@ export function FloatingReactions({
   onMore: () => void;
 }) {
   const theme = useTheme();
-  const scheme = useColorScheme();
   const { policy } = useMotion();
   const fade = useFadeIn({ duration: 150 });
   const [scale] = useState(() => new Animated.Value(0.8));
@@ -62,7 +60,6 @@ export function FloatingReactions({
         style={[
           styles.pill,
           { backgroundColor: theme.pill },
-          elevation('mid', scheme === 'dark'),
           { opacity: fade.opacity, transform: [{ scale }] },
         ]}
       >

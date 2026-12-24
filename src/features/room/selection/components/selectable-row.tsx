@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from 'react';
 import { Animated, Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useFadeIn } from '@/lib/motion';
 
@@ -11,12 +11,8 @@ function Highlight() {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[
-        styles.highlight,
-        // A soft light of the couple's colour around the row, with no edge.
-        { backgroundColor: theme.blush, boxShadow: `0 0 16px 2px ${theme.couple}66` },
-        fade,
-      ]}
+      // The strength is in the colour: the fade takes the view's opacity up to 1.
+      style={[styles.highlight, { backgroundColor: `${theme.couple}24` }, fade]}
     />
   );
 }
@@ -64,14 +60,12 @@ export function SelectableRow({
 }
 
 const styles = StyleSheet.create({
-  // Out to the edges of the screen: the list is padded by the same.
+  // A flat wash out to the edges of the screen: the list is padded by the same.
   highlight: {
     position: 'absolute',
     top: 0,
     bottom: 0,
-    start: -Spacing.one,
-    end: -Spacing.one,
-    borderRadius: Radius.xl + Spacing.one,
-    opacity: 0.55,
+    start: -Spacing.three,
+    end: -Spacing.three,
   },
 });
