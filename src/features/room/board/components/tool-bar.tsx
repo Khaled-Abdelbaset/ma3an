@@ -11,9 +11,11 @@ import { BoardButton } from './board-button';
 import { Fold } from './fold';
 import { PEN_ICONS } from './tool-panel';
 
+const DOT = 40;
+
 /**
  * The floating bar, foldable: the warm colour dots, and under them pen, eraser and undo of my
- * own last action.
+ * own last action. Folded, it is a small round button.
  */
 export function ToolBar({
   erasing,
@@ -38,15 +40,15 @@ export function ToolBar({
   const { t } = useTranslation();
   const [open, setOpen] = useState(true);
   return (
-    <View style={styles.bar}>
+    <View style={[styles.bar, !open && styles.barClosed]}>
       <BoardButton
         label={t(open ? 'roomHome.fold' : 'roomHome.unfold')}
         onPress={() => setOpen(!open)}
-        style={styles.handle}
+        style={open ? styles.handle : undefined}
       >
         <Icon name={open ? 'chevron-down' : 'chevron-up'} size={18} color={BOARD.muted} />
       </BoardButton>
-      <Fold open={open}>
+      <Fold open={open} sideways>
         <View style={styles.row}>
           {QUICK_COLORS.map((index) => (
             <BoardButton
@@ -101,9 +103,11 @@ const styles = StyleSheet.create({
     borderColor: BOARD.line,
     borderRadius: Radius.xl,
   },
+  barClosed: { paddingHorizontal: 0, paddingBottom: 0, borderRadius: Radius.pill },
   // Short to look at; the slop keeps the touch area full.
   handle: { width: 64, minHeight: MinTarget / 2 + Spacing.two },
   row: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.one },
-  dot: { minWidth: 40 },
+  // As wide as high, or the selected mark is an oval. The button's slop makes it a full target.
+  dot: { minWidth: DOT, minHeight: DOT },
   color: { width: 20, height: 20, borderRadius: Radius.pill },
 });
