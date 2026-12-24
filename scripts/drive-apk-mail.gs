@@ -7,6 +7,9 @@
 
 const FOLDER_ID = '1wa8CzorQ3h9ZXfTr3thB4zKijizLJBfn';
 const SENT_KEY = 'emailed:';
+// Who gets the email besides you, e.g. ['name@example.com']. They need the Drive folder shared with
+// them to open the link.
+const ALSO_SEND_TO = [];
 
 function setup() {
   ScriptApp.getProjectTriggers()
@@ -39,7 +42,8 @@ function checkBuilds() {
       notes.hasNext() ? notes.next().getBlob().getDataAsString() : 'No build notes for this file.',
     ].join('\n');
 
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Ma3an build: ' + name, body);
+    const to = [Session.getEffectiveUser().getEmail()].concat(ALSO_SEND_TO).join(',');
+    MailApp.sendEmail(to, 'Ma3an build: ' + name, body);
     store.setProperty(SENT_KEY + file.getId(), new Date().toISOString());
   }
 }
