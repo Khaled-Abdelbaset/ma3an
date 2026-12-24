@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { Banner, Button, Dialog } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
+import { unlocks } from '@/features/room-lock/unlock';
 import { leaveSpace } from '@/features/spaces/api';
 import { useTranslation } from '@/i18n';
 import { queryKeys } from '@/lib/query/keys';
@@ -27,6 +28,7 @@ export function LeaveRoom({ spaceId, alone }: { spaceId: string; alone: boolean 
     setBusy(false);
     setAsking(false);
     if (result.error !== null) return setError(result.error);
+    unlocks.forget(userId, spaceId);
     client.setQueryData(queryKeys.myRoom(userId), null);
     router.dismissTo('/' as Href);
   }

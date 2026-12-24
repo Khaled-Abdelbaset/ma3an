@@ -6,10 +6,17 @@ import { Spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 
 import { resetPartnerLock } from '../api';
+import type { AnsweredLock } from '../unlock';
 import { NewLockFields, useNewLock } from './new-lock-fields';
 
 /** My partner said they forgot: I choose a new question and answer for the Room. */
-export function PartnerReset({ spaceId, onDone }: { spaceId: string; onDone: () => void }) {
+export function PartnerReset({
+  spaceId,
+  onDone,
+}: {
+  spaceId: string;
+  onDone: (lock: AnsweredLock) => void;
+}) {
   const { t } = useTranslation();
   const lock = useNewLock();
   const [choosing, setChoosing] = useState(false);
@@ -24,7 +31,7 @@ export function PartnerReset({ spaceId, onDone }: { spaceId: string; onDone: () 
     const result = await resetPartnerLock(spaceId, chosen.question, chosen.answer);
     setBusy(false);
     if (result.error !== null) return setError(result.error);
-    onDone();
+    onDone({ question: chosen.question, hasTime: !!chosen.answer.time });
   }
 
   return (

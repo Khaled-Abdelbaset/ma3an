@@ -11,7 +11,7 @@ import { useTranslation } from '@/i18n';
 import { setLock } from '../api';
 import { EMPTY_ANSWER, parseAnswer, type LockState } from '../logic';
 import { useLockState } from '../use-lock-state';
-import { unlockRoom } from '../visit';
+import { unlocks } from '../unlock';
 import { AnswerFields } from './answer-fields';
 import { NewLockFields, useNewLock } from './new-lock-fields';
 import { PartnerReset } from './partner-reset';
@@ -21,7 +21,7 @@ export function LockSettings({ spaceId, children }: { spaceId: string; children?
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const state = useLockState(spaceId, true);
+  const state = useLockState(spaceId, { poll: false });
   const data = state.data;
 
   return (
@@ -85,8 +85,8 @@ function LockForm({
       );
       return;
     }
-    // Whoever just chose the answer is not asked for it again in this visit.
-    unlockRoom(userId, spaceId);
+    // Whoever just chose the answer is not asked for it again today.
+    unlocks.unlock(userId, spaceId, { question: chosen.question, hasTime: !!chosen.answer.time });
     setCurrent(EMPTY_ANSWER);
     lock.clear();
     setSaved(true);

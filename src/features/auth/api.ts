@@ -3,7 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 
 import { unregisterPushToken } from '@/features/push/register';
 import { clearReminders } from '@/features/reminders/sync';
-import { lockRoom } from '@/features/room-lock/visit';
+import { unlocks } from '@/features/room-lock/unlock';
 import { clearQueryCache } from '@/lib/query/client';
 import { supabase } from '@/lib/supabase';
 
@@ -94,7 +94,7 @@ export async function signOut(): Promise<AuthResult> {
     // Reminders of this account must not keep firing on a phone nobody is signed in on.
     await clearReminders().catch(() => null);
     await unregisterPushToken();
-    lockRoom(); // MA3-322: the next sign-in answers the Room lock again
+    await unlocks.clear(); // MA3-322: the next sign-in answers the Room lock again
     const { error } = await supabase.auth.signOut();
     // Also forget the Google account so the next sign-in shows the picker again. Harmless for
     // email users, and a failure here must not block sign-out.

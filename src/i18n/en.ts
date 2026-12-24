@@ -881,7 +881,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'roomLock.reset': 'Choose a new question',
   'roomLock.loadFailed': "Couldn't check the lock",
   'roomLock.settings.intro':
-    'A question whose answer is a date only you two know. It is asked every time you enter the Room.',
+    'A date only you two know. One right answer keeps the Room open until 9 the next morning.',
   'roomLock.settings.on': 'The lock is on. Current question: {question}',
   'roomLock.settings.current': 'Current answer',
   'roomLock.settings.question': 'Question',
@@ -918,7 +918,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'roomCard.create': 'Create',
   'room.newTitle': 'New Room',
   'room.newIntro':
-    'Choose a question whose answer is a date only you two know. It is asked every time you enter the Room.',
+    'Choose a question whose answer is a date only you two know. One right answer keeps the Room open until 9 the next morning.',
   'room.create': 'Create the Room',
   'room.joinTitle': "Join your partner's Room",
   'room.joinIntro': 'Enter the code your partner sent you. The Room then asks its question.',

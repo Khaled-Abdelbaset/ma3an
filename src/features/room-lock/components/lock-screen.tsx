@@ -11,7 +11,7 @@ import { useTranslation } from '@/i18n';
 
 import { checkLock, requestLockReset } from '../api';
 import { EMPTY_ANSWER, parseAnswer, secondsLeft, type LockState } from '../logic';
-import { unlockRoom } from '../visit';
+import { unlocks, type AnsweredLock } from '../unlock';
 import { AnswerFields } from './answer-fields';
 import { PartnerReset } from './partner-reset';
 
@@ -20,7 +20,7 @@ type Props = {
   state: LockState;
   /** When `state` arrived, to count its wait down. */
   receivedAt: number;
-  onUnlocked: () => void;
+  onUnlocked: (lock: AnsweredLock) => void;
   onChanged: () => void;
 };
 
@@ -58,7 +58,7 @@ export function LockScreen({ spaceId, state, receivedAt, onUnlocked, onChanged }
     const result = await checkLock(spaceId, answer);
     setBusy(false);
     if (result.error !== null) setMessage(result.error);
-    else if (result.data.ok) return onUnlocked();
+    else if (result.data.ok) return onUnlocked(state);
     else if (result.data.waitSeconds === 0)
       setMessage(t('roomLock.wrong', { count: result.data.triesLeft }));
     setFields(EMPTY_ANSWER);
@@ -91,7 +91,7 @@ export function LockScreen({ spaceId, state, receivedAt, onUnlocked, onChanged }
 
       {state.partnerAskedReset ? (
         // Whoever just chose the new answer is in.
-        <PartnerReset spaceId={spaceId} onDone={() => unlockRoom(userId, spaceId)} />
+        <PartnerReset spaceId={spaceId} onDone={(lock) => unlocks.unlock(userId, spaceId, lock)} />
       ) : null}
 
       {wait > 0 ? (

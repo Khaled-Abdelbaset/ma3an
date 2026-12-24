@@ -72,7 +72,10 @@ As built (steps 1 and 4):
   starts without the old one.
 - "Forgotten answer": the locked-out person asks for a reset, and the partner approves it from
   their own phone. A reset nobody has to ask for would let anyone holding one phone remove the lock.
-- Changing the question needs the current answer.
+- Changing the question or the date needs the current answer.
+- One right answer keeps the Room open until the next 9:00 on the phone's clock (§9).
+- The Room settings are rows only. Each change is its own screens, one question each: the current
+  date, then a suggested or own question, then its date. Changing only the date skips the question.
 - Each wait after 5 wrong tries is double the last one (15 minutes up to 24 hours).
 - The lock guards the app's screens. It does not encrypt: notification previews still show message
   text, and the database still lets a signed-in member read their own Room.
@@ -101,7 +104,8 @@ Steps 2 and 3 need new native code, so they share one new APK.
 
 ## 8. Decided with the approval
 
-1. **The lock asks again** after the app was closed or unused for 5 minutes.
+1. **The lock asks again** after the app was closed or unused for 5 minutes. Replaced twice; the
+   current rule is in §9: at the next 9:00.
 2. **Forgotten answer:** the partner can reset it from their own phone.
 
 ## 9. Next round (asked 2026-12-24, waiting for the owner to say when to build)
@@ -114,12 +118,14 @@ Steps 2 and 3 need new native code, so they share one new APK.
 - **The Room is separate from couple spaces** (confirmed by the owner). No Room until one partner
   creates it, setting the question and date, and the other joins. A new Room starts empty; old test
   data stays in the database. Couple spaces in Tasks are tasks only, with no one-couple-space limit.
-- **The lock asks on every entry.** This replaces the 5-minute rule.
+- **The lock asks once a day** (owner, 2026-12-24): one right answer keeps the Room open, also
+  after the app is closed, until the next 9:00 on the phone's clock. This replaces asking on every
+  entry and the 5-minute rule. Accepted: until then, anyone holding the unlocked phone can open it.
 - **Board redesign** (the current screen looks and is ordered badly): modern layout and buttons.
   Pen types (pen, brush, marker, glow) with sizes; eraser with sizes, rubbing out only what it
   touches. The mockup is approved by the owner before building.
 
-### As built: the separate Room and the lock on every entry
+### As built: the separate Room and the lock
 
 - A Room is a space of type `room`. Couple spaces stopped being Rooms: what they held of the old
   Room stays in the database and nobody can read it.
@@ -127,7 +133,12 @@ Steps 2 and 3 need new native code, so they share one new APK.
   Someone alone in a Room who forgot can only leave it, which deletes it.
 - A partner who leaves loses the Room; the other keeps it, with the same question, and a later
   partner sees nothing from before joining.
-- The photo picker used to make a sticker does not end the visit.
+- The phone saves, per person and Room, when the unlock ends and which question was answered,
+  never the answer. It is removed on sign-out and on leaving the Room. A changed question, or a
+  time added to or removed from the answer, asks again on the other phone too.
+- Not covered yet: the partner changing **only the date**. The app cannot see it, because
+  `room_lock_state` does not say when the lock last changed; that needs a migration.
+- Offline, the saved unlock still opens the Room on what the phone has cached.
 
 ## 10. Upcoming sprints: Room or Tasks (2026-12-24)
 
