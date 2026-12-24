@@ -139,7 +139,7 @@ Steps 2 and 3 need new native code, so they share one new APK.
   the Room.
 - A changed question or date asks again on the other phone too, the next time a Room screen opens
   or the app comes back to the front; a Room screen left in front does not look by itself.
-  `room_lock_state` says when the lock changed (`changed_at`, migration `20261226000000`);
+  `room_lock_state` says when the lock changed (`changed_at`, migration `20261226000100`);
   until that is applied, a change of the date alone goes unnoticed.
 - Offline, the saved unlock still opens the Room on what the phone has cached.
 
