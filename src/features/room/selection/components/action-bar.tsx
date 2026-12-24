@@ -17,7 +17,7 @@ import { spring, useMotion, usePressScale } from '@/lib/motion';
 
 import { splitActions, type Action } from '../logic';
 
-const BUBBLE = 40;
+const BUBBLE = 44;
 /** How long after one bubble the next pops in. */
 const STAGGER_MS = 35;
 

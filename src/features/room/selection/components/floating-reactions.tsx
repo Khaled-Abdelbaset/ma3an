@@ -61,7 +61,7 @@ export function FloatingReactions({
         onStartShouldSetResponder={() => true}
         style={[
           styles.pill,
-          { backgroundColor: theme.pill, borderColor: theme.border },
+          { backgroundColor: theme.pill },
           elevation('mid', scheme === 'dark'),
           { opacity: fade.opacity, transform: [{ scale }] },
         ]}
@@ -75,5 +75,5 @@ export function FloatingReactions({
 const styles = StyleSheet.create({
   line: { position: 'absolute', start: Spacing.one, end: Spacing.one, alignItems: 'flex-start' },
   own: { alignItems: 'flex-end' },
-  pill: { maxWidth: '100%', borderWidth: 1, borderRadius: Radius.pill, padding: Spacing.half },
+  pill: { maxWidth: '100%', borderRadius: Radius.pill, padding: Spacing.one },
 });
