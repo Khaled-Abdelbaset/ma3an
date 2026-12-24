@@ -254,7 +254,8 @@ Never write passwords or tokens in this file or in a results table.
 
 ## Reactions and moods (MA3-10) **2 phones**
 
-- [ ] Long-press the partner's message: six emojis float by it. The pick shows under the bubble on both phones; picking it again, or tapping my chip, removes it. My own messages offer none.
+- [ ] Long-press the partner's message: six emojis float by it. The pick shows under the bubble on both phones; picking it again, or tapping my chip, removes it.
+- [ ] (MA3-322, after migration 20261230100100) My own messages offer them too, floating on my side; the "+" sheet works; both people's chips show on both phones; reacting to my own message notifies nobody.
 - [ ] Tap the partner's mood in the chat: react. It shows on their mood chip on both phones.
 - [ ] First reaction on a message or mood sends one push; changing or removing sends none. Muting Room messages mutes it; with previews off the text is generic.
 - [ ] Unsending a message removes its reaction on both phones.
@@ -286,7 +287,9 @@ Never write passwords or tokens in this file or in a results table.
 
 ## Reply and pin (MA3-11, SM5) **2 phones**
 
-- [ ] Swipe a message towards the end of the line (right in English, left in Arabic): the quote appears above the composer. Scrolling the chat does not trigger it.
+- [ ] Swipe a message left to right, in English and in Arabic (Arabic also right to left): one light tap at the threshold, the quote appears above the composer and the keyboard opens, also after the keyboard was closed with back. Try text, photo, voice note, sound, sticker, mine and theirs, a short swipe and a slow one. Scrolling the chat does not trigger it.
+- [ ] A reply has clear space above and below, and its quote sits on its own message: mine and theirs, every type, large text, Arabic.
+- [ ] Pin three messages: taps on the bar go to the latest pin, then the one before, then the oldest, then round again, and the bar shows the next one with its place. The list button opens the pins; tapping one returns to the chat at that message.
 - [ ] Send a text and a sticker as replies; both phones show the quote. The × drops the reply.
 - [ ] Long press: Reply, Pin or Unpin, and Copy in the top bar (paste it somewhere).
 - [ ] A pin shows on both phones without reopening the chat; the bar opens the pinned list; unpin from there.
