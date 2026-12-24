@@ -229,6 +229,13 @@ Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text ab
 - **Keyboard stickers:** images sent by the keyboard arrive as stickers, saved for both.
 - Pings: 3 to the partner in 5 minutes, 200 a day.
 
+## Special dates in the Room (CP2, CP3)
+
+- A date has a name, a day, an icon, one of three kinds (countdown, yearly anniversary, days together with milestones at 100, 365, 500 and 1000 days), reminder days (on the day, 1, 3, 7 or 30 days before) and "show on home". A Room keeps at most 50.
+- Dates belong to the Room (not to couple spaces in Tasks). Either partner adds, changes and deletes them; adding needs both partners, and a later partner sees nothing from before joining.
+- The date lock is never read: its answer is not suggested, copied or shown as "our date". "Show on home" is off by default and warns that home is outside the lock.
+- Reminders are local notifications at 9:00 on each phone, under the "reminders" switch. A tap opens the dates, behind the lock. A banner shows on the day in the Room, and on home for dates shown there.
+
 ## Out of scope
 
 These are deliberately left out so the MVP can ship in weeks rather than months.
