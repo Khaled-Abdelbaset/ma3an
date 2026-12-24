@@ -28,7 +28,9 @@ import { useTranslation } from '@/i18n';
  * so a partner's waiting message stays a surprise.
  */
 export default function ScheduledMessagesScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `tab` comes with the push of an arrived message, which opens Received.
+  const params = useLocalSearchParams<{ id: string; tab?: string }>();
+  const { id } = params;
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -38,7 +40,9 @@ export default function ScheduledMessagesScreen() {
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
-  const [tab, setTab] = useState<'pending' | 'sent' | 'received'>('pending');
+  const [tab, setTab] = useState<'pending' | 'sent' | 'received'>(
+    params.tab === 'received' ? 'received' : 'pending',
+  );
 
   async function run(rowId: string, action: () => Promise<{ error: string | null }>) {
     setBusy(rowId);

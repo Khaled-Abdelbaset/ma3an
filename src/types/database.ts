@@ -622,6 +622,18 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      room_opened: {
+        Row: {
+          chat_at: string | null;
+          scheduled_at: string | null;
+          space_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       room_receipts: {
         Row: {
           delivered_at: string | null;
@@ -655,11 +667,22 @@ export type Database = {
           },
         ];
       };
-      scheduled_deliveries: {
-        Row: { delivered_at: string; message_id: string; space_id: string };
+      scheduled_arrivals: {
+        Row: {
+          body: string;
+          delivered_at: string;
+          hidden_by: string[];
+          id: string;
+          pushed_at: string | null;
+          received_at: string | null;
+          seen_at: string | null;
+          seen_by: string | null;
+          sender_id: string;
+          space_id: string;
+        };
         ComputedFields: never;
-        Insert: { delivered_at?: string; message_id: string; space_id: string };
-        Update: { delivered_at?: string; message_id?: string; space_id?: string };
+        Insert: never;
+        Update: never;
         Relationships: [];
       };
       scheduled_messages: {
@@ -1175,6 +1198,14 @@ export type Database = {
       mark_room_read: {
         Args: { p_message: string; p_space: string };
         Returns: undefined;
+      };
+      mark_scheduled_seen: {
+        Args: { p_space: string; p_upto: string };
+        Returns: undefined;
+      };
+      room_unread: {
+        Args: { p_space: string };
+        Returns: Json;
       };
       mark_rooms_delivered: { Args: Record<PropertyKey, never>; Returns: undefined };
       remove_sticker: {

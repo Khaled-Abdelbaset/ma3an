@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   I18nManager,
@@ -16,7 +16,6 @@ import { getLanguage, useTranslation } from '@/i18n';
 import { numberLineRow } from '@/lib/direction';
 
 import { MESSAGE_MAX } from '../logic';
-import { onScheduled } from '../scheduled/saved';
 import { useKeyboardStickers } from '../stickers/use-keyboard-stickers';
 
 type Props = {
@@ -26,8 +25,6 @@ type Props = {
   disabled?: boolean;
   stickersOpen: boolean;
   onToggleStickers: () => void;
-  /** Send later (MS7): opens with what is written so far. */
-  onSchedule: (text: string) => void;
   /** A button before the sticker button: photos, voice and sounds (MA3-11). */
   leading?: ReactNode;
   /** Typing closes the sticker panel. */
@@ -47,15 +44,12 @@ export function Composer({
   stickersOpen,
   onToggleStickers,
   onFocus,
-  onSchedule,
   leading,
 }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
   const secrets = useContext(SecretContext);
   const [text, setText] = useState('');
-  // The words moved into a scheduled message: do not send them a second time by hand.
-  useEffect(() => onScheduled(() => setText('')), []);
   const empty = text.trim() === '';
   const off = disabled || empty;
   const { inputRef, attach, busy, error: keyboardError, dismissError } = useKeyboardStickers();
@@ -90,17 +84,7 @@ export function Composer({
             />
           )}
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('later.open')}
-          accessibilityState={{ disabled }}
-          disabled={disabled}
-          onPress={() => onSchedule(text.trim())}
-          style={[styles.send, disabled && styles.off]}
-        >
-          <Icon name="clock-plus-outline" size={24} color="textSecondary" />
-        </Pressable>
-        {/* Only on an empty box: a fourth button would squeeze the words being typed. */}
+        {/* Only on an empty box: a third button would squeeze the words being typed. */}
         {secrets && empty ? (
           <Pressable
             accessibilityRole="button"

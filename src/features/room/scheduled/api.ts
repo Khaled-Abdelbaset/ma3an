@@ -3,10 +3,10 @@ import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
 import type { Result } from '../api';
-import type { Message } from '../types';
 import { scheduleError, type Draft } from './logic';
 
 export type Scheduled = Database['public']['Tables']['scheduled_messages']['Row'];
+export type Arrival = Database['public']['Tables']['scheduled_arrivals']['Row'];
 
 function fail(e: unknown): { data: null; error: string } {
   return { data: null, error: scheduleError((e as { message?: string }).message) };
@@ -78,27 +78,29 @@ export async function deleteScheduled(id: string): Promise<Result<true>> {
 }
 
 /** The scheduled messages that have arrived, newest first. RLS hides what I may not read. */
-export async function loadDelivered(spaceId: string): Promise<Result<Message[]>> {
+export async function loadDelivered(spaceId: string): Promise<Result<Arrival[]>> {
   try {
-    const sent = await supabase
-      .from('scheduled_deliveries')
-      .select('message_id')
+    const { data, error } = await supabase
+      .from('scheduled_arrivals')
+      .select('*')
       .eq('space_id', spaceId)
       .order('delivered_at', { ascending: false })
       .limit(50);
-    if (sent.error) return fail(sent.error);
-    if (sent.data.length === 0) return { data: [], error: null };
-    const { data, error } = await supabase
-      .from('messages')
-      .select('*')
-      .in(
-        'id',
-        sent.data.map((row) => row.message_id),
-      )
-      .is('deleted_at', null)
-      .order('created_at', { ascending: false });
     return error ? fail(error) : { data, error: null };
   } catch (e) {
     return fail(e);
+  }
+}
+
+/**
+ * "I saw the Received tab up to this arrival." The server tells the sender only with my consent
+ * for read receipts. A failure is retried on the next visit.
+ */
+export async function markScheduledSeen(spaceId: string, upTo: string): Promise<boolean> {
+  try {
+    const { error } = await supabase.rpc('mark_scheduled_seen', { p_space: spaceId, p_upto: upTo });
+    return !error;
+  } catch {
+    return false;
   }
 }

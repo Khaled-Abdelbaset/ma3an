@@ -172,3 +172,21 @@ export function scheduleError(message: string | undefined): string {
   if (/network|fetch|timeout/i.test(text)) return t('room.err.network');
   return t('later.err.generic');
 }
+
+/** What the sender knows about an arrived message. "Seen" only if the receiver shares it. */
+export function arrivalStatus(row: {
+  received_at: string | null;
+  seen_at: string | null;
+}): 'sent' | 'delivered' | 'seen' {
+  if (row.seen_at) return 'seen';
+  return row.received_at ? 'delivered' : 'sent';
+}
+
+/** Up to when the Received tab marks as seen: the newest arrival from my partner on the screen. */
+export function seenUpTo(
+  list: { sender_id: string; delivered_at: string }[],
+  myId: string,
+): string | null {
+  // The list is newest first.
+  return list.find((row) => row.sender_id !== myId)?.delivered_at ?? null;
+}
