@@ -149,6 +149,7 @@ export function VoiceRecord({ value, onChange }: Props) {
         <>
           <Banner tone="warning" message={t('media.voice.denied')} />
           <Button
+            fullWidth
             title={t('media.voice.openSettings')}
             variant="secondary"
             onPress={() => void Linking.openSettings()}
@@ -182,19 +183,31 @@ export function VoiceRecord({ value, onChange }: Props) {
       </View>
 
       {recording ? (
-        <Button title={t('media.voice.stop')} icon="stop" onPress={() => void stop(true)} />
+        <Button
+          fullWidth
+          title={t('media.voice.stop')}
+          icon="stop"
+          onPress={() => void stop(true)}
+        />
       ) : value ? (
         <>
           <Button
+            fullWidth
             title={t(listening ? 'media.pause' : 'secret.voice.listen')}
             icon={listening ? 'stop' : 'play'}
             variant="secondary"
             onPress={() => setListening(!listening)}
           />
-          <Button title={t('media.voice.again')} variant="ghost" onPress={() => void start()} />
+          <Button
+            fullWidth
+            title={t('media.voice.again')}
+            variant="ghost"
+            onPress={() => void start()}
+          />
         </>
       ) : (
         <Button
+          fullWidth
           title={t('media.voice.start')}
           icon="microphone"
           loading={busy}
