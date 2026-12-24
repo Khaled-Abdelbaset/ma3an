@@ -1,41 +1,121 @@
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  Animated,
+  Pressable,
+  StyleSheet,
+  ToastAndroid,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Icon, IconButton, type IconName } from '@/components/ui';
-import { MinTarget, Radius, Spacing, elevation } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Icon, type DropdownItem, type IconName } from '@/components/ui';
+import { MinTarget, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
+import { spring, useMotion, usePressScale } from '@/lib/motion';
 
 import { splitActions, type Action } from '../logic';
 
-const ICONS: Record<Action, IconName> = {
-  reply: 'reply',
-  copy: 'content-copy',
-  edit: 'pencil-outline',
-  info: 'information-outline',
-  pin: 'pin-outline',
-  delete: 'trash-can-outline',
-};
+const BUBBLE = 40;
+/** How long after one bubble the next pops in. */
+const STAGGER_MS = 35;
 
-const LABELS: Record<Action, MessageKey> = {
-  reply: 'reply.action',
-  copy: 'room.copy',
-  edit: 'room.edit',
-  info: 'room.info',
-  pin: 'reply.pin',
-  delete: 'common.delete',
-};
+/** The picture, the name shown (on a long press and under "more") and what is read out. */
+type Look = { icon: IconName; name: MessageKey; spoken: MessageKey };
 
-function look(action: Action, pinned: boolean): { icon: IconName; label: MessageKey } {
-  if (action === 'pin' && pinned) return { icon: 'pin-off-outline', label: 'reply.unpin' };
-  return { icon: ICONS[action], label: LABELS[action] };
-}
+const LOOKS: Record<Action, Look> = {
+  reply: { icon: 'reply', name: 'reply.action', spoken: 'reply.action' },
+  copy: { icon: 'content-copy', name: 'room.copy', spoken: 'room.copy' },
+  edit: { icon: 'pencil', name: 'room.edit', spoken: 'room.edit' },
+  info: { icon: 'information-variant', name: 'room.info', spoken: 'room.info' },
+  pin: { icon: 'pin', name: 'reply.pin', spoken: 'room.a11y.pin' },
+  delete: { icon: 'delete', name: 'common.delete', spoken: 'common.delete' },
+};
+const UNPIN: Look = { icon: 'pin-off', name: 'reply.unpin', spoken: 'room.a11y.unpin' };
+
+const lookOf = (action: Action, pinned: boolean) =>
+  action === 'pin' && pinned ? UNPIN : LOOKS[action];
 
 /** The actions that fit, and the ones under "more", for this screen's width. */
 export function useSplitActions(actions: Action[]) {
   const { width } = useWindowDimensions();
   return splitActions(actions, width - Spacing.one * 2, MinTarget);
+}
+
+/** The actions under "more", as rows of the dropdown menu. */
+export function useMoreItems(
+  actions: Action[],
+  pinned: boolean,
+  onAction: (action: Action) => void,
+): DropdownItem[] {
+  const { t } = useTranslation();
+  return actions.map((action) => {
+    const look = lookOf(action, pinned);
+    return {
+      icon: look.icon,
+      label: t(look.name),
+      accessibilityLabel: t(look.spoken),
+      onPress: () => onAction(action),
+    };
+  });
+}
+
+/** A small round bubble with a full touch target: pops in, gives a little bounce when pressed. */
+function Bubble({
+  icon,
+  name,
+  spoken,
+  order,
+  onPress,
+}: {
+  icon: IconName;
+  name: string;
+  spoken: string;
+  order: number;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  const { policy, duration } = useMotion();
+  const press = usePressScale(0.86);
+  const [enter] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    const animation = policy.transforms
+      ? Animated.spring(enter, {
+          toValue: 1,
+          delay: order * STAGGER_MS,
+          ...spring.bouncy,
+          useNativeDriver: true,
+        })
+      : Animated.timing(enter, { toValue: 1, duration: duration(150), useNativeDriver: true });
+    animation.start();
+    return () => animation.stop();
+  }, [enter, order, policy.transforms, duration]);
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={spoken}
+      onPress={onPress}
+      // The name, for whoever does not know the picture.
+      onLongPress={() => ToastAndroid.show(name, ToastAndroid.SHORT)}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+      style={styles.slot}
+    >
+      <Animated.View
+        style={{
+          opacity: enter,
+          transform: [{ scale: policy.transforms ? Animated.multiply(enter, press.scale) : 1 }],
+        }}
+      >
+        <View style={[styles.bubble, { backgroundColor: theme.blush }]}>
+          <Icon name={icon} size={20} color="onBlush" />
+        </View>
+      </Animated.View>
+    </Pressable>
+  );
 }
 
 /** The chat's header while a message is selected: close, then what can be done with it. */
@@ -62,94 +142,42 @@ export function ActionBar({
       style={[
         StyleSheet.absoluteFill,
         styles.bar,
-        { paddingTop: insets.top + Spacing.two, backgroundColor: theme.surface },
+        { paddingTop: insets.top + Spacing.two, backgroundColor: theme.background },
       ]}
     >
       <View style={styles.row}>
-        <View style={styles.slot}>
-          <IconButton
-            icon="close"
-            size={24}
-            accessibilityLabel={t('common.close')}
-            onPress={onClose}
-          />
-        </View>
+        <Bubble
+          icon="close"
+          name={t('common.close')}
+          spoken={t('common.close')}
+          order={0}
+          onPress={onClose}
+        />
         <View style={styles.space} />
-        {shown.map((action) => {
-          const { icon, label } = look(action, pinned);
+        {shown.map((action, index) => {
+          const look = lookOf(action, pinned);
           return (
-            <View key={action} style={styles.slot}>
-              <IconButton
-                icon={icon}
-                size={24}
-                accessibilityLabel={t(label)}
-                onPress={() => onAction(action)}
-              />
-            </View>
+            <Bubble
+              key={action}
+              icon={look.icon}
+              name={t(look.name)}
+              spoken={t(look.spoken)}
+              order={index + 1}
+              onPress={() => onAction(action)}
+            />
           );
         })}
         {hasMore ? (
-          <View style={styles.slot}>
-            <IconButton
-              icon="dots-vertical"
-              size={24}
-              accessibilityLabel={t('room.more')}
-              onPress={onMore}
-            />
-          </View>
+          <Bubble
+            icon="dots-vertical"
+            name={t('room.more')}
+            spoken={t('room.more')}
+            order={shown.length + 1}
+            onPress={onMore}
+          />
         ) : null}
       </View>
     </View>
-  );
-}
-
-/** The less used actions, in words, under the bar's "more". */
-export function MoreMenu({
-  actions,
-  pinned,
-  onAction,
-  onClose,
-}: {
-  actions: Action[];
-  pinned: boolean;
-  onAction: (action: Action) => void;
-  onClose: () => void;
-}) {
-  const theme = useTheme();
-  const scheme = useColorScheme();
-  const { t } = useTranslation();
-  return (
-    <>
-      <Pressable
-        accessible={false}
-        importantForAccessibility="no"
-        style={StyleSheet.absoluteFill}
-        onPress={onClose}
-      />
-      <View
-        style={[
-          styles.menu,
-          { backgroundColor: theme.surface, borderColor: theme.border },
-          elevation('mid', scheme === 'dark'),
-        ]}
-      >
-        {actions.map((action) => {
-          const { icon, label } = look(action, pinned);
-          return (
-            <Pressable
-              key={action}
-              accessibilityRole="menuitem"
-              android_ripple={{ color: theme.backgroundSelected }}
-              onPress={() => onAction(action)}
-              style={styles.item}
-            >
-              <Icon name={icon} size={20} />
-              <AppText>{t(label)}</AppText>
-            </Pressable>
-          );
-        })}
-      </View>
-    </>
   );
 }
 
@@ -157,21 +185,12 @@ const styles = StyleSheet.create({
   bar: { justifyContent: 'flex-end', paddingHorizontal: Spacing.one, paddingBottom: Spacing.two },
   row: { flexDirection: 'row', alignItems: 'center' },
   slot: { width: MinTarget, height: MinTarget, alignItems: 'center', justifyContent: 'center' },
-  space: { flex: 1 },
-  menu: {
-    position: 'absolute',
-    top: Spacing.one,
-    end: Spacing.two,
-    minWidth: 180,
-    borderWidth: 1,
-    borderRadius: Radius.md,
-    paddingVertical: Spacing.one,
-  },
-  item: {
-    flexDirection: 'row',
+  bubble: {
+    width: BUBBLE,
+    height: BUBBLE,
+    borderRadius: BUBBLE / 2,
     alignItems: 'center',
-    gap: Spacing.snug,
-    minHeight: MinTarget,
-    paddingHorizontal: Spacing.three,
+    justifyContent: 'center',
   },
+  space: { flex: 1 },
 });

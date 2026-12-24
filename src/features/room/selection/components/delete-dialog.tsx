@@ -18,9 +18,21 @@ export function DeleteDialog({
   const { t } = useTranslation();
   const actions: DialogAction[] = [
     ...(everyone
-      ? [{ label: t('room.unsend'), variant: 'danger' as const, onPress: onEveryone }]
+      ? [
+          {
+            label: t('room.unsend'),
+            accessibilityLabel: t('room.a11y.deleteEveryone'),
+            variant: 'danger' as const,
+            onPress: onEveryone,
+          },
+        ]
       : []),
-    { label: t('room.deleteForMe'), variant: everyone ? 'secondary' : 'danger', onPress: onForMe },
+    {
+      label: t('room.deleteForMe'),
+      accessibilityLabel: t('room.a11y.deleteForMe'),
+      variant: everyone ? 'secondary' : 'danger',
+      onPress: onForMe,
+    },
     { label: t('common.cancel'), variant: 'ghost', onPress: onClose },
   ];
   return (

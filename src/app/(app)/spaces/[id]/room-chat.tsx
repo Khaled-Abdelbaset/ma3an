@@ -17,12 +17,14 @@ import {
   Banner,
   Button,
   Dialog,
+  DropdownMenu,
   EmptyState,
   IconButton,
   OfflineBanner,
   Skeleton,
 } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { MoreReactionsSheet } from '@/features/reactions/components/more-reactions-sheet';
 import { ReactionChips } from '@/features/reactions/components/reaction-chips';
 import { useReactions } from '@/features/reactions/use-reactions';
 import { setOpenRoom } from '@/features/room/active-room';
@@ -41,7 +43,7 @@ import { SwipeToReply } from '@/features/room/reply/components/swipe-to-reply';
 import { useQuotes } from '@/features/room/reply/use-reply-data';
 import {
   ActionBar,
-  MoreMenu,
+  useMoreItems,
   useSplitActions,
 } from '@/features/room/selection/components/action-bar';
 import { DeleteDialog } from '@/features/room/selection/components/delete-dialog';
@@ -168,6 +170,10 @@ function RoomChat({ id }: { id: string }) {
   /** The selection whose "more" menu is open: moving or ending it closes the menu. */
   const [moreFor, setMoreFor] = useState<number | null>(null);
   const moreOpen = !!selected && moreFor === selection.at;
+  const moreItems = useMoreItems(more, !!selected?.pinned_at, acts.run);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  /** The message the "More reactions" sheet is open for. */
+  const [reactingTo, setReactingTo] = useState<string | null>(null);
   const infoRow = room.thread.find((item) => item.type === 'message' && item.id === acts.info?.id);
 
   // Typing a new message ends the selection, and closes the stickers as before.
@@ -244,7 +250,7 @@ function RoomChat({ id }: { id: string }) {
     <StickerSpace.Provider value={id}>
       {/* No background here: RoomMood paints it, so a change of mood can fade. */}
       <KeyboardAvoidingView behavior="padding" style={styles.flex}>
-        <View>
+        <View onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
           <View
             importantForAccessibility={selected ? 'no-hide-descendants' : 'auto'}
             accessibilityElementsHidden={!!selected}
@@ -379,14 +385,10 @@ function RoomChat({ id }: { id: string }) {
                     selection.clear();
                     reactions.toggle({ type: 'message', id: selected.id }, emoji);
                   }}
-                />
-              ) : null}
-              {selected && moreOpen ? (
-                <MoreMenu
-                  actions={more}
-                  pinned={selected.pinned_at !== null}
-                  onAction={acts.run}
-                  onClose={() => setMoreFor(null)}
+                  onMore={() => {
+                    setReactingTo(selected.id);
+                    selection.clear();
+                  }}
                 />
               ) : null}
             </View>
@@ -447,6 +449,22 @@ function RoomChat({ id }: { id: string }) {
             <StickerTray userId={userId} onSend={sendSticker} onClose={closeStickers} />
           </View>
         ) : null}
+        <DropdownMenu
+          visible={moreOpen}
+          top={headerHeight}
+          items={moreItems}
+          onClose={() => setMoreFor(null)}
+        />
+        <MoreReactionsSheet
+          visible={reactingTo !== null}
+          userId={userId ?? ''}
+          mine={reactingTo ? reactions.of({ type: 'message', id: reactingTo }).mine : null}
+          onPick={(emoji) => {
+            if (reactingTo) reactions.toggle({ type: 'message', id: reactingTo }, emoji);
+            setReactingTo(null);
+          }}
+          onClose={() => setReactingTo(null)}
+        />
         <DeleteDialog
           visible={acts.deleting !== null}
           everyone={acts.deleting?.everyone ?? false}

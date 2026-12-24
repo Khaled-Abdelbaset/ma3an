@@ -78,26 +78,32 @@ export function MessageInfo({
     >
       {message ? (
         <>
-          <AppText variant="heading" accessibilityRole="header">
-            {t('room.infoTitle')}
-          </AppText>
-          <View style={[styles.quote, { backgroundColor: theme.coupleSoft }]}>
-            <AppText numberOfLines={3}>{text}</AppText>
+          {/* A little love letter: the words, then what happened to them. */}
+          <View style={[styles.letter, { backgroundColor: theme.pill, borderColor: theme.couple }]}>
+            <View style={styles.seal}>
+              <Icon name="email-heart-outline" size={28} color="couple" />
+              <AppText variant="heading" accessibilityRole="header">
+                {t('room.infoTitle')}
+              </AppText>
+            </View>
+            <View style={[styles.quote, { backgroundColor: theme.blush }]}>
+              <AppText numberOfLines={3}>{text}</AppText>
+            </View>
+            <Row icon="send" title={t('room.tick.sent')} value={when(message.created_at)} />
+            {message.edited_at ? (
+              <Row icon="pencil" title={t('room.edited')} value={when(message.edited_at)} />
+            ) : null}
+            <Row
+              icon={delivered ? 'email-check-outline' : 'email-fast-outline'}
+              title={t(delivered ? 'room.info.arrived' : 'room.info.notDelivered')}
+            />
+            <Row
+              icon={seen ? 'heart' : 'heart-outline'}
+              color={seen ? 'couple' : 'textSecondary'}
+              title={t(seen ? 'room.info.seen' : 'room.info.notSeen')}
+              value={seen ? undefined : t('room.info.notSeenHint', { name: partnerName })}
+            />
           </View>
-          <Row icon="check" title={t('room.tick.sent')} value={when(message.created_at)} />
-          {message.edited_at ? (
-            <Row icon="pencil-outline" title={t('room.edited')} value={when(message.edited_at)} />
-          ) : null}
-          <Row
-            icon="check-all"
-            title={t(delivered ? 'room.tick.delivered' : 'room.info.notDelivered')}
-          />
-          <Row
-            icon="eye-outline"
-            color={seen ? 'seen' : 'textSecondary'}
-            title={t(seen ? 'room.info.seen' : 'room.info.notSeen')}
-            value={seen ? undefined : t('room.info.notSeenHint', { name: partnerName })}
-          />
         </>
       ) : null}
     </BottomSheet>
@@ -105,6 +111,8 @@ export function MessageInfo({
 }
 
 const styles = StyleSheet.create({
+  letter: { borderWidth: 1, borderRadius: Radius.xl, padding: Spacing.three, gap: Spacing.snug },
+  seal: { alignItems: 'center', gap: Spacing.one },
   quote: { borderRadius: Radius.lg, padding: Spacing.snug },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
   words: { flex: 1 },

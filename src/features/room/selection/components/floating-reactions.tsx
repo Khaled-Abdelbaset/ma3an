@@ -18,10 +18,13 @@ export function FloatingReactions({
   spot,
   mine,
   onPick,
+  onMore,
 }: {
   spot: Spot;
   mine: string | null;
   onPick: (emoji: string) => void;
+  /** The "+": every reaction there is. */
+  onMore: () => void;
 }) {
   const theme = useTheme();
   const scheme = useColorScheme();
@@ -55,18 +58,18 @@ export function FloatingReactions({
         onStartShouldSetResponder={() => true}
         style={[
           styles.pill,
-          { backgroundColor: theme.surface, borderColor: theme.border },
+          { backgroundColor: theme.pill, borderColor: theme.border },
           elevation('mid', scheme === 'dark'),
           { opacity: fade.opacity, transform: [{ scale }] },
         ]}
       >
-        <ReactionPicker mine={mine} onPick={onPick} />
+        <ReactionPicker mine={mine} onPick={onPick} onMore={onMore} />
       </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  line: { position: 'absolute', start: Spacing.two, end: Spacing.two, alignItems: 'flex-start' },
-  pill: { maxWidth: '100%', borderWidth: 1, borderRadius: Radius.xl, padding: Spacing.one },
+  line: { position: 'absolute', start: Spacing.one, end: Spacing.one, alignItems: 'flex-start' },
+  pill: { maxWidth: '100%', borderWidth: 1, borderRadius: Radius.pill, padding: Spacing.half },
 });
