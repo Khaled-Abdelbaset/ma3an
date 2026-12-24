@@ -394,3 +394,11 @@ Add anything not covered above here, then report it in the QA session.
 - [ ] Chat: round bubbles with no outlines; a failed one is tinted red and can still be retried. Replying opens one rounded panel with the quote inside and the close button at the far edge. Long press: round buttons, the reaction pill by the message, a soft glow with no outline (check the glow shows on the phone). Light, dark, Arabic, largest text.
 - [ ] Scheduled messages: "Write for later" floats only on Pending; the last card scrolls clear of it. Pending cards are amber (paused ones quiet), Sent cards blue, delivered purple, seen green, each with its word and icon. Edit, pause, resume and delete work from the small buttons.
 - [ ] Other Room screens (dates, moods, pins, search, settings, lock, sticker maker, sounds): soft buttons and cards with no hard borders, fields still show focus and errors. Secret screens and Tasks look as before.
+## Partner page and starred messages (MA3-322) **2 phones**, after migration 20261231200000
+
+- [ ] In the chat header, tapping the words (or the picture and name) opens the partner's page; tapping the status emoji still offers reactions, also on the page.
+- [ ] The page shows my nickname, their own name when it differs, their status, days together, and each row opens its screen and back returns.
+- [ ] Long-press a message: star it (a 360 dp phone has info and pin under "more"). A small star shows under it on my phone only; the partner's phone shows nothing.
+- [ ] Starred list: latest star first; a tap returns to the chat at the message, also an old one; the star button removes it. The same from the pinned list opened from the partner's page.
+- [ ] Photos: a grid of the chat's photos, more load on scrolling, a tap opens one full screen; a deleted photo is not there.
+- [ ] Arabic, large text, dark mode and TalkBack on the page, the lists and the grid.

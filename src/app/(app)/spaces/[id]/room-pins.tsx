@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -126,7 +126,7 @@ export default function RoomPinsScreen() {
                 author={item.sender_id === userId ? t('reply.you') : partnerName}
                 onOpen={() => {
                   setPendingJump(id, item);
-                  router.back();
+                  router.dismissTo(`/spaces/${id}/room-chat` as Href);
                 }}
                 onCopy={(text) => void copy(text)}
                 onUnpin={() =>

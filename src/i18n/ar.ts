@@ -1,3 +1,4 @@
+import { partnerAr } from './partner.ar';
 import { replyAr } from './reply.ar';
 import type { MessageValue } from './types';
 import { mediaAr } from './media.ar';
@@ -9,6 +10,7 @@ import { mediaAr } from './media.ar';
  */
 export const ar = {
   ...mediaAr,
+  ...partnerAr,
   ...replyAr,
   // Common
   'common.appName': 'معًا',

@@ -29,13 +29,16 @@ const LOOKS: Record<Action, Look> = {
   copy: { icon: 'content-copy', name: 'room.copy', spoken: 'room.copy' },
   edit: { icon: 'pencil', name: 'room.edit', spoken: 'room.edit' },
   info: { icon: 'information-variant', name: 'room.info', spoken: 'room.info' },
+  star: { icon: 'star', name: 'stars.add', spoken: 'stars.add' },
   pin: { icon: 'pin', name: 'reply.pin', spoken: 'room.a11y.pin' },
   delete: { icon: 'delete', name: 'common.delete', spoken: 'common.delete' },
 };
 const UNPIN: Look = { icon: 'pin-off', name: 'reply.unpin', spoken: 'room.a11y.unpin' };
 
-const lookOf = (action: Action, pinned: boolean) =>
-  action === 'pin' && pinned ? UNPIN : LOOKS[action];
+const UNSTAR: Look = { icon: 'star-off', name: 'stars.remove', spoken: 'stars.remove' };
+
+const lookOf = (action: Action, pinned: boolean, starred: boolean) =>
+  action === 'pin' && pinned ? UNPIN : action === 'star' && starred ? UNSTAR : LOOKS[action];
 
 /** The actions that fit, and the ones under "more", for this screen's width. */
 export function useSplitActions(actions: Action[]) {
@@ -47,11 +50,12 @@ export function useSplitActions(actions: Action[]) {
 export function useMoreItems(
   actions: Action[],
   pinned: boolean,
+  starred: boolean,
   onAction: (action: Action) => void,
 ): DropdownItem[] {
   const { t } = useTranslation();
   return actions.map((action) => {
-    const look = lookOf(action, pinned);
+    const look = lookOf(action, pinned, starred);
     return {
       icon: look.icon,
       label: t(look.name),
@@ -123,6 +127,7 @@ export function ActionBar({
   shown,
   hasMore,
   pinned,
+  starred,
   onAction,
   onMore,
   onClose,
@@ -130,6 +135,7 @@ export function ActionBar({
   shown: Action[];
   hasMore: boolean;
   pinned: boolean;
+  starred: boolean;
   onAction: (action: Action) => void;
   onMore: () => void;
   onClose: () => void;
@@ -155,7 +161,7 @@ export function ActionBar({
         />
         <View style={styles.space} />
         {shown.map((action, index) => {
-          const look = lookOf(action, pinned);
+          const look = lookOf(action, pinned, starred);
           return (
             <Bubble
               key={action}

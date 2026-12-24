@@ -311,6 +311,8 @@ After phone testing of the MVP the owner changed the order: **redesign first, ex
 - Reactions float by the selected message, mine or the partner's; both people's show under it. A reaction to my own message sends no notification.
 - Swiping a message left to right replies to it (in Arabic right to left works too), with a light tap, and the keyboard opens.
 - Tapping a quote goes to the original. The pinned bar goes to the pinned messages one by one, latest pin first; a button at its end opens the list, where a tap goes back to the chat at that message.
+- Star keeps a message for me alone: a small mark only I see, and a starred list that goes back to it in the chat. Stars are stored per person (`message_stars`), readable only by their owner.
+- Tapping the partner's name or picture in the chat header opens their page: picture, my nickname (and their own name), status with its reactions, days together, and ways into pinned, starred, photos, search, moods, space used and Room settings. The status emoji in the header still offers the reactions.
 - Delete asks once: for everyone (mine, 15 minutes), for me, or cancel. Nothing else asks. Copy shows "Copied".
 - Info shows when the message was sent and edited, and whether it was delivered and seen, under the read-receipts consent. Delivered and seen have no time: `room_receipts` holds a line up to which the partner has the messages, not the moment of each.
 
