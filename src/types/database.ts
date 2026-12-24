@@ -558,6 +558,30 @@ export type Database = {
           },
         ];
       };
+      scheduled_messages: {
+        Row: {
+          body: string;
+          created_at: string;
+          id: string;
+          last_sent_at: string | null;
+          next_at: string;
+          pause_reason: string | null;
+          repeat: string;
+          send_time: string;
+          sender_id: string;
+          space_id: string;
+          start_date: string;
+          status: string;
+          timezone: string;
+          until_date: string | null;
+          updated_at: string;
+          weekdays: number[];
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       sections: {
         Row: {
           id: string;
@@ -787,6 +811,38 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      create_scheduled_message: {
+        Args: {
+          p_body: string;
+          p_date: string;
+          p_id: string;
+          p_repeat?: string;
+          p_time: string;
+          p_timezone: string;
+          p_until?: string;
+          p_weekdays?: number[];
+          p_space: string;
+        };
+        Returns: Database['public']['Tables']['scheduled_messages']['Row'];
+      };
+      update_scheduled_message: {
+        Args: {
+          p_body: string;
+          p_date: string;
+          p_id: string;
+          p_repeat?: string;
+          p_time: string;
+          p_timezone: string;
+          p_until?: string;
+          p_weekdays?: number[];
+        };
+        Returns: Database['public']['Tables']['scheduled_messages']['Row'];
+      };
+      set_scheduled_message_paused: {
+        Args: { p_id: string; p_paused: boolean };
+        Returns: Database['public']['Tables']['scheduled_messages']['Row'];
+      };
+      delete_scheduled_message: { Args: { p_id: string }; Returns: undefined };
       delete_message_for_me: { Args: { p_message: string }; Returns: undefined };
       draw_stroke: {
         Args: {
