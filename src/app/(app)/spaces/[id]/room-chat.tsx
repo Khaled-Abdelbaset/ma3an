@@ -16,6 +16,7 @@ import {
   Avatar,
   Banner,
   Button,
+  Dialog,
   EmptyState,
   IconButton,
   OfflineBanner,
@@ -23,6 +24,9 @@ import {
 } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { PingButton } from '@/features/pings/components/ping-button';
+import { ReactionChips } from '@/features/reactions/components/reaction-chips';
+import { NO_REACTIONS } from '@/features/reactions/logic';
+import { useReactions } from '@/features/reactions/use-reactions';
 import { setOpenRoom } from '@/features/room/active-room';
 import { Composer } from '@/features/room/components/composer';
 import { MessageActions } from '@/features/room/components/message-actions';
@@ -33,6 +37,7 @@ import { StickerSpace } from '@/features/room/stickers/space-context';
 import type { ThreadItem } from '@/features/room/logic';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useRoom } from '@/features/room/use-room';
+import { RoomMood } from '@/features/status/components/room-mood';
 import { StatusStrip } from '@/features/status/components/status-strip';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -92,6 +97,15 @@ function RoomSkeleton() {
 /** MA3-179: the Room's chat, messages and stickers. The Room home is the board (room.tsx). */
 export default function RoomChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return (
+    <RoomMood spaceId={id}>
+      <RoomChat id={id} />
+    </RoomMood>
+  );
+}
+
+/** Drawn under the mood's colours, so everything here and below reads them from the theme. */
+function RoomChat({ id }: { id: string }) {
   const router = useRouter();
   const theme = useTheme();
   const { t } = useTranslation();
@@ -100,6 +114,7 @@ export default function RoomChatScreen() {
   const { userId, space, partnerId, partnerName, partnerAvatar, alone } = useCoupleRoom(id);
   const seen = useBeingSeen(id);
   const room = useRoom(id, partnerId, seen);
+  const reactions = useReactions(id);
   const list = useRef<FlatList<ThreadItem>>(null);
   /** The message whose delete and unsend choices are open. */
   const [chosen, setChosen] = useState<string | null>(null);
@@ -128,21 +143,32 @@ export default function RoomChatScreen() {
         {dayLabel(item.day)}
       </AppText>
     ) : (
-      <MessageBubble
-        item={item}
-        partnerName={partnerName}
-        onRetry={room.retry}
-        onDiscard={room.discard}
-        onLongPress={setChosen}
-      />
+      <View>
+        <MessageBubble
+          item={item}
+          partnerName={partnerName}
+          onRetry={room.retry}
+          onDiscard={room.discard}
+          onLongPress={setChosen}
+        />
+        {item.id ? (
+          <View style={item.mine ? styles.end : styles.start}>
+            <ReactionChips
+              reactions={reactions.of({ type: 'message', id: item.id })}
+              partnerName={partnerName}
+              onRemove={(emoji) =>
+                reactions.toggle({ type: 'message', id: item.id as string }, emoji)
+              }
+            />
+          </View>
+        ) : null}
+      </View>
     );
 
   return (
     <StickerSpace.Provider value={id}>
-      <KeyboardAvoidingView
-        behavior="padding"
-        style={[styles.flex, { backgroundColor: theme.background }]}
-      >
+      {/* No background here: RoomMood paints it, so a change of mood can fade. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.flex}>
         <View
           style={[
             styles.header,
@@ -258,7 +284,22 @@ export default function RoomChatScreen() {
             <StickerTray userId={userId} onSend={sendSticker} onClose={closeStickers} />
           </View>
         ) : null}
-        <MessageActions spaceId={id} messageId={chosen} onClose={() => setChosen(null)} />
+        <MessageActions
+          spaceId={id}
+          messageId={chosen}
+          onClose={() => setChosen(null)}
+          reactions={chosen ? reactions.of({ type: 'message', id: chosen }) : NO_REACTIONS}
+          onReact={(emoji) => {
+            if (chosen) reactions.toggle({ type: 'message', id: chosen }, emoji);
+          }}
+        />
+        <Dialog
+          visible={reactions.error !== null}
+          title={t('room.actionFailed')}
+          message={reactions.error ?? undefined}
+          actions={[{ label: t('room.ok'), onPress: reactions.clearError }]}
+          onDismiss={reactions.clearError}
+        />
       </KeyboardAvoidingView>
     </StickerSpace.Provider>
   );

@@ -9,7 +9,7 @@ Draft written from how the app works. Have it reviewed and fill in the two place
 - **Account data:** your email address and display name, or the name and email from your Google account if you sign in with Google.
 - **What you create:** spaces, habits, sections, nicknames you give other members, your check-ins and counts, and a space background photo if you add one.
 - **Notification data:** a push token for your device, so we can send you reminders and notify you about new habits.
-- **Private room (couple spaces only, when released):** the messages you send, stickers, your drawings on the shared board, your status and mood, photos, and voice notes or short sounds you record and send. Scheduled messages are stored until they are delivered. Pings (thinking of you, nudges and habit reminders): which kind, when, and to whom, also used to limit how many can be sent.
+- **Private room (couple spaces only, when released):** the messages you send, stickers, your drawings on the shared board, your status and mood, your reactions to messages and moods, photos, and voice notes or short sounds you record and send. Scheduled messages are stored until they are delivered. Pings (thinking of you, nudges and habit reminders): which kind, when, and to whom, also used to limit how many can be sent.
 - **We do not collect your location.**
 
 ## Who can see it
@@ -54,7 +54,7 @@ We will update this page and its date when the policy changes.
 
 مسودة مبنية على طريقة عمل التطبيق. تُراجَع وتُستكمل بيانات التاريخ والبريد قبل النشر.
 
-- **ما نجمعه:** بريدك الإلكتروني واسمك (أو الاسم والبريد من حساب Google)، وما تنشئه من مساحات وعادات وأقسام وإنجازات وعدّادات، وألقاب تضعها للأعضاء، وصورة خلفية المساحة إن أضفتها، ورمز الإشعارات لجهازك. وفي مساحة الزوجين (عند إطلاقها): الرسائل والملصقات ورسوماتك على اللوحة المشتركة والحالة والمزاج والصور والملاحظات الصوتية، والتنبيهات الخفيفة (نوعها ووقتها ومن استلمها، وتُستخدم أيضًا للحد من عددها). لا نجمع موقعك.
+- **ما نجمعه:** بريدك الإلكتروني واسمك (أو الاسم والبريد من حساب Google)، وما تنشئه من مساحات وعادات وأقسام وإنجازات وعدّادات، وألقاب تضعها للأعضاء، وصورة خلفية المساحة إن أضفتها، ورمز الإشعارات لجهازك. وفي مساحة الزوجين (عند إطلاقها): الرسائل والملصقات ورسوماتك على اللوحة المشتركة والحالة والمزاج وتفاعلاتكما على الرسائل والحالات والصور والملاحظات الصوتية، والتنبيهات الخفيفة (نوعها ووقتها ومن استلمها، وتُستخدم أيضًا للحد من عددها). لا نجمع موقعك.
 - **من يرى بياناتك:** أعضاء المساحة يرون المساحة وعاداتها واسم كل عضو وإنجازاته ووقت إنهائه. اللقب الذي تضعه لشخص خاص بك وحدك، إلا في مساحة الزوجين، حيث يراه أيضًا الشخص الذي وضعته له، ولا يغيّره غيرك. لا نبيع بياناتك ولا نعرض إعلانات. في مساحة الزوجين لا يرى الرسائل والصور إلا الطرفان، لكن خوادمنا تستطيع تقنيًا قراءة نص الرسائل (غير مشفّرة من طرف إلى طرف).
 - **أين تُخزَّن:** Supabase (أوروبا، فرانكفورت)، وGoogle لتسجيل الدخول، وExpo وFirebase لإرسال الإشعارات. الاتصال مشفّر.
 - **الملصقات من الصور:** تُقَص على هاتفك بأداة Google ML Kit ولا تُرفع الصورة الأصلية. ترسل ML Kit إلى Google بيانات أداء واستخدام (طراز الجهاز، إصدار التطبيق، معرّف لهذا التثبيت، زمن المعالجة، الأخطاء)، ولا ترسل صورك.

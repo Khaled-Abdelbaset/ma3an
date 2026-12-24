@@ -134,6 +134,7 @@ export function subscribeToRoom(
   handlers: {
     onMessage: (message: Message, isNew: boolean) => void;
     onReceipts: () => void;
+    onReactions: () => void;
     onSubscribed: () => void;
   },
 ): () => void {
@@ -152,6 +153,10 @@ export function subscribeToRoom(
     )
     .on('postgres_changes', { event: '*', schema: 'public', table: 'room_receipts', filter }, () =>
       handlers.onReceipts(),
+    )
+    // Removing a reaction is an update, so no delete event is needed.
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions', filter }, () =>
+      handlers.onReactions(),
     );
   channel.subscribe((status) => {
     if (status === 'SUBSCRIBED') handlers.onSubscribed();

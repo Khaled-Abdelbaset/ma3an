@@ -1078,4 +1078,10 @@ export const ar = {
   'board.clearTitle': 'مسح اللوحة كلها؟',
   'board.clearMessage': 'سيُمسح كل شيء، ومنه رسم {name}. ولا يمكن التراجع عن ذلك.',
   'board.myMood': 'أنت: {status}',
+  'reaction.add': 'تفاعل {emoji}',
+  'reaction.remove': 'إزالة التفاعل {emoji}',
+  'reaction.a11yTheirs': 'تفاعل {name}: {emoji}',
+  'reaction.hintStatus': 'اضغط للتفاعل مع الحالة',
+  'reaction.failed': 'لم يُحفظ التفاعل.',
+  'reaction.rateLimited': 'تفاعلات كثيرة في وقت قصير. انتظر قليلًا.',
 } satisfies Record<string, MessageValue>;

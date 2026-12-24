@@ -238,6 +238,16 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Drawing is smooth on a mid-range phone, also with a few hundred strokes.
 - [ ] Drawing sends no notification. A message push opens the chat, a ping push opens the board.
 
+## Reactions and moods (MA3-10) **2 phones**
+
+- [ ] Long-press the partner's message: six emojis. The pick shows under the bubble on both phones; picking it again, or tapping my chip, removes it. My own messages offer none.
+- [ ] Tap the partner's mood in the chat: react. It shows on their mood chip on both phones.
+- [ ] First reaction on a message or mood sends one push; changing or removing sends none. Muting Room messages mutes it; with previews off the text is generic.
+- [ ] Unsending a message removes its reaction on both phones.
+- [ ] Each of the nine moods and a custom one colours the chat in light and dark, Arabic and English; text stays readable. The ground fades; with "remove animations" on, only a short fade.
+- [ ] The latest mood wins; when it expires or is removed the other one, then the default, returns.
+- [ ] The board and every Tasks screen look as before, whatever the mood.
+
 ## Rough edges found
 
 Add anything not covered above here, then report it in the QA session.

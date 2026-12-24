@@ -27,6 +27,7 @@ Supabase Postgres, project `ezbkgecmtqirulkgacak` (eu-central-1). The schema is 
 | `pings` | thinking of you, nudges and habit reminders (MA3-183) | `kind` thinking/nudge_soft/nudge_long/habit, sender, receiver, `pushed_at`. Clients read only their own; written by `send_ping()`. Removed with the space or either account. A couple ping is also a `messages` row of kind `ping`. `notify-ping` pushes it on the channel of its kind. |
 | `space_stickers` | photo stickers of a couple room (MA3-249) | file in the private `space-stickers` bucket at `<space_id>/<id>.webp` (100 KB, WebP). Read by the partners (not stickers from before they joined); written only by `add_sticker()` (limit 200 per space) and `remove_sticker()` (either partner, hides it). Nightly job `cleanup_sticker_files` removes files nothing shows. |
 | `sticker_packs`, `pack_stickers` | the catalog of downloadable sticker packs | files in the private `sticker-packs` bucket at `<pack>/<name>.<webp or png>` (100 KB). Signed-in users read both; no client writes or uploads (docs/STICKERS.md, "Add a server pack"). |
+| `reactions` | emoji reactions in the Room (MA3-10) | One row per person and target: `target_type` (message or status; a later kind is one more value), `target_id`, `emoji` (null = removed), `pushed_at`. Read by the two partners from when they joined; written by `set_reaction()`. Unsending a message clears its reactions; deleting a target, the space or the account removes them. `notify-reaction` pushes the first reaction on a target, under the message notification settings. |
 | `room_receipts` | delivered and read marks, one row per person and room | `delivered_at`, `read_at` (filled only while the owner allows `read_receipts`; cleared when switched off). Removed when the person leaves. |
 
 ## Scheduled jobs
@@ -67,6 +68,7 @@ Call them with `supabase.rpc(name, args)` (argument names start with `p_`). Erro
 | `delete_message_for_me(p_message)` | Hides any message of my room from me only. | `not_found` |
 | `send_message(p_space, p_client_id, p_body, p_kind, p_item)` | The only way to send in a Room. Text of 1..4000 characters, or a sticker (`p_kind` sticker, `p_item` an id like `pack/name`, no text); needs both partners, 30 a minute and 2000 a day. The same `p_client_id` returns the first message again. | `not_member`, `not_couple`, `no_partner`, `invalid_input`, `invalid_kind`, `rate_limited` |
 | `send_ping(p_space, p_client_id, p_kind, p_target)` | The only way to ping. `thinking`/`nudge_soft`/`nudge_long` go to the couple partner and show in the Room; `habit` goes to `p_target` in a couple or group. Per sender: 3 to the partner in 5 minutes, and 200 in 24 hours for all kinds together; 3 habit reminders in 24 hours to one person in a space. | `not_member`, `not_couple`, `not_shared`, `no_partner`, `no_target`, `invalid_input`, `invalid_kind`, `rate_limited`, `reminder_limit` |
+| `set_reaction(p_space, p_target_type, p_target, p_emoji)` | Adds, changes or (null emoji) removes my reaction to the partner's message or status. Six emojis; 20 changes a minute and 300 a day (counts in `private.reaction_usage`). | `not_member`, `not_couple`, `not_found`, `invalid_input`, `rate_limited` |
 | `ping_usage()` | My pings of the last 24 hours and the limit (`{used, limit}`). | |
 | `draw_stroke(p_space, p_id, p_color, p_points, p_tool, p_size, p_rgb, p_age_ms)` | Adds one stroke; needs both partners, 150 a minute, 2000 strokes on a board. `p_age_ms` keeps a late save in its place in the drawing order. The same `p_id` returns the first one again. The last four arguments have defaults. | `not_member`, `not_couple`, `no_partner`, `invalid_input`, `rate_limited`, `board_full` |
 | `erase_strokes(p_space, p_ids)` | Erases strokes of either partner; unknown or already erased ids are skipped. | `not_member`, `invalid_input` |
@@ -81,7 +83,7 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 
 ## Realtime
 
-`checkins`, `habits` and `space_members` are in the `supabase_realtime` publication with replica identity full; `messages`, `statuses` and `room_receipts` (MA3-178) too, with the default replica identity so a delete carries no content, and `board_strokes` (MA3-322), where erasing is an update. Note: `checkins` has no `space_id` column, so a Realtime filter by space is not possible on it. Subscribe without a filter (RLS already limits events to your spaces) or filter on `habit_id`.
+`checkins`, `habits` and `space_members` are in the `supabase_realtime` publication with replica identity full; `messages`, `statuses` and `room_receipts` (MA3-178) too, with the default replica identity so a delete carries no content, and `board_strokes` (MA3-322), where erasing is an update, and `reactions` (MA3-10), where removing is an update. Note: `checkins` has no `space_id` column, so a Realtime filter by space is not possible on it. Subscribe without a filter (RLS already limits events to your spaces) or filter on `habit_id`.
 
 ## Known advisor notes
 
@@ -115,6 +117,7 @@ Deleting a space is a plain `delete` on `spaces`; the policy allows only the own
 | `room_delete.sql` | unsend (own message only, 15 minutes, content removed), delete for me (hidden from one side only), no direct writes |
 | `pings.sql` | who may send which ping, both rate limits and the reminder limit, retry, read and write rules, the Room message without a second push, account deletion |
 | `board.sql` | couple-only board, no direct writes, either partner erases, a late retry after an erase, point checks, both limits, a new partner sees an empty board, account deletion |
+| `reactions.sql` | add, change and remove, one per target, only the partner's targets, outsiders, no direct writes, unsend, rate limit, target and account deletion |
 | `room.sql` | couple-only reading (outsider, group member), no direct writes, `send_message` rules and rate limit, ticks and read-receipt consent, a new partner sees no old messages, account deletion |
 | `stickers.sql` | photo stickers: a third user reads no row and no file, functions only, size and 200 limit, sending only a live sticker of the room, what cleanup removes |
 | `sticker_packs.sql` | server packs: read by signed-in users only, no client writes or uploads, only a visible pack sticker can be sent |

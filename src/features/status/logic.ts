@@ -1,3 +1,5 @@
+import type { MoodId } from '@/constants/mood-colors';
+
 import type { ExpiryChoice, Status } from './types';
 
 /**
@@ -57,6 +59,17 @@ export function showing(rows: Status[], now: number): Status[] {
     .map((id) => currentOf(rows, id, now))
     .filter((s): s is Status => s !== null)
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+}
+
+/**
+ * The mood the Room takes (MA3-10, docs/DESIGN_AND_ANIMATIONS.md §2): that of the winning
+ * status, or null for the default theme. A status in the person's own words is `custom`, and so
+ * is a preset this version does not know.
+ */
+export function moodOf(rows: Status[], now: number): MoodId | null {
+  const winner = showing(rows, now)[0];
+  if (!winner) return null;
+  return presetOf(winner.preset_id)?.id ?? 'custom';
 }
 
 /** Setting a status once a day is that day's mood check-in. `day` is the local `YYYY-MM-DD`. */
