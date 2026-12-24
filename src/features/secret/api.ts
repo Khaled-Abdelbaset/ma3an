@@ -1,45 +1,49 @@
 import { roomErrorMessage } from '@/features/room/errors';
-import type { Message } from '@/features/room/types';
+import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
-export type EnvelopeRow = Database['public']['Tables']['message_secrets']['Row'];
+import type { Secret } from './logic';
+
 export type OpenResult =
   Database['public']['Functions']['open_secret']['Returns'] extends (infer Row)[] ? Row : never;
 
 type Result<T> = { data: T; error: null } | { data: null; error: string };
 
+/** The envelope only: the words are in no table the phone can read. */
+const ENVELOPE = 'id, sender_id, seconds, sent_at, opened_at, wiped_at, taken_back_at';
+const LIST_SIZE = 100;
+
 function fail(e: unknown): { data: null; error: string } {
-  return { data: null, error: roomErrorMessage(e as { message?: string }) };
+  const message = (e as { message?: string } | null)?.message ?? '';
+  if (/already_opened/.test(message)) return { data: null, error: t('secret.tooLate') };
+  return { data: null, error: roomErrorMessage({ message }, 'secret.failed') };
 }
 
-/** Seals a text for my partner. `seconds` null = view once. A repeated `clientId` sends once. */
+/** Seals words for my partner. `seconds` null = view once. A repeated `id` sends once. */
 export async function sendSecret(
   spaceId: string,
-  clientId: string,
+  id: string,
   body: string,
   seconds: number | null,
-): Promise<Result<Message>> {
+): Promise<Result<true>> {
   try {
-    const { data, error } = await supabase.rpc('send_secret', {
+    const { error } = await supabase.rpc('send_secret', {
       p_space: spaceId,
-      p_client_id: clientId,
+      p_id: id,
       p_body: body,
       ...(seconds === null ? {} : { p_seconds: seconds }),
     });
-    return error ? fail(error) : { data, error: null };
+    return error ? fail(error) : { data: true, error: null };
   } catch (e) {
     return fail(e);
   }
 }
 
-/** The text, once. The same `openId` may ask again after a lost answer. Never cache the result. */
-export async function openSecret(messageId: string, openId: string): Promise<Result<OpenResult>> {
+/** The words, once. The same `openId` may ask again after a lost answer. Never cache the result. */
+export async function openSecret(id: string, openId: string): Promise<Result<OpenResult>> {
   try {
-    const { data, error } = await supabase.rpc('open_secret', {
-      p_message: messageId,
-      p_open_id: openId,
-    });
+    const { data, error } = await supabase.rpc('open_secret', { p_secret: id, p_open_id: openId });
     if (error) return fail(error);
     return data[0] ? { data: data[0], error: null } : fail(null);
   } catch (e) {
@@ -47,22 +51,50 @@ export async function openSecret(messageId: string, openId: string): Promise<Res
   }
 }
 
-/** Removes the text now. A failure is covered by the server's own deadline. */
-export async function closeSecret(messageId: string): Promise<void> {
+/** Removes the words now. A failure is covered by the server's own deadline. */
+export async function closeSecret(id: string): Promise<void> {
   try {
-    await supabase.rpc('close_secret', { p_message: messageId });
+    await supabase.rpc('close_secret', { p_secret: id });
   } catch {
     // The minute sweep removes it.
   }
 }
 
-export async function loadEnvelopes(spaceId: string): Promise<Result<EnvelopeRow[]>> {
+/** Mine, any time before it is opened. */
+export async function takeBackSecret(id: string): Promise<Result<true>> {
+  try {
+    const { error } = await supabase.rpc('take_back_secret', { p_secret: id });
+    return error ? fail(error) : { data: true, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** The Room's envelopes: the sealed ones first, however old, then the latest opened. */
+export async function loadSecrets(spaceId: string): Promise<Result<Secret[]>> {
   try {
     const { data, error } = await supabase
-      .from('message_secrets')
-      .select('*')
+      .from('room_secrets')
+      .select(ENVELOPE)
       .eq('space_id', spaceId)
-      .order('sent_at', { ascending: false });
+      .is('taken_back_at', null)
+      .order('opened_at', { ascending: false, nullsFirst: true })
+      .order('sent_at', { ascending: false })
+      .limit(LIST_SIZE);
+    return error ? fail(error) : { data, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** One envelope, or null when it is not there for me. */
+export async function loadSecret(id: string): Promise<Result<Secret | null>> {
+  try {
+    const { data, error } = await supabase
+      .from('room_secrets')
+      .select(ENVELOPE)
+      .eq('id', id)
+      .maybeSingle();
     return error ? fail(error) : { data, error: null };
   } catch (e) {
     return fail(e);
@@ -71,18 +103,15 @@ export async function loadEnvelopes(spaceId: string): Promise<Result<EnvelopeRow
 
 let subscriptionCount = 0;
 
-/** Live "opened" and "removed", and a reload on every (re)connection. */
-export function subscribeToEnvelopes(spaceId: string, onChange: () => void): () => void {
-  const channel = supabase.channel(`secrets-${spaceId}-${++subscriptionCount}`).on(
-    'postgres_changes',
-    {
-      event: '*',
-      schema: 'public',
-      table: 'message_secrets',
-      filter: `space_id=eq.${spaceId}`,
-    },
-    onChange,
-  );
+/** Live "sent", "opened" and "taken back", and a reload on every (re)connection. */
+export function subscribeToSecrets(spaceId: string, onChange: () => void): () => void {
+  const channel = supabase
+    .channel(`secrets-${spaceId}-${++subscriptionCount}`)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'room_secrets', filter: `space_id=eq.${spaceId}` },
+      onChange,
+    );
   channel.subscribe((status) => {
     if (status === 'SUBSCRIBED') onChange();
   });

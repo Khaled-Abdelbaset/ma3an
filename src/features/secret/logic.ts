@@ -6,73 +6,81 @@ export const TIMER_MAX = 10;
 export const TIMER_DEFAULT = 5;
 
 /**
- * How long the database keeps an opened text for the request that opened it (the same numbers as
- * `open_secret()`): view once two minutes, a timer its seconds plus 15.
+ * How long the database keeps opened words for the request that opened them (the same numbers as
+ * `open_secret()`): view once two minutes, a timer its seconds plus 30.
  */
 const ONCE_KEPT_SECONDS = 120;
-const TIMER_SPARE_SECONDS = 15;
-
-/** From `messages.item_id`: null for view once, else the timer's seconds. */
-export function secretSeconds(itemId: string): number | null {
-  const match = /^timer-(\d+)$/.exec(itemId);
-  return match ? Number(match[1]) : null;
-}
-
-/** The envelope's row: when it was opened and when the text was removed. */
-export type Envelope = { opened_at: string | null; wiped_at: string | null };
+const TIMER_SPARE_SECONDS = 30;
 
 /**
- * `sent`: sealed, never opened. `opened`: opened and the server may still hold the text for that
- * one request. `expired`: its time is over and the sweep has not run yet. `wiped`: the text is
- * gone from the database (opened or not).
+ * The opening, in ms, one part after the other: the seal goes, the flap lifts, the letter rises,
+ * the words fade in. The timer starts after the last one, so all of it has to fit in the spare
+ * seconds above.
  */
-export type SecretState = 'sent' | 'opened' | 'expired' | 'wiped';
+export const OPENING = { seal: 220, flap: 560, letter: 700, words: 900 } as const;
 
-export function secretState(envelope: Envelope, seconds: number | null, now: number): SecretState {
-  if (envelope.wiped_at) return 'wiped';
-  if (!envelope.opened_at) return 'sent';
-  const kept = seconds === null ? ONCE_KEPT_SECONDS : seconds + TIMER_SPARE_SECONDS;
-  return now < Date.parse(envelope.opened_at) + kept * 1000 ? 'opened' : 'expired';
-}
+export type Secret = {
+  id: string;
+  sender_id: string;
+  /** Null = view once. */
+  seconds: number | null;
+  sent_at: string;
+  opened_at: string | null;
+  /** The words are gone from the database. */
+  wiped_at: string | null;
+  taken_back_at: string | null;
+};
 
-/** What a bubble says under its envelope. */
-export type SecretLine =
-  /** Not known yet: the envelope row is still loading. */
-  | { key: 'secret.sealed' }
-  | { key: 'secret.tapToOpen' }
-  | { key: 'secret.waiting' }
-  | { key: 'secret.openedAt'; at: string }
-  | { key: 'secret.removedUnopened' };
-
-export function secretLine(
-  envelope: Envelope | undefined,
-  seconds: number | null,
-  mine: boolean,
-  now: number,
-): SecretLine {
-  if (!envelope) return { key: 'secret.sealed' };
-  if (envelope.opened_at) return { key: 'secret.openedAt', at: envelope.opened_at };
-  if (secretState(envelope, seconds, now) === 'wiped') return { key: 'secret.removedUnopened' };
-  return { key: mine ? 'secret.waiting' : 'secret.tapToOpen' };
+/** Sealed: nobody has read it and it can still be opened. */
+export function isSealed(secret: Secret): boolean {
+  return !secret.opened_at && !secret.wiped_at && !secret.taken_back_at;
 }
 
 /**
- * Whether tapping does anything: a sealed envelope from my partner, or one this app asked to
- * open and never showed (the answer was lost), while the server still keeps it for that request.
+ * Whether I can open it: a sealed one from my partner, or one this app asked to open and never
+ * showed (`unshown`: the answer was lost), while the server still keeps it for that request.
  */
-export function canOpen(
-  envelope: Envelope | undefined,
-  seconds: number | null,
-  mine: boolean,
-  unshown: boolean,
-  now: number,
-): boolean {
-  if (mine || !envelope) return false;
-  const state = secretState(envelope, seconds, now);
-  return state === 'sent' || (state === 'opened' && unshown);
+export function canOpen(secret: Secret, myId: string, unshown: boolean, now: number): boolean {
+  if (secret.sender_id === myId) return false;
+  if (isSealed(secret)) return true;
+  if (!unshown || !secret.opened_at || secret.wiped_at) return false;
+  const kept = secret.seconds === null ? ONCE_KEPT_SECONDS : secret.seconds + TIMER_SPARE_SECONDS;
+  return now < Date.parse(secret.opened_at) + kept * 1000;
 }
 
-/** How long the reader keeps the text on the screen. */
-export function showForMs(seconds: number | null, remainingMs: number): number {
-  return seconds === null ? remainingMs : Math.min(seconds * 1000, remainingMs);
+/**
+ * The two lists of the screen: `forMe` in the order they were sent, to open one by one, and the
+ * history: my sealed ones first, then the latest opened. A secret taken back is in neither, and
+ * one that vanished unread is only its sender's to know.
+ */
+export function splitSecrets(
+  list: Secret[],
+  myId: string,
+  isUnshown: (id: string) => boolean,
+  now: number,
+): { forMe: Secret[]; history: Secret[] } {
+  const forMe: Secret[] = [];
+  const history: Secret[] = [];
+  for (const secret of list) {
+    if (secret.taken_back_at) continue;
+    if (canOpen(secret, myId, isUnshown(secret.id), now)) forMe.push(secret);
+    else if (secret.opened_at || secret.sender_id === myId) history.push(secret);
+  }
+  const at = (secret: Secret) => Date.parse(secret.opened_at ?? secret.sent_at);
+  forMe.sort((a, b) => Date.parse(a.sent_at) - Date.parse(b.sent_at));
+  history.sort((a, b) => Number(isSealed(b)) - Number(isSealed(a)) || at(b) - at(a));
+  return { forMe, history };
+}
+
+/**
+ * How long the words stay on the screen, counted from when they are fully visible. `sinceOpened`
+ * is what the opening took of the time the server still keeps them.
+ */
+export function showForMs(
+  seconds: number | null,
+  remainingMs: number,
+  sinceOpened: number,
+): number {
+  const left = Math.max(0, remainingMs - sinceOpened);
+  return seconds === null ? left : Math.min(seconds * 1000, left);
 }

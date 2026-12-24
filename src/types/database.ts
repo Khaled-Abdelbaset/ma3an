@@ -231,31 +231,6 @@ export type Database = {
           },
         ];
       };
-      message_secrets: {
-        Row: {
-          message_id: string;
-          opened_at: string | null;
-          sent_at: string;
-          space_id: string;
-          wiped_at: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          message_id: string;
-          opened_at?: string | null;
-          sent_at: string;
-          space_id: string;
-          wiped_at?: string | null;
-        };
-        Update: {
-          message_id?: string;
-          opened_at?: string | null;
-          sent_at?: string;
-          space_id?: string;
-          wiped_at?: string | null;
-        };
-        Relationships: [];
-      };
       messages: {
         Row: {
           body: string | null;
@@ -667,6 +642,24 @@ export type Database = {
           },
         ];
       };
+      room_secrets: {
+        Row: {
+          hidden_by: string[];
+          id: string;
+          opened_at: string | null;
+          pushed_at: string | null;
+          seconds: number | null;
+          sender_id: string;
+          sent_at: string;
+          space_id: string;
+          taken_back_at: string | null;
+          wiped_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       scheduled_arrivals: {
         Row: {
           body: string;
@@ -987,7 +980,8 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      close_secret: { Args: { p_message: string }; Returns: undefined };
+      close_secret: { Args: { p_secret: string }; Returns: undefined };
+      take_back_secret: { Args: { p_secret: string }; Returns: undefined };
       create_scheduled_message: {
         Args: {
           p_body: string;
@@ -1003,7 +997,7 @@ export type Database = {
         Returns: Database['public']['Tables']['scheduled_messages']['Row'];
       };
       open_secret: {
-        Args: { p_message: string; p_open_id: string };
+        Args: { p_open_id: string; p_secret: string };
         Returns: {
           body: string | null;
           remaining_ms: number | null;
@@ -1012,21 +1006,8 @@ export type Database = {
         }[];
       };
       send_secret: {
-        Args: { p_body: string; p_client_id: string; p_seconds?: number; p_space: string };
-        Returns: {
-          body: string | null;
-          client_id: string;
-          created_at: string;
-          deleted_at: string | null;
-          id: string;
-          item_id: string | null;
-          kind: string;
-          pinned_at: string | null;
-          pinned_by: string | null;
-          reply_to: string | null;
-          sender_id: string;
-          space_id: string;
-        };
+        Args: { p_body: string; p_id: string; p_seconds?: number; p_space: string };
+        Returns: Database['public']['Tables']['room_secrets']['Row'];
       };
       update_scheduled_message: {
         Args: {

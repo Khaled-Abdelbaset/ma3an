@@ -7,7 +7,8 @@ import { useTranslation } from '@/i18n';
 import { haptic, useMotion } from '@/lib/motion';
 
 const HOLD_MS = 800;
-const SIZE = 96;
+export const SEAL_SIZE = 96;
+const SIZE = SEAL_SIZE;
 
 /**
  * MA3-11 (MO6): the wax seal, pressed and held to break it. Letting go early does nothing. A

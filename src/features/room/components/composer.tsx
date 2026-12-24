@@ -1,4 +1,4 @@
-import { useContext, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   I18nManager,
@@ -10,7 +10,6 @@ import {
 
 import { Banner, Icon } from '@/components/ui';
 import { MinTarget, Radius, Spacing, typeStyle } from '@/constants/theme';
-import { SecretContext } from '@/features/secret/context';
 import { useTheme } from '@/hooks/use-theme';
 import { getLanguage, useTranslation } from '@/i18n';
 import { numberLineRow } from '@/lib/direction';
@@ -48,7 +47,6 @@ export function Composer({
 }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const secrets = useContext(SecretContext);
   const [text, setText] = useState('');
   const empty = text.trim() === '';
   const off = disabled || empty;
@@ -84,19 +82,6 @@ export function Composer({
             />
           )}
         </Pressable>
-        {/* Only on an empty box: a third button would squeeze the words being typed. */}
-        {secrets && empty ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('secret.write')}
-            accessibilityState={{ disabled }}
-            disabled={disabled}
-            onPress={secrets.compose}
-            style={[styles.send, disabled && styles.off]}
-          >
-            <Icon name="email-seal-outline" size={24} color="textSecondary" />
-          </Pressable>
-        ) : null}
         <TextInput
           ref={inputRef}
           onLayout={attach}
