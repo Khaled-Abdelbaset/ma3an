@@ -1,4 +1,12 @@
-import { buildMessagePush, isFresh, parseMessageId, parseScheduledId, preview } from './message';
+import {
+  buildMessageData,
+  buildMessagePush,
+  isFresh,
+  parseMessageId,
+  parseScheduledId,
+  parseSecretId,
+  preview,
+} from './message';
 
 const ID = 'a0000000-0000-4000-8000-000000000001';
 
@@ -54,6 +62,24 @@ describe('notify-new-message helpers', () => {
 });
 
 describe('secret messages', () => {
+  it('are told apart from chat and scheduled messages', () => {
+    expect(parseSecretId({ secret_id: ID })).toBe(ID);
+    expect(parseSecretId({ secret_id: 'x' })).toBeNull();
+    expect(parseSecretId({ message_id: ID })).toBeNull();
+    expect(parseMessageId({ secret_id: ID })).toBeNull();
+    expect(parseScheduledId({ secret_id: ID })).toBeNull();
+  });
+
+  it('carry only ids in the push data', () => {
+    expect(buildMessageData('s', { secretId: ID })).toEqual({ spaceId: 's', room: '1', secret: ID });
+    expect(buildMessageData('s', { scheduledId: ID })).toEqual({
+      spaceId: 's',
+      room: '1',
+      scheduled: '1',
+    });
+    expect(buildMessageData('s', {})).toEqual({ spaceId: 's', room: '1' });
+  });
+
   it('never carries the words, even if a body were passed', () => {
     const base = { nickname: null, profileName: 'Sara', body: 'private words', kind: 'secret' };
     expect(buildMessagePush({ ...base, lang: 'en' }).body).toBe('Secret message');

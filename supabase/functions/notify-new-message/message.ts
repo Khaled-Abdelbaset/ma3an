@@ -18,6 +18,25 @@ export function parseScheduledId(body: unknown): string | null {
   return parseMessageId({ message_id: (body as { scheduled_id?: unknown }).scheduled_id });
 }
 
+/** The secret's id from `{ secret_id }`, sent by the trigger of room_secrets. */
+export function parseSecretId(body: unknown): string | null {
+  if (typeof body !== 'object' || body === null) return null;
+  return parseMessageId({ message_id: (body as { secret_id?: unknown }).secret_id });
+}
+
+/** What the phone needs to open the right screen: ids only, never any text. */
+export function buildMessageData(
+  spaceId: string,
+  about: { scheduledId?: string | null; secretId?: string | null },
+): Record<string, string> {
+  return {
+    spaceId,
+    room: '1',
+    ...(about.scheduledId ? { scheduled: '1' } : {}),
+    ...(about.secretId ? { secret: about.secretId } : {}),
+  };
+}
+
 /** Only a message sent moments ago may trigger a push. */
 export function isFresh(createdAt: string, now: number, windowMs = 120_000): boolean {
   const created = Date.parse(createdAt);

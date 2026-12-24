@@ -184,8 +184,9 @@ export function subscribeToRoom(
 }
 
 /**
- * New messages and arrived scheduled messages in any of my rooms, and reconnections: when to
- * move my delivered marks and to look again for what is new.
+ * New messages, arrived scheduled messages and my partner's secrets (sent, opened or taken back)
+ * in any of my rooms, and reconnections: when to move my delivered marks and to look again for
+ * what is new.
  */
 export function subscribeToIncoming(myId: string, onIncoming: () => void): () => void {
   const channel = supabase
@@ -199,7 +200,10 @@ export function subscribeToIncoming(myId: string, onIncoming: () => void): () =>
       (payload) => {
         if ((payload.new as { sender_id: string }).sender_id !== myId) onIncoming();
       },
-    );
+    )
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'room_secrets' }, (payload) => {
+      if ((payload.new as { sender_id?: string }).sender_id !== myId) onIncoming();
+    });
   channel.subscribe((status) => {
     if (status === 'SUBSCRIBED') onIncoming();
   });

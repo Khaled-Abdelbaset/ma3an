@@ -40,7 +40,7 @@ begin
   perform pg_temp.act(b);
   perform public.join_room(code);
   perform pg_temp.check_('unread: a new Room has nothing new',
-    public.room_unread(k) = '{"chat": false, "scheduled": false}');
+    public.room_unread(k) = '{"chat": false, "scheduled": false, "secret": false}');
 
   perform pg_temp.act(a);
   perform public.create_scheduled_message(
@@ -55,7 +55,7 @@ begin
 
   perform pg_temp.act(b);
   perform pg_temp.check_('unread: the receiver has a scheduled one, not a chat one',
-    public.room_unread(k) = '{"chat": false, "scheduled": true}');
+    public.room_unread(k) = '{"chat": false, "scheduled": true, "secret": false}');
   perform pg_temp.check_('search: it is not found in the chat',
     (select count(*) = 0 from public.search_messages(k, 'later words')));
   perform pg_temp.check_('pin: it cannot be pinned', pg_temp.throws(
@@ -67,7 +67,7 @@ begin
     (select received_at is not null and seen_at is null from public.scheduled_arrivals));
   perform pg_temp.act(a);
   perform pg_temp.check_('unread: my own is never new to me',
-    public.room_unread(k) = '{"chat": false, "scheduled": false}');
+    public.room_unread(k) = '{"chat": false, "scheduled": false, "secret": false}');
 
   -- reading the chat says nothing about it
   msg := (public.send_message(k, gen_random_uuid(), 'chat words')).id;
@@ -77,13 +77,13 @@ begin
     (public.room_unread(k) ->> 'chat')::boolean);
   perform public.mark_room_read(k, msg);
   perform pg_temp.check_('chat read: without consent the mark clears and no read time is shared',
-    public.room_unread(k) = '{"chat": false, "scheduled": true}'
+    public.room_unread(k) = '{"chat": false, "scheduled": true, "secret": false}'
     and (select read_at is null from public.room_receipts where user_id = b)
     and (select seen_at is null from public.scheduled_arrivals));
 
   perform public.mark_scheduled_seen(k, got.delivered_at);
   perform pg_temp.check_('seen: opened without consent, the mark clears and nothing is shared',
-    public.room_unread(k) = '{"chat": false, "scheduled": false}'
+    public.room_unread(k) = '{"chat": false, "scheduled": false, "secret": false}'
     and (select seen_at is null and seen_by is null from public.scheduled_arrivals));
   perform public.set_consent('read_receipts', true);
   perform public.mark_scheduled_seen(k, got.delivered_at - interval '1 hour');
@@ -123,7 +123,7 @@ begin
   perform pg_temp.act(c);
   perform pg_temp.check_('join: the newcomer sees nothing from before',
     (select count(*) = 0 from public.scheduled_arrivals)
-    and public.room_unread(k) = '{"chat": false, "scheduled": false}');
+    and public.room_unread(k) = '{"chat": false, "scheduled": false, "secret": false}');
 end $$;
 
 reset role;

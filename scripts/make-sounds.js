@@ -15,10 +15,10 @@ function render(seconds, at) {
 }
 
 /** 16-bit mono WAV, scaled to a gentle peak. */
-function wav(samples) {
+function wav(samples, loudest = 0.7) {
   const peak = samples.reduce((max, v) => Math.max(max, Math.abs(v)), 0) || 1;
   const data = Buffer.alloc(samples.length * 2);
-  samples.forEach((v, i) => data.writeInt16LE(Math.round((v / peak) * 0.7 * 32767), i * 2));
+  samples.forEach((v, i) => data.writeInt16LE(Math.round((v / peak) * loudest * 32767), i * 2));
   const header = Buffer.alloc(44);
   header.write('RIFF', 0);
   header.writeUInt32LE(36 + data.length, 4);
@@ -76,10 +76,28 @@ const SOUNDS = {
       0,
     ),
   ),
+  // A secret opening: a slow warm chord that swells in, with four soft bells climbing over it.
+  'secret-open': render(3.4, (t) => {
+    const swell = Math.sin(Math.PI * Math.min(1, t / 3.4)) ** 2;
+    const chord = [220, 277.18, 329.63].reduce(
+      (sum, hz) => sum + sine(t, hz) + sine(t, hz + 0.7),
+      0,
+    );
+    const bells = [659.25, 830.61, 987.77, 1318.51].reduce((sum, hz, i) => {
+      const s = t - 0.25 - i * 0.3;
+      if (s < 0) return sum;
+      // A rounded start, so it sounds breathed rather than struck.
+      return (
+        sum + Math.min(1, s / 0.05) * Math.exp(-s / 0.7) * (sine(s, hz) + 0.12 * sine(s, hz * 2))
+      );
+    }, 0);
+    return (0.1 * swell * chord + 0.5 * bells) * Math.min(1, (3.4 - t) / 0.4);
+  }),
 };
+const QUIETER = { 'secret-open': 0.4 };
 
 fs.mkdirSync(OUT, { recursive: true });
 for (const [name, samples] of Object.entries(SOUNDS)) {
-  fs.writeFileSync(path.join(OUT, `${name}.wav`), wav(samples));
+  fs.writeFileSync(path.join(OUT, `${name}.wav`), wav(samples, QUIETER[name]));
   console.log(`${name}.wav`);
 }
