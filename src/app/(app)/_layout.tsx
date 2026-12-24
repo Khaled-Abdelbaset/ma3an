@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 
+import { PermissionsGate } from '@/features/permissions/components/permissions-gate';
 import { PushGate } from '@/features/push/components/push-gate';
 import { roomScreenLayout } from '@/features/room-lock/components/room-lock-gate';
 import { useRoomDelivery } from '@/features/room/use-room-delivery';
@@ -19,6 +20,7 @@ export default function GroupLayout() {
       <Stack screenOptions={{ headerShown: false }} screenLayout={roomScreenLayout} />
       <RemindersGate />
       <PushGate />
+      <PermissionsGate />
     </>
   );
 }
