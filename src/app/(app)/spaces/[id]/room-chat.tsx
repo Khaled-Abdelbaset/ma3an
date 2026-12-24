@@ -218,46 +218,48 @@ function RoomChat({ id }: { id: string }) {
         {dayLabel(item.day)}
       </AppText>
     ) : (
-      <SelectableRow
-        messageId={item.id}
-        selectedId={selected?.id ?? null}
-        flashed={item.id !== null && item.id === jump.flashed}
-        rowRef={rowRef}
-        onSelect={selection.select}
-        onClear={selection.clear}
-      >
-        <SwipeToReply messageId={item.deleted ? null : item.id} onReply={acts.reply}>
-          {item.replyTo ? (
-            <View style={item.mine ? styles.end : styles.start}>
-              <QuotePreview
-                message={quotes.get(item.replyTo)}
-                author={authorOf(quotes.get(item.replyTo)?.sender_id)}
-                onPress={() =>
-                  void jump.jumpTo(item.replyTo as string, quotes.get(item.replyTo as string))
-                }
-              />
-            </View>
-          ) : null}
-          <MessageBubble
-            item={item}
-            partnerName={partnerName}
-            onRetry={room.retry}
-            onDiscard={room.discard}
-            onLongPress={selection.select}
-          />
-          {item.id ? (
-            <View style={item.mine ? styles.end : styles.start}>
-              <ReactionChips
-                reactions={reactions.of({ type: 'message', id: item.id })}
-                partnerName={partnerName}
-                onRemove={(emoji) =>
-                  reactions.toggle({ type: 'message', id: item.id as string }, emoji)
-                }
-              />
-            </View>
-          ) : null}
-        </SwipeToReply>
-      </SelectableRow>
+      <View style={item.replyTo ? styles.replyGroup : null}>
+        <SelectableRow
+          messageId={item.id}
+          selectedId={selected?.id ?? null}
+          flashed={item.id !== null && item.id === jump.flashed}
+          rowRef={rowRef}
+          onSelect={selection.select}
+          onClear={selection.clear}
+        >
+          <SwipeToReply messageId={item.deleted ? null : item.id} onReply={acts.reply}>
+            {item.replyTo ? (
+              <View style={item.mine ? styles.quoteMine : styles.quoteTheirs}>
+                <QuotePreview
+                  message={quotes.get(item.replyTo)}
+                  author={authorOf(quotes.get(item.replyTo)?.sender_id)}
+                  onPress={() =>
+                    void jump.jumpTo(item.replyTo as string, quotes.get(item.replyTo as string))
+                  }
+                />
+              </View>
+            ) : null}
+            <MessageBubble
+              item={item}
+              partnerName={partnerName}
+              onRetry={room.retry}
+              onDiscard={room.discard}
+              onLongPress={selection.select}
+            />
+            {item.id ? (
+              <View style={item.mine ? styles.end : styles.start}>
+                <ReactionChips
+                  reactions={reactions.of({ type: 'message', id: item.id })}
+                  partnerName={partnerName}
+                  onRemove={(emoji) =>
+                    reactions.toggle({ type: 'message', id: item.id as string }, emoji)
+                  }
+                />
+              </View>
+            ) : null}
+          </SwipeToReply>
+        </SelectableRow>
+      </View>
     );
 
   return (
@@ -566,3 +568,7 @@ const styles = StyleSheet.create({
   // Over the chat while older pages are fetched for a tapped quote.
   seeking: { position: 'absolute', top: Spacing.two, alignSelf: 'center' },
 });
+  replyGroup: { marginVertical: Spacing.two },
+  // Full width, so the quote's own width is measured against the chat.
+  quoteMine: { alignItems: 'flex-end' },
+  quoteTheirs: { alignItems: 'flex-start' },
