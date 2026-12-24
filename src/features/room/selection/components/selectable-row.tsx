@@ -24,6 +24,7 @@ function Highlight() {
 export function SelectableRow({
   messageId,
   selectedId,
+  flashed,
   rowRef,
   onSelect,
   onClear,
@@ -32,6 +33,8 @@ export function SelectableRow({
   /** Null for a message that cannot be selected (not sent yet). */
   messageId: string | null;
   selectedId: string | null;
+  /** Marked for a moment: the message a tapped quote led to (MA3-322). */
+  flashed: boolean;
   rowRef: Ref<ViewInstance>;
   onSelect: (messageId: string) => void;
   onClear: () => void;
@@ -40,7 +43,7 @@ export function SelectableRow({
   const selected = messageId !== null && messageId === selectedId;
   return (
     <View ref={selected ? rowRef : undefined} collapsable={false}>
-      {selected ? <Highlight /> : null}
+      {selected || flashed ? <Highlight /> : null}
       {children}
       {selectedId !== null && messageId !== null ? (
         <Pressable

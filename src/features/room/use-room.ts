@@ -8,10 +8,11 @@ import { errorText, unwrap } from '@/lib/query/unwrap';
 
 import { loadMessages, loadReceipts, markRoomRead, subscribeToRoom } from './api';
 import { useMediaOutbox } from './media/use-media-outbox';
+import { findOriginal, type Loaded } from './reply/jump';
 import { allMessages, buildThread, newestFromPartner, nextCursor, withMessage } from './logic';
 import * as outbox from './outbox';
 import { refreshDerived } from './refresh-derived';
-import type { Cursor, History, Outgoing } from './types';
+import type { Cursor, History, Message, Outgoing } from './types';
 import { useHiddenIds } from './use-delete-message';
 
 const NO_OUTGOING: Outgoing[] = [];
@@ -149,8 +150,32 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     if (hasNextPage && !isFetching) void fetchNextPage();
   }, [hasNextPage, isFetching, fetchNextPage]);
 
+  /**
+   * Makes sure a quoted message is loaded, fetching older pages as needed (MA3-322). The list
+   * keeps its place meanwhile, so the screen scrolls only once it is there.
+   */
+  const reach = useCallback(
+    (id: string, target: Message | undefined) => {
+      const step = (result: typeof history): Loaded => ({
+        messages: allMessages(result.data),
+        hasMore: result.hasNextPage,
+        failed: result.isError,
+      });
+      return findOriginal({
+        id,
+        target,
+        hidden,
+        current: { messages: allMessages(history.data), hasMore: hasNextPage, failed: false },
+        // A page already on its way is waited for, not started again.
+        older: async () => step(await fetchNextPage({ cancelRefetch: false })),
+      });
+    },
+    [history.data, hasNextPage, fetchNextPage, hidden],
+  );
+
   return {
     thread,
+    reach,
     messages,
     /** No history yet and no answer: draw skeletons. */
     loading: history.isPending,

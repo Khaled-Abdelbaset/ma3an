@@ -43,12 +43,14 @@ type Props = {
   message: Message | undefined;
   /** Who wrote it, already in words. */
   author: string;
+  /** Goes to the quoted message. */
+  onPress?: () => void;
   /** Shows a button that drops the reply: the bar above the composer. */
   onCancel?: () => void;
 };
 
 /** A quoted message: who, and the first line of what. */
-export function QuotePreview({ message, author, onCancel }: Props) {
+export function QuotePreview({ message, author, onPress, onCancel }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
   const text = useQuoteText(quoteOf(message));
@@ -56,6 +58,10 @@ export function QuotePreview({ message, author, onCancel }: Props) {
     <View style={[styles.box, { backgroundColor: theme.surface, borderColor: theme.couple }]}>
       <Pressable
         accessible
+        accessibilityRole={onPress ? 'button' : undefined}
+        accessibilityHint={onPress ? t('reply.jumpHint') : undefined}
+        onPress={onPress}
+        hitSlop={onPress ? Spacing.two : undefined}
         accessibilityLabel={t('reply.a11yQuote', { name: author, text })}
         style={styles.words}
       >

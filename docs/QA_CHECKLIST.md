@@ -205,6 +205,14 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Couple and group: tapping the face of someone with habits left today offers «تذكير بالعادات»; not for yourself, not once they finished; the 4th in a day to the same person is refused; tapping the push opens the space.
 - [ ] TalkBack reads the heart button and each option.
 
+## Tap a quote to reach the original (MA3-322) **2 phones**
+
+- [ ] Tap the quote inside a reply whose original is close: the chat scrolls to it and marks it for about two seconds. A quoted text, photo, voice note, sound and sticker all work.
+- [ ] Reply to a message more than 30 back, reopen the chat and tap the quote: a small spinner, then the chat arrives at the original.
+- [ ] Original unsent, or deleted for me: a kind notice, no scrolling. In airplane mode with an unloaded original: the notice asks to check the connection.
+- [ ] While a message is selected, tapping a quote moves the selection instead. Swipe to reply still works on a message with a quote.
+- [ ] Arabic and English, large text and TalkBack: the quote reads as a button.
+
 ## 14. Status and daily mood (MA3-182) **2 phones**
 
 - [ ] A status circle each shows on the board and in the chat header, and nowhere in Tasks. Theirs is at the start edge, mine at the end edge; an empty one is dashed. Tapping mine opens the picker, and drawing right beside and under a circle still works.
