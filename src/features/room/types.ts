@@ -11,7 +11,7 @@ export type Cursor = { createdAt: string; id: string };
 /** The loaded history: pages newest first, each page newest first. */
 export type History = InfiniteData<Message[], Cursor | null>;
 
-/** A message of mine that the server has not confirmed. Kept in memory only, like the history. */
+/** A message of mine that the server has not confirmed. Also kept on disk until it is sent. */
 export type Outgoing = {
   clientId: string;
   /** Empty for a sticker. */
@@ -20,9 +20,10 @@ export type Outgoing = {
   itemId?: string;
   /** The phone's clock, for the time shown while sending. */
   createdAt: string;
-  status: 'sending' | 'failed';
+  /** `waiting`: the server cannot be reached yet (MS8). */
+  status: 'sending' | 'waiting' | 'failed';
   /** Why it failed, already translated. */
   error: string | null;
 };
 
-export type Tick = 'sending' | 'failed' | 'sent' | 'delivered' | 'read';
+export type Tick = 'sending' | 'waiting' | 'failed' | 'sent' | 'delivered' | 'read';

@@ -1,12 +1,18 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { QueryClient } from '@tanstack/react-query';
 
+import { clearOfflineQueues, createOfflineQueue } from '@/lib/offline-queue';
 import { queryKeys } from '@/lib/query/keys';
 import { isPersistable } from '@/lib/query/policy';
 
 import { sendMessage } from './api';
-import { discard, retry, send, sendSticker } from './outbox';
+import { discard, flush, MAX_WAIT_MS, restore, retry, send, sendSticker } from './outbox';
 import type { History, Message, Outgoing } from './types';
 
+jest.mock('@react-native-async-storage/async-storage', () =>
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
 jest.mock('./api', () => ({ sendMessage: jest.fn() }));
 const sendMock = jest.mocked(sendMessage);
 
@@ -35,7 +41,18 @@ function setup() {
   return { room, outbox, history };
 }
 
-beforeEach(() => sendMock.mockReset());
+beforeEach(async () => {
+  sendMock.mockReset();
+  await AsyncStorage.clear();
+});
+
+/** What is on disk, after the writes already asked for. */
+const onDisk = () => createOfflineQueue<{ id: string; body: string }>('messages').list('u');
+const unreachable = { data: null, error: 'no network', transient: true };
+const deliver = async (_s: string, clientId: string, body: string) => ({
+  data: row(clientId, body),
+  error: null,
+});
 
 describe('room outbox', () => {
   it('shows the message at once, then moves it into the history', async () => {
@@ -103,5 +120,90 @@ describe('room outbox', () => {
     expect(sendMock).toHaveBeenLastCalledWith('s', expect.any(String), '', 'noto/2764');
     expect(outbox()).toEqual([]);
     expect(history()).toMatchObject([{ item_id: 'noto/2764' }]);
+  });
+});
+
+describe('offline outbox', () => {
+  it('keeps messages waiting on disk and sends them in order, once each', async () => {
+    const { room, outbox, history } = setup();
+    sendMock.mockResolvedValue(unreachable);
+    await send(room, 'first');
+    await send(room, 'second');
+    expect(outbox()).toMatchObject([
+      { body: 'first', status: 'waiting' },
+      { body: 'second', status: 'waiting' },
+    ]);
+    // The second one never jumped the queue.
+    expect(sendMock.mock.calls.every((call) => call[2] === 'first')).toBe(true);
+    expect((await onDisk()).map((i) => i.body)).toEqual(['first', 'second']);
+
+    const ids = outbox().map((o) => o.clientId);
+    sendMock.mockReset();
+    sendMock.mockImplementation(deliver);
+    await Promise.all([flush(room.client, 'u'), flush(room.client, 'u')]);
+    expect(sendMock.mock.calls.map((call) => call[1])).toEqual(ids);
+    expect(outbox()).toEqual([]);
+    expect(history()).toHaveLength(2);
+    expect(await onDisk()).toEqual([]);
+  });
+
+  it('sends after the app was closed, with the same client id', async () => {
+    const before = setup();
+    sendMock.mockResolvedValue(unreachable);
+    await send(before.room, 'later');
+    const { clientId } = before.outbox()[0];
+
+    const after = setup();
+    sendMock.mockReset();
+    sendMock.mockImplementation(deliver);
+    await restore(after.room.client, 'u');
+    expect(sendMock).toHaveBeenCalledWith('s', clientId, 'later');
+    expect(after.history()).toHaveLength(1);
+    expect(await onDisk()).toEqual([]);
+  });
+
+  it('drops a message that waited too long', async () => {
+    const before = setup();
+    sendMock.mockResolvedValue(unreachable);
+    await send(before.room, 'old news');
+
+    const after = setup();
+    sendMock.mockReset();
+    await restore(after.room.client, 'u', Date.now() + MAX_WAIT_MS + 1);
+    expect(sendMock).not.toHaveBeenCalled();
+    expect(after.outbox()).toEqual([]);
+    expect(await onDisk()).toEqual([]);
+  });
+
+  it('lets a refused message stand aside for the next one', async () => {
+    const { room, outbox, history } = setup();
+    sendMock.mockResolvedValueOnce({ data: null, error: 'refused' });
+    sendMock.mockImplementation(deliver);
+    const first = send(room, 'bad');
+    await Promise.all([first, send(room, 'good')]);
+    expect(outbox()).toMatchObject([{ body: 'bad', status: 'failed' }]);
+    expect(history().map((m) => m.body)).toEqual(['good']);
+  });
+
+  it('leaves nothing on the phone after sign-out, even with a send in flight', async () => {
+    const { room } = setup();
+    let answer: (value: typeof unreachable) => void = () => undefined;
+    sendMock.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const done = send(room, 'secret');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    room.client.clear();
+    await clearOfflineQueues();
+    answer(unreachable);
+    await done;
+    expect(await onDisk()).toEqual([]);
+  });
+
+  it('forgets a discarded waiting message', async () => {
+    const { room, outbox } = setup();
+    sendMock.mockResolvedValue(unreachable);
+    await send(room, 'never mind');
+    discard(room, outbox()[0].clientId);
+    expect(outbox()).toEqual([]);
+    expect(await onDisk()).toEqual([]);
   });
 });

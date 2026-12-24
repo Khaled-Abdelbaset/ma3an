@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import { unregisterPushToken } from '@/features/push/register';
 import { clearReminders } from '@/features/reminders/sync';
 import { lockRoom } from '@/features/room-lock/visit';
+import { clearOfflineQueues } from '@/lib/offline-queue';
 import { clearQueryCache } from '@/lib/query/client';
 import { supabase } from '@/lib/supabase';
 
@@ -91,6 +92,8 @@ export async function signOut(): Promise<AuthResult> {
     // First, before any network call that can fail: this person's cached data (memory and disk)
     // must not stay on the phone for the next account.
     await clearQueryCache();
+    // Messages still waiting to be sent are this person's too.
+    await clearOfflineQueues();
     // Reminders of this account must not keep firing on a phone nobody is signed in on.
     await clearReminders().catch(() => null);
     await unregisterPushToken();
