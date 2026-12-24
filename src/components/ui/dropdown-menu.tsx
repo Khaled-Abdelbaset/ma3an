@@ -9,6 +9,7 @@ import { useMotion } from '@/lib/motion';
 
 import { Icon, type IconName } from './icon';
 import { AppText } from './text';
+import { useSoft } from './soft';
 
 export type DropdownItem = {
   icon: IconName;
@@ -33,6 +34,7 @@ export type DropdownMenuProps = {
  */
 export function DropdownMenu({ visible, top, items, onClose }: DropdownMenuProps) {
   const theme = useTheme();
+  const soft = useSoft();
   const scheme = useColorScheme();
   const { policy, duration } = useMotion();
   const [grow] = useState(() => new Animated.Value(0));
@@ -65,6 +67,7 @@ export function DropdownMenu({ visible, top, items, onClose }: DropdownMenuProps
         style={[
           styles.menu,
           { top, backgroundColor: theme.pill, borderColor: theme.border },
+          soft && { borderWidth: 0 },
           elevation('high', scheme === 'dark'),
           { opacity: grow, transform: [{ scale }] },
         ]}

@@ -4,6 +4,7 @@ import { Radius, Sizes, Spacing, hitSlopFor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Icon, type IconName } from './icon';
+import { useSoft } from './soft';
 import { AppText } from './text';
 
 export type SegmentOption<T extends string> = { value: T; label: string; icon?: IconName };
@@ -26,6 +27,7 @@ export function SegmentedControl<T extends string>({
   disabled = false,
 }: SegmentedControlProps<T>) {
   const theme = useTheme();
+  const soft = useSoft();
   return (
     <View
       accessibilityRole="radiogroup"
@@ -33,11 +35,13 @@ export function SegmentedControl<T extends string>({
       style={[
         styles.track,
         { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+        soft && styles.softTrack,
       ]}
     >
       {options.map((option) => {
         const selected = option.value === value;
-        const fg = selected ? theme.onPrimary : theme.text;
+        const fill = soft ? theme.blush : theme.primary;
+        const fg = selected ? (soft ? theme.onBlush : theme.onPrimary) : theme.text;
         return (
           <Pressable
             key={option.value}
@@ -49,7 +53,8 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(option.value)}
             style={[
               styles.segment,
-              { backgroundColor: selected ? theme.primary : 'transparent' },
+              { backgroundColor: selected ? fill : 'transparent' },
+              soft && styles.softSegment,
               disabled && styles.disabled,
             ]}
           >
@@ -82,5 +87,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     borderRadius: Radius.md,
   },
+  softTrack: { borderWidth: 0, borderRadius: Radius.pill },
+  softSegment: { borderRadius: Radius.pill },
   disabled: { opacity: 0.5 },
 });

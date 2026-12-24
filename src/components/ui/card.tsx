@@ -7,6 +7,8 @@ import type { SpaceType } from '@/features/spaces/types';
 import { useTheme } from '@/hooks/use-theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
+import { SOFT_RADIUS, useSoft } from './soft';
+
 export type CardProps = {
   children: ReactNode;
   variant?: 'elevated' | 'outlined' | 'soft';
@@ -28,6 +30,7 @@ export function Card({
   style,
 }: CardProps) {
   const theme = useTheme();
+  const soft = useSoft();
   const dark = useColorScheme() === 'dark';
 
   const base: ViewStyle = {
@@ -40,6 +43,7 @@ export function Card({
     // In dark mode shadows disappear, so elevated cards get a hairline border instead.
     borderWidth: variant === 'outlined' || (variant === 'elevated' && dark) ? 1 : 0,
     ...(variant === 'elevated' ? elevation('low', dark) : null),
+    ...(soft ? { borderWidth: 0, borderRadius: SOFT_RADIUS, padding: Spacing.three } : null),
   };
 
   if (onPress) {

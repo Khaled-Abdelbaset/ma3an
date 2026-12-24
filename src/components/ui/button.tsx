@@ -13,6 +13,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 import { AppText } from './text';
 import { Icon, type IconName } from './icon';
+import { useSoft } from './soft';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
 
@@ -48,15 +49,24 @@ export function Button({
   style,
 }: ButtonProps) {
   const theme = useTheme();
+  const soft = useSoft();
   const inactive = disabled || loading;
 
-  const palette = {
+  const softPalette = {
+    primary: { bg: theme.blush, fg: theme.onBlush, border: 'transparent' },
+    secondary: { bg: theme.surfaceSoft, fg: theme.text, border: 'transparent' },
+    outline: { bg: theme.pill, fg: theme.onBlush, border: 'transparent' },
+    ghost: { bg: 'transparent', fg: theme.onBlush, border: 'transparent' },
+    danger: { bg: theme.errorSoft, fg: theme.error, border: 'transparent' },
+  }[variant];
+  const strong = {
     primary: { bg: theme.primary, fg: theme.onPrimary, border: theme.primary },
     secondary: { bg: theme.primarySoft, fg: theme.primaryText, border: theme.primarySoft },
     outline: { bg: 'transparent', fg: theme.primaryText, border: theme.border },
     ghost: { bg: 'transparent', fg: theme.primaryText, border: 'transparent' },
     danger: { bg: theme.errorSoft, fg: theme.error, border: theme.errorSoft },
   }[variant];
+  const palette = soft ? softPalette : strong;
 
   return (
     <Pressable
@@ -75,6 +85,7 @@ export function Button({
           borderColor: palette.border,
           opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
         },
+        soft && styles.soft,
         fullWidth && styles.full,
         style,
       ]}
@@ -107,6 +118,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     overflow: 'hidden',
   },
+  soft: { borderRadius: Radius.pill, borderWidth: 0 },
   full: { alignSelf: 'stretch' },
   content: {
     flexDirection: 'row',
