@@ -1,0 +1,91 @@
+import { canUnsend } from '../delete-logic';
+import { canPin } from '../reply/logic';
+import type { Message } from '../types';
+
+/** In the order the bar shows them. */
+export const ACTIONS = ['reply', 'copy', 'edit', 'info', 'pin', 'delete'] as const;
+export type Action = (typeof ACTIONS)[number];
+
+/** The server's limit (`edit_message`), the same as unsend's. Here only to decide what to offer. */
+export const EDIT_WINDOW_MS = 15 * 60 * 1000;
+
+export function canEdit(message: Message, myId: string, now: number): boolean {
+  return (
+    message.sender_id === myId &&
+    message.kind === 'text' &&
+    message.deleted_at === null &&
+    now - Date.parse(message.created_at) < EDIT_WINDOW_MS
+  );
+}
+
+/** What applies to this message and to me. "Pin" also stands for unpin. */
+export function actionsFor(message: Message, myId: string, now: number): Action[] {
+  const live = message.deleted_at === null;
+  const applies: Record<Action, boolean> = {
+    reply: live,
+    copy: live && !!message.body,
+    edit: canEdit(message, myId, now),
+    info: live && message.sender_id === myId,
+    pin: canPin(message),
+    delete: true,
+  };
+  return ACTIONS.filter((action) => applies[action]);
+}
+
+/** Only my partner's messages: `set_reaction()` refuses my own. */
+export function canReact(message: Message, myId: string): boolean {
+  return message.sender_id !== myId && message.deleted_at === null;
+}
+
+/** "Delete for everyone" is offered beside "delete for me" under the same rule as unsend. */
+export const canDeleteForEveryone = canUnsend;
+
+/** The least used go under "more" first. */
+const KEEP_FIRST: Action[] = ['reply', 'delete', 'edit', 'copy', 'pin', 'info'];
+
+/**
+ * Which actions fit in a bar `width` wide next to the close button, each with a full `target` to
+ * touch. When they do not all fit, one place goes to "more".
+ */
+export function splitActions(
+  actions: Action[],
+  width: number,
+  target: number,
+): { shown: Action[]; more: Action[] } {
+  const places = Math.max(1, Math.floor(width / target) - 1);
+  if (actions.length <= places) return { shown: actions, more: [] };
+  const keep = new Set(KEEP_FIRST.filter((a) => actions.includes(a)).slice(0, places - 1));
+  return {
+    shown: actions.filter((a) => keep.has(a)),
+    more: actions.filter((a) => !keep.has(a)),
+  };
+}
+
+/**
+ * Where the reaction row goes, as the distance from the top of the visible chat: above the
+ * message, else below it, else (a message taller than the screen) at the top, over it. Null when
+ * the message has been scrolled out of sight.
+ */
+export function placeReactions({
+  top,
+  height,
+  area,
+  bar,
+  gap,
+}: {
+  /** The message's top, from the top of the visible chat; negative when scrolled past it. */
+  top: number;
+  height: number;
+  /** The height of the visible chat: under the header, above the composer and the keyboard. */
+  area: number;
+  bar: number;
+  gap: number;
+}): number | null {
+  if (area <= 0 || top + height <= 0 || top >= area) return null;
+  const above = top - gap - bar;
+  // A message partly below the screen still gets the row fully on it.
+  if (above >= 0) return Math.min(above, Math.max(0, area - bar));
+  const below = top + height + gap;
+  if (below + bar <= area) return Math.max(0, below);
+  return 0;
+}
