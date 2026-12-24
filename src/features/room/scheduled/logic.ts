@@ -56,7 +56,7 @@ export function quickChoices(now: Date = new Date()): QuickChoice[] {
   );
   const choices: QuickChoice[] = [
     { id: 'tonight', date: today, time: '22:00' },
-    { id: 'morning', date: tomorrow, time: '08:00' },
+    { id: 'morning', date: tomorrow, time: '10:00' },
   ];
   return choices.filter((c) => toInstant(c.date, c.time) > now);
 }

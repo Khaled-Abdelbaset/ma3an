@@ -129,3 +129,14 @@ Typing and "here now" (MA3-11, SM6) are not tables: they are Broadcast and Prese
 | `room.sql` | couple-only reading (outsider, group member), no direct writes, `send_message` rules and rate limit, ticks and read-receipt consent, a new partner sees no old messages, account deletion |
 | `stickers.sql` | photo stickers: a third user reads no row and no file, functions only, size and 200 limit, sending only a live sticker of the room, what cleanup removes |
 | `sticker_packs.sql` | server packs: read by signed-in users only, no client writes or uploads, only a visible pack sticker can be sent |
+
+## Secret messages (MA3-11)
+
+A secret is a `messages` row of kind `secret` with no `body`; `item_id` is its mode (`once`, or `timer-3` to `timer-10`). The text (at most 1000 characters) is in `private.secret_bodies`, which no client can read. `message_secrets` (public, readable by the two partners, in Realtime) holds only `opened_at` and `wiped_at`.
+
+- `send_secret(p_space, p_client_id, p_body, p_seconds)`: same checks and rate limit as `send_message`.
+- `open_secret(p_message, p_open_id)`: the receiver only. Returns the text to one `p_open_id`; that same id may ask again until the deadline (two minutes for view once, the seconds plus 15 for a timer).
+- `close_secret(p_message)`: the receiver removes the text after opening.
+- The text is also removed on unsend, when the receiver leaves the Room, and by the `wipe_due_secrets` job (every minute, runs only when something is due).
+- A secret nobody opens stays until it is opened, unsent or the space is deleted.
+- Tests: `supabase/tests/secret_messages.sql`.

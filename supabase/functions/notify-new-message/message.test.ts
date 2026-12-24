@@ -46,3 +46,11 @@ describe('notify-new-message helpers', () => {
     expect(buildMessagePush({ ...base, lang: 'en' }).body).toBe('Sticker');
   });
 });
+
+describe('secret messages', () => {
+  it('never carries the words, even if a body were passed', () => {
+    const base = { nickname: null, profileName: 'Sara', body: 'private words', kind: 'secret' };
+    expect(buildMessagePush({ ...base, lang: 'en' }).body).toBe('Secret message');
+    expect(buildMessagePush({ ...base, lang: 'ar' }).body).toBe('رسالة سرية');
+  });
+});

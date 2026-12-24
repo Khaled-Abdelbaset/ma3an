@@ -51,8 +51,13 @@ export function buildMessagePush(input: {
     (input.lang === 'ar' ? 'شريكك' : 'Your partner');
   // A sticker, photo or sound is only an id: its push says what it is, not which one.
   const named = input.kind ? KIND_TEXT[input.kind]?.[input.lang] : undefined;
+  // A secret says only that it is one, whatever the preview setting.
   const text =
-    named !== undefined
+    input.kind === 'secret'
+      ? input.lang === 'ar'
+        ? 'رسالة سرية'
+        : 'Secret message'
+      : named !== undefined
       ? named
       : input.body
         ? preview(input.body)

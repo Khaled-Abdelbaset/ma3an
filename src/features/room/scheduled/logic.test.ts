@@ -24,10 +24,10 @@ describe('scheduled message logic', () => {
   it('offers tonight and tomorrow morning, and drops tonight once it has passed', () => {
     expect(quickChoices(noon)).toEqual([
       { id: 'tonight', date: '2026-12-24', time: '22:00' },
-      { id: 'morning', date: '2026-12-25', time: '08:00' },
+      { id: 'morning', date: '2026-12-25', time: '10:00' },
     ]);
     expect(quickChoices(new Date(2026, 11, 31, 23, 0))).toEqual([
-      { id: 'morning', date: '2027-01-01', time: '08:00' },
+      { id: 'morning', date: '2027-01-01', time: '10:00' },
     ]);
   });
 

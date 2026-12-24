@@ -11,6 +11,7 @@ import { formatClockTime } from '@/lib/date';
 import type { ThreadItem } from '../logic';
 import { MediaMessage } from '../media/components/media-message';
 import type { Tick } from '../types';
+import { SecretBubble } from '@/features/secret/components/secret-bubble';
 import { StickerMessage } from './sticker-message';
 import { WaitingNote } from './waiting-note';
 
@@ -66,6 +67,16 @@ export const MessageBubble = memo(function MessageBubble({
         tickIcons={TICK_ICONS}
         onRetry={onRetry}
         onDiscard={onDiscard}
+        onLongPress={onLongPress}
+      />
+    );
+  }
+  if (item.secret) {
+    return (
+      <SecretBubble
+        item={{ ...item, secret: item.secret }}
+        partnerName={partnerName}
+        tickIcons={TICK_ICONS}
         onLongPress={onLongPress}
       />
     );
