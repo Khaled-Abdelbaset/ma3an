@@ -23,8 +23,12 @@ import { Dissolve } from './dissolve';
 import { Hearts } from './hearts';
 import { HoldSeal } from './hold-seal';
 import { OpeningEnvelope } from './opening-envelope';
+import { StickerReveal } from './sticker-reveal';
 import { TimerRing } from './timer-ring';
 import { VoiceSound } from './voice-sound';
+
+/** A timed sticker whose picture has not arrived by now starts its countdown anyway. */
+const PICTURE_WAIT_MS = 4000;
 
 /** The length of `secret-open.wav`: the voice waits for it. */
 const CHIME_MS = 1300;
@@ -64,6 +68,10 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
   const [chimeLeft, setChimeLeft] = useState(0);
   const chimedAt = useRef(0);
   const isVoice = secret.kind === 'voice';
+  const isSticker = secret.kind === 'sticker';
+  /** A sticker's picture may still be downloading: the countdown waits for it. */
+  const [pictured, setPictured] = useState(false);
+  const picture = useCallback(() => setPictured(true), []);
   const [ms, setMs] = useState(0);
   const [words] = useState(() => new Animated.Value(0));
   /** What the server still allows, and when it said so. */
@@ -104,6 +112,12 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
     setPhase('ending');
   }, [wipe]);
 
+  useEffect(() => {
+    if (!isSticker || phase !== 'reading') return;
+    const timer = setTimeout(picture, PICTURE_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [isSticker, phase, picture]);
+
   const open = phase !== 'sealed';
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -119,7 +133,7 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
     busy.current = true;
     setAsking(true);
     setProblem(null);
-    const result = await openSecret(id, openIdOf(id));
+    const result = await openSecret(id, openIdOf(id), isSticker);
     busy.current = false;
     // Closed meanwhile: the words were never shown, so the same request may ask again.
     if (!alive.current) return;
@@ -200,13 +214,25 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
           <Animated.View style={[StyleSheet.absoluteFill, { opacity: words }]}>
             <View style={styles.clock}>
               {/* View once has a limit too, but it is only a backstop: no countdown for it. */}
-              {seconds !== null && phase === 'reading' ? (
+              {seconds !== null && phase === 'reading' && (!isSticker || pictured) ? (
                 <TimerRing ms={ms} onEnd={finish} />
               ) : null}
             </View>
             <Dissolve gone={phase === 'ending'} onGone={onClose}>
               <ScrollView contentContainerStyle={styles.body}>
-                {body !== null ? (
+                {body !== null && isSticker ? (
+                  <View style={styles.listen}>
+                    <AppText variant="title" style={styles.text}>
+                      {t('secret.sticker.from', { name: senderName })}
+                    </AppText>
+                    <StickerReveal
+                      id={body}
+                      size={Math.min(240, width * 0.64)}
+                      play={phase !== 'opening'}
+                      onReady={picture}
+                    />
+                  </View>
+                ) : body !== null ? (
                   <AppText
                     variant={body.length > 160 ? 'heading' : 'title'}
                     maxFontSizeMultiplier={1.6}
