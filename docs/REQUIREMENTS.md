@@ -227,7 +227,8 @@ Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text ab
   sending the app to the background locks it. A forgotten answer: one asks, the other chooses a new
   question. Stored in `room_locks` and `room_lock_tries`, reached only through functions.
 - **Keyboard stickers:** images sent by the keyboard arrive as stickers, saved for both.
-- Pings: 3 to the partner in 5 minutes, 200 a day.
+- Pings: 3 to the partner in 5 minutes, 200 a day. They are notifications only and never appear
+  in the chat.
 
 ## Out of scope
 
