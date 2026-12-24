@@ -5,19 +5,24 @@
 -- and its type stay as they were.
 
 -- Adds 'secret' to the allowed kinds, keeping whatever other migrations already allowed
--- (photos and voice notes are built in parallel, so the list is read, not rewritten).
+-- (photos and voice notes are built in parallel, so the list is read, not rewritten). The kinds
+-- are the only lower-case words of the definition besides the column and its type, in whichever
+-- form Postgres prints the list.
 do $$
 declare
-  v_def text;
+  v_kinds text;
 begin
-  select pg_get_constraintdef(oid) into v_def
-  from pg_constraint
-  where conrelid = 'public.messages'::regclass and conname = 'messages_kind_allowed';
-  if position('''secret''' in v_def) = 0 then
-    execute 'alter table public.messages drop constraint messages_kind_allowed';
-    execute 'alter table public.messages add constraint messages_kind_allowed '
-      || replace(v_def, 'ARRAY[', 'ARRAY[''secret''::text, ');
-  end if;
+  select string_agg(distinct quote_literal(k.m[1]), ', ') into v_kinds
+  from (
+    select regexp_matches(pg_get_constraintdef(oid), '[a-z_]+', 'g') as m
+    from pg_constraint
+    where conrelid = 'public.messages'::regclass and conname = 'messages_kind_allowed'
+  ) k
+  where k.m[1] not in ('kind', 'text');
+  execute 'alter table public.messages drop constraint messages_kind_allowed';
+  execute format(
+    'alter table public.messages add constraint messages_kind_allowed check (kind in (%s))',
+    v_kinds || ', ''text'', ''secret''');
 end;
 $$;
 
