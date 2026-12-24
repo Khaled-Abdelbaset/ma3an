@@ -49,6 +49,8 @@ select cron.schedule('my_job', '15 3 * * *',
 
 Examples already live: `cleanup_habit_push_log` (daily 03:15 UTC, deletes `habit_push_log` rows older than 30 days; safe because the push only fires for habits created in the last two minutes) and `cleanup_job_tables` (daily 03:30 UTC, prunes `job_runs` and finished queue items after 30 days).
 
+`deliver_scheduled_messages` (every minute, MS7) inserts due scheduled messages; its command has a `where exists` so an idle minute writes no `job_runs` row. `cleanup_scheduled_history` (daily 03:45 UTC) prunes the rate-limit log after a day and `cron.job_run_details` after 7 days.
+
 ## Adding a queue job (needs an Edge Function)
 
 1. Enqueue from SQL: `select private.job_enqueue('scheduled_messages', jsonb_build_object('id', m.id), m.send_at, m.id::text);`

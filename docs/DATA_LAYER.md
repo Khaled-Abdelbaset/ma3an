@@ -173,6 +173,8 @@ Where the code lives after the migration: `src/lib/query-client.ts` (client, per
 
 **Answers (2026-12-21): all five yes.** (1) TanStack Query v5 with the AsyncStorage persister; (2) a copy of space data on the phone for up to 7 days, today's check-ins 24 h, cleared at sign-out; (3) a screen opened offline shows the last copy with an offline banner; (4) check-ins stay impossible offline for now; (5) private Room messages stay out of the disk cache.
 
+**Exception (MS8, 2026-12-24, to be confirmed):** messages not yet sent are kept on disk by `src/lib/offline-queue.ts` (not the query cache) until sent, at most 7 days, removed at sign-out.
+
 1. **Approve option A (TanStack Query + AsyncStorage persister) and the one new dependency?** *Recommended: yes.* It is pure JavaScript, about 13 kB, and avoids a hand-made cache.
 2. **May the phone keep a copy of space data (titles, member names, habits, check-in counts, my nicknames) on disk for up to 7 days, cleared at sign-out?** *Recommended: yes.* It is the same data the session already reads, in the same app-private storage as the sign-in token. Today's check-ins expire after 24 h.
 3. **Should a screen opened offline show the last copy with an "offline" banner?** *Recommended: yes*, with the existing Retry on screens that have nothing cached.

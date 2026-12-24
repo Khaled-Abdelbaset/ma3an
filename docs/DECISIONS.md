@@ -23,12 +23,18 @@ Recorded 2026-12-16 (updated the same day) from the owner's answers to the quest
 
 ## Scheduled messages (Q8): how they work
 
-- A scheduled message is a normal `messages` row with `deliver_at` in the future and no `delivered_at`. Row security hides it from the recipient until it is delivered, so only the sender sees it ("scheduled").
-- The sender chooses date and time. The default is **one time**. The optional repeat is a rule stored on the row (`none`, `daily`, or `weekly` on chosen days) with an end date or "until I stop it", and the sender's time zone name so daylight saving is handled correctly.
-- A job runs each minute in Postgres (`pg_cron`). It first checks in SQL whether anything is due and does nothing otherwise. For due rows it claims them (`for update skip locked`), marks them delivered, and asks an Edge Function to send the push. Nothing depends on the sender's phone.
-- For a repeat, delivery creates the next occurrence from the rule. Edit, pause and cancel apply to the next delivery.
-- Limits against spam: a maximum number of pending scheduled messages per sender (for example 20), a minimum gap between repeats, and a stop when the sender leaves the space.
-- Built in stories X6 (job framework) and MS7 (scheduled messages, 8 points).
+As built (MS7, 2026-12-24). This replaces the first sketch, a `messages` row hidden until due: a schedule now lives in its own table, so the partner cannot see it early by any route and ticks, unsend and delete need no special case.
+
+- A schedule is a row of `scheduled_messages`, readable by its sender only. When it is due a normal `messages` row is inserted, which pushes like any new message. A one-time schedule is then deleted; a repeating one moves to its next day.
+- The sender chooses date and time. The default is **one time**. The optional repeat is `daily` or `weekly` on chosen days, with an end date or "until I stop it", and the sender's time zone name so daylight saving is handled.
+- A `pg_cron` SQL job runs each minute and does nothing unless something is due. No Edge Function of its own. Nothing depends on the sender's phone. Occurrences missed by an outage are sent once, not in a burst.
+- Limits: 20 schedules waiting per sender, 30 creations or edits an hour, a repeat at most daily.
+- Leaving the Room deletes the leaver's schedules and pauses the other person's, so nothing written for one partner reaches a later one without the sender resuming it.
+- Text only for now; stickers cannot be scheduled.
+
+## Offline messages (MS8)
+
+Messages not yet sent are kept on the phone (AsyncStorage) until they are, for at most seven days, and removed at sign-out. This is the one exception to "Room messages never go to disk" (data layer decision 5): without it a message written offline is lost when the app is closed. **Needs the owner's confirmation.** The history of the Room is still memory only. The queue (`src/lib/offline-queue.ts`) is generic, for MA3-43 to reuse.
 
 ## Alarm features removed (2026-12-16)
 
