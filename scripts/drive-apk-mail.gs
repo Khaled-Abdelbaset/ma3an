@@ -27,7 +27,8 @@ function checkBuilds() {
   while (files.hasNext()) {
     const file = files.next();
     const name = file.getName();
-    if (!name.toLowerCase().endsWith('.apk') || store.getProperty(SENT_KEY + file.getId())) continue;
+    if (!name.toLowerCase().endsWith('.apk') || store.getProperty(SENT_KEY + file.getId()))
+      continue;
 
     const notes = folder.getFilesByName(name.replace(/\.apk$/i, '.txt'));
     const body = [
