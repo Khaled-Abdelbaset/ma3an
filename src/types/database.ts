@@ -240,6 +240,9 @@ export type Database = {
           id: string;
           item_id: string | null;
           kind: string;
+          pinned_at: string | null;
+          pinned_by: string | null;
+          reply_to: string | null;
           sender_id: string;
           space_id: string;
         };
@@ -252,6 +255,9 @@ export type Database = {
           id?: string;
           item_id?: string | null;
           kind?: string;
+          pinned_at?: string | null;
+          pinned_by?: string | null;
+          reply_to?: string | null;
           sender_id: string;
           space_id: string;
         };
@@ -263,6 +269,9 @@ export type Database = {
           id?: string;
           item_id?: string | null;
           kind?: string;
+          pinned_at?: string | null;
+          pinned_by?: string | null;
+          reply_to?: string | null;
           sender_id?: string;
           space_id?: string;
         };
@@ -1004,6 +1013,9 @@ export type Database = {
           id: string;
           item_id: string | null;
           kind: string;
+          pinned_at: string | null;
+          pinned_by: string | null;
+          reply_to: string | null;
           sender_id: string;
           space_id: string;
         };
@@ -1204,6 +1216,9 @@ export type Database = {
           id: string;
           item_id: string | null;
           kind: string;
+          pinned_at: string | null;
+          pinned_by: string | null;
+          reply_to: string | null;
           sender_id: string;
           space_id: string;
         };
@@ -1218,6 +1233,9 @@ export type Database = {
           id: string;
           item_id: string | null;
           kind: string;
+          pinned_at: string | null;
+          pinned_by: string | null;
+          reply_to: string | null;
           sender_id: string;
           space_id: string;
         };
@@ -1238,6 +1256,9 @@ export type Database = {
           id: string;
           item_id: string | null;
           kind: string;
+          pinned_at: string | null;
+          pinned_by: string | null;
+          reply_to: string | null;
           sender_id: string;
           space_id: string;
         };
@@ -1251,6 +1272,59 @@ export type Database = {
       clear_status: {
         Args: { p_space: string };
         Returns: undefined;
+      };
+      send_reply: {
+        Args: {
+          p_body?: string;
+          p_client_id: string;
+          p_item?: string;
+          p_kind?: string;
+          p_reply_to: string;
+          p_space: string;
+        };
+        Returns: {
+          body: string | null;
+          client_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          item_id: string | null;
+          kind: string;
+          pinned_at: string | null;
+          pinned_by: string | null;
+          reply_to: string | null;
+          sender_id: string;
+          space_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'messages';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      set_message_pin: {
+        Args: { p_message: string; p_pinned: boolean };
+        Returns: {
+          body: string | null;
+          client_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          item_id: string | null;
+          kind: string;
+          pinned_at: string | null;
+          pinned_by: string | null;
+          reply_to: string | null;
+          sender_id: string;
+          space_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'messages';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       set_reaction: {
         Args: { p_space: string; p_target_type: string; p_target: string; p_emoji?: string };

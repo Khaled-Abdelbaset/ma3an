@@ -1,0 +1,92 @@
+import type { Message } from '../types';
+import {
+  SWIPE_MAX,
+  canPin,
+  isReplySwipe,
+  missingQuoteIds,
+  quoteOf,
+  swipeTravel,
+  visiblePins,
+} from './logic';
+
+function message(over: Partial<Message> = {}): Message {
+  return {
+    id: 'm1',
+    space_id: 's',
+    sender_id: 'u',
+    client_id: 'c',
+    kind: 'text',
+    body: 'hello',
+    item_id: null,
+    created_at: '2026-12-24T10:00:00Z',
+    deleted_at: null,
+    reply_to: null,
+    pinned_at: null,
+    pinned_by: null,
+    ...over,
+  };
+}
+
+describe('swipe to reply', () => {
+  it('goes right in English and left in Arabic', () => {
+    expect(swipeTravel(30, false)).toBe(30);
+    expect(swipeTravel(-30, false)).toBe(0);
+    expect(swipeTravel(-30, true)).toBe(30);
+    expect(swipeTravel(30, true)).toBe(0);
+    expect(swipeTravel(500, false)).toBe(SWIPE_MAX);
+  });
+
+  it('leaves a scroll alone', () => {
+    expect(isReplySwipe(20, 2, false)).toBe(true);
+    expect(isReplySwipe(20, 30, false)).toBe(false);
+    expect(isReplySwipe(4, 0, false)).toBe(false);
+  });
+});
+
+describe('quoteOf', () => {
+  it('shows the text of the quoted message', () => {
+    expect(quoteOf(message())).toEqual({ kind: 'text', text: 'hello' });
+  });
+
+  it('shows nothing of an unsent or unreadable message', () => {
+    expect(quoteOf(message({ deleted_at: '2026-12-24T10:01:00Z' }))).toEqual({ kind: 'deleted' });
+    expect(quoteOf(undefined)).toEqual({ kind: 'unavailable' });
+  });
+
+  it('only names a kind it does not know', () => {
+    expect(quoteOf(message({ kind: 'secret', body: null }))).toEqual({ kind: 'other' });
+    expect(quoteOf(message({ kind: 'photo', body: null, item_id: 'x' }))).toEqual({
+      kind: 'other',
+    });
+  });
+});
+
+describe('pins', () => {
+  it('cannot pin an unsent, ping or secret message', () => {
+    expect(canPin(message())).toBe(true);
+    expect(canPin(message({ deleted_at: '2026-12-24T10:01:00Z' }))).toBe(false);
+    expect(canPin(message({ kind: 'ping' }))).toBe(false);
+    expect(canPin(message({ kind: 'secret' }))).toBe(false);
+  });
+
+  it('lists the newest pin first and leaves out unpinned, unsent and hidden ones', () => {
+    const rows = [
+      message({ id: 'old', pinned_at: '2026-12-24T11:00:00Z' }),
+      message({ id: 'new', pinned_at: '2026-12-24T12:00:00Z' }),
+      message({ id: 'off' }),
+      message({ id: 'gone', pinned_at: '2026-12-24T13:00:00Z', deleted_at: 'x' }),
+      message({ id: 'hidden', pinned_at: '2026-12-24T13:00:00Z' }),
+    ];
+    expect(visiblePins(rows, ['hidden']).map((m) => m.id)).toEqual(['new', 'old']);
+  });
+});
+
+it('asks only for quoted messages that are not loaded', () => {
+  const rows = [
+    message({ id: 'a', reply_to: 'z' }),
+    message({ id: 'b', reply_to: 'a' }),
+    message({ id: 'c', reply_to: 'z' }),
+    message({ id: 'd', reply_to: 'y', deleted_at: 'x' }),
+  ];
+  expect(missingQuoteIds(rows)).toEqual(['z']);
+});

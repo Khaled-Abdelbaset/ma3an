@@ -244,6 +244,15 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Tap the partner's mood in the chat: react. It shows on their mood chip on both phones.
 - [ ] First reaction on a message or mood sends one push; changing or removing sends none. Muting Room messages mutes it; with previews off the text is generic.
 - [ ] Unsending a message removes its reaction on both phones.
+
+## Reply and pin (MA3-11, SM5) **2 phones**
+
+- [ ] Swipe a message towards the end of the line (right in English, left in Arabic): the quote appears above the composer. Scrolling the chat does not trigger it.
+- [ ] Send a text and a sticker as replies; both phones show the quote. The × drops the reply.
+- [ ] Long press offers Reply, Pin or Unpin, and Copy (paste it somewhere).
+- [ ] A pin shows on both phones without reopening the chat; the bar opens the pinned list; unpin from there.
+- [ ] Unsend a quoted and pinned message: the quote says it was deleted and the pin goes. Delete for me: it leaves my pinned list only.
+- [ ] The pinned list asks for the Room lock like the chat.
 - [ ] Each of the nine moods and a custom one colours the chat in light and dark, Arabic and English; text stays readable. The ground fades; with "remove animations" on, only a short fade.
 - [ ] The latest mood wins; when it expires or is removed the other one, then the default, returns.
 - [ ] The board and every Tasks screen look as before, whatever the mood.

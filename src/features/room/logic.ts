@@ -88,6 +88,8 @@ export type ThreadItem =
       id: string | null;
       /** Set for a photo, voice note or sound (MA3-11): drawn by its own bubble. */
       media?: MessageMedia;
+      /** The message this one answers (MA3-11). */
+      replyTo?: string;
       /** Set for a status sticker (MA3-182): a preset id, or the custom text. */
       status?: { presetId: string | null; body: string | null };
     };
@@ -115,6 +117,7 @@ export function buildThread(
       text: o.itemId || o.media ? null : o.body,
       stickerId: o.itemId ?? null,
       ...(o.media ? { media: o.media } : {}),
+      ...(o.replyTo ? { replyTo: o.replyTo } : {}),
       deleted: false,
       createdAt: o.createdAt,
       tick: o.status,
@@ -142,6 +145,7 @@ export function buildThread(
       ...(!m.deleted_at && isMediaKind(m.kind) && m.item_id
         ? { media: { kind: m.kind, id: m.item_id } }
         : {}),
+      ...(m.reply_to && !m.deleted_at ? { replyTo: m.reply_to } : {}),
       ...(m.kind === 'status' && !m.deleted_at
         ? { status: { presetId: m.item_id, body: m.body } }
         : {}),

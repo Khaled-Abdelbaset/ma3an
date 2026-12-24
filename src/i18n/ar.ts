@@ -1,3 +1,4 @@
+import { replyAr } from './reply.ar';
 import type { MessageValue } from './types';
 import { mediaAr } from './media.ar';
 
@@ -8,6 +9,7 @@ import { mediaAr } from './media.ar';
  */
 export const ar = {
   ...mediaAr,
+  ...replyAr,
   // Common
   'common.appName': 'معًا',
   'common.cancel': 'إلغاء',

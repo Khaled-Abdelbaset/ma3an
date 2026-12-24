@@ -20,6 +20,7 @@ type Stored = {
   spaceId: string;
   body: string;
   itemId?: string;
+  replyTo?: string;
   createdAt: string;
   failed: boolean;
   error: string | null;
@@ -52,6 +53,7 @@ function save(room: Room, item: Outgoing) {
     spaceId: room.spaceId,
     body: item.body,
     itemId: item.itemId,
+    replyTo: item.replyTo,
     createdAt: item.createdAt,
     failed: item.status === 'failed',
     error: item.error,
@@ -89,11 +91,13 @@ function drain(room: Room): Promise<void> {
       for (;;) {
         const item = items(room).find((o) => o.status !== 'failed');
         if (!item) return;
-        const { clientId, body, itemId } = item;
+        const { clientId, body, itemId, replyTo } = item;
         patch(room, clientId, { status: 'sending', error: null });
-        const result = itemId
-          ? await sendMessage(room.spaceId, clientId, '', itemId)
-          : await sendMessage(room.spaceId, clientId, body);
+        const result = replyTo
+          ? await sendMessage(room.spaceId, clientId, itemId ? '' : body, itemId, replyTo)
+          : itemId
+            ? await sendMessage(room.spaceId, clientId, '', itemId)
+            : await sendMessage(room.spaceId, clientId, body);
         if (result.error === null) {
           // The confirmed row goes into the history before the pending one leaves: no flicker.
           room.client.setQueryData<History>(
@@ -118,11 +122,12 @@ function drain(room: Room): Promise<void> {
   return run;
 }
 
-function enqueue(room: Room, body: string, itemId?: string): Promise<void> {
+function enqueue(room: Room, body: string, itemId?: string, replyTo?: string): Promise<void> {
   const item: Outgoing = {
     clientId: newClientId(),
     body,
     ...(itemId ? { itemId } : {}),
+    ...(replyTo ? { replyTo } : {}),
     createdAt: new Date().toISOString(),
     status: 'sending',
     error: null,
@@ -133,15 +138,15 @@ function enqueue(room: Room, body: string, itemId?: string): Promise<void> {
 }
 
 /** Shows the message at once and sends it. Blank text is ignored. */
-export function send(room: Room, text: string): Promise<void> {
+export function send(room: Room, text: string, replyTo?: string): Promise<void> {
   const body = text.trim();
   if (!body) return Promise.resolve();
-  return enqueue(room, body);
+  return enqueue(room, body, undefined, replyTo);
 }
 
 /** The same for a sticker: the message carries its id only. */
-export function sendSticker(room: Room, itemId: string): Promise<void> {
-  return enqueue(room, '', itemId);
+export function sendSticker(room: Room, itemId: string, replyTo?: string): Promise<void> {
+  return enqueue(room, '', itemId, replyTo);
 }
 
 /** Sends a failed message again, with the same client id so it cannot arrive twice. */
@@ -185,6 +190,7 @@ export async function restore(
         clientId: stored.id,
         body: stored.body,
         ...(stored.itemId ? { itemId: stored.itemId } : {}),
+        ...(stored.replyTo ? { replyTo: stored.replyTo } : {}),
         createdAt: stored.createdAt,
         status: stored.failed ? 'failed' : 'waiting',
         error: stored.error,

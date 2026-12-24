@@ -22,6 +22,8 @@ export type Outgoing = {
   itemId?: string;
   /** Set for a photo, voice note or sound only (MA3-11). */
   media?: MessageMedia;
+  /** The message being answered (MA3-11). */
+  replyTo?: string;
   /** The phone's clock, for the time shown while sending. */
   createdAt: string;
   /** `waiting`: the server cannot be reached yet (MS8). */

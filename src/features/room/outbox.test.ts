@@ -26,6 +26,9 @@ const row = (clientId: string, body: string): Message => ({
   item_id: null,
   created_at: '2026-12-23T10:00:00+00:00',
   deleted_at: null,
+  reply_to: null,
+  pinned_at: null,
+  pinned_by: null,
 });
 
 function setup() {
@@ -205,5 +208,16 @@ describe('offline outbox', () => {
     discard(room, outbox()[0].clientId);
     expect(outbox()).toEqual([]);
     expect(await onDisk()).toEqual([]);
+  });
+
+  it('sends a reply with the message it answers, also on a retry', async () => {
+    const { room, outbox } = setup();
+    sendMock.mockResolvedValueOnce({ data: null, error: 'no network' });
+    await send(room, 'yes', 'question');
+    const { clientId } = outbox()[0];
+    expect(outbox()[0].replyTo).toBe('question');
+    sendMock.mockResolvedValueOnce({ data: row(clientId, 'yes'), error: null });
+    await retry(room, clientId);
+    expect(sendMock.mock.calls.map((call) => call[4])).toEqual(['question', 'question']);
   });
 });

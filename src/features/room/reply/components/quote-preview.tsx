@@ -1,0 +1,91 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { AppText, IconButton } from '@/components/ui';
+import { Radius, Spacing } from '@/constants/theme';
+import { describeStatusMessage } from '@/features/status/describe';
+import { useTheme } from '@/hooks/use-theme';
+import { useTranslation, type MessageKey } from '@/i18n';
+
+import { useStickerName } from '../../stickers/use-sticker-name';
+import type { Message } from '../../types';
+import { quoteOf, type Quote } from '../logic';
+
+/** One line that says what a message is. */
+export function useQuoteText(quote: Quote): string {
+  const { t } = useTranslation();
+  const sticker = useStickerName(quote.kind === 'sticker' ? quote.itemId : '');
+  switch (quote.kind) {
+    case 'text':
+      return quote.text;
+    case 'sticker':
+      return t('reply.sticker', { name: sticker });
+    case 'status': {
+      const status = describeStatusMessage(quote, t);
+      return `${status.emoji} ${status.label}`.trim();
+    }
+    case 'ping':
+      return t(`ping.bubble.${quote.itemId}` as MessageKey);
+    case 'deleted':
+      return t('room.deleted');
+    case 'unavailable':
+      return t('reply.unavailable');
+    default:
+      return t('reply.message');
+  }
+}
+
+type Props = {
+  /** The quoted message, or undefined when it cannot be read. */
+  message: Message | undefined;
+  /** Who wrote it, already in words. */
+  author: string;
+  /** Shows a button that drops the reply: the bar above the composer. */
+  onCancel?: () => void;
+};
+
+/** A quoted message: who, and the first line of what. */
+export function QuotePreview({ message, author, onCancel }: Props) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const text = useQuoteText(quoteOf(message));
+  return (
+    <View style={[styles.box, { backgroundColor: theme.surface, borderColor: theme.couple }]}>
+      <Pressable
+        accessible
+        accessibilityLabel={t('reply.a11yQuote', { name: author, text })}
+        style={styles.words}
+      >
+        {message ? (
+          <AppText variant="caption" color="primary" numberOfLines={1}>
+            {author}
+          </AppText>
+        ) : null}
+        <AppText variant="caption" color="textSecondary" numberOfLines={onCancel ? 2 : 1}>
+          {text}
+        </AppText>
+      </Pressable>
+      {onCancel ? (
+        <IconButton
+          icon="close"
+          size={20}
+          accessibilityLabel={t('reply.cancel')}
+          onPress={onCancel}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  box: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    maxWidth: '82%',
+    borderStartWidth: 3,
+    borderRadius: Radius.sm,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+    gap: Spacing.two,
+  },
+  words: { flexShrink: 1 },
+});
