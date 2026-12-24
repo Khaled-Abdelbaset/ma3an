@@ -1,3 +1,4 @@
+import { MoodColors } from '@/constants/mood-colors';
 import { translate, type MessageKey } from '@/i18n/core';
 
 import { describeStatus, describeStatusMessage } from './describe';
@@ -6,6 +7,7 @@ import {
   checkedIn,
   currentOf,
   expiryMinutes,
+  moodOf,
   nextExpiry,
   showing,
   splitCustomMessage,
@@ -35,6 +37,29 @@ function status(userId: string, hour: number, over: Partial<Status> = {}): Statu
 }
 
 const en = (key: MessageKey) => translate('en', key);
+
+describe('the mood of the Room', () => {
+  it('is the latest status, then the other one, then none', () => {
+    const rows = [
+      status(ME, 9, { preset_id: 'sad' }),
+      status(PARTNER, 10, { preset_id: 'love', expires_at: at(14) }),
+    ];
+    expect(moodOf(rows, NOW)).toBe('love');
+    expect(moodOf(rows, Date.parse(at(15)))).toBe('sad');
+    expect(moodOf([], NOW)).toBeNull();
+  });
+
+  it('is custom for their own words and for a preset not known here', () => {
+    expect(moodOf([status(ME, 9, { preset_id: null, emoji: '☕', label: 'x' })], NOW)).toBe(
+      'custom',
+    );
+    expect(moodOf([status(ME, 9, { preset_id: 'later_preset' })], NOW)).toBe('custom');
+  });
+
+  it('has a palette for every preset', () => {
+    expect(Object.keys(MoodColors).sort()).toEqual([...PRESETS.map((p) => p.id), 'custom'].sort());
+  });
+});
 
 describe('which status shows', () => {
   it('puts the latest unexpired status first, then the other partner', () => {

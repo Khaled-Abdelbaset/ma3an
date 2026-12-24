@@ -37,6 +37,7 @@ import { StickerSpace } from '@/features/room/stickers/space-context';
 import type { ThreadItem } from '@/features/room/logic';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useRoom } from '@/features/room/use-room';
+import { RoomMood } from '@/features/status/components/room-mood';
 import { StatusStrip } from '@/features/status/components/status-strip';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -96,6 +97,15 @@ function RoomSkeleton() {
 /** MA3-179: the Room's chat, messages and stickers. The Room home is the board (room.tsx). */
 export default function RoomChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return (
+    <RoomMood spaceId={id}>
+      <RoomChat id={id} />
+    </RoomMood>
+  );
+}
+
+/** Drawn under the mood's colours, so everything here and below reads them from the theme. */
+function RoomChat({ id }: { id: string }) {
   const router = useRouter();
   const theme = useTheme();
   const { t } = useTranslation();
@@ -157,10 +167,8 @@ export default function RoomChatScreen() {
 
   return (
     <StickerSpace.Provider value={id}>
-      <KeyboardAvoidingView
-        behavior="padding"
-        style={[styles.flex, { backgroundColor: theme.background }]}
-      >
+      {/* No background here: RoomMood paints it, so a change of mood can fade. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.flex}>
         <View
           style={[
             styles.header,

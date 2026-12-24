@@ -1,5 +1,6 @@
 import { contrastRatio, meetsAA } from '@/lib/contrast';
 
+import { MoodColors, type MoodId } from './mood-colors';
 import {
   Colors,
   FontFamily,
@@ -10,9 +11,49 @@ import {
   TypographyLatin,
   hitSlopFor,
   typeStyle,
+  type ThemeColor,
 } from './theme';
 
 const hexOnly = (v: string) => v.startsWith('#');
+
+const TEXT_PAIRS: [ThemeColor, ThemeColor][] = [
+  ['text', 'background'],
+  ['text', 'surface'],
+  ['text', 'backgroundElement'],
+  ['textSecondary', 'background'],
+  ['textSecondary', 'surface'],
+  ['onPrimary', 'primary'],
+  ['primary', 'background'],
+  ['primary', 'surface'],
+  ['primaryText', 'primarySoft'],
+  ['text', 'primarySoft'],
+  ['accent', 'surface'],
+  ['accent', 'accentSoft'],
+  ['success', 'surface'],
+  ['success', 'successSoft'],
+  ['warning', 'surface'],
+  ['warning', 'warningSoft'],
+  ['error', 'surface'],
+  ['error', 'errorSoft'],
+  ['streak', 'surface'],
+  ['streak', 'background'],
+  ['streak', 'streakSoft'],
+  // Couple-first palette (docs/DESIGN_BRIEF_COUPLE.md section 5.1)
+  ['text', 'surfaceSoft'],
+  ['textSecondary', 'surfaceSoft'],
+  ['couple', 'surface'],
+  ['couple', 'background'],
+  ['couple', 'coupleSoft'],
+  ['coupleText', 'coupleSoft'],
+  ['text', 'coupleSoft'],
+  ['group', 'surface'],
+  ['group', 'groupSoft'],
+  ['personal', 'surface'],
+  ['personal', 'background'],
+  ['personal', 'personalSoft'],
+  ['text', 'groupSoft'],
+  ['text', 'personalSoft'],
+];
 
 describe('theme tokens', () => {
   it('light and dark define the same keys', () => {
@@ -35,50 +76,27 @@ describe('theme tokens', () => {
   for (const mode of ['light', 'dark'] as const) {
     describe(`${mode} text contrast (AA 4.5:1)`, () => {
       const c = Colors[mode];
-      const pairs: [keyof typeof c, keyof typeof c][] = [
-        ['text', 'background'],
-        ['text', 'surface'],
-        ['text', 'backgroundElement'],
-        ['textSecondary', 'background'],
-        ['textSecondary', 'surface'],
-        ['onPrimary', 'primary'],
-        ['primary', 'background'],
-        ['primary', 'surface'],
-        ['primaryText', 'primarySoft'],
-        ['text', 'primarySoft'],
-        ['accent', 'surface'],
-        ['accent', 'accentSoft'],
-        ['success', 'surface'],
-        ['success', 'successSoft'],
-        ['warning', 'surface'],
-        ['warning', 'warningSoft'],
-        ['error', 'surface'],
-        ['error', 'errorSoft'],
-        ['streak', 'surface'],
-        ['streak', 'background'],
-        ['streak', 'streakSoft'],
-        // Couple-first palette (docs/DESIGN_BRIEF_COUPLE.md section 5.1)
-        ['text', 'surfaceSoft'],
-        ['textSecondary', 'surfaceSoft'],
-        ['couple', 'surface'],
-        ['couple', 'background'],
-        ['couple', 'coupleSoft'],
-        ['coupleText', 'coupleSoft'],
-        ['text', 'coupleSoft'],
-        ['group', 'surface'],
-        ['group', 'groupSoft'],
-        ['personal', 'surface'],
-        ['personal', 'background'],
-        ['personal', 'personalSoft'],
-        ['text', 'groupSoft'],
-        ['text', 'personalSoft'],
-      ];
-      it.each(pairs)('%s on %s', (fg, bg) => {
+      it.each(TEXT_PAIRS)('%s on %s', (fg, bg) => {
         expect(hexOnly(c[fg])).toBe(true);
         expect(meetsAA(c[fg], c[bg])).toBe(true);
       });
     });
   }
+
+  // MA3-10 (MO1): a mood replaces some colours; every text pair must still hold.
+  describe.each(Object.keys(MoodColors) as MoodId[])('mood %s', (mood) => {
+    for (const mode of ['light', 'dark'] as const) {
+      const c = { ...Colors[mode], ...MoodColors[mood][mode] };
+
+      it.each(TEXT_PAIRS)(`${mode}: %s on %s`, (fg, bg) => {
+        expect(meetsAA(c[fg], c[bg])).toBe(true);
+      });
+
+      it(`${mode}: hairlines stay visible`, () => {
+        expect(contrastRatio(c.border, c.background)).toBeGreaterThanOrEqual(1.2);
+      });
+    }
+  });
 
   it('keeps old names as aliases of the new ones', () => {
     for (const mode of ['light', 'dark'] as const) {
