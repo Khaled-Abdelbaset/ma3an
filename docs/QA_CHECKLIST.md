@@ -210,7 +210,9 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] A status circle each shows on the board and in the chat header, and nowhere in Tasks. Theirs is at the start edge, mine at the end edge; an empty one is dashed. Tapping mine opens the picker, and drawing right beside and under a circle still works.
 - [ ] First use with «مشاركة مزاجك» off: the picker explains it, the buttons are off, and allowing it in the picker enables them.
 - [ ] Set each of a preset and a custom status: the other phone shows it within a few seconds in the Room; no message appears in the chat.
-- [ ] «إرسال إلى الغرفة»: a big status sticker appears in both chats (with ticks and a push) and the circles change too.
+- [ ] (MA3-322, needs the migration and `notify-status`) The picker has one save button. The partner gets one «المزاج» notification: generic text with push previews off, the status with them on; tapping it opens the Room. No message appears in either chat.
+- [ ] (MA3-322) With «المزاج» switched off, or in quiet hours, the circles still change and no notification comes. No notification for your own status.
+- [ ] (MA3-322) Status messages sent by an older build are gone from the chat, pins and search, and the Room card shows no «new message» mark for them.
 - [ ] Set one for an hour (or «اليوم» just before midnight): it disappears by itself on both phones without a refresh.
 - [ ] With no status my circle is a dashed «+» with «حدّد حالتك»; theirs is a dashed circle with «بدون حالة».
 - [ ] Switch «مشاركة مزاجك» off: my status disappears from the other phone.

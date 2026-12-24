@@ -22,6 +22,7 @@ describe('channel registry', () => {
       'reminders',
       'message',
       'ping',
+      'mood',
     ]);
   });
 

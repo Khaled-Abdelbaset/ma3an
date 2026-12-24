@@ -8,6 +8,11 @@ export const PAGE_SIZE = 30;
 /** The database refuses longer text. */
 export const MESSAGE_MAX = 4000;
 
+/** False for kinds older versions wrote to the chat that are not shown any more. */
+export function isChatKind(kind: string): boolean {
+  return kind !== 'ping' && kind !== 'status';
+}
+
 /** A version 4 UUID for a message's `client_id`. It only has to be unique, not secret. */
 export function newClientId(random: () => number = Math.random): string {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
@@ -92,15 +97,13 @@ export type ThreadItem =
       edited?: boolean;
       /** The message this one answers (MA3-11). */
       replyTo?: string;
-      /** Set for a status sticker (MA3-182): a preset id, or the custom text. */
-      status?: { presetId: string | null; body: string | null };
     };
 
 /**
  * The rows of the chat for an inverted list, so newest first: my unconfirmed messages, then the
  * history, with a day label after the oldest message of each day (which the inverted list draws
- * above it). Pings are notifications, not chat: rows that older versions wrote are left out
- * (MA3-183).
+ * above it). Pings and status changes are notifications, not chat: rows that older versions
+ * wrote are left out (MA3-183, MA3-322).
  */
 export function buildThread(
   messages: Message[],
@@ -128,7 +131,7 @@ export function buildThread(
       id: null,
     }))
     .reverse();
-  const chat = messages.filter((m) => m.kind !== 'ping');
+  const chat = messages.filter((m) => isChatKind(m.kind));
   const sent = chat.map((m): ThreadItem => {
     const mine = m.sender_id === myId;
     return {
@@ -149,9 +152,6 @@ export function buildThread(
         : {}),
       ...(m.edited_at && !m.deleted_at ? { edited: true } : {}),
       ...(m.reply_to && !m.deleted_at ? { replyTo: m.reply_to } : {}),
-      ...(m.kind === 'status' && !m.deleted_at
-        ? { status: { presetId: m.item_id, body: m.body } }
-        : {}),
     };
   });
 

@@ -1,4 +1,5 @@
 import { isMediaKind, type MediaKind } from '../media/logic';
+import { isChatKind } from '../logic';
 import type { Message } from '../types';
 
 /** The database refuses the 21st pin of a room (`set_message_pin`). */
@@ -65,6 +66,12 @@ export function missingQuoteIds(messages: Message[]): string[] {
 /** The pinned list without what is unpinned, unsent or hidden by me, newest pin first. */
 export function visiblePins(rows: Message[], hidden: string[]): Message[] {
   return rows
-    .filter((m) => m.pinned_at !== null && m.deleted_at === null && !hidden.includes(m.id))
+    .filter(
+      (m) =>
+        m.pinned_at !== null &&
+        m.deleted_at === null &&
+        isChatKind(m.kind) &&
+        !hidden.includes(m.id),
+    )
     .sort((a, b) => Date.parse(b.pinned_at as string) - Date.parse(a.pinned_at as string));
 }

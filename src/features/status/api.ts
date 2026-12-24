@@ -21,14 +21,12 @@ export async function loadStatuses(spaceId: string): Promise<Result<Status[]>> {
 
 export type NewStatus = {
   spaceId: string;
-  /** The same id again returns the first entry, so a retry cannot set or send twice. */
+  /** The same id again returns the first entry, so a retry cannot set it twice. */
   clientId: string;
   /** My local calendar day: this entry is that day's mood check-in. */
   day: string;
   content: StatusContent;
   minutes: number | null;
-  /** Also post it in the room as a status sticker. */
-  send: boolean;
 };
 
 export async function saveStatus(input: NewStatus): Promise<Result<Status>> {
@@ -42,7 +40,6 @@ export async function saveStatus(input: NewStatus): Promise<Result<Status>> {
         ? { p_preset: content.presetId }
         : { p_emoji: content.emoji, p_label: content.label }),
       ...(input.minutes === null ? {} : { p_minutes: input.minutes }),
-      p_send: input.send,
     });
     return error ? fail(error) : { data, error: null };
   } catch (e) {

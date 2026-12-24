@@ -34,9 +34,9 @@ const QUICK_EMOJIS = ['🥰', '🤒', '☕', '🚗', '🍽️', '🏋️'] as co
 const EXPIRY: ExpiryChoice[] = ['none', 'hour', 'fourHours', 'today'];
 
 /**
- * MA3-182: pick how I feel. "Set" shows it on the room and the home; "Send" also posts it in the
- * room as a status sticker. Either one is today's mood check-in. Sharing needs the `mood_sharing`
- * consent, asked for here the first time.
+ * MA3-182: pick how I feel. It shows on the room and the home, the partner is notified (MA3-322,
+ * nothing is posted in the chat), and it is today's mood check-in. Sharing needs the
+ * `mood_sharing` consent, asked for here the first time.
  */
 export function MoodSheet({
   visible,
@@ -44,7 +44,6 @@ export function MoodSheet({
   userId,
   rows,
   now,
-  canSend,
   onDismiss,
 }: {
   visible: boolean;
@@ -52,8 +51,6 @@ export function MoodSheet({
   userId: string;
   rows: Status[];
   now: number;
-  /** False while I am alone in the space: there is nobody to send to. */
-  canSend: boolean;
   onDismiss: () => void;
 }) {
   const { t } = useTranslation();
@@ -68,7 +65,7 @@ export function MoodSheet({
   const [expiry, setExpiry] = useState<ExpiryChoice>('none');
   const [problem, setProblem] = useState<CustomProblem | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<'set' | 'send' | null>(null);
+  const [busy, setBusy] = useState(false);
   // One client id per thing being saved, so "try again" after a lost answer is a retry.
   const attempt = useRef<{ what: string; clientId: string } | null>(null);
 
@@ -88,7 +85,7 @@ export function MoodSheet({
 
   const sharingOff = loaded && !consents.mood_sharing;
 
-  async function submit(send: boolean) {
+  async function submit() {
     if (choice === null) return;
     let content: StatusContent;
     if (choice === CUSTOM) {
@@ -100,17 +97,16 @@ export function MoodSheet({
       content = { presetId: choice };
     }
     const minutes = expiryMinutes(expiry);
-    const what = JSON.stringify([content, expiry, send]);
+    const what = JSON.stringify([content, expiry]);
     if (attempt.current?.what !== what) attempt.current = { what, clientId: newClientId() };
-    setBusy(send ? 'send' : 'set');
+    setBusy(true);
     const failed = await save({
       clientId: attempt.current.clientId,
       day: toLocalDateString(),
       content,
       minutes,
-      send,
     });
-    setBusy(null);
+    setBusy(false);
     setError(failed);
     if (failed) return;
     attempt.current = null;
@@ -230,23 +226,16 @@ export function MoodSheet({
       {error ? <Banner tone="error" message={error} /> : null}
       <Button
         title={t('mood.set')}
-        onPress={() => void submit(false)}
-        loading={busy === 'set'}
-        disabled={choice === null || sharingOff || busy !== null}
-      />
-      <Button
-        title={t('mood.send')}
-        variant="secondary"
-        onPress={() => void submit(true)}
-        loading={busy === 'send'}
-        disabled={choice === null || sharingOff || !canSend || busy !== null}
+        onPress={() => void submit()}
+        loading={busy}
+        disabled={choice === null || sharingOff || busy}
       />
       {mine ? (
         <Button
           title={t('mood.remove')}
           variant="ghost"
           onPress={() => void remove()}
-          disabled={busy !== null}
+          disabled={busy}
         />
       ) : null}
     </BottomSheet>

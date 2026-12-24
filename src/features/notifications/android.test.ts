@@ -12,6 +12,7 @@ describe('planChannelSetup', () => {
       'ping_nudge_soft_v2',
       'ping_nudge_long_v2',
       'ping_reminder_v1',
+      'mood_v1',
     ]);
   });
 
