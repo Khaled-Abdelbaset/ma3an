@@ -1,8 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { keepRoomOpen } from '@/features/room-lock/visit';
-
 import { StickerMaker } from '../../../../modules/sticker-maker';
 import { newClientId } from '../logic';
 import { makerErrorMessage } from './maker-errors';
@@ -69,10 +67,10 @@ export function useStickerMaker() {
 
   const pick = useCallback(async () => {
     try {
-      // The picker is a system window: choosing a photo does not leave the Room (MA3-322).
-      const picked = await keepRoomOpen(() =>
-        ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 }),
-      );
+      const picked = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 1,
+      });
       const uri = picked.canceled ? undefined : picked.assets[0]?.uri;
       if (!uri || !alive.current) return;
       discard();

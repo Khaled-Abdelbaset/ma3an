@@ -19,8 +19,11 @@ class LockError extends Error {
   }
 }
 
-/** The lock of one Room, asked fresh each time a Room screen opens. Memory only. */
-export function useLockState(spaceId: string, enabled: boolean) {
+/**
+ * The lock of one Room, asked fresh each time a Room screen opens. Memory only. `poll` keeps
+ * looking while the question is on screen.
+ */
+export function useLockState(spaceId: string, { poll }: { poll: boolean }) {
   const userId = useSession().session?.user.id ?? '';
   return useQuery<LockState, LockError>({
     queryKey: queryKeys.roomLock(userId, spaceId),
@@ -29,9 +32,9 @@ export function useLockState(spaceId: string, enabled: boolean) {
       if (result.error !== null) throw new LockError(result.error, result.code);
       return result.data;
     },
-    enabled: enabled && !!userId,
+    enabled: !!userId,
     ...cacheOptions('room'),
     refetchOnMount: 'always',
-    refetchInterval: (query) => (query.state.data?.hasLock ? REFRESH_MS : false),
+    refetchInterval: (query) => (poll && query.state.data?.hasLock ? REFRESH_MS : false),
   });
 }

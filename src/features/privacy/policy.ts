@@ -52,7 +52,7 @@ export const POLICY: Record<Language, PolicyText> = {
           "You can turn notifications off in your phone's settings, and mute categories inside the app.",
           'You can delete a message for yourself, or unsend it for the other person within 15 minutes.',
           'A message you write without internet is kept on your phone until it is sent, and is removed when you sign out or after seven days.',
-          "For the Room's date lock we store your question and a scrambled (hashed) form of the answer, never the date itself.",
+          "For the Room's date lock we store your question and a scrambled (hashed) form of the answer, never the date itself. After a right answer your phone keeps the question, when it was last changed, and the time the Room locks again.",
           "Special dates you save in the Room (name, day, reminder choices) are stored so both of you see them. A date you choose to show on home appears there without the Room's lock.",
           'When the in-app account deletion is released, it will also remove your messages, photos and voice notes, and you will be able to export your photos and messages first.',
           'We keep text messages until you delete them or delete the space or account. Voice notes may be removed earlier when storage is nearly full.',

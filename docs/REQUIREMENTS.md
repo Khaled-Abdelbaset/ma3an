@@ -222,9 +222,9 @@ Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text ab
 - The Room's home is a **live shared board** (pen, colours, eraser, undo of my own stroke); either
   partner can erase anything; drawing sends no notification. Chat, Nudge and Settings are separate.
 - **Date lock:** the answer is a date with an optional time, both can change it (with the current
-  answer), only a hash is stored, 5 wrong tries then a wait. It asks on **every entry**; moving
-  between the board, chat and settings in one visit does not ask again, and leaving the Room or
-  sending the app to the background locks it. A forgotten answer: one asks, the other chooses a new
+  answer), only a hash is stored, 5 wrong tries then a wait. One right answer keeps the Room open,
+  also after the app is closed, until the **next 9:00** phone time; signing out, leaving the Room
+  or a changed question or date asks again. Settings change the lock one question per screen. A forgotten answer: one asks, the other chooses a new
   question. Stored in `room_locks` and `room_lock_tries`, reached only through functions.
 - **Keyboard stickers:** images sent by the keyboard arrive as stickers, saved for both.
 - Pings: 3 to the partner in 5 minutes, 200 a day.

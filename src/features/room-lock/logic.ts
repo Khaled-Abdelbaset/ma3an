@@ -89,6 +89,8 @@ export type LockState = {
   waitSeconds: number;
   iAskedReset: boolean;
   partnerAskedReset: boolean;
+  /** When the question or date was last set; null if the database does not say. */
+  changedAt: string | null;
 };
 
 export type TryResult = { ok: boolean; triesLeft: number; waitSeconds: number };
@@ -109,6 +111,7 @@ export function parseLockState(value: unknown): LockState {
     waitSeconds: Number(row.wait_seconds) || 0,
     iAskedReset: row.i_asked_reset === true,
     partnerAskedReset: row.partner_asked_reset === true,
+    changedAt: typeof row.changed_at === 'string' ? row.changed_at : null,
   };
 }
 
@@ -119,4 +122,17 @@ export function parseTryResult(value: unknown): TryResult {
     triesLeft: Number(row.tries_left) || 0,
     waitSeconds: Number(row.wait_seconds) || 0,
   };
+}
+
+/** What is being changed: the question, only the date, or a forgotten lock of the partner's. */
+export type LockEdit = 'question' | 'answer' | 'reset';
+export type LockStep = 'current' | 'question' | 'date';
+
+/** One screen each. A Room without a lock has no date to remember, and a reset must not ask it. */
+export function lockSteps(edit: LockEdit, hasLock: boolean): LockStep[] {
+  const steps: LockStep[] = [];
+  if (hasLock && edit !== 'reset') steps.push('current');
+  if (edit !== 'answer') steps.push('question');
+  steps.push('date');
+  return steps;
 }

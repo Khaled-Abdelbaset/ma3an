@@ -5,6 +5,7 @@ import {
   timeFields,
   isRoomRoute,
   latinDigits,
+  lockSteps,
   parseAnswer,
   parseLockState,
   parseTryResult,
@@ -80,6 +81,12 @@ describe('server answers', () => {
     expect(parseLockState(null).hasLock).toBe(true);
     expect(parseLockState({ has_lock: false }).hasLock).toBe(false);
   });
+  it('reads when the lock last changed, if the database says', () => {
+    expect(parseLockState({ changed_at: '2026-12-24T10:00:00+00:00' }).changedAt).toBe(
+      '2026-12-24T10:00:00+00:00',
+    );
+    expect(parseLockState({ has_lock: true }).changedAt).toBeNull();
+  });
   it('only an explicit ok opens', () => {
     expect(parseTryResult({ ok: 'true' }).ok).toBe(false);
     expect(parseTryResult({ ok: true, tries_left: 5 })).toEqual({
@@ -103,4 +110,15 @@ describe('picker values', () => {
     expect(answerToDate(chosen, now)).toEqual(picked);
     expect(parseAnswer(chosen, true)).toEqual({ date: '2019-02-28', time: '21:05' });
   });
+});
+
+describe('lockSteps', () => {
+  it.each([
+    ['question', true, ['current', 'question', 'date']],
+    ['answer', true, ['current', 'date']],
+    ['reset', true, ['question', 'date']],
+    ['question', false, ['question', 'date']],
+  ] as const)('%s, with a lock: %s', (edit, hasLock, steps) =>
+    expect(lockSteps(edit, hasLock)).toEqual(steps),
+  );
 });

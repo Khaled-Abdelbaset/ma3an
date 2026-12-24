@@ -5,45 +5,37 @@ import { Banner, Button } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 
-import { resetPartnerLock } from '../api';
-import { NewLockFields, useNewLock } from './new-lock-fields';
+import type { LockState } from '../logic';
+import type { AnsweredLock } from '../unlock';
+import { LockFlow } from './lock-flow';
 
-/** My partner said they forgot: I choose a new question and answer for the Room. */
-export function PartnerReset({ spaceId, onDone }: { spaceId: string; onDone: () => void }) {
+type Props = {
+  spaceId: string;
+  state: LockState;
+  onDone: (lock: AnsweredLock) => void;
+};
+
+/** My partner said they forgot: I choose a new question and date for the Room. */
+export function PartnerReset({ spaceId, state, onDone }: Props) {
   const { t } = useTranslation();
-  const lock = useNewLock();
   const [choosing, setChoosing] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function save() {
-    const chosen = lock.read();
-    if ('error' in chosen) return setError(chosen.error);
-    setBusy(true);
-    setError(null);
-    const result = await resetPartnerLock(spaceId, chosen.question, chosen.answer);
-    setBusy(false);
-    if (result.error !== null) return setError(result.error);
-    onDone();
-  }
 
   return (
     <View style={styles.wrap}>
       <Banner tone="warning" message={t('roomLock.partnerAsked')} />
+      <Button title={t('roomLock.reset')} variant="secondary" onPress={() => setChoosing(true)} />
       {choosing ? (
-        <>
-          <NewLockFields
-            lock={lock}
-            questionLabel="roomLock.settings.newQuestion"
-            answerLabel="roomLock.settings.newAnswer"
-          />
-          {error ? <Banner tone="error" message={error} /> : null}
-          <Button title={t('common.save')} loading={busy} onPress={save} />
-          <Button title={t('common.cancel')} variant="ghost" onPress={() => setChoosing(false)} />
-        </>
-      ) : (
-        <Button title={t('roomLock.reset')} variant="secondary" onPress={() => setChoosing(true)} />
-      )}
+        <LockFlow
+          spaceId={spaceId}
+          edit="reset"
+          lock={state}
+          onClose={() => setChoosing(false)}
+          onSaved={(lock) => {
+            setChoosing(false);
+            onDone(lock);
+          }}
+        />
+      ) : null}
     </View>
   );
 }
