@@ -110,4 +110,12 @@ export const mediaEn: Record<keyof typeof mediaAr, MessageValue> = {
   'media.err.photo': 'That photo could not be opened.',
   'media.err.record': 'Recording did not work.',
   'media.err.tooShort': 'That recording is too short.',
+  'media.camera.open': 'Camera',
+  'media.camera.take': 'Take a photo',
+  'media.camera.choose': 'Choose a photo',
+  'media.camera.denied':
+    'Ma3an may not use the camera. You can allow it in your phone’s settings, or choose a photo instead.',
+  'panel.tabs': 'Stickers or sounds',
+  'panel.stickers': 'Stickers',
+  'panel.sounds': 'Sounds',
 };

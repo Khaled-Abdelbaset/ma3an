@@ -35,13 +35,25 @@ async function fit(
   return null;
 }
 
+const OPTIONS: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
+
 /**
- * Picks a photo and shrinks it on the phone to about 200-400 KB plus a small thumbnail. The
- * original never leaves the phone. Null when the person cancels; throws when it cannot be read
- * or made small enough.
+ * A photo from the phone's pictures. It is shrunk on the phone to about 200-400 KB plus a small
+ * thumbnail, and the original never leaves the phone. Null when the person cancels; throws when
+ * it cannot be read or made small enough.
  */
 export async function pickPhoto(): Promise<LocalPhoto | null> {
-  const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+  return prepare(await ImagePicker.launchImageLibraryAsync(OPTIONS));
+}
+
+/** The same from the camera. Throws `camera_denied` when the person says no to it. */
+export async function takePhoto(): Promise<LocalPhoto | null> {
+  const { granted } = await ImagePicker.requestCameraPermissionsAsync();
+  if (!granted) throw new Error('camera_denied');
+  return prepare(await ImagePicker.launchCameraAsync(OPTIONS));
+}
+
+async function prepare(picked: ImagePicker.ImagePickerResult): Promise<LocalPhoto | null> {
   const asset = picked.canceled ? undefined : picked.assets[0];
   if (!asset) return null;
 

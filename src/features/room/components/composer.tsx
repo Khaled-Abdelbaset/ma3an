@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   I18nManager,
@@ -24,15 +24,18 @@ type Props = {
   disabled?: boolean;
   stickersOpen: boolean;
   onToggleStickers: () => void;
-  /** A button before the sticker button: photos, voice and sounds (MA3-11). */
-  leading?: ReactNode;
+  /** A photo: take one or choose one. */
+  onCamera: () => void;
+  /** A voice note. */
+  onMic: () => void;
   /** Typing closes the sticker panel. */
   onFocus: () => void;
 };
 
 /**
- * The text box and the send button. The button stays on the physical right in both languages
- * (`numberLineRow`), under the right thumb, because it is the most tapped control of the screen
+ * The message bar: one rounded box with stickers, the words and the camera, and beside it a round
+ * button that records a voice note while the box is empty and sends once there are words. The
+ * button stays on the physical right in both languages (`numberLineRow`), under the right thumb, because it is the most tapped control of the screen
  * (docs/DESIGN.md section 9.4). The keyboard stays open after sending. Pictures sent by the
  * keyboard itself (stickers, Bitmoji) go out as stickers (MA3-249).
  */
@@ -43,7 +46,8 @@ export function Composer({
   stickersOpen,
   onToggleStickers,
   onFocus,
-  leading,
+  onCamera,
+  onMic,
 }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -63,59 +67,75 @@ export function Composer({
     <View style={styles.box}>
       {keyboardError ? <Banner tone="error" message={keyboardError} /> : null}
       <View style={[styles.row, { flexDirection: numberLineRow(I18nManager.isRTL) }]}>
-        {leading}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('sticker.open')}
-          accessibilityState={{ disabled, expanded: stickersOpen }}
-          disabled={disabled}
-          onPress={onToggleStickers}
-          style={[styles.send, disabled && styles.off]}
-        >
-          {busy ? (
-            <ActivityIndicator color={theme.primary} accessibilityLabel={t('sticker.adding')} />
-          ) : (
-            <Icon
-              name={stickersOpen ? 'keyboard-outline' : 'sticker-emoji'}
-              size={24}
-              color="textSecondary"
-            />
-          )}
-        </Pressable>
-        <TextInput
-          ref={inputRef}
-          onLayout={attach}
-          onFocus={() => {
-            attach();
-            onFocus();
-          }}
-          value={text}
-          onChangeText={(next) => {
-            setText(next);
-            if (next.trim()) onType?.();
-          }}
-          multiline
-          editable={!disabled}
-          maxLength={MESSAGE_MAX}
-          placeholder={t('room.inputPlaceholder')}
-          placeholderTextColor={theme.textSecondary}
-          accessibilityLabel={t('room.inputLabel')}
-          maxFontSizeMultiplier={1.6}
+        <View
           style={[
-            typeStyle('body', getLanguage()),
-            styles.input,
-            { color: theme.text, backgroundColor: theme.surface, borderColor: theme.border },
+            styles.bar,
+            {
+              flexDirection: numberLineRow(I18nManager.isRTL),
+              backgroundColor: theme.pill,
+              borderColor: theme.border,
+            },
           ]}
-        />
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('sticker.open')}
+            accessibilityState={{ disabled, expanded: stickersOpen }}
+            disabled={disabled}
+            onPress={onToggleStickers}
+            style={[styles.send, disabled && styles.off]}
+          >
+            {busy ? (
+              <ActivityIndicator color={theme.primary} accessibilityLabel={t('sticker.adding')} />
+            ) : (
+              <Icon
+                name={stickersOpen ? 'keyboard-outline' : 'sticker-emoji'}
+                size={24}
+                color="textSecondary"
+              />
+            )}
+          </Pressable>
+          <TextInput
+            ref={inputRef}
+            onLayout={attach}
+            onFocus={() => {
+              attach();
+              onFocus();
+            }}
+            value={text}
+            onChangeText={(next) => {
+              setText(next);
+              if (next.trim()) onType?.();
+            }}
+            multiline
+            editable={!disabled}
+            maxLength={MESSAGE_MAX}
+            placeholder={t('room.inputPlaceholder')}
+            placeholderTextColor={theme.textSecondary}
+            accessibilityLabel={t('room.inputLabel')}
+            maxFontSizeMultiplier={1.6}
+            style={[typeStyle('body', getLanguage()), styles.input, { color: theme.text }]}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('media.camera.open')}
+            accessibilityState={{ disabled }}
+            disabled={disabled}
+            onPress={onCamera}
+            style={[styles.send, disabled && styles.off]}
+          >
+            <Icon name="camera-outline" size={24} color="textSecondary" />
+          </Pressable>
+        </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('room.send')}
-          accessibilityState={{ disabled: off }}
-          disabled={off}
-          onPress={submit}
-          style={[styles.send, { backgroundColor: theme.primary }, off && styles.off]}
+          accessibilityLabel={t(empty ? 'media.voice.title' : 'room.send')}
+          accessibilityState={{ disabled }}
+          disabled={disabled}
+          onPress={empty ? onMic : submit}
+          style={[styles.send, { backgroundColor: theme.couple }, disabled && styles.off]}
         >
-          <Icon name="send" size={22} color={theme.onPrimary} />
+          <Icon name={empty ? 'microphone' : 'send'} size={22} color={theme.onPrimary} />
         </Pressable>
       </View>
     </View>
@@ -125,14 +145,13 @@ export function Composer({
 const styles = StyleSheet.create({
   box: { gap: Spacing.two },
   row: { alignItems: 'flex-end', gap: Spacing.two },
+  bar: { flex: 1, alignItems: 'flex-end', borderWidth: 1, borderRadius: Radius.xl },
   input: {
     flex: 1,
     minHeight: MinTarget,
     maxHeight: 120,
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: Spacing.one,
     paddingVertical: Spacing.two,
-    borderWidth: 1,
-    borderRadius: Radius.xl,
   },
   send: {
     width: MinTarget,

@@ -13,7 +13,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   AppText,
-  Avatar,
   Banner,
   Button,
   Dialog,
@@ -31,11 +30,15 @@ import { setOpenRoom } from '@/features/room/active-room';
 import { ChatMore } from '@/features/room/components/chat-more';
 import { Composer } from '@/features/room/components/composer';
 import { MessageBubble } from '@/features/room/components/message-bubble';
-import { StickerTray } from '@/features/room/components/sticker-tray';
+import { ChatPanel } from '@/features/room/components/chat-panel';
+import { PartnerHeader } from '@/features/room/components/partner-header';
 import { dayLabel } from '@/features/room/day-label';
 import { PartnerPresence } from '@/features/room/presence/components/partner-presence';
 import { usePresence } from '@/features/room/presence/use-presence';
-import { AttachButton } from '@/features/room/media/components/attach-button';
+import {
+  ComposerSheets,
+  type ComposerSheet,
+} from '@/features/room/media/components/composer-sheets';
 import { StorageWarning } from '@/features/room/media/components/storage-warning';
 import { PinnedBar } from '@/features/room/reply/components/pinned-bar';
 import { QuotePreview } from '@/features/room/reply/components/quote-preview';
@@ -58,7 +61,6 @@ import type { ThreadItem } from '@/features/room/logic';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useRoom } from '@/features/room/use-room';
 import { RoomMood } from '@/features/status/components/room-mood';
-import { StatusCircles } from '@/features/status/components/status-circles';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -139,6 +141,8 @@ function RoomChat({ id }: { id: string }) {
   const presence = usePresence(id, userId, partnerId, seen, theirNewest ?? null);
   const list = useRef<FlatList<ThreadItem>>(null);
   const [stickersOpen, setStickersOpen] = useState(false);
+  const [sheet, setSheet] = useState<ComposerSheet | null>(null);
+  const toNewest = () => list.current?.scrollToOffset({ offset: 0, animated: false });
   const closeStickers = useCallback(() => setStickersOpen(false), []);
   const quotes = useQuotes(id, room.messages);
   /** The message being answered. Dropped if it is unsent or deleted meanwhile. */
@@ -254,19 +258,13 @@ function RoomChat({ id }: { id: string }) {
               accessibilityLabel={t('common.back')}
               onPress={() => router.back()}
             />
-            <StatusCircles
-              compact
+            <PartnerHeader
               spaceId={space?.type === 'couple' ? id : null}
               partnerId={partnerId}
               partnerName={partnerName}
-              style={styles.flex}
+              partnerAvatar={partnerAvatar}
               reactions={reactions}
-            >
-              {partnerId ? <Avatar name={partnerName} uri={partnerAvatar} size={32} /> : null}
-              <AppText variant="heading" accessibilityRole="header" numberOfLines={1}>
-                {partnerId ? partnerName : t('room.title')}
-              </AppText>
-            </StatusCircles>
+            />
             <ChatMore spaceId={id} />
           </View>
           {selected ? (
@@ -418,26 +416,40 @@ function RoomChat({ id }: { id: string }) {
               stickersOpen={stickersOpen}
               onToggleStickers={toggleStickers}
               onFocus={composerFocused}
-              leading={
-                <AttachButton
-                  spaceId={id}
-                  disabled={alone}
-                  onPhoto={(photo) => {
-                    room.sendPhoto(photo);
-                    list.current?.scrollToOffset({ offset: 0, animated: false });
-                  }}
-                  onVoice={room.sendVoice}
-                  onSound={room.sendSound}
-                />
-              }
+              onCamera={() => {
+                Keyboard.dismiss();
+                setSheet('camera');
+              }}
+              onMic={() => {
+                Keyboard.dismiss();
+                setSheet('voice');
+              }}
             />
           </View>
         </View>
         {stickersOpen && !editing && !alone && userId ? (
           <View style={{ paddingBottom: insets.bottom }}>
-            <StickerTray userId={userId} onSend={sendSticker} onClose={closeStickers} />
+            <ChatPanel
+              spaceId={id}
+              userId={userId}
+              onSticker={sendSticker}
+              onSound={(sound) => {
+                room.sendSound(sound);
+                toNewest();
+              }}
+              onClose={closeStickers}
+            />
           </View>
         ) : null}
+        <ComposerSheets
+          sheet={sheet}
+          onClose={() => setSheet(null)}
+          onPhoto={(photo) => {
+            room.sendPhoto(photo);
+            toNewest();
+          }}
+          onVoice={room.sendVoice}
+        />
         <DropdownMenu
           visible={moreOpen}
           top={headerHeight}

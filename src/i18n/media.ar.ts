@@ -113,4 +113,12 @@ export const mediaAr = {
   'media.err.photo': 'تعذّر فتح هذه الصورة.',
   'media.err.record': 'تعذّر التسجيل.',
   'media.err.tooShort': 'التسجيل قصير جداً.',
+  'media.camera.open': 'الكاميرا',
+  'media.camera.take': 'التقط صورة',
+  'media.camera.choose': 'اختر صورة',
+  'media.camera.denied':
+    'لا يملك «معًا» إذن الكاميرا. يمكنك السماح به من إعدادات الهاتف، أو اختيار صورة.',
+  'panel.tabs': 'ملصقات أو أصوات',
+  'panel.stickers': 'ملصقات',
+  'panel.sounds': 'أصوات',
 } satisfies Record<string, MessageValue>;

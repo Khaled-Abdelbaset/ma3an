@@ -42,7 +42,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Ma3an needs access to your photos to set a space background."
+          "photosPermission": "Ma3an needs access to your photos to set a space background.",
+          "cameraPermission": "Ma3an needs the camera to take a photo for your partner."
         }
       ],
       [
