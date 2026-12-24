@@ -262,7 +262,9 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] A delivered one is under Received (and the sender's Sent), and nowhere in the chat, its search or pinned list
 - [ ] Tapping its push opens the Received tab
 - [ ] "Seen" reaches the sender only after the Received tab is opened with read receipts on; reading the chat does not do it
-- [ ] Room home side bar: a dot for a new chat message and for a new scheduled one, gone after opening each; the dot stays on the chevron when folded
+- [ ] Room home side pills hang under the header, clear of its banners on a small phone. Messages (chat, secret, scheduled) at one edge; the two of us (nudge, our dates, settings) at the other. The toggle is on top and the icons open downwards
+- [ ] A dot for a new chat, secret and scheduled message, gone after opening each; folded, the messages toggle keeps the dot
+- [ ] With no partner in the Room, our dates and settings are still there and only the nudge is gone
 - [ ] Room home in Arabic and English: the bars swap sides in Arabic; bars fold smoothly and at once with "remove animations"; small screen: nothing overlaps; the board fills the screen and drawing stays smooth
 - [ ] Stars never block drawing; the eraser leaves the night colour
 - [ ] Rename the Room on one phone (title and settings); the other sees it; "Use our two names" brings back the default
@@ -295,16 +297,24 @@ Never write passwords or tokens in this file or in a results table.
 
 Add anything not covered above here, then report it in the QA session.
 
-## Secret messages (MA3-11) **2 phones**, build with expo-screen-capture
+## Secret messages (MA3-11) **2 phones**, new build on both, after migrations 20261229100000 and 20261229100100
 
-- [ ] A writes a secret (view once). Both phones show a sealed envelope; no words anywhere, also not in the notification with previews on.
-- [ ] B opens it by holding the seal; early release does nothing. "Open without holding" works too, and so does TalkBack.
+- [ ] The chat has no secret button and no envelopes. A secret sealed before the update waits in the Secret screen and still opens.
+- [ ] Room home > Secret icon > "Write a secret": the words, how it vanishes, then "Sealed with a heart". A's history says "Not opened yet".
+- [ ] B's notification says only that it is a secret message (generic text with previews off). No words anywhere.
+- [ ] Tap the push with the Room locked: the date question first, then the Room home with that secret over it. The same from a closed app.
+- [ ] Two waiting: each push opens its own; the Secret screen lists both, and the dot stays until both are opened.
+- [ ] After closing the pop-up, leave the Room home and come back: it does not open again.
+- [ ] Push of one already opened or taken back: "This message is gone".
+- [ ] B is on the Room home while A sends: only the dot appears, no banner, the drawing goes on. In the chat the banner does show.
+- [ ] Hold the heart: letting go early keeps it sealed; then the flap lifts, the letter rises, the words fade in, hearts float up. It looks the same in light and dark. "Open without holding" and TalkBack work too.
+- [ ] The soft sound plays once; on silent or vibrate there is none; music that is playing goes on.
+- [ ] Timer 3 s and 10 s: the ring appears once the words are fully there and gives them the whole time.
 - [ ] While it is open, a screenshot and a screen recording on B show nothing (also in recent apps).
-- [ ] Close: it dissolves; B cannot open it again, also after restarting the app. A sees "Opened" with the time.
-- [ ] Timer 3 s and 10 s: the ring counts down and the text goes by itself.
+- [ ] Close: the words dissolve; B cannot open it again, also after restarting the app. A sees "Opened" with the time; neither sees the words.
 - [ ] Home button, back key and a phone call while it is open: it closes and cannot be reopened.
 - [ ] Airplane mode on before opening: an error with Retry; after reconnecting it opens.
-- [ ] A unsends an unopened secret: B sees "message deleted".
-- [ ] A long secret (1000 characters) scrolls; large font does not clip.
-- [ ] "Remove animations" on: no flecks, no ring motion, short fade only.
-- [ ] Arabic and English: bubble, composer, reader mirror correctly; the composer row fits on the narrow phone.
+- [ ] A takes back a sealed one: it leaves both lists and B's dot goes. Taking back one just opened says it is too late.
+- [ ] A long secret (1000 characters) scrolls; large font does not clip; a narrow phone fits.
+- [ ] "Remove animations" on: no hearts, no movement, short fades only.
+- [ ] Arabic and English: the Secret screen, the two questions and the pop-up.

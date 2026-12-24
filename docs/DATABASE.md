@@ -132,11 +132,13 @@ Typing and "here now" (MA3-11, SM6) are not tables: they are Broadcast and Prese
 
 ## Secret messages (MA3-11)
 
-A secret is a `messages` row of kind `secret` with no `body`; `item_id` is its mode (`once`, or `timer-3` to `timer-10`). The text (at most 1000 characters) is in `private.secret_bodies`, which no client can read. `message_secrets` (public, readable by the two partners, in Realtime) holds only `opened_at` and `wiped_at`.
+A secret is a `room_secrets` row, not a chat message (since `20261229100000`), so the chat, its search, pins, replies and unread mark cannot see it. The row holds who sent it, `seconds` (null = view once, else 3 to 10) and when it was opened, taken back or wiped; both partners read it, and it is in Realtime. The words (at most 1000 characters) are in `private.secret_bodies`, which no client can read.
 
-- `send_secret(p_space, p_client_id, p_body, p_seconds)`: same checks and rate limit as `send_message`.
-- `open_secret(p_message, p_open_id)`: the receiver only. Returns the text to one `p_open_id`; that same id may ask again until the deadline (two minutes for view once, the seconds plus 15 for a timer).
-- `close_secret(p_message)`: the receiver removes the text after opening.
-- The text is also removed on unsend, when the receiver leaves the Room, and by the `wipe_due_secrets` job (every minute, runs only when something is due).
-- A secret nobody opens stays until it is opened, unsent or the space is deleted.
+- `send_secret(p_space, p_id, p_body, p_seconds)`: the phone chooses the id, so a repeated send is one secret. Same checks as `send_message`; chat messages and secrets count together towards the limit.
+- `open_secret(p_secret, p_open_id)`: the receiver only. Returns the words to one `p_open_id`; that same id may ask again until the deadline (two minutes for view once, the seconds plus 30 for a timer: the envelope's opening plays before the countdown starts).
+- `close_secret(p_secret)`: the receiver removes the words after opening.
+- `take_back_secret(p_secret)`: the sender, any time before it is opened (`already_opened` after).
+- The words are also removed when the receiver leaves the Room, and by the `wipe_due_secrets` job (every minute, runs only when something is due).
+- A secret nobody opens stays until it is opened, taken back or the space is deleted.
+- `room_unread().secret` is true while one of my partner's is sealed. A new row calls `notify-new-message` with `{ secret_id }`.
 - Tests: `supabase/tests/secret_messages.sql`.
