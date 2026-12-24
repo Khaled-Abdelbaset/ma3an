@@ -29,6 +29,8 @@ import { MessageActions } from '@/features/room/components/message-actions';
 import { MessageBubble } from '@/features/room/components/message-bubble';
 import { StickerTray } from '@/features/room/components/sticker-tray';
 import { dayLabel } from '@/features/room/day-label';
+import { AttachButton } from '@/features/room/media/components/attach-button';
+import { StorageWarning } from '@/features/room/media/components/storage-warning';
 import { StickerSpace } from '@/features/room/stickers/space-context';
 import type { ThreadItem } from '@/features/room/logic';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
@@ -174,6 +176,7 @@ export default function RoomChatScreen() {
               <StatusStrip spaceId={id} partnerId={partnerId} partnerName={partnerName} />
             </View>
           ) : null}
+          {alone ? null : <StorageWarning spaceId={id} />}
           {alone && room.thread.length > 0 ? (
             <Banner tone="warning" message={t('room.err.noPartner')} />
           ) : null}
@@ -251,6 +254,18 @@ export default function RoomChatScreen() {
             stickersOpen={stickersOpen}
             onToggleStickers={toggleStickers}
             onFocus={closeStickers}
+            leading={
+              <AttachButton
+                spaceId={id}
+                disabled={alone}
+                onPhoto={(photo) => {
+                  room.sendPhoto(photo);
+                  list.current?.scrollToOffset({ offset: 0, animated: false });
+                }}
+                onVoice={room.sendVoice}
+                onSound={room.sendSound}
+              />
+            }
           />
         </View>
         {stickersOpen && !alone && userId ? (
