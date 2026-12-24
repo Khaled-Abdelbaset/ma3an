@@ -5,23 +5,20 @@ import { BottomSheet, Button, Dialog } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 
-import type { LocalPhoto, LocalVoice } from '../logic';
+import type { LocalPhoto } from '../logic';
 import { pickPhoto, takePhoto } from '../pick-photo';
-import { VoiceRecorder } from './voice-recorder';
 
-export type ComposerSheet = 'camera' | 'voice';
+export type ComposerSheet = 'camera';
 
-/** What the camera and the mic of the message bar open. */
+/** What the camera of the message bar opens. */
 export function ComposerSheets({
   sheet,
   onClose,
   onPhoto,
-  onVoice,
 }: {
   sheet: ComposerSheet | null;
   onClose: () => void;
   onPhoto: (photo: LocalPhoto) => void;
-  onVoice: (voice: LocalVoice) => void;
 }) {
   const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +47,7 @@ export function ComposerSheets({
       <BottomSheet
         visible={sheet !== null}
         onDismiss={onClose}
-        accessibilityLabel={t(sheet === 'voice' ? 'media.voice.title' : 'media.camera.open')}
+        accessibilityLabel={t('media.camera.open')}
       >
         {sheet === 'camera' ? (
           <View style={styles.list}>
@@ -66,13 +63,6 @@ export function ComposerSheets({
               onPress={() => void photo(pickPhoto)}
             />
           </View>
-        ) : sheet === 'voice' ? (
-          <VoiceRecorder
-            onSend={(voice) => {
-              onClose();
-              onVoice(voice);
-            }}
-          />
         ) : null}
       </BottomSheet>
       <Dialog

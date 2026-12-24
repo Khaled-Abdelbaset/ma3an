@@ -14,7 +14,7 @@ import { t } from '@/i18n';
 import { loudness, toBars, type LocalVoice } from './logic';
 
 /** Mono AAC at 32 kbps: two minutes are about half a megabyte. */
-const OPTIONS: RecordingOptions = {
+export const VOICE_RECORDING: RecordingOptions = {
   extension: '.m4a',
   sampleRate: 22050,
   numberOfChannels: 1,
@@ -37,7 +37,7 @@ export function useRecording(
   { minMs, maxMs, maxBytes }: Limits,
   onDone: (recorded: Recorded) => void,
 ) {
-  const recorder = useAudioRecorder(OPTIONS);
+  const recorder = useAudioRecorder(VOICE_RECORDING);
   const status = useAudioRecorderState(recorder, 100);
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);

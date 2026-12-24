@@ -426,9 +426,9 @@ function RoomChat({ id }: { id: string }) {
                 Keyboard.dismiss();
                 setSheet('camera');
               }}
-              onMic={() => {
-                Keyboard.dismiss();
-                setSheet('voice');
+              onVoice={(voice) => {
+                room.sendVoice(voice);
+                toNewest();
               }}
             />
           </View>
@@ -454,7 +454,6 @@ function RoomChat({ id }: { id: string }) {
             room.sendPhoto(photo);
             toNewest();
           }}
-          onVoice={room.sendVoice}
         />
         <DropdownMenu
           visible={moreOpen}
