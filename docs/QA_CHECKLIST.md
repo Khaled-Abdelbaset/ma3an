@@ -187,10 +187,10 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Push with the app closed: generic text by default, message text after turning previews on; tapping opens the Room; no banner while the Room is open; none with the «رسائل الغرفة» switch off or in quiet hours.
 - [ ] Leave the Room and let a third account join: it sees no earlier message.
 - [ ] TalkBack reads each bubble with sender, time and state.
-- [ ] (MA3-180) Long press a message: copy, unsend (own, under 15 minutes) and delete for me; TalkBack can open the same choices.
+- [ ] (MA3-180) Long press a message and use delete: "for everyone" (own, under 15 minutes) and "for me"; TalkBack can reach both.
 - [ ] Unsend: both phones show «حُذفت هذه الرسالة» at once, and after restarting the app.
 - [ ] Delete for me: gone on this phone, still there on the partner's, still gone after restarting and after scrolling back.
-- [ ] Unsend a message older than 15 minutes is not offered; airplane mode: unsend and delete say they failed and the message comes back.
+- [ ] "Delete for everyone" on a message older than 15 minutes is not offered; airplane mode: unsend and delete say they failed and the message comes back.
 
 ## 14. Pings (MA3-183) **2 phones**
 
@@ -240,16 +240,31 @@ Never write passwords or tokens in this file or in a results table.
 
 ## Reactions and moods (MA3-10) **2 phones**
 
-- [ ] Long-press the partner's message: six emojis. The pick shows under the bubble on both phones; picking it again, or tapping my chip, removes it. My own messages offer none.
+- [ ] Long-press the partner's message: six emojis float by it. The pick shows under the bubble on both phones; picking it again, or tapping my chip, removes it. My own messages offer none.
 - [ ] Tap the partner's mood in the chat: react. It shows on their mood chip on both phones.
 - [ ] First reaction on a message or mood sends one push; changing or removing sends none. Muting Room messages mutes it; with previews off the text is generic.
 - [ ] Unsending a message removes its reaction on both phones.
+
+## Message actions (MA3-322) **2 phones**, after migration 20261229120000
+
+- [ ] Long press a text, a sticker, a photo, a voice note (also on its play button), a sound and a status: a light tap, the message is marked, the header turns into the bar. A normal tap still plays, opens or retries.
+- [ ] With one selected: tap another (moves), tap the same one or empty space (ends), the bar's close button, phone back (ends the selection, stays in the chat). Swipe to reply still works.
+- [ ] The emojis sit right by the message: above it; below it for the newest one at the top of the screen; over a very long message. Never under the header, composer or keyboard. Check with the keyboard open, while scrolling, and when a new message arrives.
+- [ ] My own message offers no emojis. The bar offers edit and info only on mine, copy only where there is text.
+- [ ] On a 360 dp phone all icons fit; in split screen the rest are under "more".
+- [ ] Copy says "Copied" once. Delete asks one question; cancel changes nothing.
+- [ ] Info: sent time; delivered and seen without times; with the partner's read receipts off it does not claim "not read".
+- [ ] Edit: the composer shows "Editing" and the old text; cancel and phone back keep the message and any half-typed new one. Save: both phones show the new text and "Edited", with no push.
+- [ ] After an edit, the pinned bar and list, a quote of it, search and an open search result show the new text.
+- [ ] After 15 minutes edit is gone; an edit started before and saved after says it is too late. Airplane mode: a kind message, the words stay, nothing is sent later.
+- [ ] An older APK shows the new text, without "Edited".
+- [ ] Light and dark, Arabic (mirrored bar and reply arrow) and English, largest font, "remove animations", TalkBack (hears "Message selected"; every icon has a name; the old header is skipped).
 
 ## Reply and pin (MA3-11, SM5) **2 phones**
 
 - [ ] Swipe a message towards the end of the line (right in English, left in Arabic): the quote appears above the composer. Scrolling the chat does not trigger it.
 - [ ] Send a text and a sticker as replies; both phones show the quote. The × drops the reply.
-- [ ] Long press offers Reply, Pin or Unpin, and Copy (paste it somewhere).
+- [ ] Long press: Reply, Pin or Unpin, and Copy in the top bar (paste it somewhere).
 - [ ] A pin shows on both phones without reopening the chat; the bar opens the pinned list; unpin from there.
 - [ ] Unsend a quoted and pinned message: the quote says it was deleted and the pin goes. Delete for me: it leaves my pinned list only.
 - [ ] The pinned list asks for the Room lock like the chat.

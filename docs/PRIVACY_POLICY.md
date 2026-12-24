@@ -33,7 +33,8 @@ Draft written from how the app works. Have it reviewed and fill in the two place
 - You can change your name and nicknames in the app and leave any space.
 - You can ask for your account and data to be deleted by writing to the contact email above (the in-app deletion option is planned).
 - You can turn notifications off in your phone's settings, and mute categories inside the app.
-- You can delete a message for yourself, or unsend it for the other person within 15 minutes.
+- You can delete a message for yourself, or delete your own for both of you within 15 minutes.
+- You can edit your own text message within 15 minutes. The other person sees the new text marked as edited; the old text is not kept.
 - A message you write without internet is kept on your phone until it is sent, and is removed when you sign out or after seven days.
 - For the Room's date lock we store your question and a scrambled (hashed) form of the answer, never the date itself. After a right answer your phone keeps the question, when it was last changed, and the time the Room locks again.
 - Special dates you save in the Room (name, day, reminder choices) are stored so both of you see them. A date you choose to show on home appears there without the Room's lock.

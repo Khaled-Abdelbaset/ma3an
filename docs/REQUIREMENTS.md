@@ -301,6 +301,14 @@ After phone testing of the MVP the owner changed the order: **redesign first, ex
 - **Everything runs free.** Supabase Free, Firebase Cloud Messaging and Expo push, EAS Build free tier or a local build, the phone itself, deep links to the Google Maps app. A feature that needs a paid service (calls, an in-app map, video, GIF search, AI, licensed audio, paid art) is out, and paid assets are never bought: open-licence or drawn in code, each recorded in `assets/LICENSES.md`.
 - **Play compatibility is kept cheap.** No background location, no restricted permissions, no analytics SDK, so a Play build later needs only the forms and an in-app account deletion.
 
+### Acting on a message (MA3-322)
+
+- A long press selects a message: it is highlighted, the phone gives a light tap, and the chat header becomes an action bar. A normal tap keeps what it does (play, open a photo, retry). While one is selected, tapping another moves the selection; tapping the selected one or empty space, the bar's close button or the phone's back button ends it. Swipe to reply stays.
+- The bar offers only what applies: reply, copy (text), edit (my text, 15 minutes), info (my messages), pin or unpin, delete. Where they do not all fit with 48 dp touch targets, the less used go under "more".
+- Reactions float by the selected message, only on the partner's messages (`set_reaction()` refuses my own).
+- Delete asks once: for everyone (mine, 15 minutes), for me, or cancel. Nothing else asks. Copy shows "Copied".
+- Info shows when the message was sent and edited, and whether it was delivered and seen, under the read-receipts consent. Delivered and seen have no time: `room_receipts` holds a line up to which the partner has the messages, not the moment of each.
+
 ### Privacy and policy rules
 
 These apply to every story in the expansion. The server can read what is stored (there is no end-to-end encryption, decision Q15), and the privacy centre and [PRIVACY_POLICY.md](PRIVACY_POLICY.md) say so plainly.
@@ -308,7 +316,7 @@ These apply to every story in the expansion. The server can read what is stored 
 | Area | Rule |
 | --- | --- |
 | Who sees what | Only members of a space see its data. The Room, mood, status, album, letters and plans of a couple space are visible to its two members and nobody else. A nickname stays private to the person who set it, except in a couple space, where the partner it is for also sees it |
-| Messages | Text is kept (decision Q5). Delete for me always; unsend for the other side within **15 minutes** (Q9). Unsent messages show "message deleted" to both. Search covers the room's text, never secret messages |
+| Messages | Text is kept (decision Q5). Delete for me always; "delete for everyone" (unsend) on my own within **15 minutes** (Q9), and they then show "message deleted" to both. My own **text** message can be edited within the same 15 minutes (MA3-322): both see the new text with a small "edited" label, no old text is kept, an edit sends no push, and one made offline is refused rather than queued. Search covers the room's text, never secret messages |
 | Scheduled messages | Hidden from the recipient by row security until delivered. One time by default, with an optional repeat (daily or weekly, capped). A maximum number pending per sender, a minimum gap between repeats. Delivered by a server job, not by the sender's phone |
 | Secret messages | View once or a 3-10 second timer. The body lives in a table that is **not** in the Realtime publication and is read once through a function that records the open; the client never caches it; the bubble shows "opened" and the time. No content in the push preview. Screenshots are blocked on the open message (Android `FLAG_SECURE`), but another phone can still photograph the screen, and the app says so rather than promising secrecy. If the app dies before showing it, the message is lost by design |
 | Photos | Compressed on the phone to about 200-400 KB plus a small thumbnail before upload. Private bucket, path `{space_id}/{kind}/{uuid}`, storage policy checks membership. No public URLs; signed URLs are cached by storage path. Hard size limits live in the storage policy, not only in the app |
@@ -327,7 +335,7 @@ These apply to every story in the expansion. The server can read what is stored 
 | --- | --- | --- |
 | Account, profile, push tokens | While the account exists | The user deletes the account |
 | Habits, check-ins, sections | In the space | The habit, the space or the account is deleted. A member who leaves keeps their past check-ins in the space history (F16) |
-| Text messages | Kept, no expiry | Delete for me, unsend, or the space or account is deleted |
+| Text messages | Kept, no expiry; an edit replaces the old text | Delete for me, unsend, or the space or account is deleted |
 | Voice notes | Kept, may expire when storage is near full | Expiry, delete, or the space or account is deleted |
 | Photos, album, letters, timeline, plans | Kept | Deleted by the owner of the item, or the space or account is deleted. Locked letters are kept until opened or dated |
 | Secret messages | Never kept after viewing | Wiped on view or when the timer ends; a server job removes the body |
