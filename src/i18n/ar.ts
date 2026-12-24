@@ -793,6 +793,23 @@ export const ar = {
   'roomHome.firstDay': 'يومنا الأول',
   'roomHome.ofUs': '{time} معًا',
   'roomHome.yearsAndDays': '{years} و{days} معًا',
+  'roomHome.yearsUnit': {
+    zero: 'سنة',
+    one: 'سنة',
+    two: 'سنتان',
+    few: 'سنوات',
+    many: 'سنة',
+    other: 'سنة',
+  },
+  'roomHome.daysUnit': {
+    zero: 'يوم',
+    one: 'يوم',
+    two: 'يومان',
+    few: 'أيام',
+    many: 'يومًا',
+    other: 'يوم',
+  },
+  'roomHome.ourStory': 'من حكايتنا الصغيرة ✨',
   'roomHome.days': {
     zero: 'ولا يوم',
     one: 'يوم',
