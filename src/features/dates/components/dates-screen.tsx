@@ -27,8 +27,7 @@ function DateCard({ view, onPress }: { view: DateView; onPress: () => void }) {
       style={[
         styles.card,
         {
-          backgroundColor: view.isToday ? theme.coupleSoft : theme.surface,
-          borderColor: view.isToday ? theme.couple : theme.border,
+          backgroundColor: view.isToday ? theme.blush : theme.pill,
         },
       ]}
     >
@@ -126,8 +125,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
     padding: Spacing.three,
-    borderWidth: 1,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl + Spacing.one,
   },
   badge: {
     width: 52,

@@ -56,7 +56,7 @@ export default function RoomSearchScreen() {
         accessibilityLabel={`${who}, ${when}: ${item.body}`}
         accessibilityHint={t('search.openHint')}
         onPress={() => setOpen(item)}
-        style={[styles.result, { backgroundColor: theme.surface, borderColor: theme.border }]}
+        style={[styles.result, { backgroundColor: theme.pill }]}
       >
         <AppText variant="caption" color="textSecondary">{`${who} · ${when}`}</AppText>
         <AppText numberOfLines={3}>{item.body}</AppText>
@@ -155,8 +155,7 @@ const styles = StyleSheet.create({
   result: {
     minHeight: MinTarget,
     padding: Spacing.snug,
-    borderRadius: Radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: Radius.xl,
     gap: Spacing.half,
   },
 });

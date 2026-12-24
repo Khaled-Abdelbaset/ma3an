@@ -85,9 +85,7 @@ export default function RoomPinsScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      <View
-        style={[styles.header, { paddingTop: insets.top + Spacing.two, borderColor: theme.border }]}
-      >
+      <View style={[styles.header, { paddingTop: insets.top + Spacing.two }]}>
         <IconButton
           icon="arrow-left"
           size={24}
@@ -159,11 +157,10 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     paddingHorizontal: Spacing.two,
     paddingBottom: Spacing.two,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   body: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   list: { padding: Spacing.three, gap: Spacing.two },
-  row: { borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.snug, gap: Spacing.one },
+  row: { borderRadius: Radius.xl + Spacing.one, padding: Spacing.three, gap: Spacing.one },
   words: { gap: Spacing.one },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.two },
 });

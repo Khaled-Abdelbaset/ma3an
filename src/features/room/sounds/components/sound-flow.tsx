@@ -267,8 +267,7 @@ export function SoundFlow({ spaceId, onClose }: { spaceId: string; onClose: () =
                 style={[
                   styles.icon,
                   {
-                    backgroundColor: id === icon ? theme.coupleSoft : theme.surface,
-                    borderColor: id === icon ? theme.couple : theme.border,
+                    backgroundColor: id === icon ? theme.blush : theme.pill,
                   },
                 ]}
               >
@@ -317,7 +316,6 @@ const styles = StyleSheet.create({
     height: ICON_SIDE,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: Radius.lg,
-    borderWidth: 1,
+    borderRadius: Radius.xl,
   },
 });

@@ -179,7 +179,7 @@ export function MoodSheet({
                 }}
                 style={[
                   styles.emoji,
-                  { borderColor: emoji === quick ? theme.primary : theme.border },
+                  { backgroundColor: emoji === quick ? theme.blush : theme.pill },
                 ]}
               >
                 <AppText variant="heading">{quick}</AppText>
@@ -248,8 +248,7 @@ const styles = StyleSheet.create({
   emoji: {
     width: MinTarget,
     height: MinTarget,
-    borderRadius: Radius.lg,
-    borderWidth: 2,
+    borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

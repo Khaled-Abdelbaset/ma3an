@@ -24,8 +24,7 @@ export function Choice({ icon, title, detail, selected, onPress }: Props) {
       style={[
         styles.card,
         {
-          backgroundColor: selected ? theme.coupleSoft : theme.surface,
-          borderColor: selected ? theme.couple : theme.border,
+          backgroundColor: selected ? theme.blush : theme.pill,
         },
       ]}
     >
@@ -51,8 +50,7 @@ const styles = StyleSheet.create({
     minHeight: Sizes.field + Spacing.three,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    borderWidth: 1,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl + Spacing.one,
   },
   text: { flex: 1 },
 });

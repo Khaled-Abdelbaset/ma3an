@@ -168,7 +168,7 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
   }
 
   return (
-    <View style={[styles.tray, { borderColor: theme.border }]}>
+    <View style={styles.tray}>
       <View style={styles.tabs}>
         <SegmentedControl<Tab>
           accessibilityLabel={t('sticker.tabs')}
@@ -263,7 +263,7 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
                 onPress={() => router.push(`/spaces/${spaceId}/make-sticker` as Href)}
                 style={[styles.cell, { width: cellWidth }]}
               >
-                <View style={[styles.make, { borderColor: theme.border }]}>
+                <View style={[styles.make, { backgroundColor: theme.pill }]}>
                   <Icon name="plus" size={28} color="primary" />
                 </View>
               </Pressable>
@@ -324,7 +324,6 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
-    borderTopWidth: StyleSheet.hairlineWidth,
   },
   tabs: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   cell: { height: CELL, alignItems: 'center', justifyContent: 'center' },
@@ -334,9 +333,7 @@ const styles = StyleSheet.create({
     height: ART,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl,
   },
   packs: { flexGrow: 0 },
   packsContent: { gap: Spacing.two, paddingHorizontal: Spacing.three, paddingBottom: Spacing.two },

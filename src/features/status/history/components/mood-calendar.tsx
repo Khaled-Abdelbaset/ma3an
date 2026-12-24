@@ -82,10 +82,7 @@ export function MoodCalendar({
                 accessibilityLabel={spoken}
                 accessibilityState={{ selected: selected === key }}
                 onPress={() => onSelect(key)}
-                style={[
-                  styles.cell,
-                  { borderColor: selected === key ? theme.couple : 'transparent' },
-                ]}
+                style={[styles.cell, selected === key && { backgroundColor: theme.blush }]}
               >
                 <AppText variant="caption" color="textSecondary">
                   {formatNumber(date)}
@@ -111,9 +108,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.half,
     paddingVertical: Spacing.half,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    borderRadius: Radius.md,
+    borderRadius: Radius.lg,
   },
   face: {
     width: 28,

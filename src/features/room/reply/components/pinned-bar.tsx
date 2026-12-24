@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Icon, IconButton } from '@/components/ui';
-import { MinTarget, Spacing } from '@/constants/theme';
+import { MinTarget, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format';
@@ -40,7 +40,7 @@ export function PinnedBar({
   const title = t('reply.pinnedCount', { count });
   const place = `${formatNumber(at + 1)}/${formatNumber(count)}`;
   return (
-    <View style={[styles.bar, { borderColor: theme.border }]}>
+    <View style={[styles.bar, { backgroundColor: theme.pill }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${title}. ${words}`}
@@ -80,7 +80,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingStart: Spacing.three,
     paddingEnd: Spacing.one,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    marginHorizontal: Spacing.two,
+    marginTop: Spacing.two,
+    borderRadius: Radius.pill,
   },
   jump: {
     flex: 1,
