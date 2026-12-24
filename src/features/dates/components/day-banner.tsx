@@ -5,7 +5,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
-import { ICON_NAME, headline } from '../format';
+import { ICON_NAME, todayLine } from '../format';
 import type { DateView } from '../logic';
 
 /** CP3: the banner of a day that is today, themed by its icon (rings, cake...). */
@@ -20,12 +20,7 @@ export function DayBanner({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const line =
-    view.date.kind === 'together'
-      ? headline(view)
-      : view.date.kind === 'anniversary' && view.years > 0
-        ? `${t('dates.anniversaryToday')} · ${t('dates.years', { count: view.years })}`
-        : t('dates.countdownToday');
+  const line = todayLine(view);
 
   return (
     <View style={[styles.card, { backgroundColor: theme.coupleSoft, borderColor: theme.couple }]}>

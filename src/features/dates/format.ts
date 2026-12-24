@@ -27,6 +27,15 @@ export function headline(view: DateView): string {
   return t('dates.daysLeft', { count: view.daysToNext ?? 0 });
 }
 
+/** What to say about a date on its own day. */
+export function todayLine(view: DateView): string {
+  if (view.date.kind === 'together') return headline(view);
+  if (view.date.kind === 'anniversary' && view.years > 0) {
+    return `${t('dates.anniversaryToday')} · ${t('dates.years', { count: view.years })}`;
+  }
+  return t('dates.countdownToday');
+}
+
 /** The quiet line under it. */
 export function detail(view: DateView): string {
   if (view.date.kind === 'together') {
