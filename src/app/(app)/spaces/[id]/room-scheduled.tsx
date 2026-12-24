@@ -1,22 +1,23 @@
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   AppText,
   Banner,
-  Button,
-  Card,
   Dialog,
   EmptyState,
+  Icon,
   ScreenHeader,
   SegmentedControl,
   Skeleton,
 } from '@/components/ui';
-import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radius, Sizes, Spacing, elevation } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { deleteScheduled, setScheduledPaused, type Scheduled } from '@/features/room/scheduled/api';
 import { DeliveredList } from '@/features/room/scheduled/components/delivered-list';
+import { CardAction, StatusCard } from '@/features/room/scheduled/components/status-card';
 import { countLabel, describeMoment, describeRepeat } from '@/features/room/scheduled/logic';
 import { useScheduled } from '@/features/room/scheduled/use-scheduled';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
@@ -33,6 +34,7 @@ export default function ScheduledMessagesScreen() {
   const { id } = params;
   const router = useRouter();
   const theme = useTheme();
+  const dark = useColorScheme() === 'dark';
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { partnerName } = useCoupleRoom(id);
@@ -57,11 +59,15 @@ export default function ScheduledMessagesScreen() {
   const edit = (row: Scheduled) =>
     router.push({ pathname: `/spaces/${id}/room-schedule`, params: { edit: row.id } } as Href);
 
-  const status = (row: Scheduled) => {
+  // Writing belongs with what still waits: not with what was sent or has arrived.
+  const canWrite = tab === 'pending' && !!list;
+
+  const when = (row: Scheduled) => {
     if (row.status === 'active')
       return t('later.next', { moment: describeMoment(new Date(row.next_at)) });
     if (row.pause_reason === 'partner_left') return t('later.pausedPartnerLeft');
-    return t(row.pause_reason === 'failed' ? 'later.pausedFailed' : 'later.paused');
+    // A plain pause is already said by the card's own status.
+    return row.pause_reason === 'failed' ? t('later.pausedFailed') : null;
   };
 
   return (
@@ -69,7 +75,11 @@ export default function ScheduledMessagesScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
+          {
+            paddingTop: insets.top + Spacing.two,
+            // Room to scroll the last card above the floating button.
+            paddingBottom: insets.bottom + Spacing.four + (canWrite ? Spacing.six : 0),
+          },
         ]}
       >
         <ScreenHeader title={t('later.title')} onBack={() => router.back()} />
@@ -107,47 +117,67 @@ export default function ScheduledMessagesScreen() {
             icon="email-heart-outline"
             title={t('later.emptyTitle')}
             message={t('later.emptyMessage')}
-            actionLabel={t('later.new')}
-            onAction={write}
           />
         ) : (
           <>
-            <Button title={t('later.new')} icon="clock-plus-outline" fullWidth onPress={write} />
             <AppText variant="caption" color="textSecondary">
               {countLabel(list.length)}
             </AppText>
             {list.map((row) => (
-              <Card key={row.id}>
-                <View style={styles.card}>
-                  <AppText numberOfLines={3}>{row.body}</AppText>
-                  <AppText variant="label" color="coupleText">
-                    {status(row)}
-                  </AppText>
-                  <AppText variant="caption" color="textSecondary">
-                    {describeRepeat(row.repeat, row.weekdays, row.until_date)}
-                  </AppText>
-                  <View style={styles.actions}>
-                    <Button title={t('common.edit')} variant="ghost" onPress={() => edit(row)} />
-                    <Button
-                      title={t(row.status === 'active' ? 'later.pause' : 'later.resume')}
-                      variant="ghost"
-                      loading={busy === row.id}
-                      onPress={() =>
-                        void run(row.id, () => setScheduledPaused(row.id, row.status === 'active'))
-                      }
-                    />
-                    <Button
-                      title={t('common.delete')}
-                      variant="ghost"
-                      onPress={() => setCancelling(row.id)}
-                    />
-                  </View>
+              <StatusCard key={row.id} status={row.status === 'active' ? 'waiting' : 'paused'}>
+                <AppText numberOfLines={3}>{row.body}</AppText>
+                {when(row) ? <AppText variant="label">{when(row)}</AppText> : null}
+                <AppText variant="caption" color="textSecondary">
+                  {describeRepeat(row.repeat, row.weekdays, row.until_date)}
+                </AppText>
+                <View style={styles.actions}>
+                  <CardAction
+                    icon="pencil-outline"
+                    label={t('common.edit')}
+                    onPress={() => edit(row)}
+                  />
+                  <CardAction
+                    icon={row.status === 'active' ? 'pause' : 'play'}
+                    label={t(row.status === 'active' ? 'later.pause' : 'later.resume')}
+                    busy={busy === row.id}
+                    onPress={() =>
+                      void run(row.id, () => setScheduledPaused(row.id, row.status === 'active'))
+                    }
+                  />
+                  <CardAction
+                    icon="trash-can-outline"
+                    label={t('common.delete')}
+                    onPress={() => setCancelling(row.id)}
+                  />
                 </View>
-              </Card>
+              </StatusCard>
             ))}
           </>
         )}
       </ScrollView>
+      {canWrite ? (
+        <View
+          pointerEvents="box-none"
+          style={[styles.floating, { bottom: insets.bottom + Spacing.three }]}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('later.new')}
+            onPress={write}
+            style={({ pressed }) => [
+              styles.write,
+              { backgroundColor: theme.couple },
+              elevation('mid', dark),
+              pressed && styles.pressed,
+            ]}
+          >
+            <Icon name="clock-plus-outline" size={22} color={theme.onPrimary} />
+            <AppText variant="bodyStrong" style={{ color: theme.onPrimary }}>
+              {t('later.new')}
+            </AppText>
+          </Pressable>
+        </View>
+      ) : null}
       <Dialog
         visible={cancelling !== null}
         title={t('later.cancelTitle')}
@@ -179,6 +209,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     gap: Spacing.three,
   },
-  card: { gap: Spacing.one },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  floating: { position: 'absolute', start: 0, end: 0, alignItems: 'center' },
+  write: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    minHeight: Sizes.buttonPrimary + Spacing.two,
+    paddingHorizontal: Spacing.four,
+    borderRadius: Radius.pill,
+  },
+  pressed: { opacity: 0.85 },
 });
