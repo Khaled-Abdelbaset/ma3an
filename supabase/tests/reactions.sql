@@ -56,9 +56,9 @@ begin
   perform public.set_reaction(k, 'status', s.id, '🎉');
   perform pg_temp.check_('add: on a message and on a status',
     (select count(*) = 2 from public.reactions where space_id = k and user_id = a));
-  perform public.set_reaction(k, 'message', m1.id, '😂');
-  perform pg_temp.check_('change: still one row per target',
-    (select count(*) = 1 and bool_and(emoji = '😂') from public.reactions where target_id = m1.id));
+  perform public.set_reaction(k, 'message', m1.id, '🌹');
+  perform pg_temp.check_('change: still one row per target, with one of the wider set',
+    (select count(*) = 1 and bool_and(emoji = '🌹') from public.reactions where target_id = m1.id));
   perform public.set_reaction(k, 'message', m1.id);
   perform pg_temp.check_('remove: the row stays without an emoji',
     (select count(*) = 1 and bool_and(emoji is null) from public.reactions where target_id = m1.id));
