@@ -1,27 +1,27 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
-import { MinTarget, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 
+import type { Unread } from '../../menu/logic';
+import { RoomMenu, type RoomPlace } from '../../menu/components/room-menu';
 import { BOARD } from '../palette';
 import { BoardButton } from './board-button';
 
-/** Back, the partner's nickname, then Dates, Chat and Settings. */
+/** Back, the partner's nickname, then the Room's menu. */
 export function BoardHeader({
   partnerId,
   partnerName,
+  unread,
   onBack,
-  onDates,
-  onChat,
-  onSettings,
+  onOpen,
 }: {
   partnerId: string | undefined;
   partnerName: string;
+  unread: Unread;
   onBack: () => void;
-  onDates: () => void;
-  onChat: () => void;
-  onSettings: () => void;
+  onOpen: (place: RoomPlace) => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -32,24 +32,7 @@ export function BoardHeader({
           {partnerId ? partnerName : t('room.title')}
         </AppText>
       </View>
-      <BoardButton
-        icon="calendar-heart"
-        label={t('dates.title')}
-        onPress={onDates}
-        style={styles.round}
-      />
-      <BoardButton
-        icon="chat-outline"
-        label={t('board.chat')}
-        onPress={onChat}
-        style={styles.round}
-      />
-      <BoardButton
-        icon="cog-outline"
-        label={t('board.settings')}
-        onPress={onSettings}
-        style={styles.round}
-      />
+      <RoomMenu unread={unread} onOpen={onOpen} />
     </View>
   );
 }
@@ -64,5 +47,4 @@ const styles = StyleSheet.create({
   },
   title: { flex: 1 },
   name: { color: BOARD.text },
-  round: { backgroundColor: BOARD.panel, width: MinTarget },
 });

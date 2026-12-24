@@ -17,6 +17,7 @@ import type { Pen } from '@/features/room/board/logic';
 import { BOARD, PEN_COLORS, toRgb } from '@/features/room/board/palette';
 import { useBoard } from '@/features/room/board/use-board';
 import { useSavedColors } from '@/features/room/board/use-saved-colors';
+import { useRoomUnread } from '@/features/room/menu/use-room-unread';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { StatusCircles } from '@/features/status/components/status-circles';
 import { useTranslation } from '@/i18n';
@@ -43,6 +44,7 @@ export default function RoomScreen() {
   const { space, partnerId, partnerName, alone } = useCoupleRoom(id);
   const board = useBoard(id, partnerId);
   const saved = useSavedColors(board.userId);
+  const unread = useRoomUnread(id);
 
   const [erasing, setErasing] = useState(false);
   const [panel, setPanel] = useState<'pen' | 'eraser' | null>(null);
@@ -77,10 +79,9 @@ export default function RoomScreen() {
         partnerId={partnerId}
         partnerName={partnerName}
         onBack={() => router.back()}
-        onDates={() => router.push(`/spaces/${id}/room-dates` as Href)}
-        onChat={() => router.push(`/spaces/${id}/room-chat` as Href)}
-        // The lock settings screen of the date lock.
-        onSettings={() => router.push(`/spaces/${id}/date-lock` as Href)}
+        unread={unread}
+        // `date-lock` is the settings screen of the Room.
+        onOpen={(place) => router.push(`/spaces/${id}/${place}` as Href)}
       />
 
       <View style={styles.stage}>

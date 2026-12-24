@@ -57,10 +57,12 @@ export const queryKeys = {
   roomOutbox: (userId: string, spaceId: string) => ['room', userId, spaceId, 'outbox'] as const,
   roomReactions: (userId: string, spaceId: string) =>
     ['room', userId, spaceId, 'reactions'] as const,
-  /** My scheduled messages (MS7). */
+  /** Where something of my partner's is new (the Room home's menu). */
+  roomUnread: (userId: string, spaceId: string) => ['room', userId, spaceId, 'unread'] as const,
   /** Scheduled messages that have arrived, mine and my partner's (MS7). */
   roomDelivered: (userId: string, spaceId: string) =>
     ['room', userId, spaceId, 'delivered'] as const,
+  /** My scheduled messages (MS7). */
   roomScheduled: (userId: string, spaceId: string) =>
     ['room', userId, spaceId, 'scheduled'] as const,
   /** My photos, voice notes and sounds on their way (MA3-11). Memory only. */
