@@ -17,10 +17,20 @@ import { BOARD, PEN_COLORS, toRgb } from '@/features/room/board/palette';
 import { useBoard } from '@/features/room/board/use-board';
 import { useSavedColors } from '@/features/room/board/use-saved-colors';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
+import { StatusCircles } from '@/features/status/components/status-circles';
 import { useTranslation } from '@/i18n';
 
 /** The room kept under the board for the floating bar, so no drawing hides behind it. */
 const BAR_SPACE = 68;
+
+const STATUS_COLORS = {
+  fill: BOARD.panel,
+  line: BOARD.line,
+  text: BOARD.text,
+  muted: BOARD.muted,
+  accent: BOARD.accent,
+  halo: BOARD.background,
+};
 
 /** MA3-322: the Room home, a dark board the couple draw on together. Drawing notifies nobody. */
 export default function RoomScreen() {
@@ -63,8 +73,6 @@ export default function RoomScreen() {
     <View style={[styles.screen, { paddingTop: insets.top + Spacing.one }]}>
       {focused ? <StatusBar style="light" /> : null}
       <BoardHeader
-        spaceId={id}
-        ready={!!space}
         partnerId={partnerId}
         partnerName={partnerName}
         onBack={() => router.back()}
@@ -104,8 +112,14 @@ export default function RoomScreen() {
           )}
         </View>
 
-        {/* Messages float over the top, so the board never moves under a finger. */}
+        {/* Statuses and messages float over the top, so the board keeps the whole screen. */}
         <View pointerEvents="box-none" style={styles.messages}>
+          <StatusCircles
+            spaceId={space ? id : null}
+            partnerId={partnerId}
+            partnerName={partnerName}
+            palette={STATUS_COLORS}
+          />
           <OfflineBanner />
           {alone ? (
             <>
