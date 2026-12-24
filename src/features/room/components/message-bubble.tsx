@@ -2,7 +2,8 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Icon, type IconName } from '@/components/ui';
-import { MinTarget, Radius, Spacing, hitSlopFor } from '@/constants/theme';
+import { SOFT_RADIUS } from '@/components/ui/soft';
+import { MinTarget, Spacing, hitSlopFor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { formatClockTime } from '@/lib/date';
@@ -92,7 +93,7 @@ export const MessageBubble = memo(function MessageBubble({
         style={[
           styles.bubble,
           { backgroundColor: item.mine ? theme.blush : theme.pill },
-          failed && { borderWidth: 1, borderColor: theme.error },
+          failed && { backgroundColor: theme.errorSoft },
         ]}
       >
         {/* Not selectable: a long press opens the options, which include Copy. */}
@@ -135,14 +136,14 @@ export const MessageBubble = memo(function MessageBubble({
 });
 
 const styles = StyleSheet.create({
-  row: { paddingVertical: Spacing.half, gap: Spacing.half },
+  row: { paddingVertical: 3, gap: Spacing.half },
   mine: { alignItems: 'flex-end' },
   theirs: { alignItems: 'flex-start' },
   bubble: {
     maxWidth: '82%',
-    paddingHorizontal: Spacing.snug,
-    paddingVertical: Spacing.two,
-    borderRadius: Radius.lg,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.snug - 2,
+    borderRadius: SOFT_RADIUS,
     gap: Spacing.half,
   },
   note: { fontStyle: 'italic' },

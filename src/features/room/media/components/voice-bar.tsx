@@ -91,7 +91,6 @@ export function LockPill({ drag }: { drag: Animated.ValueXY }) {
         styles.pill,
         {
           backgroundColor: theme.coupleSoft,
-          borderColor: theme.couple,
           transform: [
             {
               translateY: drag.y.interpolate({
@@ -196,7 +195,7 @@ export function LockedBar({
   const paused = phase === 'paused';
   const row = numberLineRow(I18nManager.isRTL);
   return (
-    <View style={[styles.locked, { backgroundColor: theme.pill, borderColor: theme.border }]}>
+    <View style={[styles.locked, { backgroundColor: theme.pill }]}>
       {voice ? (
         <View style={styles.player}>
           <VoicePlayer uri={voice.uri} durationMs={voice.durationMs} waveform={voice.waveform} />
@@ -297,9 +296,8 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
     alignItems: 'center',
     borderRadius: Radius.pill,
-    borderWidth: 1,
   },
-  locked: { borderWidth: 1, borderRadius: Radius.xl, padding: Spacing.snug, gap: Spacing.two },
+  locked: { borderRadius: Radius.xl + Spacing.one, padding: Spacing.snug, gap: Spacing.two },
   live: { alignItems: 'center', gap: Spacing.snug },
   player: { alignItems: 'center' },
   bars: {
