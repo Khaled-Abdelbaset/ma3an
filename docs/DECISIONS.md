@@ -9,7 +9,7 @@ Recorded 2026-12-16 (updated the same day) from the owner's answers to the quest
 | Q3 | Who designs the Lottie and sticker assets? | **Do what is possible now**, with good, modern animation and design: open-licence assets plus effects drawn in code. No paid art. |
 | Q4 | Where do stickers come from? | **WhatsApp-style, owned by no one**: open-licence emoji stickers (licence and attribution checked per pack and recorded in `assets/LICENSES.md`). |
 | Q5 | Keep text history or expire it? | **Keep text.** Voice notes may expire when storage is near full (*default*). |
-| Q6 | Voice clip length | Partner alarm is removed (see Q12); **other defaults**: notes up to 2 minutes, sound clips up to 10 seconds. |
+| Q6 | Voice clip length | Partner alarm is removed (see Q12); **other defaults**: notes up to 2 minutes, sound clips up to 10 seconds. **Changed by the owner on 2026-12-24:** the couple's own sounds are up to 30 seconds and 500 KB, 20 for a Room. |
 | Q7 | Widget structure | **Separate widgets.** |
 | Q8 | Scheduled message repeat | **Send once by default, with an option to repeat** (daily or weekly, with caps). |
 | Q9 | Unsend time limit | **15 minutes** for the other side; delete-for-me always. |

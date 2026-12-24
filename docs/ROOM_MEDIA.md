@@ -20,6 +20,28 @@ Everything here belongs to the Room. Tasks is not changed.
 Native modules: none new. `expo-audio`, `expo-image-manipulator` and `expo-image-picker` are already
 in the development build batch (`docs/NATIVE_BATCH.md`). A build made before that batch needs a new one.
 
+## The couple's own sounds (R3-6)
+
+| Part | Choice |
+| --- | --- |
+| Limits | 30 seconds, 500 KB, 20 for a Room; m4a, mp3, ogg and wav. The phone reads the type from the file's first bytes and measures the length before uploading |
+| Files | Private bucket `room-sounds`: `<space>/<id>.<format>`. A bucket of its own, so Storage itself refuses a bigger file or another type |
+| Details | Table `room_sounds` (name, icon, format, bytes, length), written only by `add_room_sound()` and `remove_room_sound()` |
+| Length | Measured on the phone and checked against 30 seconds in the database, which cannot listen to a file. The size limit is what truly bounds it |
+| Messages | Kind `sound` with `item_id` = `u/<sound id>`, sent by `send_sound()`; the file is uploaded once |
+| Deleting | Only the maker. The row goes, so both lose the sound at once; the nightly job removes the file. Messages stay and say "A little sound that was deleted" |
+| Leaving | As with photos: who left loses everything, a newcomer sees nothing from before, and who stayed can still play old messages. The picker starts empty for a new couple |
+| Budget | Counted in the Room's 800 MB and shown on the storage screen |
+| Push | Still only "A sound"; the function never reads the sound's name |
+| Older app | Shows "Update the app to see this message", as for any sound id it does not know |
+
+To release, in this order:
+
+1. Apply migrations `20261229110000`, `110100`, `110200`, `110300`. An installed app keeps working.
+2. Run `supabase/tests/room_sounds.sql` and `room_media.sql` (both roll back), then `get_advisors`.
+3. `supabase functions deploy cleanup-room-media --no-verify-jwt` (now also empties `room-sounds`; until then deleted files only wait).
+4. New app build (`expo-document-picker` is native).
+
 ## To release
 
 1. Apply migrations `20261227100000`, `100100`, `100200` (after the other `20261226`/`20261227` ones).

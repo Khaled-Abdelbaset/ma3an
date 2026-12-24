@@ -93,6 +93,20 @@ describe('media outbox', () => {
     expect(history()).toHaveLength(1);
   });
 
+  it('sends one of our own sounds by its id, and shows it as a sound', async () => {
+    const { room, history } = setup();
+    const item = 'u/0a1b2c3d-1111-4222-8333-444455556666' as const;
+    sound.mockImplementationOnce(async (_s, id) => ({
+      data: { ...message('sound', id), item_id: item },
+      error: null,
+    }));
+    await sendSound(room, item);
+    expect(sound).toHaveBeenCalledWith('s', expect.any(String), item);
+    expect(upload).not.toHaveBeenCalled();
+    const row = buildThread(history(), [], 'me', undefined).find((r) => r.type === 'message');
+    expect(row).toMatchObject({ media: { kind: 'sound', id: item } });
+  });
+
   it('can give up on a failed one', async () => {
     const { room, pending } = setup();
     sound.mockResolvedValueOnce({ data: null, error: 'no' });

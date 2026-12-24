@@ -71,6 +71,9 @@ export const queryKeys = {
   /** One photo or voice note's details, and the Room's storage use. Memory only. */
   roomMedia: (userId: string, mediaId: string) => ['room', userId, 'media', mediaId] as const,
   roomStorage: (userId: string, spaceId: string) => ['room', userId, spaceId, 'storage'] as const,
+  /** The couple's own sounds (R3-6): the picker's list, and the one a message carries. */
+  roomSounds: (userId: string, spaceId: string) => ['room', userId, spaceId, 'sounds'] as const,
+  roomSound: (userId: string, soundId: string) => ['room', userId, 'sound', soundId] as const,
   /** The couple's shared board (MA3-322), and my changes on their way. Memory only. */
   boardStrokes: (userId: string, spaceId: string) => ['room', userId, spaceId, 'board'] as const,
   boardPending: (userId: string, spaceId: string) =>

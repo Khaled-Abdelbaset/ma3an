@@ -291,6 +291,21 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] A result opens at that message, marked; back returns to the results.
 - [ ] Our moods: both faces on the right days, earlier months, a tapped day lists every mood of it. Right to left in Arabic.
 
+## Our own little sounds (MA3-11, R3-6) **2 phones**, new build on both
+
+- [ ] Plus, "A little sound", "Make our own", "Record it now": the time counts, it stops by itself at 30 seconds, and the phone's back button goes one step back.
+- [ ] Listen, try again, keep, name (or tap an idea), pick a picture, save. "Send it now" puts it in the chat; "Later" only keeps it.
+- [ ] The other phone finds the sound in the picker, hears it with one tap, stops it with another, and sends it with the arrow.
+- [ ] Choose a file: a short mp3, an m4a and a WhatsApp voice note (ogg) work. A whole song gets a kind message asking for a shorter one; a video or a PDF renamed to .mp3 is refused.
+- [ ] While the file picker is open the Room does not lock, and coming back lands on the same step.
+- [ ] Hold a sound I made: confirm, and it leaves both pickers. Old messages say it was deleted, on both phones. Holding my partner's sound does nothing.
+- [ ] With 20 sounds the picker says the music box is full instead of offering a new one.
+- [ ] Flight mode while saving: an error, then saving again works and makes one sound, not two.
+- [ ] The notification says only "A sound", also with previews on; never the name.
+- [ ] "Space used" shows a line for sounds that grows after saving.
+- [ ] Voice notes still record, play and send as before.
+- [ ] Arabic and English, light and dark, large font, TalkBack reads each picture's name.
+
 ## Rough edges found
 
 Add anything not covered above here, then report it in the QA session.

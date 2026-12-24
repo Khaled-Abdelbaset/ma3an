@@ -20,8 +20,9 @@ function fail(e: unknown): { data: null; error: string } {
 export async function uploadMedia(
   path: string,
   bytes: ArrayBuffer,
-  contentType: 'image/jpeg' | 'audio/mp4',
+  contentType: 'image/jpeg' | `audio/${string}`,
   onProgress: (share: number) => void,
+  bucket = MEDIA_BUCKET,
 ): Promise<string | null> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -29,10 +30,7 @@ export async function uploadMedia(
 
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
-    xhr.open(
-      'POST',
-      `${process.env.EXPO_PUBLIC_SUPABASE_URL}/storage/v1/object/${MEDIA_BUCKET}/${path}`,
-    );
+    xhr.open('POST', `${process.env.EXPO_PUBLIC_SUPABASE_URL}/storage/v1/object/${bucket}/${path}`);
     xhr.setRequestHeader('apikey', process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '');
     xhr.setRequestHeader('Authorization', `Bearer ${token}`);
     xhr.setRequestHeader('Content-Type', contentType);
@@ -109,9 +107,9 @@ export async function loadMedia(id: string): Promise<Result<RoomMedia | null>> {
 }
 
 /** A link to a private file, good for an hour. */
-export async function mediaLink(path: string): Promise<Result<string>> {
+export async function mediaLink(path: string, bucket = MEDIA_BUCKET): Promise<Result<string>> {
   try {
-    const { data, error } = await supabase.storage.from(MEDIA_BUCKET).createSignedUrl(path, 3600);
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 3600);
     return error ? fail(error) : { data: data.signedUrl, error: null };
   } catch (e) {
     return fail(e);

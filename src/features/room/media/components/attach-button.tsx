@@ -2,13 +2,13 @@ import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, BottomSheet, Button, Dialog, Icon, IconButton } from '@/components/ui';
+import { BottomSheet, Button, Dialog, Icon } from '@/components/ui';
 import { MinTarget, Spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 
-import { SOUND_IDS, type LocalPhoto, type LocalVoice, type SoundId } from '../logic';
+import { SoundPicker } from '../../sounds/components/sound-picker';
+import type { LocalPhoto, LocalVoice, SoundItem } from '../logic';
 import { pickPhoto } from '../pick-photo';
-import { SoundButton } from './sound-button';
 import { VoiceRecorder } from './voice-recorder';
 
 type Props = {
@@ -16,7 +16,7 @@ type Props = {
   disabled: boolean;
   onPhoto: (photo: LocalPhoto) => void;
   onVoice: (voice: LocalVoice) => void;
-  onSound: (sound: SoundId) => void;
+  onSound: (sound: SoundItem) => void;
 };
 
 type Step = 'menu' | 'voice' | 'sound';
@@ -96,29 +96,17 @@ export function AttachButton({ spaceId, disabled, onPhoto, onVoice, onSound }: P
             }}
           />
         ) : (
-          <View style={styles.list}>
-            <AppText variant="heading" accessibilityRole="header">
-              {t('media.menu.sound')}
-            </AppText>
-            <AppText color="textSecondary">{t('media.sound.hint')}</AppText>
-            {SOUND_IDS.map((sound) => (
-              <View key={sound} style={styles.sound}>
-                <View style={styles.flex}>
-                  <SoundButton sound={sound} />
-                </View>
-                <IconButton
-                  icon="send"
-                  size={22}
-                  tone="primary"
-                  accessibilityLabel={t('media.sound.send', { name: t(`media.sound.${sound}`) })}
-                  onPress={() => {
-                    setOpen(false);
-                    onSound(sound);
-                  }}
-                />
-              </View>
-            ))}
-          </View>
+          <SoundPicker
+            spaceId={spaceId}
+            onSend={(sound) => {
+              setOpen(false);
+              onSound(sound);
+            }}
+            onMake={() => {
+              setOpen(false);
+              router.push(`/spaces/${spaceId}/room-sound` as Href);
+            }}
+          />
         )}
       </BottomSheet>
       <Dialog
@@ -141,6 +129,4 @@ const styles = StyleSheet.create({
   },
   off: { opacity: 0.4 },
   list: { gap: Spacing.two },
-  sound: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  flex: { flex: 1 },
 });

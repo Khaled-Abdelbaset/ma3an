@@ -115,6 +115,11 @@ export function StorageScreen({ spaceId }: { spaceId: string }) {
               label={t('media.storage.stickers')}
               bytes={data.sticker_bytes}
             />
+            <Line
+              icon="music-note-outline"
+              label={t('media.storage.sounds')}
+              bytes={data.sound_bytes}
+            />
           </Card>
           <AppText variant="caption" color="textSecondary">
             {t('media.storage.budget', {
