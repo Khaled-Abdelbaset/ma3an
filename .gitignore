@@ -63,3 +63,7 @@ supabase/.temp/
 # Signing details downloaded from Expo
 credentials.json
 credentials/
+
+# Locally built apps
+*.apk
+*.apk.idsig
