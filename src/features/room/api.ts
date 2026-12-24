@@ -22,6 +22,8 @@ export async function loadMessages(
       .from('messages')
       .select('*')
       .eq('space_id', spaceId)
+      // Old ping rows are not chat (MA3-183). Left out here too, so a page is never all pings.
+      .neq('kind', 'ping')
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
       .limit(PAGE_SIZE);

@@ -1,4 +1,3 @@
-import { isPartnerPing, type PartnerPing } from '@/features/pings/logic';
 import { toLocalDateString } from '@/lib/date';
 
 import type { Cursor, History, Message, Outgoing, Receipt, Tick } from './types';
@@ -85,8 +84,6 @@ export type ThreadItem =
       clientId: string;
       /** The server's id, or null while the server has not confirmed the message. */
       id: string | null;
-      /** Set for a ping (MA3-183): the bubble shows its own text for it. */
-      ping?: PartnerPing;
       /** Set for a status sticker (MA3-182): a preset id, or the custom text. */
       status?: { presetId: string | null; body: string | null };
     };
@@ -94,7 +91,8 @@ export type ThreadItem =
 /**
  * The rows of the chat for an inverted list, so newest first: my unconfirmed messages, then the
  * history, with a day label after the oldest message of each day (which the inverted list draws
- * above it).
+ * above it). Pings are notifications, not chat: rows that older versions wrote are left out
+ * (MA3-183).
  */
 export function buildThread(
   messages: Message[],
@@ -120,7 +118,8 @@ export function buildThread(
       id: null,
     }))
     .reverse();
-  const sent = messages.map((m): ThreadItem => {
+  const chat = messages.filter((m) => m.kind !== 'ping');
+  const sent = chat.map((m): ThreadItem => {
     const mine = m.sender_id === myId;
     return {
       type: 'message',
@@ -135,8 +134,6 @@ export function buildThread(
       error: null,
       clientId: m.client_id,
       id: m.id,
-      // A deleted ping has no item_id, so it reads as a deleted message.
-      ...(m.kind === 'ping' && isPartnerPing(m.item_id) ? { ping: m.item_id } : {}),
       ...(m.kind === 'status' && !m.deleted_at
         ? { status: { presetId: m.item_id, body: m.body } }
         : {}),

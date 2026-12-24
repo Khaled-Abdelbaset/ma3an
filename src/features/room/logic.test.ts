@@ -140,7 +140,7 @@ describe('buildThread', () => {
   });
 });
 
-describe('buildThread with pings', () => {
+describe('buildThread with old ping rows', () => {
   const ping = {
     id: 'p1',
     space_id: 's',
@@ -153,17 +153,17 @@ describe('buildThread with pings', () => {
     deleted_at: null,
   };
 
-  it('marks a ping so the bubble shows its text', () => {
-    expect(buildThread([ping], [], 'me', undefined)[0]).toMatchObject({
-      text: null,
-      ping: 'thinking',
-    });
+  it('leaves a ping out of the thread, deleted or not', () => {
+    const deleted = { ...ping, id: 'p2', item_id: null, deleted_at: '2026-12-23T10:01:00Z' };
+    expect(buildThread([ping, deleted], [], 'me', undefined)).toEqual([]);
   });
 
-  it('treats a deleted or unknown ping like any other message without text', () => {
-    const deleted = { ...ping, item_id: null, deleted_at: '2026-12-23T10:01:00Z' };
-    expect(buildThread([deleted], [], 'me', undefined)[0]).not.toHaveProperty('ping');
-    const unknown = { ...ping, item_id: 'later' };
-    expect(buildThread([unknown], [], 'me', undefined)[0]).not.toHaveProperty('ping');
+  it('gives no day label to a day that only had pings', () => {
+    const text = message('a', T1);
+    const later = { ...ping, created_at: T2 };
+    expect(buildThread([later, text], [], 'me', undefined).map((row) => row.type)).toEqual([
+      'message',
+      'day',
+    ]);
   });
 });
