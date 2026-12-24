@@ -32,7 +32,9 @@ export function ReactionPicker({
           }}
           style={[styles.item, mine === emoji && { backgroundColor: theme.coupleSoft }]}
         >
-          <AppText style={styles.emoji} maxFontSizeMultiplier={1.3}>{emoji}</AppText>
+          <AppText style={styles.emoji} maxFontSizeMultiplier={1.3}>
+            {emoji}
+          </AppText>
         </Pressable>
       ))}
     </View>

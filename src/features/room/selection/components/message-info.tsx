@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, BottomSheet, Icon, type IconName } from '@/components/ui';
@@ -47,8 +48,8 @@ function when(iso: string): string {
  * shown only when their read receipts allow it, like the ticks.
  */
 export function MessageInfo({
-  message,
-  tick,
+  message: open,
+  tick: openTick,
   partnerName,
   onClose,
 }: {
@@ -60,12 +61,18 @@ export function MessageInfo({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  // Kept while the sheet slides away, so it does not empty on the way down.
+  const [last, setLast] = useState({ message: open, tick: openTick });
+  if (open && (open !== last.message || openTick !== last.tick)) {
+    setLast({ message: open, tick: openTick });
+  }
+  const { message, tick } = open ? { message: open, tick: openTick } : last;
   const text = useQuoteText(quoteOf(message ?? undefined));
   const seen = tick === 'read';
   const delivered = seen || tick === 'delivered';
   return (
     <BottomSheet
-      visible={message !== null}
+      visible={open !== null}
       onDismiss={onClose}
       accessibilityLabel={t('room.infoTitle')}
     >
