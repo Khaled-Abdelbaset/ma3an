@@ -119,6 +119,7 @@ Deno.serve(async (request) => {
       title,
       body,
       data: pingPushData(ping.space_id, kind),
+      priority: 'high',
     });
   });
   if (pushes.length === 0) return json({ sent: 0 });

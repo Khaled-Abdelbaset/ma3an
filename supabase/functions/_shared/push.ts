@@ -11,6 +11,8 @@ export type ExpoPush = {
   sound: 'default';
   channelId: string;
   data: Record<string, string>;
+  /** Absent means normal on Android, which may wait until a sleeping phone wakes. */
+  priority?: 'high';
 };
 
 const GENERIC: Record<PushLang, { title: string; body: string }> = {
@@ -37,6 +39,8 @@ export function buildExpoPush(input: {
   data: Record<string, string>;
   /** The receiver chose no content in pushes: send the generic text, keep the routing data. */
   hideContent?: boolean;
+  /** For a push that is only worth something right now (a ping). */
+  priority?: 'high';
 }): ExpoPush {
   const text = input.hideContent ? genericText(input.lang) : { title: input.title, body: input.body };
   return {
@@ -46,6 +50,7 @@ export function buildExpoPush(input: {
     sound: 'default',
     channelId: input.channelId,
     data: input.data,
+    ...(input.priority ? { priority: input.priority } : {}),
   };
 }
 
