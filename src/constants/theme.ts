@@ -25,6 +25,8 @@ export type ThemeColors = {
   onPrimary: string;
   primarySoft: string;
   primaryText: string;
+  /** The two "seen" ticks of a chat message: the blue people know from other chat apps. */
+  seen: string;
   /** Gold. Same values as `group` / `groupSoft`. */
   accent: string;
   accentSoft: string;
@@ -62,6 +64,7 @@ export const Colors = {
     onPrimary: '#FFFFFF',
     primarySoft: '#DDEFE9',
     primaryText: '#0B5246',
+    seen: '#0B6BCB',
     accent: '#8A5A00',
     accentSoft: '#F6E8C8',
     couple: '#A63D4F',
@@ -94,6 +97,7 @@ export const Colors = {
     onPrimary: '#06241E',
     primarySoft: '#1C3B33',
     primaryText: '#8FE0CB',
+    seen: '#64B5FF',
     accent: '#E3B04B',
     accentSoft: '#3A2F14',
     couple: '#F28C9B',

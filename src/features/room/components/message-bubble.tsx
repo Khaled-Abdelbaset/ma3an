@@ -100,7 +100,7 @@ export const MessageBubble = memo(function MessageBubble({
             <Icon
               name={TICK_ICONS[item.tick]}
               size={16}
-              color={failed ? 'error' : item.tick === 'read' ? 'primary' : 'textSecondary'}
+              color={failed ? 'error' : item.tick === 'read' ? 'seen' : 'textSecondary'}
             />
           ) : null}
         </View>
