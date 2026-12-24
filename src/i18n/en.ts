@@ -1,8 +1,10 @@
 import type { ar } from './ar';
+import { replyEn } from './reply.en';
 import type { MessageValue } from './types';
 
 /** English. Must have exactly the keys of `ar.ts` (a missing or extra key is a compile error). */
 export const en: Record<keyof typeof ar, MessageValue> = {
+  ...replyEn,
   // Common
   'common.appName': 'Ma3an',
   'common.cancel': 'Cancel',

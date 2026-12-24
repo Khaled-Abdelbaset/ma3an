@@ -22,6 +22,9 @@ function message(id: string, at: string, extra: Partial<Message> = {}): Message 
     item_id: null,
     created_at: at,
     deleted_at: null,
+    reply_to: null,
+    pinned_at: null,
+    pinned_by: null,
     ...extra,
   };
 }
@@ -151,6 +154,9 @@ describe('buildThread with pings', () => {
     item_id: 'thinking',
     created_at: '2026-12-23T10:00:00Z',
     deleted_at: null,
+    reply_to: null,
+    pinned_at: null,
+    pinned_by: null,
   };
 
   it('marks a ping so the bubble shows its text', () => {
@@ -166,4 +172,14 @@ describe('buildThread with pings', () => {
     const unknown = { ...ping, item_id: 'later' };
     expect(buildThread([unknown], [], 'me', undefined)[0]).not.toHaveProperty('ping');
   });
+});
+
+it('carries what a message answers into its row, unless it was unsent (MA3-11)', () => {
+  const rows = [
+    message('b', T2, { reply_to: 'a' }),
+    message('a', T1, { reply_to: 'z', deleted_at: T2 }),
+  ];
+  const [second, first] = buildThread(rows, [], ME, undefined).filter((i) => i.type === 'message');
+  expect(second).toMatchObject({ replyTo: 'a' });
+  expect(first).not.toHaveProperty('replyTo');
 });

@@ -60,8 +60,14 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     const messagesKey = queryKeys.roomMessages(userId, spaceId);
     const receiptsKey = queryKeys.roomReceipts(userId, spaceId);
     const reactionsKey = queryKeys.roomReactions(userId, spaceId);
+    // A pin, an unpin or an unsent message changes the pinned list and older quotes (MA3-11).
+    const refreshPinsAndQuotes = () => {
+      void client.invalidateQueries({ queryKey: queryKeys.roomPins(userId, spaceId) });
+      void client.invalidateQueries({ queryKey: queryKeys.roomQuotedOf(userId, spaceId) });
+    };
     return subscribeToRoom(spaceId, {
       onMessage: (message, isNew) => {
+        if (!isNew) refreshPinsAndQuotes();
         client.setQueryData<History>(messagesKey, (data) =>
           data ? withMessage(data, message, isNew) : data,
         );
@@ -73,6 +79,7 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
       onReceipts: () => void client.invalidateQueries({ queryKey: receiptsKey }),
       onReactions: () => void client.invalidateQueries({ queryKey: reactionsKey }),
       onSubscribed: () => {
+        refreshPinsAndQuotes();
         void client.invalidateQueries({ queryKey: messagesKey });
         void client.invalidateQueries({ queryKey: receiptsKey });
         void client.invalidateQueries({ queryKey: reactionsKey });
@@ -107,9 +114,12 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
   }, [active, unreadId, spaceId]);
 
   const room = useMemo(() => ({ client, userId, spaceId }), [client, userId, spaceId]);
-  const send = useCallback((text: string) => void outbox.send(room, text), [room]);
+  const send = useCallback(
+    (text: string, replyTo?: string) => void outbox.send(room, text, replyTo),
+    [room],
+  );
   const sendSticker = useCallback(
-    (itemId: string) => void outbox.sendSticker(room, itemId),
+    (itemId: string, replyTo?: string) => void outbox.sendSticker(room, itemId, replyTo),
     [room],
   );
   const retry = useCallback((clientId: string) => void outbox.retry(room, clientId), [room]);
@@ -122,6 +132,7 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
 
   return {
     thread,
+    messages,
     /** No history yet and no answer: draw skeletons. */
     loading: history.isPending,
     loaded: history.data !== undefined,

@@ -85,6 +85,8 @@ export type ThreadItem =
       clientId: string;
       /** The server's id, or null while the server has not confirmed the message. */
       id: string | null;
+      /** The message this one answers (MA3-11). */
+      replyTo?: string;
       /** Set for a ping (MA3-183): the bubble shows its own text for it. */
       ping?: PartnerPing;
       /** Set for a status sticker (MA3-182): a preset id, or the custom text. */
@@ -112,6 +114,7 @@ export function buildThread(
       mine: true,
       text: o.itemId ? null : o.body,
       stickerId: o.itemId ?? null,
+      ...(o.replyTo ? { replyTo: o.replyTo } : {}),
       deleted: false,
       createdAt: o.createdAt,
       tick: o.status,
@@ -135,6 +138,7 @@ export function buildThread(
       error: null,
       clientId: m.client_id,
       id: m.id,
+      ...(m.reply_to && !m.deleted_at ? { replyTo: m.reply_to } : {}),
       // A deleted ping has no item_id, so it reads as a deleted message.
       ...(m.kind === 'ping' && isPartnerPing(m.item_id) ? { ping: m.item_id } : {}),
       ...(m.kind === 'status' && !m.deleted_at

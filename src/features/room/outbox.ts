@@ -27,14 +27,13 @@ function patch(room: Room, clientId: string, changes: Partial<Outgoing>) {
   );
 }
 
-function dispatch(room: Room, clientId: string, body: string, itemId?: string): Promise<void> {
+function dispatch(room: Room, item: Outgoing): Promise<void> {
+  const { clientId, body, itemId, replyTo } = item;
   const byRoom = queues.get(room.client) ?? new Map<string, Promise<void>>();
   queues.set(room.client, byRoom);
   const key = `${room.userId}:${room.spaceId}`;
   const next = (byRoom.get(key) ?? Promise.resolve()).then(async () => {
-    const result = itemId
-      ? await sendMessage(room.spaceId, clientId, '', itemId)
-      : await sendMessage(room.spaceId, clientId, body);
+    const result = await sendMessage(room.spaceId, clientId, body, itemId, replyTo);
     if (result.error !== null) {
       patch(room, clientId, { status: 'failed', error: result.error });
       return;
@@ -50,33 +49,30 @@ function dispatch(room: Room, clientId: string, body: string, itemId?: string): 
   return next;
 }
 
+function enqueue(room: Room, body: string, itemId?: string, replyTo?: string): Promise<void> {
+  const item: Outgoing = {
+    clientId: newClientId(),
+    body,
+    ...(itemId ? { itemId } : {}),
+    ...(replyTo ? { replyTo } : {}),
+    createdAt: new Date().toISOString(),
+    status: 'sending',
+    error: null,
+  };
+  update(room, (items) => [...items, item]);
+  return dispatch(room, item);
+}
+
 /** Shows the message at once and sends it. Blank text is ignored. */
-export function send(room: Room, text: string): Promise<void> {
+export function send(room: Room, text: string, replyTo?: string): Promise<void> {
   const body = text.trim();
   if (!body) return Promise.resolve();
-  const clientId = newClientId();
-  update(room, (items) => [
-    ...items,
-    { clientId, body, createdAt: new Date().toISOString(), status: 'sending', error: null },
-  ]);
-  return dispatch(room, clientId, body);
+  return enqueue(room, body, undefined, replyTo);
 }
 
 /** The same for a sticker: the message carries its id only. */
-export function sendSticker(room: Room, itemId: string): Promise<void> {
-  const clientId = newClientId();
-  update(room, (items) => [
-    ...items,
-    {
-      clientId,
-      body: '',
-      itemId,
-      createdAt: new Date().toISOString(),
-      status: 'sending',
-      error: null,
-    },
-  ]);
-  return dispatch(room, clientId, '', itemId);
+export function sendSticker(room: Room, itemId: string, replyTo?: string): Promise<void> {
+  return enqueue(room, '', itemId, replyTo);
 }
 
 /** Sends a failed message again, with the same client id so it cannot arrive twice. */
@@ -86,7 +82,7 @@ export function retry(room: Room, clientId: string): Promise<void> {
     ?.find((o) => o.clientId === clientId);
   if (!item || item.status !== 'failed') return Promise.resolve();
   patch(room, clientId, { status: 'sending', error: null });
-  return dispatch(room, clientId, item.body, item.itemId);
+  return dispatch(room, item);
 }
 
 /** Gives up on a failed message. */

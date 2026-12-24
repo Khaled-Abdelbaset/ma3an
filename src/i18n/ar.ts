@@ -1,3 +1,4 @@
+import { replyAr } from './reply.ar';
 import type { MessageValue } from './types';
 
 /**
@@ -6,6 +7,7 @@ import type { MessageValue } from './types';
  * `{name}` is filled from the params; numbers passed as params are formatted per language.
  */
 export const ar = {
+  ...replyAr,
   // Common
   'common.appName': 'معًا',
   'common.cancel': 'إلغاء',

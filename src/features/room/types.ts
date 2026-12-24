@@ -18,6 +18,8 @@ export type Outgoing = {
   body: string;
   /** Set for a sticker message only. */
   itemId?: string;
+  /** The message being answered (MA3-11). */
+  replyTo?: string;
   /** The phone's clock, for the time shown while sending. */
   createdAt: string;
   status: 'sending' | 'failed';

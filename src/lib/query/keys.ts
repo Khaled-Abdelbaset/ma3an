@@ -63,6 +63,11 @@ export const queryKeys = {
     ['room', userId, spaceId, 'boardPending'] as const,
   boardHiding: (userId: string, spaceId: string) =>
     ['room', userId, spaceId, 'boardHiding'] as const,
+  /** The pinned messages, and quoted ones older than the loaded history (MA3-11). */
+  roomPins: (userId: string, spaceId: string) => ['room', userId, spaceId, 'pins'] as const,
+  roomQuoted: (userId: string, spaceId: string, idsKey: string) =>
+    ['room', userId, spaceId, 'quoted', idsKey] as const,
+  roomQuotedOf: (userId: string, spaceId: string) => ['room', userId, spaceId, 'quoted'] as const,
   /** Ids I deleted for me since the app started, so they leave the screen at once. */
   roomHidden: (userId: string, spaceId: string) => ['room', userId, spaceId, 'hidden'] as const,
   /** The one Room I am in, or null. Kind 'room': memory only. */
