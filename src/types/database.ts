@@ -894,6 +894,7 @@ export type Database = {
           invite_code: string | null;
           max_members: number;
           owner_id: string;
+          room_name: string | null;
           status_icon: string | null;
           status_text: string | null;
           status_tone: string | null;
@@ -909,6 +910,7 @@ export type Database = {
           invite_code?: string | null;
           max_members: number;
           owner_id: string;
+          room_name?: string | null;
           status_icon?: string | null;
           status_text?: string | null;
           status_tone?: string | null;
@@ -923,6 +925,7 @@ export type Database = {
           invite_code?: string | null;
           max_members?: number;
           owner_id?: string;
+          room_name?: string | null;
           status_icon?: string | null;
           status_text?: string | null;
           status_tone?: string | null;
@@ -1148,6 +1151,7 @@ export type Database = {
           owner_id: string;
           status_icon: string | null;
           status_text: string | null;
+          room_name: string | null;
           status_tone: string | null;
           title: string;
           type: string;
@@ -1183,6 +1187,7 @@ export type Database = {
           owner_id: string;
           status_icon: string | null;
           status_text: string | null;
+          room_name: string | null;
           status_tone: string | null;
           title: string;
           type: string;
@@ -1198,6 +1203,10 @@ export type Database = {
       mark_room_read: {
         Args: { p_message: string; p_space: string };
         Returns: undefined;
+      };
+      set_room_name: {
+        Args: { p_name: string; p_space: string };
+        Returns: string;
       };
       mark_scheduled_seen: {
         Args: { p_space: string; p_upto: string };
