@@ -32,7 +32,7 @@ export function voiceUri(base64: string): string {
 export type Secret = {
   id: string;
   sender_id: string;
-  /** `text` or `voice`. */
+  /** `text`, `voice` or `sticker`. */
   kind: string;
   /** Null = view once. */
   seconds: number | null;

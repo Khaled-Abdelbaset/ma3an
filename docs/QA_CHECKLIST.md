@@ -402,3 +402,7 @@ Add anything not covered above here, then report it in the QA session.
 - [ ] Starred list: latest star first; a tap returns to the chat at the message, also an old one; the star button removes it. The same from the pinned list opened from the partner's page.
 - [ ] Photos: a grid of the chat's photos, more load on scrolling, a tap opens one full screen; a deleted photo is not there.
 - [ ] Arabic, large text, dark mode and TalkBack on the page, the lists and the grid.
+- [ ] (after migration 20261231300000) Sticker: "Write a secret" > "With a sticker": the panel fills the screen (no "make" tile), back goes one step, the chosen sticker shows above "how it vanishes". The sender's recent list does not gain it.
+- [ ] B opens it: envelope, sound, the sticker pops and bounces, hearts float. Try one of ours, an emoji, a server pack and a photo sticker (also one removed after sealing). Timer: the ring starts once the picture is there.
+- [ ] A phone with the older app taps a sticker secret: "That did not work", and it still opens after updating.
+- [ ] "Remove animations": the sticker is just there. The secret screens look soft and round in light and dark, Arabic and English.

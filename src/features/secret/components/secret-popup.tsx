@@ -9,6 +9,7 @@ import { AppText, Button } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { NightSky } from '@/features/room/board/components/night-sky';
+import { StickerSpace } from '@/features/room/stickers/space-context';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { ThemeTintContext } from '@/hooks/theme-context';
 import { useTranslation } from '@/i18n';
@@ -106,13 +107,16 @@ export function SecretPopup({ spaceId, secretId, onClose }: Props) {
         <NightSky />
         <View style={styles.column}>
           {state.at === 'ready' ? (
-            <SecretReader
-              secret={state.secret}
-              // It may be from a partner who has left since.
-              senderName={state.secret.sender_id === partnerId ? partnerName : t('common.member')}
-              onGone={gone}
-              onClose={onClose}
-            />
+            // A photo sticker's file is in this Room's folder.
+            <StickerSpace.Provider value={spaceId}>
+              <SecretReader
+                secret={state.secret}
+                // It may be from a partner who has left since.
+                senderName={state.secret.sender_id === partnerId ? partnerName : t('common.member')}
+                onGone={gone}
+                onClose={onClose}
+              />
+            </StickerSpace.Provider>
           ) : state.at === 'loading' ? (
             <View style={styles.middle}>
               <ActivityIndicator color={NIGHT.primary} accessibilityLabel={t('room.loading')} />

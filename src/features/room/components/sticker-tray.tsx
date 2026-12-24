@@ -99,6 +99,11 @@ type Props = {
   userId: string;
   onSend: (stickerId: string) => void;
   onClose: () => void;
+  /**
+   * Choosing one for something other than the chat (a secret): nothing is added to the recent
+   * list, there is no "make a sticker" tile, and the panel fills the space it is given.
+   */
+  picking?: boolean;
 };
 
 /**
@@ -106,7 +111,7 @@ type Props = {
  * first) and photo stickers, four to a row. A long press marks a favourite. The back button
  * closes the panel, not the Room.
  */
-export function StickerTray({ userId, onSend, onClose }: Props) {
+export function StickerTray({ userId, onSend, onClose, picking = false }: Props) {
   const theme = useTheme();
   const { t, language } = useTranslation();
   const { width } = useWindowDimensions();
@@ -131,10 +136,10 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
   );
   const data = useMemo(() => {
     if (tab === 'emoji') return pack ? pack.stickers.map((s) => s.id) : EMOJI_IDS;
-    if (tab === 'photos') return StickerMaker ? [MAKE, ...photos.ids] : photos.ids;
+    if (tab === 'photos') return StickerMaker && !picking ? [MAKE, ...photos.ids] : photos.ids;
     const stored = tab === 'recent' ? history.recent : history.favorites;
     return pickable(stored, photos.live, packIds);
-  }, [tab, history, photos.ids, photos.live, pack, packIds]);
+  }, [tab, history, photos.ids, photos.live, pack, packIds, picking]);
   const cellWidth = Math.floor(Math.min(width, MaxContentWidth) / COLUMNS);
 
   // Only while the Room is in front: under another screen it would swallow that screen's back.
@@ -163,12 +168,12 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
   }
 
   function pick(id: string) {
-    used(id);
+    if (!picking) used(id);
     onSend(id);
   }
 
   return (
-    <View style={styles.tray}>
+    <View style={[styles.tray, picking && styles.filling]}>
       <View style={styles.tabs}>
         <SegmentedControl<Tab>
           accessibilityLabel={t('sticker.tabs')}
@@ -325,6 +330,7 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
   },
+  filling: { flex: 1, height: undefined, borderTopWidth: 0 },
   tabs: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   cell: { height: CELL, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.6 },

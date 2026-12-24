@@ -23,17 +23,28 @@ export function Envelope({ width, open = false, seal = true }: Props) {
           y="14"
           width="116"
           height="64"
-          rx="8"
+          rx="18"
           fill={theme.surface}
           stroke={theme.couple}
+          strokeOpacity="0.3"
           strokeWidth="2"
         />
-        <Path d="M4 76 L46 46 M116 76 L74 46" stroke={theme.couple} strokeWidth="2" fill="none" />
         <Path
-          d={open ? 'M4 18 L60 2 L116 18' : 'M4 18 L60 56 L116 18'}
-          fill={theme.coupleSoft}
+          d="M8 73 L46 46 M112 73 L74 46"
           stroke={theme.couple}
-          strokeWidth="2"
+          strokeOpacity="0.3"
+          strokeWidth="3"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <Path
+          // Rounded corners and a rounded tip.
+          d={
+            open
+              ? 'M6 22 Q3 18 9 16 L54 3 Q60 1 66 3 L111 16 Q117 18 114 22 Z'
+              : 'M6 22 Q3 15 12 15 L108 15 Q117 15 114 22 L68 52 Q60 58 52 52 Z'
+          }
+          fill={theme.coupleSoft}
           strokeLinejoin="round"
         />
         {seal && !open ? (

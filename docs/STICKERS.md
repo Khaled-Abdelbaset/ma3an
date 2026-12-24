@@ -82,6 +82,7 @@ New native module plus manifest entry means **one new EAS dev build** (and a new
 - In the panel they are the first group of the Packs tab, "Our moods", under one heading per status.
 - In the chat a sticker moves for about 4 seconds and then rests; at most 3 move at once; still with reduced motion. In the panel they are always still.
 - To add one: add it to `status-catalog.ts` and write a migration that replaces `private.sticker_sendable` with the whole list (`status-catalog.test.ts` compares them).
+- A sticker can also be sealed in a secret message (MA3-11): any sendable one. It is shown from memory, is never added to the sender's recent list, and only the sending is wiped; the picture stays in the panel.
 - An older app shows the empty sticker placeholder for these ids; its push and reply preview still say "Sticker".
 - Apply `20261231100000_accept_status_stickers.sql` **before** handing out the new APK: without it, sending one fails. `supabase/tests/status_stickers.sql` checks it.
 
