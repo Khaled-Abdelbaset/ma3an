@@ -7,7 +7,6 @@ import {
   AppText,
   Banner,
   Button,
-  Card,
   Dialog,
   EmptyState,
   ScreenHeader,
@@ -51,6 +50,13 @@ export default function SecretsScreen() {
   // Someone who left the Room since keeps no name here.
   const nameOf = (secret: Secret) =>
     secret.sender_id === partnerId ? partnerName : t('common.member');
+  // Words need no label.
+  const kindName = (secret: Secret) =>
+    secret.kind === 'voice'
+      ? t('secret.kind.voiceNote')
+      : secret.kind === 'sticker'
+        ? t('secret.kind.stickerNote')
+        : null;
   const moment = (at: string) => describeMoment(new Date(at));
   const write = () => router.push(`/spaces/${id}/room-secret` as Href);
 
@@ -82,8 +88,8 @@ export default function SecretsScreen() {
 
           {loading ? (
             <>
-              <Skeleton height={96} radius={Radius.lg} />
-              <Skeleton height={96} radius={Radius.lg} />
+              <Skeleton height={96} radius={Radius.xl} />
+              <Skeleton height={96} radius={Radius.xl} />
             </>
           ) : !list ? (
             <EmptyState
@@ -104,7 +110,7 @@ export default function SecretsScreen() {
                 <Pressable
                   key={secret.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`${t('secret.fromName', { name: nameOf(secret) })}. ${secret.kind === 'voice' ? `${t('secret.kind.voiceNote')}. ` : ''}${moment(secret.sent_at)}. ${t('secret.tapToOpen')}`}
+                  accessibilityLabel={`${t('secret.fromName', { name: nameOf(secret) })}. ${kindName(secret) ? `${kindName(secret)}. ` : ''}${moment(secret.sent_at)}. ${t('secret.tapToOpen')}`}
                   onPress={() => setOpening(secret.id)}
                   style={({ pressed }) => [
                     styles.sealed,
@@ -117,8 +123,8 @@ export default function SecretsScreen() {
                     <AppText variant="bodyStrong">
                       {t('secret.fromName', { name: nameOf(secret) })}
                     </AppText>
-                    {secret.kind === 'voice' ? (
-                      <AppText variant="caption">{t('secret.kind.voiceNote')}</AppText>
+                    {kindName(secret) ? (
+                      <AppText variant="caption">{kindName(secret)}</AppText>
                     ) : null}
                     <AppText variant="caption" color="textSecondary">
                       {moment(secret.sent_at)}
@@ -160,7 +166,10 @@ export default function SecretsScreen() {
                 const mine = secret.sender_id === userId;
                 const sealed = isSealed(secret);
                 return (
-                  <Card key={secret.id}>
+                  <View
+                    key={secret.id}
+                    style={[styles.past, { backgroundColor: theme.surfaceSoft }]}
+                  >
                     <View style={styles.row}>
                       <Envelope width={44} open={!!secret.opened_at} />
                       <View style={styles.flex}>
@@ -169,8 +178,8 @@ export default function SecretsScreen() {
                             ? t('secret.fromMe', { name: partnerName })
                             : t('secret.fromName', { name: nameOf(secret) })}
                         </AppText>
-                        {secret.kind === 'voice' ? (
-                          <AppText variant="caption">{t('secret.kind.voiceNote')}</AppText>
+                        {kindName(secret) ? (
+                          <AppText variant="caption">{kindName(secret)}</AppText>
                         ) : null}
                         <AppText variant="caption" color={sealed ? 'coupleText' : 'textSecondary'}>
                           {secret.opened_at
@@ -187,7 +196,7 @@ export default function SecretsScreen() {
                         />
                       ) : null}
                     </View>
-                  </Card>
+                  </View>
                 );
               })}
             </>
@@ -239,8 +248,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
     padding: Spacing.three,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl + Spacing.two,
   },
+  past: { padding: Spacing.three, borderRadius: Radius.xl + Spacing.two },
   pressed: { opacity: 0.7 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
   empty: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.four },

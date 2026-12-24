@@ -12,19 +12,24 @@ import {
   Stepper,
   TextField,
 } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useSession } from '@/features/auth/session-provider';
+import { StickerArt } from '@/features/room/components/sticker-art';
+import { StickerTray } from '@/features/room/components/sticker-tray';
 import { newClientId } from '@/features/room/logic';
 import { Choice } from '@/features/room/scheduled/components/choice';
+import { StickerSpace } from '@/features/room/stickers/space-context';
+import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 import { haptic, spring, useMotion } from '@/lib/motion';
 
-import { sendSecret, sendVoiceSecret } from '../api';
+import { sendSecret, sendStickerSecret, sendVoiceSecret } from '../api';
 import { SECRET_MAX, TIMER_DEFAULT, TIMER_MAX, TIMER_MIN } from '../logic';
 import { Envelope } from './envelope';
 import { VoiceRecord, type SecretVoice } from './voice-record';
 
-type Step = 'kind' | 'write' | 'vanish' | 'record' | 'sent';
+type Step = 'kind' | 'write' | 'sticker' | 'vanish' | 'record' | 'sent';
 
 type Props = { spaceId: string; partnerName: string; onClose: () => void };
 
@@ -45,8 +50,8 @@ function Stamped() {
 }
 
 /**
- * MA3-11 (SM1): words or voice; then the words and how they vanish, or the recording; then
- * sealed. What is being sent lives only in this screen.
+ * MA3-11 (SM1): words, a sticker or voice; then the words or the sticker and how they vanish, or
+ * the recording; then sealed. What is being sent lives only in this screen.
  */
 export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
   const insets = useSafeAreaInsets();
@@ -54,6 +59,9 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
   const [step, setStep] = useState<Step>('kind');
   const [text, setText] = useState('');
   const [voice, setVoice] = useState<SecretVoice | null>(null);
+  const [sticker, setSticker] = useState<string | null>(null);
+  const theme = useTheme();
+  const userId = useSession().session?.user.id ?? '';
   const [timed, setTimed] = useState(false);
   const [seconds, setSeconds] = useState(TIMER_DEFAULT);
   const [sending, setSending] = useState(false);
@@ -71,10 +79,10 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
   const back = useCallback(() => {
     if (sending) return;
     setError(null);
-    if (step === 'vanish') setStep('write');
-    else if (step === 'write' || step === 'record') setStep('kind');
+    if (step === 'vanish') setStep(sticker ? 'sticker' : 'write');
+    else if (step === 'write' || step === 'sticker' || step === 'record') setStep('kind');
     else onClose();
-  }, [sending, step, onClose]);
+  }, [sending, step, sticker, onClose]);
   // The phone's back button goes one question back, not out of the whole thing.
   useFocusEffect(
     useCallback(() => {
@@ -98,7 +106,9 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
     const result =
       step === 'record' && voice
         ? await sendVoiceSecret(spaceId, id.current, voice.audio, voice.durationMs)
-        : await sendSecret(spaceId, id.current, text, timed ? seconds : null);
+        : sticker
+          ? await sendStickerSecret(spaceId, id.current, sticker, timed ? seconds : null)
+          : await sendSecret(spaceId, id.current, text, timed ? seconds : null);
     setSending(false);
     if (result.error !== null) {
       setError(result.error);
@@ -106,6 +116,7 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
     }
     setText('');
     setVoice(null);
+    setSticker(null);
     setStep('sent');
   }
 
@@ -119,10 +130,54 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
         size="lg"
         fullWidth
         loading={sending}
-        disabled={step === 'record' ? voice === null : text.trim() === ''}
+        disabled={step === 'record' ? voice === null : !sticker && text.trim() === ''}
         onPress={() => void next()}
       />
     );
+
+  const header = (
+    <ScreenHeader
+      title={t('secret.title')}
+      subtitle={
+        step === 'write' || step === 'sticker' || step === 'vanish'
+          ? t('later.stepOf', { step: step === 'vanish' ? 2 : 1, total: 2 })
+          : undefined
+      }
+      onBack={back}
+    />
+  );
+
+  // The sticker panel scrolls itself, so it cannot sit inside the scrolling screen.
+  if (step === 'sticker') {
+    return (
+      <View
+        style={[
+          styles.picker,
+          {
+            backgroundColor: theme.background,
+            paddingTop: insets.top + Spacing.two,
+            paddingBottom: insets.bottom,
+          },
+        ]}
+      >
+        <View style={styles.pickerTop}>
+          {header}
+          <AppText variant="title">{t('secret.sticker.title', { name: partnerName })}</AppText>
+        </View>
+        <StickerSpace.Provider value={spaceId}>
+          <StickerTray
+            picking
+            userId={userId}
+            onSend={(picked) => {
+              change(setSticker, picked);
+              setStep('vanish');
+            }}
+            onClose={back}
+          />
+        </StickerSpace.Provider>
+      </View>
+    );
+  }
 
   return (
     <KeyboardScreen
@@ -145,33 +200,44 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
           </AppText>
         </View>
       ) : (
-        <ScreenHeader
-          title={t('secret.title')}
-          subtitle={
-            step === 'write' || step === 'vanish'
-              ? t('later.stepOf', { step: step === 'write' ? 1 : 2, total: 2 })
-              : undefined
-          }
-          onBack={back}
-        />
+        header
       )}
 
       {step === 'kind' ? (
         <>
           <AppText variant="title">{t('secret.kind.title', { name: partnerName })}</AppText>
           <Choice
+            soft
             icon="pencil-outline"
             title={t('secret.kind.text')}
             detail={t('secret.kind.textHint')}
             selected={false}
-            onPress={() => change(setStep, 'write')}
+            onPress={() => {
+              setSticker(null);
+              change(setStep, 'write');
+            }}
           />
           <Choice
+            soft
+            icon="sticker-emoji"
+            title={t('secret.kind.sticker')}
+            detail={t('secret.kind.stickerHint')}
+            selected={false}
+            onPress={() => {
+              setText('');
+              change(setStep, 'sticker');
+            }}
+          />
+          <Choice
+            soft
             icon="microphone"
             title={t('secret.kind.voice')}
             detail={t('secret.kind.voiceHint')}
             selected={false}
-            onPress={() => change(setStep, 'record')}
+            onPress={() => {
+              setSticker(null);
+              change(setStep, 'record');
+            }}
           />
         </>
       ) : null}
@@ -190,6 +256,7 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
         <>
           <AppText variant="title">{t('secret.writeTitle', { name: partnerName })}</AppText>
           <TextField
+            soft
             label={t('secret.inputLabel')}
             placeholder={t('secret.placeholder')}
             value={text}
@@ -205,8 +272,19 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
 
       {step === 'vanish' ? (
         <>
+          {sticker ? (
+            <View style={styles.preview}>
+              <StickerSpace.Provider value={spaceId}>
+                <StickerArt id={sticker} size={128} />
+              </StickerSpace.Provider>
+              <AppText variant="caption" color="textSecondary" style={styles.text}>
+                {t('secret.sticker.stays')}
+              </AppText>
+            </View>
+          ) : null}
           <AppText variant="title">{t('secret.modeLabel')}</AppText>
           <Choice
+            soft
             icon="eye-outline"
             title={t('secret.mode.once')}
             detail={t('secret.mode.onceHint')}
@@ -214,6 +292,7 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
             onPress={() => change(setTimed, false)}
           />
           <Choice
+            soft
             icon="timer-sand"
             title={t('secret.mode.timer')}
             detail={t('secret.mode.timerHint')}
@@ -248,4 +327,7 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, gap: Spacing.two },
   sent: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three },
   text: { textAlign: 'center' },
+  preview: { alignItems: 'center', gap: Spacing.one },
+  picker: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
+  pickerTop: { paddingHorizontal: Spacing.three, gap: Spacing.two, paddingBottom: Spacing.two },
 });
