@@ -116,7 +116,7 @@ export function VoicePlayer({ uri, durationMs, waveform, onHold }: Props) {
         disabled={uri === null}
         onPress={() => setToggled((n) => (playing === (n % 2 === 1) ? n + 1 : n + 2))}
         onLongPress={onHold}
-        style={[styles.play, { backgroundColor: theme.primary }]}
+        style={[styles.play, { backgroundColor: theme.couple }]}
       >
         <Icon name={playing ? 'pause' : 'play'} size={24} color={theme.onPrimary} />
       </Pressable>

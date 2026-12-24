@@ -9,7 +9,7 @@ export const replyEn: Record<keyof typeof replyAr, string> = {
   'reply.sticker': 'Sticker: {name}',
   'reply.unavailable': 'Message not available',
   'reply.a11yQuote': 'Reply to {name}: {text}',
-  'reply.pin': 'Pin',
+  'reply.pin': 'Keep this one',
   'reply.unpin': 'Unpin',
   'reply.pinnedTitle': 'Pinned messages',
   'reply.pinnedCount': 'Pinned: {count}',

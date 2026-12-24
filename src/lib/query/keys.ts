@@ -98,6 +98,8 @@ export const queryKeys = {
   /** The Room's date lock (MA3-322). Kind 'room': memory only. */
   roomLock: (userId: string, spaceId: string) => ['room', userId, spaceId, 'lock'] as const,
   /** Message search, and the chat around one result (SM7). Kind 'room': memory only. */
+  roomSearchOf: (userId: string, spaceId: string) => ['room', userId, spaceId, 'search'] as const,
+  roomAroundOf: (userId: string, spaceId: string) => ['room', userId, spaceId, 'around'] as const,
   roomSearch: (userId: string, spaceId: string, term: string) =>
     ['room', userId, spaceId, 'search', term] as const,
   roomAround: (userId: string, spaceId: string, messageId: string) =>

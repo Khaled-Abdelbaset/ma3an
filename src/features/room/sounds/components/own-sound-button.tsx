@@ -9,6 +9,7 @@ import { useTranslation } from '@/i18n';
 
 import { clockText } from '../../media/clock-text';
 import type { RoomSound } from '../api';
+import { SoundBubble } from '../../media/components/sound-bubble';
 import { soundIcon } from '../logic';
 import { useSoundLink } from '../use-room-sounds';
 
@@ -46,7 +47,10 @@ export function OwnSoundButton({
   onHold,
   holdLabel,
   label,
+  bubble = false,
 }: {
+  /** In the chat: the golden button rather than the picker's row. */
+  bubble?: boolean;
   sound: RoomSound;
   onHold?: () => void;
   /** What holding does, for a screen reader. */
@@ -58,6 +62,36 @@ export function OwnSoundButton({
   const [taps, setTaps] = useState(0);
   const [playing, setPlaying] = useState(false);
   const link = useSoundLink(sound, taps > 0);
+  const player =
+    taps > 0 && link.data ? <Playing uri={link.data} taps={taps} onState={setPlaying} /> : null;
+
+  function tap() {
+    if (link.isError) void link.refetch();
+    setTaps((n) => n + 1);
+  }
+
+  if (bubble) {
+    return (
+      <View style={styles.box}>
+        <SoundBubble
+          icon={soundIcon(sound.icon)}
+          name={sound.name}
+          detail={clockText(sound.duration_ms)}
+          label={label ?? sound.name}
+          playing={playing}
+          loading={link.isFetching && !link.data}
+          onPress={tap}
+          onHold={onHold}
+        />
+        {link.isError ? (
+          <AppText variant="caption" color="error" accessibilityLiveRegion="polite">
+            {t('media.sound.err.play')}
+          </AppText>
+        ) : null}
+        {player}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.box}>
@@ -70,10 +104,7 @@ export function OwnSoundButton({
         onAccessibilityAction={(event) => {
           if (event.nativeEvent.actionName === 'longpress') onHold?.();
         }}
-        onPress={() => {
-          if (link.isError) void link.refetch();
-          setTaps((n) => n + 1);
-        }}
+        onPress={tap}
         onLongPress={onHold}
         style={({ pressed }) => [
           styles.button,
@@ -98,7 +129,7 @@ export function OwnSoundButton({
           {t('media.sound.err.play')}
         </AppText>
       ) : null}
-      {taps > 0 && link.data ? <Playing uri={link.data} taps={taps} onState={setPlaying} /> : null}
+      {player}
     </View>
   );
 }

@@ -34,6 +34,14 @@ export type ThemeColors = {
   couple: string;
   coupleSoft: string;
   coupleText: string;
+  /** The chat's soft rose (plum in dark): my bubble and the action bubbles (MA3-322). */
+  blush: string;
+  onBlush: string;
+  /** White (plum in dark): the partner's bubble and the floating reaction row. */
+  pill: string;
+  /** Gold, only for the little sounds, so they are never taken for voice notes. */
+  honey: string;
+  onHoney: string;
   group: string;
   groupSoft: string;
   personal: string;
@@ -70,6 +78,11 @@ export const Colors = {
     couple: '#A63D4F',
     coupleSoft: '#F8E2E0',
     coupleText: '#8C2F40',
+    blush: '#F9E0E6',
+    onBlush: '#8C2F40',
+    pill: '#FFFFFF',
+    honey: '#F2B441',
+    onHoney: '#3B2600',
     group: '#8A5A00',
     groupSoft: '#F6E8C8',
     personal: '#2F6B8A',
@@ -103,6 +116,11 @@ export const Colors = {
     couple: '#F28C9B',
     coupleSoft: '#3E2328',
     coupleText: '#F7A8B3',
+    blush: '#432543',
+    onBlush: '#F6CDEB',
+    pill: '#2F2032',
+    honey: '#6E4604',
+    onHoney: '#FFECC7',
     group: '#E3B04B',
     groupSoft: '#3A2F14',
     personal: '#7FC0E0',

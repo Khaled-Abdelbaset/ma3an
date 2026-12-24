@@ -3,7 +3,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 import { isOnline } from '@/lib/query/connectivity';
 import { supabase } from '@/lib/supabase';
 
-import { roomErrorMessage } from './errors';
+import { editErrorMessage, roomErrorMessage } from './errors';
 import { PAGE_SIZE } from './logic';
 import type { Cursor, Message, Receipt } from './types';
 
@@ -116,6 +116,23 @@ export async function unsendMessage(messageId: string): Promise<Result<Message>>
     return error ? failDelete(error) : { data, error: null };
   } catch (e) {
     return failDelete(e);
+  }
+}
+
+/** Changes the text of my message, through `edit_message()`, which enforces the time limit. */
+export async function editMessage(messageId: string, body: string): Promise<Result<Message>> {
+  const failEdit = (e: unknown) => ({
+    data: null,
+    error: editErrorMessage(e as { message?: string }),
+  });
+  try {
+    const { data, error } = await supabase.rpc('edit_message', {
+      p_message: messageId,
+      p_body: body,
+    });
+    return error ? failEdit(error) : { data, error: null };
+  } catch (e) {
+    return failEdit(e);
   }
 }
 

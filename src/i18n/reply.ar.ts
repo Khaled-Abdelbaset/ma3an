@@ -7,7 +7,7 @@ export const replyAr = {
   'reply.sticker': 'ملصق: {name}',
   'reply.unavailable': 'الرسالة غير متاحة',
   'reply.a11yQuote': 'رد على {name}: {text}',
-  'reply.pin': 'تثبيت',
+  'reply.pin': 'احتفظ بهذه',
   'reply.unpin': 'إلغاء التثبيت',
   'reply.pinnedTitle': 'الرسائل المثبتة',
   'reply.pinnedCount': 'المثبتة: {count}',

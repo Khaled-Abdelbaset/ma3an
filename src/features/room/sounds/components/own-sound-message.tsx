@@ -26,7 +26,9 @@ export function OwnSoundMessage({
   const { data: sound, isError, refetch } = useRoomSound(soundId);
 
   if (sound) {
-    return <OwnSoundButton sound={sound} onHold={onHold} label={`${label}. ${sound.name}`} />;
+    return (
+      <OwnSoundButton bubble sound={sound} onHold={onHold} label={`${label}. ${sound.name}`} />
+    );
   }
   return (
     <Pressable

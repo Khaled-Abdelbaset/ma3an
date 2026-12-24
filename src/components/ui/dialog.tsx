@@ -9,6 +9,8 @@ import { AppText } from './text';
 
 export type DialogAction = {
   label: string;
+  /** Spoken instead of the label, where the label is playful. */
+  accessibilityLabel?: string;
   onPress: () => void;
   /** `danger` is the red, destructive style. Defaults to `primary`. */
   variant?: ButtonVariant;
@@ -57,6 +59,7 @@ export function Dialog({ visible, title, message, children, actions, onDismiss }
                 <Button
                   key={action.label}
                   title={action.label}
+                  accessibilityLabel={action.accessibilityLabel}
                   variant={action.variant ?? 'primary'}
                   loading={action.loading}
                   onPress={action.onPress}

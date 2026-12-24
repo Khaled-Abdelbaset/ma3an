@@ -237,6 +237,7 @@ export type Database = {
           client_id: string;
           created_at: string;
           deleted_at: string | null;
+          edited_at: string | null;
           id: string;
           item_id: string | null;
           kind: string;
@@ -252,6 +253,7 @@ export type Database = {
           client_id: string;
           created_at?: string;
           deleted_at?: string | null;
+          edited_at?: string | null;
           id?: string;
           item_id?: string | null;
           kind?: string;
@@ -266,6 +268,7 @@ export type Database = {
           client_id?: string;
           created_at?: string;
           deleted_at?: string | null;
+          edited_at?: string | null;
           id?: string;
           item_id?: string | null;
           kind?: string;
@@ -1128,6 +1131,31 @@ export type Database = {
           client_id: string;
           created_at: string;
           deleted_at: string | null;
+          edited_at: string | null;
+          id: string;
+          item_id: string | null;
+          kind: string;
+          pinned_at: string | null;
+          pinned_by: string | null;
+          reply_to: string | null;
+          sender_id: string;
+          space_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'messages';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      edit_message: {
+        Args: { p_body: string; p_message: string };
+        Returns: {
+          body: string | null;
+          client_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          edited_at: string | null;
           id: string;
           item_id: string | null;
           kind: string;
@@ -1397,6 +1425,7 @@ export type Database = {
           client_id: string;
           created_at: string;
           deleted_at: string | null;
+          edited_at: string | null;
           id: string;
           item_id: string | null;
           kind: string;
@@ -1414,6 +1443,7 @@ export type Database = {
           client_id: string;
           created_at: string;
           deleted_at: string | null;
+          edited_at: string | null;
           id: string;
           item_id: string | null;
           kind: string;
@@ -1437,6 +1467,7 @@ export type Database = {
           client_id: string;
           created_at: string;
           deleted_at: string | null;
+          edited_at: string | null;
           id: string;
           item_id: string | null;
           kind: string;
@@ -1471,6 +1502,7 @@ export type Database = {
           client_id: string;
           created_at: string;
           deleted_at: string | null;
+          edited_at: string | null;
           id: string;
           item_id: string | null;
           kind: string;
@@ -1494,6 +1526,7 @@ export type Database = {
           client_id: string;
           created_at: string;
           deleted_at: string | null;
+          edited_at: string | null;
           id: string;
           item_id: string | null;
           kind: string;

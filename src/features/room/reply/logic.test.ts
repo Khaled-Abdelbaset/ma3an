@@ -20,6 +20,7 @@ function message(over: Partial<Message> = {}): Message {
     item_id: null,
     created_at: '2026-12-24T10:00:00Z',
     deleted_at: null,
+    edited_at: null,
     reply_to: null,
     pinned_at: null,
     pinned_by: null,

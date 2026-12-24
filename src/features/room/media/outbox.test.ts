@@ -39,6 +39,7 @@ const message = (kind: string, id: string): Message => ({
   item_id: id,
   created_at: '2026-12-24T10:00:00Z',
   deleted_at: null,
+  edited_at: null,
   reply_to: null,
   pinned_at: null,
   pinned_by: null,

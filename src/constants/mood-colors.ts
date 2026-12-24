@@ -28,6 +28,9 @@ export type MoodPalette = Pick<
   | 'couple'
   | 'coupleSoft'
   | 'coupleText'
+  | 'blush'
+  | 'onBlush'
+  | 'pill'
 >;
 
 function palette(
@@ -48,6 +51,10 @@ function palette(
     couple,
     coupleSoft,
     coupleText,
+    // The chat wears the mood too.
+    blush: coupleSoft,
+    onBlush: coupleText,
+    pill: surface,
   };
 }
 
