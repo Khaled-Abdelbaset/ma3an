@@ -10,10 +10,12 @@ type Props = {
   detail?: string;
   selected: boolean;
   onPress: () => void;
+  /** Very round and without a border, for the secret screens. */
+  soft?: boolean;
 };
 
 /** One big answer to the screen's question. */
-export function Choice({ icon, title, detail, selected, onPress }: Props) {
+export function Choice({ icon, title, detail, selected, onPress, soft }: Props) {
   const theme = useTheme();
   return (
     <Pressable
@@ -27,6 +29,7 @@ export function Choice({ icon, title, detail, selected, onPress }: Props) {
           backgroundColor: selected ? theme.coupleSoft : theme.surface,
           borderColor: selected ? theme.couple : theme.border,
         },
+        soft && [styles.soft, !selected && { backgroundColor: theme.surfaceSoft }],
       ]}
     >
       <Icon name={icon} size={28} color="coupleText" />
@@ -54,5 +57,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: Radius.lg,
   },
+  soft: { borderWidth: 0, borderRadius: Radius.xl + Spacing.two },
   text: { flex: 1 },
 });

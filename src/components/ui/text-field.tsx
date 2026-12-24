@@ -15,6 +15,8 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   helper?: string;
   /** When set the field turns red and the message is announced. */
   error?: string;
+  /** A very round filled box with no border until it is focused. */
+  soft?: boolean;
   /** Lets a form move focus to the next field. */
   ref?: Ref<ComponentRef<typeof TextInput>>;
 };
@@ -24,6 +26,7 @@ export function TextField({
   label,
   helper,
   error,
+  soft,
   secureTextEntry,
   onFocus,
   onBlur,
@@ -47,6 +50,12 @@ export function TextField({
         style={[
           styles.box,
           { backgroundColor: theme.surface, borderColor, borderWidth: focused || error ? 2 : 1 },
+          soft && {
+            backgroundColor: theme.surfaceSoft,
+            borderRadius: Radius.xl,
+            borderWidth: 2,
+            borderColor: focused || error ? borderColor : 'transparent',
+          },
         ]}
       >
         <TextInput

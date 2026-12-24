@@ -50,8 +50,10 @@ export function HoldSeal({ disabled, onOpen }: { disabled: boolean; onOpen: () =
       disabled={disabled}
       onPressIn={start}
       onPressOut={cancel}
-      style={[styles.seal, { borderColor: theme.couple }, disabled && styles.off]}
+      style={[styles.seal, disabled && styles.off]}
     >
+      {/* A soft halo where a ring used to be. */}
+      <View style={[styles.halo, { backgroundColor: theme.couple }]} />
       <View style={[styles.wax, { backgroundColor: theme.couple }]}>
         <Animated.View
           style={[styles.fill, { backgroundColor: theme.coupleSoft, transform: [{ scale: fill }] }]}
@@ -67,10 +69,10 @@ const styles = StyleSheet.create({
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
-    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  halo: { ...StyleSheet.absoluteFill, borderRadius: SIZE / 2, opacity: 0.28 },
   wax: {
     width: SIZE - 16,
     height: SIZE - 16,
