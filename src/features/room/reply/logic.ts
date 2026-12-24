@@ -1,3 +1,4 @@
+import { isMediaKind, type MediaKind } from '../media/logic';
 import type { Message } from '../types';
 
 /** The database refuses the 21st pin of a room (`set_message_pin`). */
@@ -26,7 +27,8 @@ export type Quote =
   | { kind: 'text'; text: string }
   | { kind: 'sticker'; itemId: string }
   | { kind: 'status'; presetId: string | null; body: string | null }
-  | { kind: 'ping'; itemId: string };
+  | { kind: 'ping'; itemId: string }
+  | { kind: 'media'; media: MediaKind };
 
 /** `message` is undefined when it cannot be read: hidden by me, or gone. */
 export function quoteOf(message: Message | undefined): Quote {
@@ -40,7 +42,9 @@ export function quoteOf(message: Message | undefined): Quote {
     return { kind: 'status', presetId: message.item_id, body: message.body };
   }
   if (message.kind === 'ping' && message.item_id) return { kind: 'ping', itemId: message.item_id };
-  // A later kind (a photo, a secret message): named only, so none of its content can show.
+  // Named by what it is; none of its content shows.
+  if (isMediaKind(message.kind)) return { kind: 'media', media: message.kind };
+  // A later kind: named only.
   return { kind: 'other' };
 }
 
