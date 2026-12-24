@@ -2,7 +2,6 @@ import type { SpecialDate } from '@/features/dates/logic';
 import { t } from '@/i18n';
 
 import { cardDates, cardLabel, cardMarks } from './card-lines';
-import { daysOfUs } from './days-of-us';
 
 const date = (over: Partial<SpecialDate> & { id: string }): SpecialDate => ({
   spaceId: 's',
@@ -39,7 +38,7 @@ describe('cardDates', () => {
       showOnHome: false,
     });
     const card = cardDates([later, secretFirst, us], today);
-    expect(card.days).toBe(daysOfUs([us], today));
+    expect(card.days).toBe(t('roomCard.daysOfUs', { count: 734 }));
     expect(card.daysTitle).toBe('us');
   });
 
@@ -60,10 +59,14 @@ describe('cardDates', () => {
     expect(card.next).toContain('trip');
   });
 
-  it('does not repeat the name of a milestone it celebrates', () => {
+  it('calls the first day the first day', () => {
+    expect(cardDates([us], '2025-05-28').days).toBe(t('roomHome.firstDay'));
+  });
+
+  it('does not repeat the name or the count of a milestone it celebrates', () => {
     const card = cardDates([us], '2026-05-28');
     expect(card.celebrations.map((c) => c.line)).toEqual([t('dates.daysTogether', { count: 365 })]);
-    expect(card.days).toBe(daysOfUs([us], '2026-05-28'));
+    expect(card.days).toBeNull();
     expect(card.daysTitle).toBeNull();
   });
 

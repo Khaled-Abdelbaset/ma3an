@@ -1,9 +1,8 @@
 import type { IconName } from '@/components/ui';
 import { ICON_NAME, headline, todayLine } from '@/features/dates/format';
-import { homeDates, type SpecialDate } from '@/features/dates/logic';
+import { daysBetween, homeDates, type SpecialDate } from '@/features/dates/logic';
 import { t } from '@/i18n';
 
-import { daysOfUs } from './days-of-us';
 import type { Unread } from './menu/logic';
 
 /** Two special days on one day still fit the card; more would crowd it. */
@@ -14,9 +13,9 @@ export type Celebration = { id: string; icon: IconName; title: string; line: str
 export type CardDates = {
   /** The special days that are today. */
   celebrations: Celebration[];
-  /** "2 years and 4 days of us". */
+  /** "734 days of us"; null when a celebration already says the count. */
   days: string | null;
-  /** The name of the date `days` counts from; null when a celebration already says it. */
+  /** The name of the date `days` counts from. */
   daysTitle: string | null;
   /** "12 days to go · Our trip". The time comes first, so a long name never hides it. */
   next: string | null;
@@ -35,23 +34,46 @@ export function cardDates(dates: readonly SpecialDate[], today: string): CardDat
     line: todayLine(view),
   }));
   const { together, next } = home;
+  // A milestone of that date already says the count, so it is not said twice.
+  const counted = together && !celebrations.some((c) => c.id === together.id) ? together : null;
+  const count = counted ? Math.max(0, daysBetween(counted.date, today)) : 0;
   return {
     celebrations,
-    days: together ? daysOfUs([together], today) : null,
-    daysTitle: together && !celebrations.some((c) => c.id === together.id) ? together.title : null,
+    days: counted
+      ? count === 0
+        ? t('roomHome.firstDay')
+        : t('roomCard.daysOfUs', { count })
+      : null,
+    daysTitle: counted?.title ?? null,
     next: next ? t('roomCard.next', { left: headline(next), title: next.date.title }) : null,
   };
 }
 
-export type Mark = { kind: keyof Unread; icon: IconName; label: string };
+/** `short` is what the pill says; `label` is what a screen reader hears. */
+export type Mark = { kind: keyof Unread; icon: IconName; short: string; label: string };
 
 /** One mark for each kind of new thing. They say what kind it is, never who sent it or what. */
 export function cardMarks(unread: Unread): Mark[] {
   const all: Mark[] = [
-    { kind: 'chat', icon: 'chat-outline', label: t('roomCard.newChat') },
-    { kind: 'scheduled', icon: 'email-heart-outline', label: t('roomCard.newScheduled') },
+    {
+      kind: 'chat',
+      icon: 'chat-outline',
+      short: t('roomCard.pillChat'),
+      label: t('roomCard.newChat'),
+    },
+    {
+      kind: 'scheduled',
+      icon: 'email-heart-outline',
+      short: t('roomCard.pillScheduled'),
+      label: t('roomCard.newScheduled'),
+    },
     // A heart pressed into a wax seal; an envelope would look like the scheduled one.
-    { kind: 'secret', icon: 'heart-circle', label: t('roomCard.newSecret') },
+    {
+      kind: 'secret',
+      icon: 'heart-circle',
+      short: t('roomCard.pillSecret'),
+      label: t('roomCard.newSecret'),
+    },
   ];
   return all.filter((mark) => unread[mark.kind]);
 }
