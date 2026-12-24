@@ -24,6 +24,10 @@ type Props = {
   size: number;
   /** Our own drawn stickers move in the chat; the others are still pictures. */
   animate?: boolean;
+  /** Shown inside a secret: a downloaded picture is not written to this phone's cache. */
+  ephemeral?: boolean;
+  /** The picture is on screen. */
+  onReady?: () => void;
 };
 
 type Stored = { bucket: string; path: string };
@@ -74,11 +78,16 @@ function useStoredSticker(id: string): Stored | null {
  * The picture of a sticker id. The box keeps its size while loading, so the list does not jump.
  * A placeholder stands in while it downloads, and for an id that is unknown or not reachable.
  */
-export function StickerArt({ id, size, animate }: Props) {
+export function StickerArt({ id, size, animate, ephemeral, onReady }: Props) {
   const theme = useTheme();
   const builtin = builtinSticker(id);
   const stored = useStoredSource(useStoredSticker(id));
   const drawn = statusSticker(id);
+  // A drawn one needs no loading.
+  const isDrawn = drawn !== undefined;
+  useEffect(() => {
+    if (isDrawn) onReady?.();
+  }, [isDrawn, onReady]);
   if (drawn) return <StatusStickerArt key={id} sticker={drawn} size={size} animate={animate} />;
   const source = builtin?.source ?? stored;
   if (!source) {
@@ -98,7 +107,8 @@ export function StickerArt({ id, size, animate }: Props) {
       source={source}
       style={{ width: size, height: size }}
       contentFit="contain"
-      cachePolicy="memory-disk"
+      cachePolicy={ephemeral ? 'memory' : 'memory-disk'}
+      onLoad={onReady}
       recyclingKey={id}
       transition={0}
     />
