@@ -21,7 +21,6 @@ import {
 import { MinTarget, Radius, Sizes, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { greetingName } from '@/features/profile/logic';
-import { HomeRoomDates } from '@/features/dates/components/home-room-dates';
 import { RoomCard } from '@/features/room/components/room-card';
 import { useMyAvatarUrl, useMyProfileName } from '@/features/profile/use-my-profile';
 import { HomeSpaceRow } from '@/features/spaces/components/home-space-row';
@@ -144,7 +143,6 @@ export default function SpacesScreen() {
 
         {/* MA3-322: the Room, apart from the Tasks spaces below. */}
         <RoomCard />
-        <HomeRoomDates />
 
         {state === 'skeleton' && !loaded ? (
           <View

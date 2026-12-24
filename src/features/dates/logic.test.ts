@@ -90,7 +90,7 @@ describe('lists', () => {
   it('shows on home only what was chosen for it', () => {
     const home = homeDates(dates, '2027-06-01');
     expect(home.today).toEqual([]);
-    expect(home.together?.date.id).toBe('together');
+    expect(home.together?.id).toBe('together');
     expect(home.next?.date.id).toBe('soon');
   });
 });

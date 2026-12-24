@@ -1,4 +1,4 @@
-import { yearsAndDays, type SpecialDate } from '@/features/dates/logic';
+import { firstTogether, yearsAndDays, type SpecialDate } from '@/features/dates/logic';
 import { t } from '@/i18n';
 
 /**
@@ -6,10 +6,7 @@ import { t } from '@/i18n';
  * yet.
  */
 export function daysOfUs(dates: readonly SpecialDate[], today: string): string | null {
-  const first = dates
-    .filter((date) => date.kind === 'together')
-    .map((date) => date.date)
-    .sort()[0];
+  const first = firstTogether(dates)?.date;
   if (!first) return null;
   const { years, days } = yearsAndDays(first, today);
   if (years === 0 && days === 0) return t('roomHome.firstDay');

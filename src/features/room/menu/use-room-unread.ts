@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect } from 'react';
+import { AppState } from 'react-native';
 
 import { useSession } from '@/features/auth/session-provider';
 import { queryKeys } from '@/lib/query/keys';
@@ -10,7 +11,10 @@ import { subscribeToIncoming } from '../api';
 import { loadUnread } from './api';
 import { NOTHING_NEW } from './logic';
 
-/** The menu's marks: read on every visit of the Room home and when something arrives. */
+/**
+ * The marks of the Room home and of its card on home: read when the screen comes to the front,
+ * when the app returns, and when something arrives.
+ */
 export function useRoomUnread(spaceId: string) {
   const userId = useSession().session?.user.id ?? '';
   const query = useQuery({
@@ -25,5 +29,11 @@ export function useRoomUnread(spaceId: string) {
   const reload = useCallback(() => void refetch(), [refetch]);
   useFocusEffect(reload);
   useEffect(() => (userId ? subscribeToIncoming(userId, reload) : undefined), [userId, reload]);
+  useEffect(() => {
+    const app = AppState.addEventListener('change', (next) => {
+      if (next === 'active') reload();
+    });
+    return () => app.remove();
+  }, [reload]);
   return query.data ?? NOTHING_NEW;
 }
