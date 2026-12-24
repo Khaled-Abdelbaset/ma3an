@@ -45,6 +45,19 @@ describe('channel registry', () => {
     expect(isPingKind('toString')).toBe(false);
   });
 
+  it('rings for about 3, 5 and 7 seconds for the partner pings', () => {
+    const ms = (kind: 'thinking' | 'nudge_soft' | 'nudge_long') =>
+      CHANNELS.find((c) => c.androidId === pingChannelId(kind))!.vibration.reduce((a, b) => a + b);
+    expect([ms('nudge_soft'), ms('nudge_long'), ms('thinking')]).toEqual([3000, 5000, 7000]);
+  });
+
+  it('moves the longer patterns to new ids and retires the old ones', () => {
+    for (const kind of ['thinking', 'nudge_soft', 'nudge_long'] as const) {
+      expect(pingChannelId(kind)).toBe(`ping_${kind}_v2`);
+      expect(LEGACY_CHANNEL_IDS).toContain(`ping_${kind}_v1`);
+    }
+  });
+
   it('marks only the private categories as sensitive', () => {
     expect(CHANNELS.filter((c) => c.sensitive).map((c) => c.category)).toEqual(['message', 'mood']);
   });

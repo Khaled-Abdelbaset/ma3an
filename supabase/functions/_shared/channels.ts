@@ -49,22 +49,35 @@ export type ChannelDef = {
 const SOFT = [0, 150];
 const NORMAL = [0, 250, 250, 250];
 
+// The partner pings ring like a call (MA3-183): about 3, 5 and 7 seconds, told apart by rhythm.
+const RING_3S = [0, 800, 300, 800, 300, 800];
+const RING_5S = [0, 1400, 400, 1400, 400, 1400];
+// Five heartbeats (two beats, then a rest).
+const HEARTBEAT = [300, 200, 300];
+const RING_7S = [0, ...HEARTBEAT, ...[1, 2, 3, 4].flatMap(() => [750, ...HEARTBEAT])];
+
 export const CHANNELS: readonly ChannelDef[] = [
   { category: 'habit_added', androidId: 'habit_added_v1', status: 'live', importance: 'high', sensitive: false, vibration: NORMAL },
   { category: 'habit_finished', androidId: 'habit_finished_v1', status: 'live', importance: 'default', sensitive: false, vibration: SOFT },
   { category: 'reminders', androidId: 'reminders_v1', status: 'live', importance: 'high', sensitive: false, vibration: NORMAL },
   { category: 'message', androidId: 'message_v1', status: 'live', importance: 'high', sensitive: true, vibration: NORMAL },
-  { category: 'ping', androidId: 'ping_thinking_v1', nameKey: 'ping_thinking', status: 'live', importance: 'high', sensitive: false, vibration: [0, 100, 100, 200] },
-  { category: 'ping', androidId: 'ping_nudge_soft_v1', nameKey: 'ping_nudge_soft', status: 'live', importance: 'high', sensitive: false, vibration: SOFT },
-  { category: 'ping', androidId: 'ping_nudge_long_v1', nameKey: 'ping_nudge_long', status: 'live', importance: 'high', sensitive: false, vibration: [0, 600, 200, 600] },
-  // The habit reminder reuses the soft pattern: three patterns are enough (REQUIREMENTS).
+  { category: 'ping', androidId: 'ping_thinking_v2', nameKey: 'ping_thinking', status: 'live', importance: 'high', sensitive: false, vibration: RING_7S },
+  { category: 'ping', androidId: 'ping_nudge_soft_v2', nameKey: 'ping_nudge_soft', status: 'live', importance: 'high', sensitive: false, vibration: RING_3S },
+  { category: 'ping', androidId: 'ping_nudge_long_v2', nameKey: 'ping_nudge_long', status: 'live', importance: 'high', sensitive: false, vibration: RING_5S },
+  // The habit reminder stays one short buzz: it is not a partner calling.
   { category: 'ping', androidId: 'ping_reminder_v1', nameKey: 'ping_reminder', status: 'live', importance: 'high', sensitive: false, vibration: SOFT },
   { category: 'special_date', androidId: 'special_date_v1', status: 'planned', importance: 'default', sensitive: false, vibration: SOFT },
   { category: 'mood', androidId: 'mood_v1', status: 'planned', importance: 'low', sensitive: true, vibration: [] },
 ];
 
 /** Android ids that older builds created and that the app deletes at startup. */
-export const LEGACY_CHANNEL_IDS: readonly string[] = ['reminders', 'default'];
+export const LEGACY_CHANNEL_IDS: readonly string[] = [
+  'reminders',
+  'default',
+  'ping_thinking_v1',
+  'ping_nudge_soft_v1',
+  'ping_nudge_long_v1',
+];
 
 export const MAX_CHANNELS = 12;
 
@@ -77,9 +90,9 @@ export function channelFor(category: CategoryId): ChannelDef {
 export type PingKind = 'thinking' | 'nudge_soft' | 'nudge_long' | 'habit';
 
 const PING_CHANNELS: Record<PingKind, string> = {
-  thinking: 'ping_thinking_v1',
-  nudge_soft: 'ping_nudge_soft_v1',
-  nudge_long: 'ping_nudge_long_v1',
+  thinking: 'ping_thinking_v2',
+  nudge_soft: 'ping_nudge_soft_v2',
+  nudge_long: 'ping_nudge_long_v2',
   habit: 'ping_reminder_v1',
 };
 
