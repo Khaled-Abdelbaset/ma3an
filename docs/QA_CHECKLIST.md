@@ -234,10 +234,12 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] A sticker shows large, without a bubble, on both phones, with time and ticks; the closed app gets a push «ملصق» (previews on).
 - [ ] Recent and favourite (long press) stickers are still there after closing the app. Bundled stickers work offline.
 - [ ] Profile > licences shows the Noto notice and both licence texts.
-- [ ] With no server pack, the panel looks as before. After adding one (docs/STICKERS.md): it appears without a new APK, downloads on first view, and still draws in airplane mode.
+- [ ] With no server pack, the Packs tab shows only «حالاتنا» and «الرموز». After adding one (docs/STICKERS.md): it appears without a new APK, downloads on first view, and still draws in airplane mode.
 - [ ] Fresh install: make a sticker from a photo; the model download shows progress; preview on light and dark; "save and send" and "save only".
 - [ ] A photo with no clear subject offers the whole photo with an outline; first use offline gives a clear message.
 - [ ] The partner sees the sticker in the chat and under «صورنا»; either phone can remove it (long press); old messages still show it.
+- [ ] «حالاتنا» shows 36 stickers under nine status headings; scrolling is smooth; TalkBack reads each heading and name.
+- [ ] A status sticker moves briefly in the chat then rests, never clipped; with "remove animations" on it stays still. It looks good on light and dark.
 
 ## The Room board (MA3-322) **2 phones**, new build on both
 

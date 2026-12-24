@@ -54,7 +54,7 @@ export const StickerMessage = memo(function StickerMessage({
         accessibilityRole={failed ? 'button' : 'image'}
         accessibilityLabel={failed ? `${label}. ${t('room.tapToRetry')}` : label}
       >
-        <StickerArt id={item.stickerId} size={SIZE} />
+        <StickerArt id={item.stickerId} size={SIZE} animate />
       </Pressable>
       <View style={styles.meta}>
         <AppText variant="caption" color="textSecondary">

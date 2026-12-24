@@ -74,6 +74,17 @@ New native module plus manifest entry means **one new EAS dev build** (and a new
 - It is then an ordinary photo sticker: same bucket, `add_sticker()`, 200 per room. No migration.
 - The phone remembers which keyboard pictures it already saved (a hash, per account and room), so sending one again reuses the sticker while it is still in the tray.
 
+### Status stickers (MA3-322)
+
+36 stickers of our own, four for each of the nine status presets: two round friends with a little leaf sprout. They are not files. The scene of each is data in `src/features/room/stickers/status-catalog.ts` (ids, preset, Arabic and English names; no React, so other features can reuse it), the SVG paths are in `status-art.ts`, and `status-sticker-art.tsx` draws them with `react-native-svg`. No download, no new native module.
+
+- Message ids are `st/<name>`, like `st/love-hug`. No server pack may be called `st`.
+- In the panel they are the first group of the Packs tab, "Our moods", under one heading per status.
+- In the chat a sticker moves for about 4 seconds and then rests; at most 3 move at once; still with reduced motion. In the panel they are always still.
+- To add one: add it to `status-catalog.ts` and write a migration that replaces `private.sticker_sendable` with the whole list (`status-catalog.test.ts` compares them).
+- An older app shows the empty sticker placeholder for these ids; its push and reply preview still say "Sticker".
+- Apply `20261231100000_accept_status_stickers.sql` **before** handing out the new APK: without it, sending one fails. `supabase/tests/status_stickers.sql` checks it.
+
 ### Server packs (added 2026-12-23)
 
 The 24 Noto emoji stay bundled. Other packs are downloaded from our Supabase project, so **a new pack needs no new APK**. Tables `sticker_packs` and `pack_stickers` are the catalog (signed-in users read, no client writes); the private bucket `sticker-packs` holds the files (WebP or PNG, at most 100 KB, no client uploads). The app keeps the catalog in the persisted query cache, downloads a file when it is first shown, and keeps it on disk by path, so it then draws offline. The disk copy can be cleared by Android; the file is fetched again. The first packs (owner approved, 2026-12-23) are Noto Emoji: `hearts`, `food` and `animals`, 8 each, seeded by `20261223160400_seed_noto_sticker_packs.sql`. Their files sit in `assets/stickers/` for uploading only; the app never `require()`s them.

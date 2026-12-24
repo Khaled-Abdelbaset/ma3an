@@ -12,6 +12,7 @@ import {
 
 import { AppText, Banner, Button, Chip, Dialog, Icon, SegmentedControl } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { PRESETS, type PresetId } from '@/features/status/logic';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -19,6 +20,7 @@ import { StickerMaker } from '../../../../modules/sticker-maker';
 import { BUILTIN_STICKERS } from '../stickers/catalog';
 import { photoStickerId, pickable } from '../stickers/photo';
 import { StickerSpace } from '../stickers/space-context';
+import { STATUS_STICKERS } from '../stickers/status-catalog';
 import { usePhotoStickers } from '../stickers/use-photo-stickers';
 import { useStickerPacks } from '../stickers/use-sticker-packs';
 import { useStickerName } from '../stickers/use-sticker-name';
@@ -30,6 +32,26 @@ const ART = 64;
 const CELL = 80;
 const HEIGHT = 264;
 const EMOJI_IDS = BUILTIN_STICKERS.map((sticker) => sticker.id);
+/** The chip of the bundled emoji; a server pack id can never be this. */
+const EMOJI = 'noto';
+const HEADING = 28;
+
+type MoodRow = { key: string } & ({ preset: PresetId } | { ids: string[] });
+
+/** Our own stickers as a heading for each status with its stickers under it. */
+const MOOD_ROWS: MoodRow[] = PRESETS.flatMap(({ id }) => {
+  const ids = STATUS_STICKERS.filter((s) => s.preset === id).map((s) => s.id);
+  const rows = Array.from({ length: Math.ceil(ids.length / COLUMNS) }, (_, i) => ({
+    key: `${id}-${i}`,
+    ids: ids.slice(i * COLUMNS, (i + 1) * COLUMNS),
+  }));
+  return [{ key: id, preset: id }, ...rows];
+});
+
+const MOOD_OFFSETS = MOOD_ROWS.reduce<number[]>(
+  (offsets, row) => [...offsets, offsets[offsets.length - 1] + ('preset' in row ? HEADING : CELL)],
+  [0],
+);
 
 type Tab = 'recent' | 'favorite' | 'emoji' | 'photos';
 
@@ -80,8 +102,9 @@ type Props = {
 };
 
 /**
- * The sticker panel under the composer: recent, favourite and all stickers, four to a row. A
- * long press marks a favourite. The back button closes the panel, not the Room.
+ * The sticker panel under the composer: recent, favourite, the packs (ours grouped by status
+ * first) and photo stickers, four to a row. A long press marks a favourite. The back button
+ * closes the panel, not the Room.
  */
 export function StickerTray({ userId, onSend, onClose }: Props) {
   const theme = useTheme();
@@ -101,6 +124,7 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
   const shown = useMemo(() => packs.filter((p) => !p.hidden), [packs]);
   const [packId, setPackId] = useState<string | null>(null);
   const pack = shown.find((p) => p.id === packId);
+  const moods = tab === 'emoji' && !pack && packId !== EMOJI;
   const packIds = useMemo(
     () => new Set(shown.flatMap((p) => p.stickers.map((s) => s.id))),
     [shown],
@@ -153,15 +177,12 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
           options={[
             { value: 'recent', label: t('sticker.tab.recent') },
             { value: 'favorite', label: t('sticker.tab.favorite') },
-            {
-              value: 'emoji',
-              label: t(shown.length > 0 ? 'sticker.tab.packs' : 'sticker.tab.emoji'),
-            },
+            { value: 'emoji', label: t('sticker.tab.packs') },
             { value: 'photos', label: t('sticker.tab.photos') },
           ]}
         />
       </View>
-      {tab === 'emoji' && shown.length > 0 ? (
+      {tab === 'emoji' ? (
         <ScrollView
           horizontal
           style={styles.packs}
@@ -169,7 +190,12 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <Chip label={t('sticker.tab.emoji')} selected={!pack} onPress={() => setPackId(null)} />
+          <Chip label={t('sticker.tab.moods')} selected={moods} onPress={() => setPackId(null)} />
+          <Chip
+            label={t('sticker.tab.emoji')}
+            selected={packId === EMOJI}
+            onPress={() => setPackId(EMOJI)}
+          />
           {shown.map((p) => (
             <Chip
               key={p.id}
@@ -180,48 +206,90 @@ export function StickerTray({ userId, onSend, onClose }: Props) {
           ))}
         </ScrollView>
       ) : null}
-      <FlatList
-        key={`${tab}-${pack?.id ?? ''}`}
-        data={data}
-        numColumns={COLUMNS}
-        keyExtractor={(id) => id}
-        getItemLayout={(_data, index) => ({ length: CELL, offset: CELL * index, index })}
-        windowSize={5}
-        keyboardShouldPersistTaps="handled"
-        renderItem={({ item }) =>
-          item === MAKE ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('sticker.make.title')}
-              onPress={() => router.push(`/spaces/${spaceId}/make-sticker` as Href)}
-              style={[styles.cell, { width: cellWidth }]}
-            >
-              <View style={[styles.make, { borderColor: theme.border }]}>
-                <Icon name="plus" size={28} color="primary" />
+      {moods ? (
+        <FlatList
+          key="moods"
+          data={MOOD_ROWS}
+          keyExtractor={(row) => row.key}
+          getItemLayout={(_data, index) => ({
+            length: MOOD_OFFSETS[index + 1] - MOOD_OFFSETS[index],
+            offset: MOOD_OFFSETS[index],
+            index,
+          })}
+          initialNumToRender={6}
+          windowSize={5}
+          keyboardShouldPersistTaps="handled"
+          renderItem={({ item: row }) =>
+            'preset' in row ? (
+              <AppText
+                accessibilityRole="header"
+                variant="label"
+                color="textSecondary"
+                numberOfLines={1}
+                style={styles.heading}
+              >
+                {`${PRESETS.find((p) => p.id === row.preset)?.emoji} ${t(`mood.preset.${row.preset}`)}`}
+              </AppText>
+            ) : (
+              <View style={styles.moodRow}>
+                {row.ids.map((id) => (
+                  <Cell
+                    key={id}
+                    id={id}
+                    width={cellWidth}
+                    favorite={history.favorites.includes(id)}
+                    onPick={pick}
+                    onHold={hold}
+                  />
+                ))}
               </View>
-            </Pressable>
-          ) : (
-            <Cell
-              id={item}
-              width={cellWidth}
-              favorite={history.favorites.includes(item)}
-              onPick={pick}
-              onHold={hold}
-            />
-          )
-        }
-        ListEmptyComponent={
-          <AppText color="textSecondary" style={styles.empty}>
-            {t(
-              tab === 'recent'
-                ? 'sticker.emptyRecent'
-                : tab === 'favorite'
-                  ? 'sticker.emptyFavorite'
-                  : 'sticker.emptyPhotos',
-            )}
-          </AppText>
-        }
-      />
+            )
+          }
+        />
+      ) : (
+        <FlatList
+          key={`${tab}-${pack?.id ?? ''}`}
+          data={data}
+          numColumns={COLUMNS}
+          keyExtractor={(id) => id}
+          getItemLayout={(_data, index) => ({ length: CELL, offset: CELL * index, index })}
+          windowSize={5}
+          keyboardShouldPersistTaps="handled"
+          renderItem={({ item }) =>
+            item === MAKE ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('sticker.make.title')}
+                onPress={() => router.push(`/spaces/${spaceId}/make-sticker` as Href)}
+                style={[styles.cell, { width: cellWidth }]}
+              >
+                <View style={[styles.make, { borderColor: theme.border }]}>
+                  <Icon name="plus" size={28} color="primary" />
+                </View>
+              </Pressable>
+            ) : (
+              <Cell
+                id={item}
+                width={cellWidth}
+                favorite={history.favorites.includes(item)}
+                onPick={pick}
+                onHold={hold}
+              />
+            )
+          }
+          ListEmptyComponent={
+            <AppText color="textSecondary" style={styles.empty}>
+              {t(
+                tab === 'recent'
+                  ? 'sticker.emptyRecent'
+                  : tab === 'favorite'
+                    ? 'sticker.emptyFavorite'
+                    : 'sticker.emptyPhotos',
+              )}
+            </AppText>
+          }
+        />
+      )}
       {tab === 'photos' && photos.error ? (
         <Button title={t('common.retry')} variant="ghost" size="md" onPress={photos.reload} />
       ) : null}
@@ -273,5 +341,7 @@ const styles = StyleSheet.create({
   packs: { flexGrow: 0 },
   packsContent: { gap: Spacing.two, paddingHorizontal: Spacing.three, paddingBottom: Spacing.two },
   star: { position: 'absolute', top: 0, end: Spacing.two },
+  heading: { height: HEADING, paddingHorizontal: Spacing.three },
+  moodRow: { height: CELL, flexDirection: 'row' },
   empty: { textAlign: 'center', padding: Spacing.four },
 });
