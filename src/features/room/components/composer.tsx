@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   I18nManager,
+  PanResponder,
   Pressable,
   StyleSheet,
   TextInput,
@@ -10,11 +12,16 @@ import {
 
 import { Banner, Icon } from '@/components/ui';
 import { MinTarget, Radius, Spacing, typeStyle } from '@/constants/theme';
+import { useScreenReader } from '@/hooks/use-screen-reader';
 import { useTheme } from '@/hooks/use-theme';
 import { getLanguage, useTranslation } from '@/i18n';
 import { numberLineRow } from '@/lib/direction';
+import { useMotion } from '@/lib/motion';
 
 import { MESSAGE_MAX } from '../logic';
+import { HoldingStrip, LockedBar, LockPill, VoiceNotice } from '../media/components/voice-bar';
+import type { LocalVoice } from '../media/logic';
+import { useVoiceNote } from '../media/use-voice-note';
 import { useKeyboardStickers } from '../stickers/use-keyboard-stickers';
 
 type Props = {
@@ -26,15 +33,17 @@ type Props = {
   onToggleStickers: () => void;
   /** A photo: take one or choose one. */
   onCamera: () => void;
-  /** A voice note. */
-  onMic: () => void;
+  /** A voice note, recorded on the bar itself. */
+  onVoice: (voice: LocalVoice) => void;
   /** Typing closes the sticker panel. */
   onFocus: () => void;
 };
 
 /**
  * The message bar: one rounded box with stickers, the words and the camera, and beside it a round
- * button that records a voice note while the box is empty and sends once there are words. The
+ * button that records a voice note while the box is empty and sends once there are words. Holding
+ * it records and letting go sends; sliding left throws the recording away, sliding up locks it
+ * (`media/voice-note.ts`). With a screen reader a tap starts a locked recording. The
  * button stays on the physical right in both languages (`numberLineRow`), under the right thumb, because it is the most tapped control of the screen
  * (docs/DESIGN.md section 9.4). The keyboard stays open after sending. Pictures sent by the
  * keyboard itself (stickers, Bitmoji) go out as stickers (MA3-249).
@@ -47,17 +56,43 @@ export function Composer({
   onToggleStickers,
   onFocus,
   onCamera,
-  onMic,
+  onVoice,
 }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [text, setText] = useState('');
   const empty = text.trim() === '';
-  const off = disabled || empty;
+  const { state: voice, note } = useVoiceNote(onVoice);
+  const screenReader = useScreenReader();
+  const { policy } = useMotion();
+  const holding = voice.phase === 'holding';
+  // Anything past the finger: the buttons take the place of the bar.
+  const locked = voice.phase !== 'idle' && !holding;
+  const mic = empty || voice.phase !== 'idle';
+  const off = disabled || (!mic && empty);
+  const [drag] = useState(() => new Animated.ValueXY());
+  const [pan] = useState(() =>
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      // The list and the keyboard must not take the finger while it records.
+      onPanResponderTerminationRequest: () => false,
+      onShouldBlockNativeResponder: () => true,
+      onPanResponderGrant: () => {
+        drag.setValue({ x: 0, y: 0 });
+        void note.press();
+      },
+      onPanResponderMove: (_e, g) => {
+        drag.setValue({ x: Math.min(0, g.dx), y: Math.min(0, g.dy) });
+        note.drag(g.dx, g.dy);
+      },
+      onPanResponderRelease: () => void note.release(),
+      onPanResponderTerminate: () => void note.lostTouch(),
+    }),
+  );
   const { inputRef, attach, busy, error: keyboardError, dismissError } = useKeyboardStickers();
 
   function submit() {
-    if (off) return;
+    if (disabled || empty) return;
     dismissError();
     onSend(text);
     setText('');
@@ -66,7 +101,25 @@ export function Composer({
   return (
     <View style={styles.box}>
       {keyboardError ? <Banner tone="error" message={keyboardError} /> : null}
-      <View style={[styles.row, { flexDirection: numberLineRow(I18nManager.isRTL) }]}>
+      <VoiceNotice state={voice} />
+      {locked ? (
+        <LockedBar
+          state={voice}
+          onDelete={() => void note.remove()}
+          onPause={() => note.pause()}
+          onResume={() => note.resume()}
+          onListen={() => void note.listen()}
+          onSend={() => void note.send()}
+        />
+      ) : null}
+      {/* Kept mounted while locked, so the box keeps what belongs to it. */}
+      <View
+        style={[
+          styles.row,
+          { flexDirection: numberLineRow(I18nManager.isRTL) },
+          locked && styles.gone,
+        ]}
+      >
         <View
           style={[
             styles.bar,
@@ -99,6 +152,7 @@ export function Composer({
             ref={inputRef}
             onLayout={attach}
             onFocus={() => {
+              note.dismiss();
               attach();
               onFocus();
             }}
@@ -126,17 +180,39 @@ export function Composer({
           >
             <Icon name="camera-outline" size={24} color="textSecondary" />
           </Pressable>
+          {holding ? <HoldingStrip elapsedMs={voice.elapsedMs} drag={drag} /> : null}
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t(empty ? 'media.voice.title' : 'room.send')}
-          accessibilityState={{ disabled }}
-          disabled={disabled}
-          onPress={empty ? onMic : submit}
-          style={[styles.send, { backgroundColor: theme.couple }, disabled && styles.off]}
-        >
-          <Icon name={empty ? 'microphone' : 'send'} size={22} color={theme.onPrimary} />
-        </Pressable>
+        <View style={styles.micArea}>
+          {holding ? <LockPill drag={drag} /> : null}
+          {mic && !screenReader ? (
+            <View
+              {...(disabled ? {} : pan.panHandlers)}
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={t('media.voice.mic')}
+              accessibilityState={{ disabled }}
+              style={[
+                styles.send,
+                { backgroundColor: theme.couple },
+                disabled && styles.off,
+                holding && policy.transforms && styles.held,
+              ]}
+            >
+              <Icon name="microphone" size={22} color={theme.onPrimary} />
+            </View>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t(mic ? 'media.voice.mic' : 'room.send')}
+              accessibilityState={{ disabled: off }}
+              disabled={off}
+              onPress={mic ? () => void note.startLocked() : submit}
+              style={[styles.send, { backgroundColor: theme.couple }, off && styles.off]}
+            >
+              <Icon name={mic ? 'microphone' : 'send'} size={22} color={theme.onPrimary} />
+            </Pressable>
+          )}
+        </View>
       </View>
     </View>
   );
@@ -161,4 +237,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   off: { opacity: 0.4 },
+  gone: { display: 'none' },
+  micArea: { alignItems: 'center' },
+  held: { transform: [{ scale: 1.35 }] },
 });

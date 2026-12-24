@@ -50,13 +50,35 @@ To release, in this order:
 4. `supabase functions deploy notify-new-message --no-verify-jwt` (push says "Photo", "Voice note", "A sound").
 5. New app build. An older app shows these messages as "update the app".
 
+## Recording a voice note
+
+The message bar records by itself, with no sheet. `media/hold-gesture.ts` holds the decisions
+(slide, release, limits), `media/voice-note.ts` the life of one recording, and
+`media/use-voice-note.ts` connects it to `expo-audio`.
+
+| Do | Result |
+|---|---|
+| Press and hold the mic | Records at once (first time: asks, then "hold again") |
+| Let go | Sends. Under one second is thrown away with a hint |
+| Tap (under 0.35 s) | "Hold to record" |
+| Slide left 96 dp | Thrown away. The mic is on the right in both languages |
+| Slide up 72 dp | Locked: delete, pause and resume, live waveform, time, send |
+| Pause, then listen | Closes the file to play it, so it can only be sent or deleted afterwards: Android cannot play a file that is still being written |
+| Two minutes, or near 700 KB | Stops and waits; never sent without being asked |
+| App to the background, a call | Paused and kept. It does not start again by itself |
+| Screen reader on | A tap starts a locked recording |
+
+Leaving the chat (back) throws a recording away, and so does the Room lock if it locks meanwhile.
+
 ## To test on two phones
 
 - Plus button, photo: pick, watch the upload, open it, pinch, drag, double tap, close.
 - Send a photo in flight mode: it fails; turn the network on: it goes.
-- Voice note: the microphone is asked on the first recording only, and the Room does not lock.
-  Deny it once and check the message. Record, listen, send; play on the other phone, change speed.
-- A recording stops by itself at two minutes; leaving the app while recording drops it.
+- Voice note: hold the mic and let go to send; play on the other phone, change speed. The
+  microphone is asked on the first recording only, and the Room does not lock. Deny it once and
+  check the message.
+- Slide left to throw it away; slide up to lock, then pause, resume, listen, delete, send.
+- At two minutes it stops and waits for send or delete. Leaving the app or taking a call pauses it.
 - Each built-in sound: hear it in the sheet, send it, play it on the other phone.
 - Unsend a photo: gone on both phones.
 - Plus button, "space used": the numbers grow after sending; the date lock covers the screen.
