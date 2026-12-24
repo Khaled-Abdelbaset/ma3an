@@ -2,6 +2,7 @@ import {
   useFocusEffect,
   useIsFocused,
   useLocalSearchParams,
+  useNavigation,
   useRouter,
   type Href,
 } from 'expo-router';
@@ -17,7 +18,7 @@ import { PingButton } from '@/features/pings/components/ping-button';
 import { BoardCanvas, type Brush } from '@/features/room/board/components/board-canvas';
 import { NightSky } from '@/features/room/board/components/night-sky';
 import { RoomHeader } from '@/features/room/board/components/room-header';
-import { NudgePill, PlacesPill } from '@/features/room/board/components/side-pills';
+import { MessagesPill, NudgeButton, UsPill } from '@/features/room/board/components/side-pills';
 import { ToolBar } from '@/features/room/board/components/tool-bar';
 import { EraserPanel, PenPanel } from '@/features/room/board/components/tool-panel';
 import type { Pen } from '@/features/room/board/logic';
@@ -29,11 +30,21 @@ import { roomTitle } from '@/features/room/my-room';
 import { RoomNameSheet } from '@/features/room/name/room-name-sheet';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useMyRoom } from '@/features/room/use-my-room';
+import { showSecretsOf } from '@/features/room/active-room';
+import { SecretPopup } from '@/features/secret/components/secret-popup';
 import { useTranslation } from '@/i18n';
 
 /** MA3-322: the Room home, a dark board the couple draw on together. Drawing notifies nobody. */
 export default function RoomScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `secret` comes with the push of a secret message: that one opens over the board. It is part
+  // of the route, so it waits behind the date lock, and closing it clears it, so coming back to
+  // this screen does not open it again.
+  const { id, secret } = useLocalSearchParams<{ id: string; secret?: string }>();
+  const navigation = useNavigation();
+  const closeSecret = useCallback(
+    () => navigation.setParams({ secret: undefined } as never),
+    [navigation],
+  );
   const router = useRouter();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -43,6 +54,9 @@ export default function RoomScreen() {
   const saved = useSavedColors(board.userId);
   const unread = useRoomUnread(id);
   const [naming, setNaming] = useState(false);
+  const [topHeight, setTopHeight] = useState(0);
+  // The Secret icon's dot says it here: no banner over the drawing.
+  useFocusEffect(useCallback(() => showSecretsOf(id), [id]));
   // The other one may have renamed the Room meanwhile.
   const { refetch: refetchRoom } = useMyRoom();
   useFocusEffect(
@@ -82,7 +96,11 @@ export default function RoomScreen() {
       {focused ? <StatusBar style="light" /> : null}
       <NightSky />
 
-      <View style={styles.stage}>
+      <View
+        style={styles.stage}
+        // Hidden from screen readers while a secret covers it.
+        importantForAccessibility={secret ? 'no-hide-descendants' : 'auto'}
+      >
         <View style={[styles.flex, { paddingBottom: insets.bottom }]}>
           {board.loading ? (
             <View style={styles.center}>
@@ -114,24 +132,40 @@ export default function RoomScreen() {
         </View>
 
         {/* Everything floats over the board, so it keeps the whole screen. */}
-        {panel ? null : (
+        {/* The pills hang right under the header and whatever banners it has. */}
+        {panel || topHeight === 0 ? null : (
           <>
-            <View pointerEvents="box-none" style={[styles.side, styles.sideEnd]}>
-              <PlacesPill unread={unread} onOpen={go} />
+            <View
+              pointerEvents="box-none"
+              style={[styles.side, styles.sideEnd, { top: topHeight + Spacing.two }]}
+            >
+              <MessagesPill unread={unread} onOpen={go} />
             </View>
-            {partnerId ? (
-              <View pointerEvents="box-none" style={[styles.side, styles.sideStart]}>
-                <PingButton
-                  spaceId={id}
-                  partnerName={partnerName}
-                  renderTrigger={(send) => <NudgePill onNudge={send} />}
-                />
-              </View>
-            ) : null}
+            <View
+              pointerEvents="box-none"
+              style={[styles.side, styles.sideStart, { top: topHeight + Spacing.two }]}
+            >
+              <UsPill
+                onOpen={go}
+                nudge={
+                  partnerId ? (
+                    <PingButton
+                      spaceId={id}
+                      partnerName={partnerName}
+                      renderTrigger={(send) => <NudgeButton onNudge={send} />}
+                    />
+                  ) : null
+                }
+              />
+            </View>
           </>
         )}
 
-        <View pointerEvents="box-none" style={styles.top}>
+        <View
+          pointerEvents="box-none"
+          onLayout={(e) => setTopHeight(e.nativeEvent.layout.height)}
+          style={styles.top}
+        >
           <RoomHeader
             spaceId={id}
             statusesOf={space ? id : null}
@@ -206,6 +240,10 @@ export default function RoomScreen() {
         <RoomNameSheet spaceId={id} saved={roomName} onClose={() => setNaming(false)} />
       ) : null}
 
+      {secret ? (
+        <SecretPopup key={secret} spaceId={id} secretId={secret} onClose={closeSecret} />
+      ) : null}
+
       <Dialog
         visible={confirmClear}
         title={t('board.clearTitle')}
@@ -248,7 +286,7 @@ const styles = StyleSheet.create({
     end: Spacing.snug,
     gap: Spacing.two,
   },
-  side: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
+  side: { position: 'absolute' },
   sideStart: { start: Spacing.two },
   sideEnd: { end: Spacing.two },
   dock: {
