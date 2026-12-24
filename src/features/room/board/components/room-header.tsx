@@ -1,14 +1,15 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Icon } from '@/components/ui';
+import { AppText } from '@/components/ui';
 import { FontFamily, MinTarget, Spacing } from '@/constants/theme';
 import { useLocalDay, useSpecialDates } from '@/features/dates/use-dates';
 import { StatusCircles } from '@/features/status/components/status-circles';
 import { useTranslation } from '@/i18n';
 
-import { daysOfUs } from '../../days-of-us';
+import { daysOfUs, timeTogether } from '../../days-of-us';
 import { BOARD } from '../palette';
 import { BoardButton } from './board-button';
+import { DaysLanterns } from './days-lanterns';
 import { LoveThread } from './love-thread';
 
 const STATUS_COLORS = {
@@ -21,8 +22,8 @@ const STATUS_COLORS = {
 };
 
 /**
- * The top of the Room home, floating over the board: the two status circles joined by a thread,
- * the Room's name, and how long it has been the two of us.
+ * The top of the Room home, floating over the board: the two status circles joined by the love
+ * string, the Room's name, and how long it has been the two of us.
  */
 export function RoomHeader({
   spaceId,
@@ -47,7 +48,6 @@ export function RoomHeader({
   const { t } = useTranslation();
   const today = useLocalDay();
   const { data } = useSpecialDates(spaceId);
-  const days = data ? daysOfUs(data, today) : undefined;
 
   return (
     <View pointerEvents="box-none">
@@ -73,15 +73,12 @@ export function RoomHeader({
               {title}
             </AppText>
           </Pressable>
-          {days !== undefined ? (
-            <Pressable accessibilityRole="button" hitSlop={Spacing.snug} onPress={onDates}>
-              <View style={styles.days}>
-                <Icon name="heart" size={11} color={BOARD.accent} />
-                <AppText variant="caption" numberOfLines={1} style={styles.muted}>
-                  {days ?? t('roomHome.addDay')}
-                </AppText>
-              </View>
-            </Pressable>
+          {data ? (
+            <DaysLanterns
+              time={timeTogether(data, today)}
+              label={daysOfUs(data, today) ?? t('roomHome.addDay')}
+              onPress={onDates}
+            />
           ) : null}
         </View>
         {/* As wide as the back button, so the name sits in the middle. */}
@@ -108,7 +105,5 @@ const styles = StyleSheet.create({
     color: BOARD.text,
     textAlign: 'center',
   },
-  days: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
-  muted: { color: BOARD.muted },
   spacer: { width: MinTarget },
 });

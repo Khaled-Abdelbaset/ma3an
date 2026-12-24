@@ -1,6 +1,6 @@
 import { yearsAndDays, type SpecialDate } from '@/features/dates/logic';
 
-import { daysOfUs } from './days-of-us';
+import { daysOfUs, timeTogether } from './days-of-us';
 
 const together = (date: string): SpecialDate => ({
   id: date,
@@ -26,6 +26,17 @@ describe('yearsAndDays', () => {
 
   it('never counts backwards', () => {
     expect(yearsAndDays('2027-01-01', '2026-01-01')).toEqual({ years: 0, days: 0 });
+  });
+});
+
+describe('timeTogether', () => {
+  it('splits the time since the earliest date into years and days', () => {
+    const dates = [together('2025-01-01'), together('2024-01-01')];
+    expect(timeTogether(dates, '2026-01-10')).toEqual({ years: 2, days: 9 });
+  });
+
+  it('is null without a "days together" date', () => {
+    expect(timeTogether([], '2026-01-01')).toBeNull();
   });
 });
 

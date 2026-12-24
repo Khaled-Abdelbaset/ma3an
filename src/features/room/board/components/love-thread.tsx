@@ -1,14 +1,42 @@
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Icon } from '@/components/ui';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 import { BOARD } from '../palette';
+import { useBeat } from './use-beat';
 
-/** A dotted pink thread from one status circle to the other, with a small heart hanging on it. */
+const Line = Animated.createAnimatedComponent(Path);
+const HEIGHT = 34;
+const DRAW_MS = 1600;
+
+/**
+ * The love string from one status circle to the other: it draws itself when the Room opens, and
+ * a heart beats where the two halves meet. It draws once, so it costs nothing while drawing.
+ */
 export function LoveThread() {
   const [width, setWidth] = useState(0);
+  const reduced = useReducedMotion();
+  const [drawn] = useState(() => new Animated.Value(0));
+  const beat = useBeat(1.35);
+  // A little longer than the curve itself, so the dash always covers it.
+  const length = width * 1.4;
+
+  useEffect(() => {
+    if (width === 0) return;
+    const draw = Animated.timing(drawn, {
+      toValue: 1,
+      duration: reduced ? 0 : DRAW_MS,
+      // An SVG property: the native driver cannot animate it.
+      useNativeDriver: false,
+    });
+    draw.start();
+    return () => draw.stop();
+  }, [width, reduced, drawn]);
+
+  const w = width;
   return (
     <View
       pointerEvents="none"
@@ -17,28 +45,27 @@ export function LoveThread() {
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       style={styles.thread}
     >
-      {width > 0 ? (
-        <Svg width={width} height={32}>
-          {/* The curve's lowest point is half way to its control point: y = 22. */}
-          <Path
-            d={`M 0 12 Q ${width / 2} 32 ${width} 12`}
+      {w > 0 ? (
+        <Svg width={w} height={HEIGHT}>
+          <Line
+            d={`M 0 10 C ${w * 0.25} 40 ${w * 0.4} -6 ${w / 2} 18 C ${w * 0.6} 40 ${w * 0.75} -6 ${w} 12`}
             fill="none"
             stroke={BOARD.accent}
-            strokeOpacity={0.7}
             strokeWidth={2}
             strokeLinecap="round"
-            strokeDasharray="0.1 7"
+            strokeDasharray={[length, length]}
+            strokeDashoffset={drawn.interpolate({ inputRange: [0, 1], outputRange: [length, 0] })}
           />
         </Svg>
       ) : null}
-      <View style={styles.heart}>
-        <Icon name="heart" size={14} color={BOARD.accent} />
-      </View>
+      <Animated.View style={[styles.heart, { transform: [{ scale: beat }] }]}>
+        <Icon name="heart" size={16} color={BOARD.accent} />
+      </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  thread: { alignSelf: 'stretch', height: 32 },
-  heart: { position: 'absolute', top: 15, start: 0, end: 0, alignItems: 'center' },
+  thread: { alignSelf: 'stretch', height: HEIGHT },
+  heart: { position: 'absolute', top: 10, start: 0, end: 0, alignItems: 'center' },
 });
