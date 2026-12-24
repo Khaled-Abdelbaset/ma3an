@@ -110,6 +110,28 @@ describe('unlocks', () => {
     expect(unlocks.isOpen('a', 'room', at(24, 13))).toBe(false);
   });
 
+  const read = (changedAt: string) => ({ ...LOCK, changedAt });
+
+  it('shuts when only the date changed on the other phone, also after a restart', async () => {
+    const storage = fakeStorage();
+    (await start(storage)).unlock('a', 'room', read('monday'), at(24, 12));
+    const restarted = await start(storage);
+    restarted.dropIfChanged('a', 'room', read('monday'), at(24, 13));
+    expect(restarted.isOpen('a', 'room', at(24, 13))).toBe(true);
+    restarted.dropIfChanged('a', 'room', read('tuesday'), at(24, 14));
+    expect(restarted.isOpen('a', 'room', at(24, 14))).toBe(false);
+  });
+
+  it('takes the version of my own change from the next read', async () => {
+    const storage = fakeStorage();
+    (await start(storage)).unlock('a', 'room', LOCK, at(24, 12));
+    (await start(storage)).dropIfChanged('a', 'room', read('tuesday'), at(24, 13));
+    const restarted = await start(storage);
+    expect(restarted.isOpen('a', 'room', at(24, 13))).toBe(true);
+    restarted.dropIfChanged('a', 'room', read('wednesday'), at(24, 14));
+    expect(restarted.isOpen('a', 'room', at(24, 14))).toBe(false);
+  });
+
   it('ignores a lock read before the answer was given', async () => {
     const unlocks = await start();
     unlocks.unlock('a', 'room', LOCK, at(24, 12));

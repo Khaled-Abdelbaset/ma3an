@@ -1,7 +1,7 @@
 /**
  * MA3-322 (ROOM_PLAN §9): one right answer keeps the Room open until the next 9:00 on the
  * phone's clock, also after the app was closed. Saved per person and Room: the time it ends and
- * which question was answered, never the answer.
+ * which lock was answered (its question and when it last changed), never the answer.
  *
  * This guards the app's screens only. The database decides who may read a Room at all.
  */
@@ -11,10 +11,13 @@ const KEY = 'ma3an.room-unlocks.v1';
 /** A day is 25 hours long when the clocks go back. */
 const LONGEST_MS = 25 * 60 * 60 * 1000;
 
-/** What the answer was given to. */
-export type AnsweredLock = { question: string; hasTime: boolean };
+/**
+ * What the answer was given to. `changedAt` is left out by whoever has just set a new lock: the
+ * database stamps it, so it is taken from the next read.
+ */
+export type AnsweredLock = { question: string; hasTime: boolean; changedAt?: string | null };
 
-type Unlock = AnsweredLock & { at: number; until: number };
+type Unlock = AnsweredLock & { changedAt: string | null; at: number; until: number };
 
 type Storage = {
   getItem: (key: string) => Promise<string | null>;
@@ -42,7 +45,8 @@ function readSaved(text: string | null): [string, Unlock][] {
         typeof entry[1]?.at === 'number' &&
         typeof entry[1].until === 'number' &&
         typeof entry[1].question === 'string' &&
-        typeof entry[1].hasTime === 'boolean',
+        typeof entry[1].hasTime === 'boolean' &&
+        (entry[1].changedAt === null || typeof entry[1].changedAt === 'string'),
     );
   } catch {
     return [];
@@ -113,10 +117,11 @@ export function createUnlocks(storage: Storage) {
 
     /** The answer was just proved (or chosen). */
     unlock(userId: string, spaceId: string, lock: AnsweredLock, now = Date.now()) {
-      const { question, hasTime } = lock;
+      const { question, hasTime, changedAt = null } = lock;
       open.set(keyOf(userId, spaceId), {
         question,
         hasTime,
+        changedAt,
         at: now,
         until: nextNine(now),
       });
@@ -124,12 +129,18 @@ export function createUnlocks(storage: Storage) {
       tell();
     },
 
-    /** The Room's lock as read at `seenAt`: another question than the answered one asks again. */
+    /** The Room's lock as read at `seenAt`: another one than was answered asks again. */
     dropIfChanged(userId: string, spaceId: string, lock: AnsweredLock, seenAt: number) {
       const key = keyOf(userId, spaceId);
       const unlock = open.get(key);
       if (!unlock || seenAt <= unlock.at) return;
-      if (unlock.question !== lock.question || unlock.hasTime !== lock.hasTime) remove(key);
+      const { question, hasTime, changedAt = null } = lock;
+      const moved = !!unlock.changedAt && !!changedAt && unlock.changedAt !== changedAt;
+      if (moved || unlock.question !== question || unlock.hasTime !== hasTime) return remove(key);
+      if (!unlock.changedAt && changedAt) {
+        open.set(key, { ...unlock, changedAt });
+        save();
+      }
     },
 
     /** I left this Room. */

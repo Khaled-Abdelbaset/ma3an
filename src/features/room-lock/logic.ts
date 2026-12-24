@@ -89,6 +89,8 @@ export type LockState = {
   waitSeconds: number;
   iAskedReset: boolean;
   partnerAskedReset: boolean;
+  /** When the question or date was last set; null if the database does not say. */
+  changedAt: string | null;
 };
 
 export type TryResult = { ok: boolean; triesLeft: number; waitSeconds: number };
@@ -109,6 +111,7 @@ export function parseLockState(value: unknown): LockState {
     waitSeconds: Number(row.wait_seconds) || 0,
     iAskedReset: row.i_asked_reset === true,
     partnerAskedReset: row.partner_asked_reset === true,
+    changedAt: typeof row.changed_at === 'string' ? row.changed_at : null,
   };
 }
 

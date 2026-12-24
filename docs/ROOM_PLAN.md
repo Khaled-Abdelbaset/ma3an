@@ -133,11 +133,13 @@ Steps 2 and 3 need new native code, so they share one new APK.
   Someone alone in a Room who forgot can only leave it, which deletes it.
 - A partner who leaves loses the Room; the other keeps it, with the same question, and a later
   partner sees nothing from before joining.
-- The phone saves, per person and Room, when the unlock ends and which question was answered,
-  never the answer. It is removed on sign-out and on leaving the Room. A changed question, or a
-  time added to or removed from the answer, asks again on the other phone too.
-- Not covered yet: the partner changing **only the date**. The app cannot see it, because
-  `room_lock_state` does not say when the lock last changed; that needs a migration.
+- The phone saves, per person and Room, when the unlock ends and which lock was answered (its
+  question and when it last changed), never the answer. It is removed on sign-out and on leaving
+  the Room.
+- A changed question or date asks again on the other phone too, the next time a Room screen opens
+  or the app comes back to the front; a Room screen left in front does not look by itself.
+  `room_lock_state` says when the lock changed (`changed_at`, migration `20261226000000`);
+  until that is applied, a change of the date alone goes unnoticed.
 - Offline, the saved unlock still opens the Room on what the phone has cached.
 
 ## 10. Upcoming sprints: Room or Tasks (2026-12-24)

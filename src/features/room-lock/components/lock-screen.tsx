@@ -94,7 +94,11 @@ export function LockScreen({ spaceId, state, receivedAt, onUnlocked, onChanged }
         <PartnerReset
           spaceId={spaceId}
           state={state}
-          onDone={(lock) => unlocks.unlock(userId, spaceId, lock)}
+          onDone={(lock) => {
+            unlocks.unlock(userId, spaceId, lock);
+            // Reads the new lock at once, so the next change to it is noticed.
+            onChanged();
+          }}
         />
       ) : null}
 

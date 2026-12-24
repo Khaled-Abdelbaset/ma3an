@@ -24,7 +24,7 @@ export function RoomLockGate({ spaceId, children }: { spaceId: string; children:
   const userId = useSession().session?.user.id ?? '';
   const loaded = useSyncExternalStore(unlocks.subscribe, unlocks.isLoaded);
   const open = useSyncExternalStore(unlocks.subscribe, () => unlocks.isOpen(userId, spaceId));
-  // Also read while open: it is how a question changed on the other phone is noticed.
+  // Also read while open: it is how a lock changed on the other phone is noticed.
   const state = useLockState(spaceId, { poll: !open });
   const notMine = !!state.error?.code.includes('not_couple');
 
