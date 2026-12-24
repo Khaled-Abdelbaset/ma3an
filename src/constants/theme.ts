@@ -47,6 +47,9 @@ export type ThemeColors = {
   personal: string;
   personalSoft: string;
   // Semantic
+  /** "Delivered" on a scheduled message. */
+  lilac: string;
+  lilacSoft: string;
   success: string;
   successSoft: string;
   warning: string;
@@ -87,6 +90,8 @@ export const Colors = {
     groupSoft: '#F6E8C8',
     personal: '#2F6B8A',
     personalSoft: '#DEEBF2',
+    lilac: '#6B3FA0',
+    lilacSoft: '#EEE4F8',
     success: '#1E7A3C',
     successSoft: '#DDF1E3',
     warning: '#8F5400',
@@ -125,6 +130,8 @@ export const Colors = {
     groupSoft: '#3A2F14',
     personal: '#7FC0E0',
     personalSoft: '#1B3140',
+    lilac: '#C9A7F0',
+    lilacSoft: '#33264A',
     success: '#5FD18A',
     successSoft: '#17331F',
     warning: '#F0B24A',
