@@ -307,6 +307,7 @@ function RoomChat({ id }: { id: string }) {
               partnerName={partnerName}
               partnerAvatar={partnerAvatar}
               reactions={reactions}
+              onOpen={() => router.push(`/spaces/${id}/room-partner` as Href)}
             />
             <ChatMore spaceId={id} />
           </View>
@@ -315,8 +316,8 @@ function RoomChat({ id }: { id: string }) {
               shown={shown}
               hasMore={more.length > 0}
               pinned={selected.pinned_at !== null}
-              onAction={acts.run}
               starred={selectedStarred}
+              onAction={acts.run}
               onMore={() => setMoreFor(moreOpen ? null : selection.at)}
               onClose={selection.clear}
             />

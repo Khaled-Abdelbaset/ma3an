@@ -15,8 +15,8 @@ const CIRCLE = 40;
 
 /**
  * Who the chat is with: my partner's status, as its emoji in a circle with its words. Without
- * one, their picture and name. Tapping the status offers the reactions. My own status is set on
- * the Room home.
+ * one, their picture and name. The words (or picture and name) open my partner's page; the
+ * status emoji offers the reactions. My own status is set on the Room home.
  */
 export function PartnerHeader({
   spaceId,
@@ -24,12 +24,15 @@ export function PartnerHeader({
   partnerName,
   partnerAvatar,
   reactions,
+  onOpen,
 }: {
   spaceId: string | null;
   partnerId: string | undefined;
   partnerName: string;
   partnerAvatar: string | null | undefined;
   reactions: ReturnType<typeof useReactions>;
+  /** Opens my partner's page. */
+  onOpen: () => void;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -41,7 +44,13 @@ export function PartnerHeader({
 
   if (!status || !current) {
     return (
-      <View style={styles.row}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={partnerId ? t('partner.open', { name: partnerName }) : t('room.title')}
+        disabled={!partnerId}
+        onPress={onOpen}
+        style={styles.row}
+      >
         {partnerId ? <Avatar name={partnerName} uri={partnerAvatar} size={CIRCLE} /> : null}
         <AppText
           variant="heading"
@@ -51,21 +60,22 @@ export function PartnerHeader({
         >
           {partnerId ? partnerName : t('room.title')}
         </AppText>
-      </View>
+      </Pressable>
     );
   }
 
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('mood.a11yTheirs', { name: partnerName, status: status.label })}
-        accessibilityHint={t('reaction.hintStatus')}
-        accessibilityLiveRegion="polite"
-        onPress={() => setOpen(true)}
-        style={styles.row}
-      >
-        <View style={[styles.circle, { borderColor: theme.couple, backgroundColor: theme.blush }]}>
+      <View style={styles.row}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('mood.a11yTheirs', { name: partnerName, status: status.label })}
+          accessibilityHint={t('reaction.hintStatus')}
+          accessibilityLiveRegion="polite"
+          hitSlop={Spacing.one}
+          onPress={() => setOpen(true)}
+          style={[styles.circle, { borderColor: theme.couple, backgroundColor: theme.blush }]}
+        >
           <AppText allowFontScaling={false} style={styles.emoji}>
             {status.emoji}
           </AppText>
@@ -74,11 +84,18 @@ export function PartnerHeader({
               {mine}
             </AppText>
           ) : null}
-        </View>
-        <AppText variant="heading" numberOfLines={1} style={styles.words}>
-          {status.label}
-        </AppText>
-      </Pressable>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${status.label}. ${t('partner.open', { name: partnerName })}`}
+          onPress={onOpen}
+          style={styles.open}
+        >
+          <AppText variant="heading" numberOfLines={1}>
+            {status.label}
+          </AppText>
+        </Pressable>
+      </View>
       <Dialog
         visible={open}
         title={`${partnerName} · ${status.label}`}
@@ -110,4 +127,5 @@ const styles = StyleSheet.create({
   emoji: { fontSize: 20, lineHeight: 28 },
   reaction: { position: 'absolute', bottom: -4, end: -6, fontSize: 13, lineHeight: 18 },
   words: { flexShrink: 1 },
+  open: { flexShrink: 1, minHeight: CIRCLE, justifyContent: 'center' },
 });
