@@ -655,6 +655,13 @@ export type Database = {
           },
         ];
       };
+      scheduled_deliveries: {
+        Row: { delivered_at: string; message_id: string; space_id: string };
+        ComputedFields: never;
+        Insert: { delivered_at?: string; message_id: string; space_id: string };
+        Update: { delivered_at?: string; message_id?: string; space_id?: string };
+        Relationships: [];
+      };
       scheduled_messages: {
         Row: {
           body: string;

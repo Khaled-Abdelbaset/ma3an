@@ -11,17 +11,22 @@ import {
   Dialog,
   EmptyState,
   ScreenHeader,
+  SegmentedControl,
   Skeleton,
 } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { deleteScheduled, setScheduledPaused, type Scheduled } from '@/features/room/scheduled/api';
+import { DeliveredList } from '@/features/room/scheduled/components/delivered-list';
 import { countLabel, describeMoment, describeRepeat } from '@/features/room/scheduled/logic';
 import { useScheduled } from '@/features/room/scheduled/use-scheduled';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
-/** MS7: the messages I saved for later. Only I see this list. */
+/**
+ * MS7: scheduled messages. Pending is mine alone; Sent and Received are those that have arrived,
+ * so a partner's waiting message stays a surprise.
+ */
 export default function ScheduledMessagesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -33,6 +38,7 @@ export default function ScheduledMessagesScreen() {
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  const [tab, setTab] = useState<'pending' | 'sent' | 'received'>('pending');
 
   async function run(rowId: string, action: () => Promise<{ error: string | null }>) {
     setBusy(rowId);
@@ -63,10 +69,23 @@ export default function ScheduledMessagesScreen() {
         ]}
       >
         <ScreenHeader title={t('later.title')} onBack={() => router.back()} />
-        <AppText color="textSecondary">{t('later.intro', { name: partnerName })}</AppText>
+        <SegmentedControl
+          options={[
+            { value: 'pending', label: t('later.tab.pending') },
+            { value: 'sent', label: t('later.tab.sent') },
+            { value: 'received', label: t('later.tab.received') },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+        {tab === 'pending' ? (
+          <AppText color="textSecondary">{t('later.intro', { name: partnerName })}</AppText>
+        ) : null}
         {failed ? <Banner tone="error" message={failed} /> : null}
 
-        {loading ? (
+        {tab !== 'pending' ? (
+          <DeliveredList spaceId={id} tab={tab} partnerName={partnerName} />
+        ) : loading ? (
           <>
             <Skeleton height={96} radius={Radius.lg} />
             <Skeleton height={96} radius={Radius.lg} />

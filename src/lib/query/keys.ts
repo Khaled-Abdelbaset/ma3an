@@ -58,6 +58,9 @@ export const queryKeys = {
   roomReactions: (userId: string, spaceId: string) =>
     ['room', userId, spaceId, 'reactions'] as const,
   /** My scheduled messages (MS7). */
+  /** Scheduled messages that have arrived, mine and my partner's (MS7). */
+  roomDelivered: (userId: string, spaceId: string) =>
+    ['room', userId, spaceId, 'delivered'] as const,
   roomScheduled: (userId: string, spaceId: string) =>
     ['room', userId, spaceId, 'scheduled'] as const,
   /** My photos, voice notes and sounds on their way (MA3-11). Memory only. */

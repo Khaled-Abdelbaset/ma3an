@@ -149,6 +149,8 @@ begin
   perform pg_temp.check_('deliver: running again sends nothing',
     private.deliver_scheduled_messages() = 0);
   perform pg_temp.act(b);
+  perform pg_temp.check_('deliver: the partner can list what arrived as scheduled',
+    (select count(*) = 2 from public.scheduled_deliveries where space_id = k));
   perform pg_temp.check_('deliver: the partner now reads a normal message from the sender',
     (select count(*) = 1 from public.messages
       where space_id = k and sender_id = a and body = 'every day' and kind = 'text'));

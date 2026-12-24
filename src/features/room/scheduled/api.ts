@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
 import type { Result } from '../api';
+import type { Message } from '../types';
 import { scheduleError, type Draft } from './logic';
 
 export type Scheduled = Database['public']['Tables']['scheduled_messages']['Row'];
@@ -71,6 +72,32 @@ export async function deleteScheduled(id: string): Promise<Result<true>> {
   try {
     const { error } = await supabase.rpc('delete_scheduled_message', { p_id: id });
     return error ? fail(error) : { data: true, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** The scheduled messages that have arrived, newest first. RLS hides what I may not read. */
+export async function loadDelivered(spaceId: string): Promise<Result<Message[]>> {
+  try {
+    const sent = await supabase
+      .from('scheduled_deliveries')
+      .select('message_id')
+      .eq('space_id', spaceId)
+      .order('delivered_at', { ascending: false })
+      .limit(50);
+    if (sent.error) return fail(sent.error);
+    if (sent.data.length === 0) return { data: [], error: null };
+    const { data, error } = await supabase
+      .from('messages')
+      .select('*')
+      .in(
+        'id',
+        sent.data.map((row) => row.message_id),
+      )
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false });
+    return error ? fail(error) : { data, error: null };
   } catch (e) {
     return fail(e);
   }
