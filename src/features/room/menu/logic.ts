@@ -1,11 +1,14 @@
-/** Where something of my partner's is new (the Room home's menu marks). */
-export type Unread = { chat: boolean; scheduled: boolean };
+/** Where something of my partner's is new (the marks on the Room home and the home card). */
+export type Unread = { chat: boolean; scheduled: boolean; secret: boolean };
 
-export const NOTHING_NEW: Unread = { chat: false, scheduled: false };
+export const NOTHING_NEW: Unread = { chat: false, scheduled: false, secret: false };
 
-/** `room_unread` returns JSON. Anything unreadable shows no mark. */
+/**
+ * `room_unread` returns JSON. Anything unreadable, or missing from an older database, shows no
+ * mark.
+ */
 export function parseUnread(data: unknown): Unread {
   if (typeof data !== 'object' || data === null) return NOTHING_NEW;
-  const { chat, scheduled } = data as { chat?: unknown; scheduled?: unknown };
-  return { chat: chat === true, scheduled: scheduled === true };
+  const { chat, scheduled, secret } = data as Record<keyof Unread, unknown>;
+  return { chat: chat === true, scheduled: scheduled === true, secret: secret === true };
 }
