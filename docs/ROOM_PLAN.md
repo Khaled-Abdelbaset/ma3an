@@ -36,7 +36,7 @@ The Room's home is a **shared live board**, not the chat.
 
 | On the home screen | |
 |---|---|
-| Header | Your partner's nickname, and both moods and statuses |
+| Header | Your partner's nickname. A status circle each floats under it: theirs at one edge, yours at the other |
 | Board | Draw together |
 | Tools | Pen, colours, eraser, undo |
 | Separate buttons | Chat, Nudge, Settings |

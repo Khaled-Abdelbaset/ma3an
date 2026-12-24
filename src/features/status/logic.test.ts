@@ -11,6 +11,7 @@ import {
   nextExpiry,
   showing,
   splitCustomMessage,
+  statusFace,
   validateCustom,
 } from './logic';
 import type { Status } from './types';
@@ -149,5 +150,28 @@ describe('describing a status', () => {
       label: 'coffee',
     });
     expect(describeStatusMessage({ presetId: 'love', body: null }, en).emoji).toBe('❤️');
+  });
+});
+
+describe('status circle', () => {
+  it('puts the emoji inside and the name under it', () => {
+    expect(statusFace({ emoji: '😊', label: 'Happy' })).toEqual({
+      kind: 'emoji',
+      circle: '😊',
+      below: 'Happy',
+    });
+  });
+
+  it('puts the name inside when there is no emoji', () => {
+    expect(statusFace({ emoji: ' ', label: 'Busy' })).toEqual({
+      kind: 'words',
+      circle: 'Busy',
+      below: '',
+    });
+  });
+
+  it('is empty without a status', () => {
+    expect(statusFace(null)).toEqual({ kind: 'empty' });
+    expect(statusFace({ emoji: '', label: '' })).toEqual({ kind: 'empty' });
   });
 });

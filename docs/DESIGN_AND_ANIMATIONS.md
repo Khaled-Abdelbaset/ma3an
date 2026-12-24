@@ -72,7 +72,7 @@ When a status is set (M4), the room takes on that mood: colors, a background eff
 
 **Where the theme shows:**
 - the room's background, header and bubble colors;
-- the status chip at the top of the room;
+- the status circles of the room;
 - a small tinted ring around the partner's photo on the home screen and in My spaces;
 - the Today screen of a couple space, as a light tint so the habits stay readable.
 

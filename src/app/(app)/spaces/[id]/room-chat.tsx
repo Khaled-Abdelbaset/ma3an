@@ -38,7 +38,7 @@ import type { ThreadItem } from '@/features/room/logic';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useRoom } from '@/features/room/use-room';
 import { RoomMood } from '@/features/status/components/room-mood';
-import { StatusStrip } from '@/features/status/components/status-strip';
+import { StatusCircles } from '@/features/status/components/status-circles';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -181,25 +181,24 @@ function RoomChat({ id }: { id: string }) {
             accessibilityLabel={t('common.back')}
             onPress={() => router.back()}
           />
-          {partnerId ? <Avatar name={partnerName} uri={partnerAvatar} size={40} /> : null}
-          <AppText
-            variant="heading"
-            accessibilityRole="header"
-            numberOfLines={1}
+          <StatusCircles
+            compact
+            spaceId={space?.type === 'couple' ? id : null}
+            partnerId={partnerId}
+            partnerName={partnerName}
             style={styles.flex}
+            reactions={reactions}
           >
-            {partnerId ? partnerName : t('room.title')}
-          </AppText>
+            {partnerId ? <Avatar name={partnerName} uri={partnerAvatar} size={32} /> : null}
+            <AppText variant="heading" accessibilityRole="header" numberOfLines={1}>
+              {partnerId ? partnerName : t('room.title')}
+            </AppText>
+          </StatusCircles>
           {partnerId ? <PingButton spaceId={id} partnerName={partnerName} /> : null}
         </View>
 
         <View style={styles.body}>
           <OfflineBanner />
-          {space?.type === 'couple' ? (
-            <View style={styles.statuses}>
-              <StatusStrip spaceId={id} partnerId={partnerId} partnerName={partnerName} />
-            </View>
-          ) : null}
           {alone && room.thread.length > 0 ? (
             <Banner tone="warning" message={t('room.err.noPartner')} />
           ) : null}
@@ -322,7 +321,6 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.two,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  statuses: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two },
   body: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   center: { flex: 1, justifyContent: 'center' },
   list: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },

@@ -204,12 +204,12 @@ Never write passwords or tokens in this file or in a results table.
 
 ## 14. Status and daily mood (MA3-182) **2 phones**
 
-- [ ] The two status chips show at the top of the Room and nowhere in Tasks.
+- [ ] A status circle each shows on the board and in the chat header, and nowhere in Tasks. Theirs is at the start edge, mine at the end edge; an empty one is dashed. Tapping mine opens the picker, and drawing right beside and under a circle still works.
 - [ ] First use with «مشاركة مزاجك» off: the picker explains it, the buttons are off, and allowing it in the picker enables them.
 - [ ] Set each of a preset and a custom status: the other phone shows it within a few seconds in the Room; no message appears in the chat.
-- [ ] «إرسال إلى الغرفة»: a big status sticker appears in both chats (with ticks and a push) and the chips change too.
+- [ ] «إرسال إلى الغرفة»: a big status sticker appears in both chats (with ticks and a push) and the circles change too.
 - [ ] Set one for an hour (or «اليوم» just before midnight): it disappears by itself on both phones without a refresh.
-- [ ] «ما شعورك اليوم؟» shows on my chip until I set a status that day, and again the next day.
+- [ ] With no status my circle is a dashed «+» with «حدّد حالتك»; theirs is a dashed circle with «بدون حالة».
 - [ ] Switch «مشاركة مزاجك» off: my status disappears from the other phone.
 - [ ] Airplane mode: saving shows an error in the picker; trying again after reconnecting saves it once.
 - [ ] Arabic and English, large text, dark mode and TalkBack: chips and picker read and fit.
@@ -227,7 +227,7 @@ Never write passwords or tokens in this file or in a results table.
 
 ## The Room board (MA3-322) **2 phones**, new build on both
 
-- [ ] The board is dark in light and dark mode. Top: back, nickname with both moods, Chat, Settings. Bottom: pen, eraser, colour, undo; a pink heart for the nudge. Arabic and English.
+- [ ] The board is dark in light and dark mode. Top: back, nickname, Chat, Settings; a status circle each floats over the board's top corners (theirs on the left in English, on the right in Arabic). Bottom: pen, eraser, colour, undo; a pink heart for the nudge. Arabic and English.
 - [ ] Pen, brush, marker and glow look different, in five sizes, and look the same on the other phone, live and after reopening.
 - [ ] Drawings made before the redesign are still there; black ink shows light.
 - [ ] + opens the colour picker; a picked colour stays in the row after closing the app.
