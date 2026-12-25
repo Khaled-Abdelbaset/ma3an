@@ -104,7 +104,10 @@ function Steps({
     setPicking(true);
     try {
       const photo = await from();
-      if (photo) change({ photo: { uri: photo.uri, width: photo.width, height: photo.height } });
+      if (photo) {
+        const { uri, width, height } = photo;
+        change({ photo: { uri, width, height }, removePhoto: false });
+      }
     } catch (error) {
       setProblem(error instanceof Error && error.message === 'camera_denied' ? 'camera' : 'photo');
     } finally {
@@ -129,7 +132,8 @@ function Steps({
     setProblem('save');
   }
 
-  const photoUri = draft.photo?.uri ?? existing?.photoUri ?? null;
+  const savedPhoto = draft.removePhoto ? null : (existing?.photoUri ?? null);
+  const photoUri = draft.photo?.uri ?? savedPhoto;
   const kinds: readonly MemoryKind[] = existing ? KEEPSAKE_KINDS : ALL_KINDS;
   const message =
     problem === 'save'
@@ -236,6 +240,14 @@ function Steps({
               disabled={picking}
               onPress={() => void choosePhoto(takePhoto)}
             />
+            {photoUri ? (
+              <Button
+                title={t('memories.flow.photo.remove')}
+                variant="ghost"
+                disabled={picking}
+                onPress={() => change({ photo: null, removePhoto: !!existing?.photoUri })}
+              />
+            ) : null}
           </View>
         </View>
       ) : null}

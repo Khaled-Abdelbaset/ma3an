@@ -25,6 +25,7 @@ export const memoriesFlowEn: Record<keyof typeof memoriesFlowAr, MessageValue> =
   'memories.flow.photo.hint': 'Add a photo, or leave it out',
   'memories.flow.photo.gallery': 'Our photos',
   'memories.flow.photo.camera': 'Take one',
+  'memories.flow.photo.remove': 'Remove the photo',
   'memories.flow.note.label': 'Note',
   'memories.flow.note.placeholder': 'What happened? (if you like)',
   'memories.flow.letter.label': 'Your letter',

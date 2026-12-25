@@ -27,6 +27,8 @@ export type Draft = {
   day: string | null;
   /** A photo picked now; an edit without one keeps the saved photo. */
   photo: NonNullable<NewMemory['photo']> | null;
+  /** The saved photo is to be taken off. */
+  removePhoto: boolean;
 };
 
 export function draftOf(memory: Memory | undefined, kind: MemoryKind, today: string): Draft {
@@ -37,6 +39,7 @@ export function draftOf(memory: Memory | undefined, kind: MemoryKind, today: str
     // A new keepsake is most often about today; a letter's opening day is chosen on purpose.
     day: memory?.day ?? (kind === 'letter' ? null : today),
     photo: null,
+    removePhoto: false,
   };
 }
 
@@ -92,13 +95,15 @@ export function firstProblem(
   return null;
 }
 
-export function newMemoryOf(draft: Draft & { day: string }): NewMemory {
+export function newMemoryOf(draft: Draft & { day: string }): NewMemory & { removePhoto?: boolean } {
+  const keepsake = draft.kind !== 'letter';
   return {
     kind: draft.kind,
     day: draft.day,
     title: draft.title.trim(),
     note: draft.note.trim(),
-    ...(draft.photo && draft.kind !== 'letter' ? { photo: draft.photo } : null),
+    ...(keepsake && draft.photo ? { photo: draft.photo } : null),
+    ...(keepsake && !draft.photo && draft.removePhoto ? { removePhoto: true } : null),
   };
 }
 

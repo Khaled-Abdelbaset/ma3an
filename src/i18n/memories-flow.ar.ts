@@ -24,6 +24,7 @@ export const memoriesFlowAr = {
   'memories.flow.photo.hint': 'أضف صورة، أو اتركها',
   'memories.flow.photo.gallery': 'من صورنا',
   'memories.flow.photo.camera': 'التقط صورة',
+  'memories.flow.photo.remove': 'إزالة الصورة',
   'memories.flow.note.label': 'ملاحظة',
   'memories.flow.note.placeholder': 'ماذا حدث؟ (إن أحببت)',
   'memories.flow.letter.label': 'رسالتك',

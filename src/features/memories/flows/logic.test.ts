@@ -71,6 +71,8 @@ describe('steps', () => {
     const photo = { uri: 'file://a.jpg', width: 10, height: 10 };
     expect(newMemoryOf({ ...draft, photo }).photo).toEqual(photo);
     expect(newMemoryOf({ ...draft, photo, kind: 'letter' }).photo).toBeUndefined();
+    expect(newMemoryOf({ ...draft, removePhoto: true }).removePhoto).toBe(true);
+    expect(newMemoryOf({ ...draft, photo, removePhoto: true }).removePhoto).toBeUndefined();
   });
 });
 
