@@ -60,6 +60,6 @@ describe('channel registry', () => {
   });
 
   it('marks only the private categories as sensitive', () => {
-    expect(CHANNELS.filter((c) => c.sensitive).map((c) => c.category)).toEqual(['message', 'mood']);
+    expect(CHANNELS.filter((c) => c.sensitive).map((c) => c.category)).toEqual(['mood']);
   });
 });

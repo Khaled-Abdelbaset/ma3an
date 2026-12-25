@@ -43,51 +43,30 @@ export function isFresh(createdAt: string, now: number, windowMs = 120_000): boo
   return Number.isFinite(created) && now - created >= -windowMs && now - created <= windowMs;
 }
 
-const PREVIEW_MAX = 140;
-
-/** The start of a message, cut between characters (never inside an emoji's surrogate pair). */
-export function preview(text: string): string {
-  const chars = [...text.trim()];
-  return chars.length <= PREVIEW_MAX ? chars.join('') : `${chars.slice(0, PREVIEW_MAX).join('')}…`;
-}
-
+// What arrived, never what it says (MA3-322). A sticker, photo or sound is only an id, so its
+// push says what it is, not which one. Text, and any kind newer than this function, is a message.
 const KIND_TEXT: Record<string, Record<Lang, string>> = {
+  text: { ar: 'رسالة جديدة', en: 'New message' },
   sticker: { ar: 'ملصق', en: 'Sticker' },
   photo: { ar: 'صورة', en: 'Photo' },
   voice: { ar: 'رسالة صوتية', en: 'Voice note' },
   sound: { ar: 'صوت', en: 'A sound' },
+  secret: { ar: 'رسالة سرية', en: 'Secret message' },
 };
 
 /**
  * The push text: the sender as the receiver knows them (the receiver's own nickname, else the
- * sender's name) and the start of the message. Only used when the receiver allows previews; the
- * shared push builder swaps in a generic text otherwise.
+ * sender's name) and the kind of thing that arrived. It takes no message text on purpose.
  */
 export function buildMessagePush(input: {
   lang: Lang;
   nickname: string | null | undefined;
   profileName: string | null | undefined;
-  body: string | null;
-  kind?: string;
+  kind: string;
 }): { title: string; body: string } {
   const title =
     input.nickname?.trim() ||
     input.profileName?.trim() ||
     (input.lang === 'ar' ? 'شريكك' : 'Your partner');
-  // A sticker, photo or sound is only an id: its push says what it is, not which one.
-  const named = input.kind ? KIND_TEXT[input.kind]?.[input.lang] : undefined;
-  // A secret says only that it is one, whatever the preview setting.
-  const text =
-    input.kind === 'secret'
-      ? input.lang === 'ar'
-        ? 'رسالة سرية'
-        : 'Secret message'
-      : named !== undefined
-      ? named
-      : input.body
-        ? preview(input.body)
-        : input.lang === 'ar'
-          ? 'أرسل لك رسالة'
-          : 'Sent you a message';
-  return { title, body: text };
+  return { title, body: (KIND_TEXT[input.kind] ?? KIND_TEXT.text)[input.lang] };
 }

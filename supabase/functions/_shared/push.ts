@@ -55,7 +55,7 @@ export function buildExpoPush(input: {
 }
 
 /**
- * Whether a push must show the generic text. Only sensitive categories (messages, moods) can hide
+ * Whether a push must show the generic text. Only sensitive categories (moods) can hide
  * their content, and they do unless the receiver consented to previews; a missing consent counts
  * as "no previews" because the default is the most private option.
  */
