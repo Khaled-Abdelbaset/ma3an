@@ -87,6 +87,7 @@ Each feature is a folder in `src/features/` with the same shape (not every featu
 
 | Feature     | What it owns                                                                                                   |
 | ----------- | -------------------------------------------------------------------------------------------------------------- |
+| `backup` | App-wide backup to the person's own Google Drive: connection, settings and the Drive file calls ([BACKUP_SETUP.md](BACKUP_SETUP.md)) |
 | `auth`      | Sign-in, sign-up, Google, sign-out, the `SessionProvider` and `useSession()`                                   |
 | `spaces`    | Spaces list, create/join/leave/remove, members, invite code, title and background, home grouping               |
 | `habits`    | Add, edit, delete a habit; presets; the repeat-day schedule; the form                                          |
