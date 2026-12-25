@@ -1,0 +1,968 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Ma3an memory tree renderer</title>
+<!--
+  Draws the Memory Tree of every growth stage on a transparent canvas, from our own code only.
+  `node scripts/render-memory-tree.js` opens this page headless and saves the pictures.
+  Coordinates are those of docs/mockups/memory-tree.html; the picture shows the band
+  0..780 across and 240..1120 down.
+-->
+<pre id="out"></pre>
+<script>
+  const W = 780;
+  const H = 880;
+  const TOP = 240;
+  const SCALE = 1.2;
+  const TAU = Math.PI * 2;
+
+  let seed = 1;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const R = (a, b) => a + rnd() * (b - a);
+  const pick = (list) => list[Math.floor(rnd() * list.length)];
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const mix = (a, b, t) => a + (b - a) * t;
+
+  function canvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+  /** A layer in scene coordinates. */
+  function layer() {
+    const c = canvas(W * SCALE, H * SCALE);
+    const g = c.getContext('2d');
+    g.setTransform(SCALE, 0, 0, SCALE, 0, -TOP * SCALE);
+    return g;
+  }
+  function paste(g, from, filter) {
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (filter) g.filter = filter;
+    g.drawImage(from.canvas, 0, 0);
+    g.restore();
+  }
+
+  // ---- noise ---------------------------------------------------------------
+  const hash = (x, y) => {
+    let h = (x * 374761393 + y * 668265263) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  };
+  function noise(x, y) {
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    const fx = x - xi;
+    const fy = y - yi;
+    const sx = fx * fx * (3 - 2 * fx);
+    const sy = fy * fy * (3 - 2 * fy);
+    return mix(
+      mix(hash(xi, yi), hash(xi + 1, yi), sx),
+      mix(hash(xi, yi + 1), hash(xi + 1, yi + 1), sx),
+      sy,
+    );
+  }
+  const fbm = (x, y) =>
+    noise(x, y) * 0.55 + noise(x * 2.1 + 7, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3 + 3) * 0.15;
+
+  // ---- wood: swept spheres in a depth buffer, shaded per pixel with bark --------
+  const bez = (p, t) => {
+    const u = 1 - t;
+    return [0, 1].map(
+      (i) =>
+        u * u * u * p[0][i] +
+        3 * u * u * t * p[1][i] +
+        3 * u * t * t * p[2][i] +
+        t * t * t * p[3][i],
+    );
+  };
+
+  function wood(limbs) {
+    const SS = SCALE * 2;
+    const w = Math.round(W * SS);
+    const h = Math.round(H * SS);
+    const depth = new Float32Array(w * h).fill(-1e9);
+    const data = new Float32Array(w * h * 7); // nx, ny, nz, along, across, perpX, perpY
+    const owner = new Int16Array(w * h).fill(-1);
+    const off = new Float32Array(w * h); // how far from that limb's centre line, 0..1
+    for (const [index, limb] of limbs.entries()) {
+      const { p, w0, w1, lift = 0, flare = 0 } = limb;
+      let length = 0;
+      let prev = bez(p, 0);
+      for (let i = 1; i <= 40; i++) {
+        const next = bez(p, i / 40);
+        length += Math.hypot(next[0] - prev[0], next[1] - prev[1]);
+        prev = next;
+      }
+      const steps = Math.ceil(length * SS * 0.9);
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const [x, y] = bez(p, t);
+        const [ax, ay] = bez(p, Math.max(0, t - 0.01));
+        const [bx, by] = bez(p, Math.min(1, t + 0.01));
+        const l = Math.hypot(bx - ax, by - ay) || 1;
+        let px = -(by - ay) / l;
+        let py = (bx - ax) / l;
+        if (px < 0) {
+          px = -px;
+          py = -py;
+        }
+        const along = t * length;
+        // Knots and swellings, so no limb is a smooth tube.
+        const lump = 1 + (noise(along * 0.035, index * 9.7) - 0.5) * 0.2;
+        const radius =
+          ((w0 + (w1 - w0) * Math.pow(t, 0.8)) / 2) * lump * (1 + flare * Math.pow(1 - t, 5));
+        const r = radius * SS;
+        const cx = x * SS;
+        const cy = (y - TOP) * SS;
+        for (let yy = Math.max(0, Math.floor(cy - r)); yy <= Math.min(h - 1, cy + r); yy++) {
+          for (let xx = Math.max(0, Math.floor(cx - r)); xx <= Math.min(w - 1, cx + r); xx++) {
+            const dx = xx - cx;
+            const dy = yy - cy;
+            const d2 = dx * dx + dy * dy;
+            if (d2 > r * r) continue;
+            const z = Math.sqrt(r * r - d2);
+            const k = yy * w + xx;
+            // Within a limb the nearest centre line wins (a smooth tube); between limbs, depth.
+            const q = d2 / (r * r);
+            if (owner[k] === index ? q >= off[k] : z + lift * SS <= depth[k]) continue;
+            depth[k] = z + lift * SS;
+            owner[k] = index;
+            off[k] = q;
+            const o = k * 7;
+            const u = clamp((dx * px + dy * py) / r, -1, 1);
+            data[o] = dx / r;
+            data[o + 1] = dy / r;
+            data[o + 2] = z / r;
+            data[o + 3] = along + index * 137;
+            data[o + 4] = Math.asin(u) * Math.max(radius, 9);
+            data[o + 5] = px;
+            data[o + 6] = py;
+          }
+        }
+      }
+    }
+
+    const c = canvas(w, h);
+    const g = c.getContext('2d');
+    const image = g.createImageData(w, h);
+    const light = [0.66, -0.46, 0.59];
+    for (let k = 0; k < w * h; k++) {
+      if (depth[k] < -1e8) continue;
+      const o = k * 7;
+      const along = data[o + 3];
+      const across = data[o + 4];
+      // Long furrows that wander: stretched noise, warped a little across.
+      const warp = (noise(along * 0.045, across * 0.08) - 0.5) * 7;
+      const ridge = (a) => Math.abs(fbm((a + warp) * 0.23, along * 0.035) * 2 - 1);
+      const here = ridge(across);
+      const slope = ridge(across + 1.2) - ridge(across - 1.2);
+      const grain = fbm(across * 0.8, along * 0.35);
+      let nx = data[o] + data[o + 5] * slope * 1.3;
+      let ny = data[o + 1] + data[o + 6] * slope * 1.3;
+      let nz = data[o + 2];
+      const n = Math.hypot(nx, ny, nz) || 1;
+      nx /= n;
+      ny /= n;
+      nz /= n;
+      const lambert = Math.max(0, nx * light[0] + ny * light[1] + nz * light[2]);
+      const groove = 0.42 + 0.58 * clamp(here * 2.6, 0, 1);
+      const tone = groove * (0.72 + grain * 0.56);
+      const rim = Math.pow(1 - data[o + 2], 2) * Math.max(0, data[o]);
+      const fill = Math.max(0, -data[o]) * (1 - data[o + 2]);
+      const y = k / w / SS + TOP;
+      const shadow = clamp(1 - (700 - y) / 260, 0.62, 1); // under the crown it is darker
+      const lit = (0.24 + lambert * 1.02) * tone * shadow;
+      let r = 150 * lit + rim * 235 * shadow + fill * 46;
+      let gr = 100 * lit + rim * 140 * shadow + fill * 30;
+      let b = 82 * lit + rim * 112 * shadow + fill * 68;
+      // Moss creeps up from the ground.
+      const moss =
+        clamp((y - 884) / 60, 0, 1) * clamp((fbm(across * 0.12, along * 0.12) - 0.42) * 4, 0, 1);
+      r = mix(r, 108 * lit + 8, moss * 0.8);
+      gr = mix(gr, 138 * lit + 12, moss * 0.8);
+      b = mix(b, 62 * lit + 8, moss * 0.8);
+      image.data.set([r, gr, b, 255], k * 4);
+    }
+    g.putImageData(image, 0, 0);
+    return c;
+  }
+
+  function drawWood(g, limbs) {
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.imageSmoothingQuality = 'high';
+    g.shadowColor = 'rgba(12,4,10,.45)';
+    g.shadowBlur = 7 * SCALE;
+    g.shadowOffsetX = -3 * SCALE;
+    g.shadowOffsetY = 4 * SCALE;
+    g.drawImage(wood(limbs), 0, 0, W * SCALE, H * SCALE);
+    g.restore();
+  }
+
+  // ---- blossoms and leaves ---------------------------------------------------
+  const SHADES = [
+    ['#3c1836', '#5c2647'],
+    ['#5a2144', '#83335a'],
+    ['#7c2e52', '#ab4a6e'],
+    ['#a2426a', '#cf6585'],
+    ['#c45c7e', '#e9849b'],
+    ['#de7b96', '#f7a9b6'],
+    ['#ee9cad', '#ffc9ce'],
+    ['#f8bcc2', '#ffe2dd'],
+    ['#ffd8d4', '#fff5ee'],
+  ];
+  const LEAVES = [
+    ['#1f3330', '#35503b'],
+    ['#2f4a35', '#567448'],
+    ['#47663c', '#83a056'],
+    ['#66863f', '#b0c46c'],
+  ];
+
+  function sprite(paint) {
+    const c = canvas(64, 64);
+    const g = c.getContext('2d');
+    g.translate(32, 32);
+    g.shadowColor = 'rgba(40,6,30,.42)';
+    g.shadowBlur = 5;
+    g.shadowOffsetX = -2;
+    g.shadowOffsetY = 4;
+    paint(g);
+    return c;
+  }
+
+  function petalPath(g, len, wide) {
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.bezierCurveTo(wide, -len * 0.15, wide, -len * 0.92, wide * 0.3, -len);
+    g.lineTo(0, -len * 0.84); // the notch of a cherry petal
+    g.lineTo(-wide * 0.3, -len);
+    g.bezierCurveTo(-wide, -len * 0.92, -wide, -len * 0.15, 0, 0);
+  }
+
+  seed = 33;
+  const blossoms = SHADES.map(([deep, pale]) =>
+    Array.from({ length: 6 }, (_, variant) =>
+      sprite((g) => {
+        g.rotate(R(0, TAU));
+        g.scale(1, variant < 2 ? 1 : R(0.55, 0.9)); // some face us, some are turned
+        const gr = g.createRadialGradient(0, 0, 2, 0, 0, 22);
+        gr.addColorStop(0, deep);
+        gr.addColorStop(0.55, pale);
+        gr.addColorStop(1, pale);
+        const turn = R(0, TAU);
+        for (let i = 0; i < 5; i++) {
+          g.save();
+          g.rotate(turn + (i * TAU) / 5);
+          g.fillStyle = gr;
+          petalPath(g, R(19, 22), R(11, 13));
+          g.fill();
+          g.shadowColor = 'transparent';
+          g.strokeStyle = 'rgba(255,240,236,.35)';
+          g.lineWidth = 1;
+          g.stroke();
+          g.restore();
+        }
+        g.shadowColor = 'transparent';
+        g.fillStyle = deep;
+        g.beginPath();
+        g.arc(0, 0, 4, 0, TAU);
+        g.fill();
+        g.strokeStyle = 'rgba(255,224,170,.9)';
+        g.fillStyle = '#ffe3a0';
+        for (let i = 0; i < 7; i++) {
+          const a = R(0, TAU);
+          const d = R(5, 9);
+          g.lineWidth = 0.8;
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+          g.stroke();
+          g.beginPath();
+          g.arc(Math.cos(a) * d, Math.sin(a) * d, 1.4, 0, TAU);
+          g.fill();
+        }
+      }),
+    ),
+  );
+
+  const leaves = LEAVES.map(([deep, pale]) =>
+    Array.from({ length: 4 }, () =>
+      sprite((g) => {
+        g.rotate(R(0, TAU));
+        g.scale(1, R(0.6, 1));
+        const gr = g.createLinearGradient(-12, -10, 14, 10);
+        gr.addColorStop(0, deep);
+        gr.addColorStop(1, pale);
+        g.fillStyle = gr;
+        g.beginPath();
+        g.moveTo(-24, 0);
+        g.quadraticCurveTo(-4, -17, 26, 0);
+        g.quadraticCurveTo(-4, 17, -24, 0);
+        g.fill();
+        g.shadowColor = 'transparent';
+        g.strokeStyle = 'rgba(214,236,170,.4)';
+        g.lineWidth = 1.3;
+        g.beginPath();
+        g.moveTo(-24, 0);
+        g.quadraticCurveTo(0, -2, 24, 0);
+        for (let x = -12; x < 16; x += 9) {
+          g.moveTo(x, -1);
+          g.lineTo(x + 8, -7);
+          g.moveTo(x, -1);
+          g.lineTo(x + 8, 6);
+        }
+        g.stroke();
+      }),
+    ),
+  );
+
+  const stamp = (g, img, x, y, size) => g.drawImage(img, x - size, y - size, size * 2, size * 2);
+
+  /**
+   * A clump of the crown, lit as a ball from the top right: dark below and inside, pale on the
+   * side that faces the light.
+   */
+  function clump(g, cx, cy, r, { count, lift, size = 9.5, leafy = 0.14, green = 1 }) {
+    const items = [];
+    for (let i = 0; i < count; i++) {
+      const a = R(0, TAU);
+      const d = Math.sqrt(rnd());
+      const nx = Math.cos(a) * d;
+      const ny = Math.sin(a) * d;
+      const nz = Math.sqrt(Math.max(0, 1 - d * d)) * (rnd() < 0.3 ? 0.3 : 1);
+      items.push([nx, ny, nz]);
+    }
+    items.sort((p, q) => p[2] - q[2]);
+    for (const [nx, ny, nz] of items) {
+      const lambert = nx * 0.5 - ny * 0.72 + nz * 0.45;
+      const x = cx + nx * r + R(-3, 3);
+      const y = cy + ny * r * 0.82 + R(-3, 3);
+      if (rnd() < leafy) {
+        const k = clamp(Math.round(green + lambert * 2 + R(-0.6, 0.6)), 0, 3);
+        stamp(g, pick(leaves[k]), x, y, size * R(1.1, 1.6));
+      } else {
+        const k = clamp(Math.round(lift + lambert * 3.2 + R(-0.8, 0.8)), 0, 8);
+        stamp(g, pick(blossoms[k]), x, y, size * R(0.8, 1.35));
+      }
+    }
+  }
+
+  // ---- ground: a floating island ------------------------------------------------
+  function rock(g, x, y, rx, ry, base) {
+    const n = 7;
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + R(-0.25, 0.25);
+      pts.push([x + Math.cos(a) * rx * R(0.82, 1.18), y + Math.sin(a) * ry * R(0.82, 1.18)]);
+    }
+    const mid = [x + R(-0.2, 0.35) * rx, y - R(0, 0.4) * ry];
+    for (let i = 0; i < n; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % n];
+      const ex = (a[0] + b[0]) / 2 - mid[0];
+      const ey = (a[1] + b[1]) / 2 - mid[1];
+      const l = Math.hypot(ex, ey) || 1;
+      const lambert = (ex / l) * 0.55 - (ey / l) * 0.75;
+      const deep = clamp((y - 960) / 120, 0, 1);
+      const k = (0.72 + lambert * 0.5 + R(-0.05, 0.05)) * (1 - deep * 0.34);
+      g.fillStyle = g.strokeStyle = `rgb(${base.map((v) => Math.round(v * k)).join(',')})`;
+      g.lineWidth = 0.8;
+      g.beginPath();
+      g.moveTo(...mid);
+      g.lineTo(...a);
+      g.lineTo(...b);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      if (lambert > 0.35) {
+        g.strokeStyle = 'rgba(255,208,196,.45)';
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.moveTo(...a);
+        g.lineTo(...b);
+        g.stroke();
+      }
+    }
+  }
+
+  /** Speckle and cracks over everything already painted on the layer. */
+  function weather(g, strength) {
+    const { width, height } = g.canvas;
+    const image = g.getImageData(0, 0, width, height);
+    const d = image.data;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        if (!d[i + 3]) continue;
+        const n = fbm(x * 0.09, y * 0.11) - 0.5 + (hash(x, y) - 0.5) * 0.22;
+        const k = 1 + n * strength;
+        d[i] *= k;
+        d[i + 1] *= k;
+        d[i + 2] *= k;
+      }
+    }
+    g.putImageData(image, 0, 0);
+  }
+
+  function grass(g, count, from, to) {
+    const colors = ['#93a865', '#5f7a45', '#b4c27e', '#48603a', '#77934f'];
+    for (let i = 0; i < count; i++) {
+      const a = R(0, TAU);
+      const d = Math.sqrt(rnd());
+      const x = 390 + Math.cos(a) * d * 234;
+      const y = 952 + Math.sin(a) * d * 33;
+      if (y < from || y >= to) continue;
+      const tall = R(8, 20) * (1.15 - d * 0.35);
+      const lean = R(-8, 8);
+      g.fillStyle = pick(colors);
+      g.beginPath();
+      g.moveTo(x - 1.5, y);
+      g.quadraticCurveTo(x + lean * 0.2, y - tall * 0.7, x + lean, y - tall);
+      g.quadraticCurveTo(x + lean * 0.5, y - tall * 0.5, x + 1.5, y);
+      g.fill();
+    }
+  }
+
+  function daisy(g, x, y, s) {
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = '#fbe9e4';
+      g.beginPath();
+      const a = (i * TAU) / 6;
+      g.ellipse(x + Math.cos(a) * s, y + Math.sin(a) * s * 0.6, s * 0.8, s * 0.42, a, 0, TAU);
+      g.fill();
+    }
+    g.fillStyle = '#ffcf6e';
+    g.beginPath();
+    g.arc(x, y, s * 0.6, 0, TAU);
+    g.fill();
+  }
+
+  function island(g) {
+    seed = 51;
+    const rocks = layer();
+    const tones = [
+      [196, 150, 154],
+      [160, 122, 132],
+      [212, 172, 158],
+      [138, 108, 126],
+    ];
+    // The hanging underside: rows of stones that narrow to a point.
+    for (let row = 6; row >= 0; row--) {
+      const span = 232 * (1 - Math.pow(row / 7.2, 1.5));
+      const y = 964 + row * 17;
+      for (let x = 390 - span; x <= 390 + span; x += R(30, 46)) {
+        rock(rocks, x, y + R(-6, 8), R(24, 40), R(15, 27), pick(tones));
+      }
+    }
+    for (let x = 164; x <= 616; x += 27) rock(rocks, x, 962 + R(-3, 3), 22, 14, pick(tones));
+    weather(rocks, 0.5);
+    paste(g, rocks);
+
+    const soil = g.createLinearGradient(0, 918, 0, 984);
+    soil.addColorStop(0, '#7c8f56');
+    soil.addColorStop(0.55, '#47603a');
+    soil.addColorStop(1, '#3a2a24');
+    g.fillStyle = soil;
+    g.beginPath();
+    g.ellipse(390, 952, 236, 34, 0, 0, TAU);
+    g.fill();
+    for (let i = 0; i < 260; i++) {
+      const a = R(0, TAU);
+      const d = Math.sqrt(rnd());
+      g.fillStyle = pick(['rgba(143,163,98,.5)', 'rgba(40,56,32,.45)', 'rgba(176,190,120,.35)']);
+      g.beginPath();
+      g.ellipse(
+        390 + Math.cos(a) * d * 226,
+        952 + Math.sin(a) * d * 30,
+        R(4, 11),
+        R(2, 4),
+        0,
+        0,
+        TAU,
+      );
+      g.fill();
+    }
+    grass(g, 620, 0, 956);
+    // Moss that spills over the edge.
+    for (let i = 0; i < 150; i++) {
+      const x = R(166, 614);
+      const edge = 952 + 34 * Math.sqrt(Math.max(0, 1 - ((x - 390) / 236) ** 2));
+      stamp(g, pick(leaves[Math.floor(R(1, 3.4))]), x, edge - R(0, 8), R(4, 8));
+    }
+  }
+
+  function foreground(g, petals) {
+    seed = 808;
+    grass(g, 520, 956, 1100);
+    for (let i = 0; i < 16; i++) daisy(g, R(190, 590), R(955, 978), R(2.4, 4));
+    for (let i = 0; i < petals; i++) {
+      g.fillStyle = pick(['#f3a5b0', '#fcc9cb', '#e27f95']);
+      g.beginPath();
+      g.ellipse(390 + R(-215, 215), R(934, 978), R(3, 6), R(1.8, 3.4), R(0, TAU), 0, TAU);
+      g.fill();
+    }
+  }
+
+  const ROOTS = [
+    [[372, 918], [330, 938], [292, 952], [214, 962], 34],
+    [[380, 932], [352, 960], [318, 958], [300, 1012], 24],
+    [[412, 924], [456, 934], [492, 958], [572, 958], 32],
+    [[402, 934], [424, 966], [466, 962], [478, 1018], 22],
+    [[390, 936], [400, 962], [372, 978], [394, 1030], 20],
+  ];
+  const roots = (scale) =>
+    ROOTS.map(([a, b, c, d, w]) => ({
+      p: [a, b, c, d].map(([x, y]) => [390 + (x - 390) * (0.45 + scale * 0.55), y]),
+      w0: w * scale,
+      w1: 2,
+    }));
+
+  // ---- the stages -------------------------------------------------------------
+  /** Draws about the foot of the tree, larger. */
+  function enlarge(g, by) {
+    g.save();
+    g.translate(390, 950);
+    g.scale(by, by);
+    g.translate(-390, -950);
+  }
+
+  function seedStage(g) {
+    island(g);
+    enlarge(g, 1.45);
+    seed = 12;
+    // A little mound of fresh earth with the seed resting in it.
+    for (let i = 0; i < 46; i++) {
+      const a = R(Math.PI, TAU);
+      const d = Math.sqrt(rnd());
+      rock(
+        g,
+        390 + Math.cos(a) * d * 62,
+        950 + Math.sin(a) * d * 22 + R(0, 8),
+        R(7, 14),
+        R(5, 9),
+        [120, 80, 66],
+      );
+    }
+    const glow = g.createRadialGradient(390, 912, 4, 390, 912, 74);
+    glow.addColorStop(0, 'rgba(255,220,150,.85)');
+    glow.addColorStop(1, 'rgba(255,190,140,0)');
+    g.fillStyle = glow;
+    g.fillRect(310, 830, 160, 160);
+    const body = g.createRadialGradient(400, 902, 3, 390, 916, 30);
+    body.addColorStop(0, '#fff0c4');
+    body.addColorStop(0.5, '#d99a5c');
+    body.addColorStop(1, '#6d3b2c');
+    g.fillStyle = body;
+    g.beginPath();
+    g.moveTo(390, 884);
+    g.bezierCurveTo(424, 904, 420, 938, 390, 940);
+    g.bezierCurveTo(360, 938, 356, 904, 390, 884);
+    g.fill();
+    g.strokeStyle = '#9fc06a';
+    g.lineWidth = 6;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(391, 888);
+    g.bezierCurveTo(394, 868, 382, 858, 394, 846);
+    g.stroke();
+    stamp(g, leaves[3][1], 408, 842, 17);
+    g.restore();
+    foreground(g, 8);
+  }
+
+  function sproutStage(g) {
+    island(g);
+    const big = (limb) => ({
+      ...limb,
+      p: limb.p.map(([x, y]) => [390 + (x - 390) * 1.4, 950 - (950 - y) * 1.4]),
+      w0: limb.w0 * 1.3,
+      w1: limb.w1 * 1.3,
+    });
+    drawWood(g, [
+      ...[
+        {
+          p: [
+            [388, 950],
+            [372, 880],
+            [414, 838],
+            [390, 752],
+          ],
+          w0: 24,
+          w1: 9,
+          flare: 0.8,
+        },
+        {
+          p: [
+            [390, 862],
+            [364, 838],
+            [338, 842],
+            [314, 812],
+          ],
+          w0: 10,
+          w1: 4,
+        },
+        {
+          p: [
+            [393, 826],
+            [420, 806],
+            [446, 808],
+            [470, 772],
+          ],
+          w0: 10,
+          w1: 4,
+        },
+      ].map(big),
+      ...roots(0.4),
+    ]);
+    enlarge(g, 1.4);
+    const leaf = (x, y, angle, size) => {
+      g.save();
+      g.translate(x, y);
+      g.rotate(angle);
+      const gr = g.createLinearGradient(0, -size * 0.4, size, size * 0.3);
+      gr.addColorStop(0, '#3f6238');
+      gr.addColorStop(1, '#b7d374');
+      g.shadowColor = 'rgba(10,20,10,.45)';
+      g.shadowBlur = 10;
+      g.shadowOffsetY = 5;
+      g.fillStyle = gr;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.bezierCurveTo(size * 0.25, -size * 0.55, size * 0.75, -size * 0.45, size, 0);
+      g.bezierCurveTo(size * 0.75, size * 0.42, size * 0.25, size * 0.45, 0, 0);
+      g.fill();
+      g.shadowColor = 'transparent';
+      g.strokeStyle = 'rgba(232,248,190,.55)';
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(size * 0.5, -size * 0.06, size * 0.92, 0);
+      for (let k = 0.2; k < 0.75; k += 0.17) {
+        g.moveTo(size * k, -size * 0.03);
+        g.quadraticCurveTo(size * (k + 0.1), -size * 0.12, size * (k + 0.17), -size * 0.24);
+        g.moveTo(size * k, -size * 0.03);
+        g.quadraticCurveTo(size * (k + 0.1), size * 0.08, size * (k + 0.17), size * 0.21);
+      }
+      g.stroke();
+      g.restore();
+    };
+    leaf(314, 812, Math.PI + 0.15, 74);
+    leaf(322, 818, -2.1, 52);
+    leaf(470, 772, -0.2, 76);
+    leaf(462, 778, -1.25, 50);
+    leaf(390, 752, -2.25, 66);
+    leaf(390, 752, -0.8, 60);
+    seed = 3;
+    for (const [x, y, s] of [
+      [390, 740, 17],
+      [344, 822, 10],
+      [446, 798, 11],
+    ]) {
+      stamp(g, pick(blossoms[6]), x, y, s);
+    }
+    g.restore();
+    foreground(g, 16);
+  }
+
+  /** A forking branch; collects its tips, where the foliage goes. */
+  function branch(limbs, tips, x, y, angle, len, w, depth) {
+    const bend = R(-0.5, 0.5);
+    const ex = x + Math.cos(angle) * len;
+    const ey = y + Math.sin(angle) * len;
+    limbs.push({
+      p: [
+        [x, y],
+        [x + Math.cos(angle - bend) * len * 0.4, y + Math.sin(angle - bend) * len * 0.4],
+        [ex - Math.cos(angle + bend) * len * 0.3, ey - Math.sin(angle + bend) * len * 0.3],
+        [ex, ey],
+      ],
+      w0: w,
+      w1: w * 0.6,
+    });
+    if (depth < 3) tips.push([ex, ey]);
+    if (depth === 0) return;
+    for (const side of [-1, 1]) {
+      let a = angle + side * R(0.28, 0.75);
+      a += (-Math.PI / 2 - a) * 0.12;
+      branch(limbs, tips, ex, ey, a, len * R(0.68, 0.84), w * 0.6, depth - 1);
+    }
+  }
+
+  /**
+   * Two trunks that wind round each other. `s` scales the whole tree about its foot, `fat` its
+   * girth; `twigs` is how many times each main branch forks.
+   */
+  function skeleton(s, fat, twigs) {
+    seed = 4211;
+    const at = (p) => p.map(([x, y]) => [390 + (x - 390) * s, 950 - (950 - y) * s]);
+    const limb = (p, w0, w1, extra = {}) => ({
+      p: at(p),
+      w0: w0 * s * fat,
+      w1: w1 * s * fat,
+      ...extra,
+    });
+    const limbs = [
+      limb(
+        [
+          [350, 948],
+          [296, 850],
+          [446, 790],
+          [374, 696],
+        ],
+        68,
+        44,
+        { flare: 0.4, lift: 4 },
+      ),
+      limb(
+        [
+          [434, 950],
+          [492, 830],
+          [326, 800],
+          [412, 688],
+        ],
+        60,
+        40,
+        { flare: 0.4 },
+      ),
+      limb(
+        [
+          [374, 712],
+          [354, 648],
+          [298, 662],
+          [262, 600],
+        ],
+        42,
+        26,
+      ),
+      limb(
+        [
+          [408, 702],
+          [432, 640],
+          [486, 650],
+          [526, 590],
+        ],
+        40,
+        24,
+      ),
+      limb(
+        [
+          [390, 712],
+          [414, 640],
+          [366, 598],
+          [392, 532],
+        ],
+        38,
+        24,
+      ),
+      limb(
+        [
+          [364, 764],
+          [298, 718],
+          [248, 742],
+          [190, 700],
+        ],
+        24,
+        12,
+      ),
+      limb(
+        [
+          [424, 752],
+          [482, 714],
+          [538, 742],
+          [596, 692],
+        ],
+        23,
+        11,
+      ),
+      ...roots(s * fat),
+    ];
+    const tips = [];
+    for (const [x, y, a, len, w, d] of [
+      [262, 600, -2.55, 82, 26, twigs],
+      [392, 532, -1.62, 80, 24, twigs],
+      [526, 590, -0.62, 82, 24, twigs],
+      [190, 700, -2.95, 56, 12, twigs - 1],
+      [596, 692, -0.2, 56, 11, twigs - 1],
+    ]) {
+      const [[px, py]] = at([[x, y]]);
+      branch(limbs, tips, px, py, a, len * s, w * s * fat, d);
+    }
+    return { limbs, tips };
+  }
+
+  function dome(count, cx, cy, rx, ry) {
+    const list = [];
+    for (let i = 0; i < count; i++) {
+      const a = R(Math.PI * 0.96, Math.PI * 2.04);
+      const d = Math.sqrt(R(0.03, 1));
+      list.push([cx + Math.cos(a) * d * rx, cy + Math.sin(a) * d * ry]);
+    }
+    // The higher clumps sit further back.
+    return list.sort((a, b) => a[1] - b[1]);
+  }
+
+  function crown(g, o) {
+    const tree = skeleton(o.s, o.fat, o.twigs);
+    island(g);
+    seed = 777;
+    const places = dome(o.domes, 390, o.cy, o.rx, o.ry);
+    // A second, smaller dome fills the heart of the crown.
+    places.push(...dome(Math.round(o.domes * 0.3), 390, o.cy + 14, o.rx * 0.56, o.ry * 0.44));
+    const back = layer();
+    for (const [x, y] of places) {
+      clump(back, x, y, R(34, 54) * o.clumpScale, {
+        count: o.backCount,
+        lift: o.lift - 1.6 + (o.cy - y) / 240,
+        leafy: o.leafy,
+        green: 0.4,
+      });
+    }
+    // Farther foliage is softer and dimmer, which gives the crown its depth.
+    paste(g, back, 'blur(1.1px) brightness(.82) saturate(.92)');
+    drawWood(g, tree.limbs);
+    seed = 1234;
+    for (const [x, y] of tree.tips) {
+      clump(g, x + R(-12, 12), y + R(-20, 4), R(36, 50) * o.clumpScale, {
+        count: o.frontCount,
+        lift: o.lift,
+        leafy: o.leafy,
+        green: 1.2,
+      });
+    }
+    places.forEach(([x, y], i) => {
+      if (i % 3 === 0 && (y < o.cy - 40 || Math.abs(x - 390) > o.rx * 0.55)) {
+        clump(g, x, y - 8, 32 * o.clumpScale, {
+          count: o.frontCount * 0.6,
+          lift: o.lift + 1,
+          leafy: o.leafy,
+          green: 1.6,
+        });
+      }
+    });
+    return tree;
+  }
+
+  function youngStage(g) {
+    crown(g, {
+      s: 0.82,
+      fat: 0.86,
+      twigs: 2,
+      cy: 600,
+      rx: 205,
+      ry: 130,
+      domes: 26,
+      backCount: 46,
+      frontCount: 44,
+      clumpScale: 0.9,
+      lift: 3.6,
+      leafy: 0.46,
+    });
+    foreground(g, 22);
+  }
+
+  function bloomingStage(g) {
+    crown(g, {
+      s: 1,
+      fat: 1,
+      twigs: 3,
+      cy: 562,
+      rx: 292,
+      ry: 222,
+      domes: 70,
+      backCount: 72,
+      frontCount: 46,
+      clumpScale: 1,
+      lift: 4.2,
+      leafy: 0.13,
+    });
+    foreground(g, 55);
+  }
+
+  /** A trailing spray of blossoms, like a weeping cherry. */
+  function strand(g, x, y, len) {
+    const sway = R(-12, 12);
+    g.strokeStyle = '#6a3b3c';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + sway, y + len * 0.5, x + sway * 0.3, y + len);
+    g.stroke();
+    for (let t = 0; t < 1; t += 9 / len) {
+      const px = x + 2 * (1 - t) * t * sway + t * t * sway * 0.3;
+      const k = clamp(Math.round(4 + t * 3 + R(-1, 1)), 0, 8);
+      stamp(
+        g,
+        pick(blossoms[k]),
+        px + R(-6, 6),
+        y + len * t + R(-3, 3),
+        R(5, 10) * (1.2 - t * 0.6),
+      );
+      if (rnd() < 0.25) stamp(g, pick(leaves[2]), px + R(-8, 8), y + len * t, R(6, 9));
+    }
+  }
+
+  function grandStage(g) {
+    crown(g, {
+      s: 1.02,
+      fat: 1.22,
+      twigs: 3,
+      cy: 552,
+      rx: 288,
+      ry: 232,
+      domes: 96,
+      backCount: 76,
+      frontCount: 54,
+      clumpScale: 1.04,
+      lift: 4.7,
+      leafy: 0.09,
+    });
+    seed = 62;
+    for (const [x, y, len] of [
+      [100, 640, 120],
+      [132, 668, 82],
+      [170, 648, 150],
+      [214, 636, 66],
+      [264, 620, 100],
+      [512, 622, 92],
+      [566, 640, 70],
+      [612, 652, 142],
+      [652, 660, 88],
+      [692, 636, 128],
+      [70, 602, 80],
+      [710, 600, 74],
+    ]) {
+      strand(g, x, y, len);
+      clump(g, x, y - 6, 24, { count: 18, lift: 4, green: 1.4 });
+    }
+    foreground(g, 90);
+    // Small warm lights in the crown.
+    seed = 99;
+    for (let i = 0; i < 46; i++) {
+      const x = R(130, 650);
+      const y = R(350, 660);
+      const r = R(5, 10);
+      const glow = g.createRadialGradient(x, y, 0, x, y, r);
+      glow.addColorStop(0, 'rgba(255,240,190,.95)');
+      glow.addColorStop(0.3, 'rgba(255,208,135,.45)');
+      glow.addColorStop(1, 'rgba(255,208,135,0)');
+      g.fillStyle = glow;
+      g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+  }
+
+  const stages = {
+    seed: seedStage,
+    sprout: sproutStage,
+    young: youngStage,
+    blooming: bloomingStage,
+    grand: grandStage,
+  };
+  const out = {};
+  for (const [name, draw] of Object.entries(stages)) {
+    const g = layer();
+    draw(g);
+    out[name] = g.canvas.toDataURL('image/png');
+  }
+  document.getElementById('out').textContent = '@@' + JSON.stringify(out) + '@@';
+</script>

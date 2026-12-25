@@ -29,6 +29,7 @@ describe('isRoomRoute', () => {
     'spaces/[id]/room/chat',
     'spaces/[id]/room-settings',
     'spaces/[id]/room-sound',
+    'spaces/[id]/room-memories',
     'spaces/[id]/make-sticker',
     'spaces/[id]/date-lock',
   ])('covers %s', (name) => expect(isRoomRoute(name)).toBe(true));

@@ -11,7 +11,7 @@ import { BoardButton } from './board-button';
 import { Fold } from './fold';
 
 export type RoomPlace =
-  'room-chat' | 'room-secrets' | 'room-scheduled' | 'room-dates' | 'date-lock';
+  'room-chat' | 'room-secrets' | 'room-scheduled' | 'room-dates' | 'room-memories' | 'date-lock';
 
 const ICON = 21;
 
@@ -119,8 +119,8 @@ export function MessagesPill({
 }
 
 /**
- * At the other edge: the nudge, our dates and settings. The nudge needs a partner; the other two
- * are always there.
+ * At the other edge: the nudge, our memories, our dates and settings. The nudge needs a partner;
+ * the others are always there.
  */
 export function UsPill({
   nudge,
@@ -133,6 +133,10 @@ export function UsPill({
   return (
     <Pill icon="heart-outline" label={t('roomHome.us')}>
       {nudge}
+      <PlaceButton
+        item={{ place: 'room-memories', icon: 'tree-outline', label: t('memories.tree.button') }}
+        onOpen={onOpen}
+      />
       <PlaceButton
         item={{ place: 'room-dates', icon: 'calendar-heart-outline', label: t('dates.title') }}
         onOpen={onOpen}
