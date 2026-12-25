@@ -42,7 +42,7 @@ export function usePartnerKey(partnerId: string) {
   return useQuery({
     queryKey: queryKeys.partnerKey(userId, partnerId),
     queryFn: async () => (await loadKeys(partnerId)).find((key) => !key.replaced) ?? null,
-    enabled: !!userId,
+    enabled: !!userId && !!partnerId,
     ...cacheOptions('room'),
     meta: PRIVATE_META,
   });
