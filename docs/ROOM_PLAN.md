@@ -81,8 +81,8 @@ As built (steps 1 and 4):
 - The Room settings are rows only. Each change is its own screens, one question each: the current
   date, then a suggested or own question, then its date. Changing only the date skips the question.
 - Each wait after 5 wrong tries is double the last one (15 minutes up to 24 hours).
-- The lock guards the app's screens. It does not encrypt: notification previews still show message
-  text, and the database still lets a signed-in member read their own Room.
+- The lock guards the app's screens. It does not encrypt: the database still lets a
+  signed-in member read their own Room.
 
 ## 5. Keyboard stickers
 
