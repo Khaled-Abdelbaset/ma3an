@@ -38,7 +38,7 @@ export function OverflowMenu({
           accessibilityViewIsModal
           style={[
             styles.sheet,
-            { backgroundColor: theme.surface, borderColor: theme.border },
+            { backgroundColor: theme.surface },
             elevation('high', dark),
           ]}
         >
@@ -69,7 +69,6 @@ const styles = StyleSheet.create({
   sheet: {
     minWidth: 220,
     borderRadius: Radius.lg,
-    borderWidth: 1,
     paddingVertical: Spacing.one,
     overflow: 'hidden',
   },
