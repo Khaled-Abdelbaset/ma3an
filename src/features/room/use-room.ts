@@ -6,10 +6,20 @@ import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { errorText, unwrap } from '@/lib/query/unwrap';
 
-import { loadMessages, loadReceipts, markRoomRead, subscribeToRoom } from './api';
+import { loadReceipts, markRoomRead, subscribeToRoom } from './api';
+import { roomStore } from './local';
+import { chatPage, keepMessage } from './local/room';
 import { useMediaOutbox } from './media/use-media-outbox';
 import { findOriginal, type Loaded } from './reply/jump';
-import { allMessages, buildThread, newestFromPartner, nextCursor, withMessage } from './logic';
+import {
+  allMessages,
+  buildThread,
+  isChatKind,
+  newestFromPartner,
+  nextCursor,
+  PAGE_SIZE,
+  withMessage,
+} from './logic';
 import * as outbox from './outbox';
 import { refreshDerived } from './refresh-derived';
 import type { Cursor, History, Message, Outgoing } from './types';
@@ -19,9 +29,9 @@ const NO_OUTGOING: Outgoing[] = [];
 
 /**
  * One couple room: the history (30 at a time, older pages on demand), live messages and ticks,
- * and sending. Everything stays in memory: Room data is never written to the phone's disk, so
- * offline it shows what was loaded since the app started. Only
- * messages not yet sent are kept on disk (`outbox.ts`, MS8).
+ * and sending. The history is read from the phone's copy (`local/`, PB2), so the chat opens at
+ * once and can be read offline; a fetch asks the server for news, keeps it and reads the copy.
+ * Messages not yet sent are kept apart (`outbox.ts`, MS8).
  *
  * `active` is true while the person can actually see the chat; only then are messages marked read.
  */
@@ -32,7 +42,7 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
 
   const history = useInfiniteQuery({
     queryKey: queryKeys.roomMessages(userId, spaceId),
-    queryFn: async ({ pageParam }) => unwrap(await loadMessages(spaceId, pageParam)),
+    queryFn: async ({ pageParam }) => unwrap(await chatPage({ userId, spaceId }, pageParam)),
     initialPageParam: null as Cursor | null,
     getNextPageParam: (lastPage) => nextCursor(lastPage),
     enabled: !!userId,
@@ -59,6 +69,18 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     placeholderData: undefined,
   });
 
+  // What the phone holds is shown at once, while the fetch above is still asking the server.
+  useEffect(() => {
+    if (!userId) return;
+    void roomStore.page({ userId, spaceId }, null, PAGE_SIZE).then((rows) => {
+      if (rows.length === 0) return;
+      client.setQueryData<History>(
+        queryKeys.roomMessages(userId, spaceId),
+        (data) => data ?? { pages: [rows], pageParams: [null] },
+      );
+    });
+  }, [client, userId, spaceId]);
+
   useEffect(() => {
     if (!userId) return;
     const messagesKey = queryKeys.roomMessages(userId, spaceId);
@@ -70,6 +92,7 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     return subscribeToRoom(spaceId, {
       onMessage: (message, isNew) => {
         if (!isNew) refreshPinsAndQuotes();
+        if (isChatKind(message.kind)) keepMessage({ userId, spaceId }, message, isNew);
         client.setQueryData<History>(messagesKey, (data) =>
           data ? withMessage(data, message, isNew) : data,
         );

@@ -4,6 +4,7 @@ import { queryKeys } from '@/lib/query/keys';
 
 import { deleteMessageForMe, unsendMessage } from './api';
 import { asUnsent } from './delete-logic';
+import { forgetMessage, keepMessage } from './local/room';
 import { withMessage } from './logic';
 import type { History, Message } from './types';
 
@@ -41,6 +42,7 @@ export async function unsend(room: Room, message: Message): Promise<string | nul
     return result.error;
   }
   write(room, result.data);
+  keepMessage(room, result.data, false);
   return null;
 }
 
@@ -53,6 +55,7 @@ export async function deleteForMe(room: Room, messageId: string): Promise<string
     void reload(room);
     return result.error;
   }
+  forgetMessage(room, messageId);
   // The server now leaves it out of every page; reloading keeps the pages full.
   void reload(room);
   return null;

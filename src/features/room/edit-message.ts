@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query/keys';
 
 import { editMessage } from './api';
+import { keepMessage } from './local/room';
 import { withMessage } from './logic';
 import { refreshDerived } from './refresh-derived';
 import type { History } from './types';
@@ -21,6 +22,7 @@ export async function saveEdit(
 ): Promise<string | null> {
   const result = await editMessage(messageId, body);
   if (result.error !== null) return result.error;
+  keepMessage(room, result.data, false);
   const key = queryKeys.roomMessages(room.userId, room.spaceId);
   room.client.setQueryData<History>(key, (history) =>
     history ? withMessage(history, result.data, false) : history,

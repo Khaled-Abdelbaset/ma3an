@@ -21,7 +21,7 @@ import { OwnSoundMessage } from '../../sounds/components/own-sound-message';
 import { ownSoundId } from '../../sounds/logic';
 import { StickerSpace } from '../../stickers/space-context';
 import type { Tick } from '../../types';
-import { loadMedia } from '../api';
+import { mediaRecord } from '../../local/media';
 import { isSoundId, photoPath, voicePath, type MessageMedia } from '../logic';
 import { useMediaFile } from '../use-media-file';
 import { PhotoViewer } from './photo-viewer';
@@ -40,11 +40,11 @@ type Props = {
 };
 
 /** The row of a sent photo or voice note; not asked for while it is still on this phone. */
-function useMediaRow(media: MessageMedia, pending: boolean) {
+function useMediaRow(spaceId: string, media: MessageMedia, pending: boolean) {
   const userId = useSession().session?.user.id ?? '';
   return useQuery({
     queryKey: queryKeys.roomMedia(userId, media.id),
-    queryFn: async () => unwrap(await loadMedia(media.id)),
+    queryFn: async () => unwrap(await mediaRecord({ userId, spaceId }, media.id)),
     enabled: !pending && media.kind !== 'sound' && !!userId,
     ...cacheOptions('room'),
     // The details never change; only clearing old notes removes them.
@@ -70,7 +70,7 @@ export const MediaMessage = memo(function MediaMessage({
   const { media } = item;
   const failed = item.tick === 'failed';
   const pending = item.id === null;
-  const row = useMediaRow(media, pending);
+  const row = useMediaRow(spaceId, media, pending);
   const cleared = !pending && media.kind !== 'sound' && row.data === null;
   const local = media.photo;
   const thumb = useMediaFile(
