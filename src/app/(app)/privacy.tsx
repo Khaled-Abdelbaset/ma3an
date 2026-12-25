@@ -28,6 +28,10 @@ const DATA_ITEMS = ['account', 'habits', 'nicknames', 'push', 'room', 'backup', 
  * X9: what the app keeps about me in plain words, the switches for what others may see (stored on
  * the server, each change logged), how to ask for deletion and the full privacy policy.
  */
+// "Mood in notifications" is gone: no Room push says the mood (MA3-322). The column stays for
+// installed apps.
+const SHOWN_FLAGS = CONSENT_FLAGS.filter((flag) => flag !== 'push_previews');
+
 export default function PrivacyScreen() {
   const router = useRouter();
   const theme = useTheme();
@@ -62,7 +66,7 @@ export default function PrivacyScreen() {
           {!loaded ? (
             <Skeleton height={160} radius={12} />
           ) : (
-            CONSENT_FLAGS.map((flag) => (
+            SHOWN_FLAGS.map((flag) => (
               <SwitchRow
                 key={flag}
                 title={t(`privacy.flag.${flag}` as MessageKey)}

@@ -11,7 +11,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { channelFor } from '../_shared/channels.ts';
 import { decidePush, type PrefRow, type QuietHours } from '../_shared/prefs.ts';
-import { buildExpoPush, pushLang, shouldHideContent, type ExpoPush } from '../_shared/push.ts';
+import { buildExpoPush, pushLang, type ExpoPush } from '../_shared/push.ts';
 import { buildStatusPush, isFresh, parseStatusId } from './message.ts';
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
@@ -43,7 +43,7 @@ Deno.serve(async (request) => {
 
   const { data: status, error: statusError } = await admin
     .from('statuses')
-    .select('id, space_id, user_id, preset_id, emoji, label, created_at, expires_at')
+    .select('id, space_id, user_id, created_at, expires_at')
     .eq('id', statusId)
     .maybeSingle();
   if (statusError) return json({ error: 'status_lookup_failed' }, 500);
@@ -72,7 +72,7 @@ Deno.serve(async (request) => {
   const receiver = members?.[0]?.user_id as string | undefined;
   if (!receiver) return json({ sent: 0 });
 
-  const [tokens, sender, nickname, prefs, quiet, consent] = await Promise.all([
+  const [tokens, sender, nickname, prefs, quiet] = await Promise.all([
     admin.from('push_tokens').select('token, language').eq('user_id', receiver),
     admin.from('profiles').select('name').eq('id', status.user_id).maybeSingle(),
     admin
@@ -92,7 +92,6 @@ Deno.serve(async (request) => {
       .select('enabled, start_minute, end_minute, timezone')
       .eq('user_id', receiver)
       .maybeSingle(),
-    admin.from('profile_consents').select('push_previews').eq('user_id', receiver).maybeSingle(),
   ]);
   // A failed read must not turn into "everyone is on": better a missing push than ignoring a mute.
   if (prefs.error || quiet.error) return json({ error: 'preferences_lookup_failed' }, 500);
@@ -107,15 +106,14 @@ Deno.serve(async (request) => {
   if (decision !== 'send') return json({ skipped: decision });
 
   const channel = channelFor('mood');
-  // A failed consent read hides the text: the private choice is the default.
-  const hideContent = shouldHideContent(channel.sensitive, consent.data?.push_previews);
   const pushes: ExpoPush[] = (tokens.data ?? []).map((row) => {
     const lang = pushLang(row.language);
     const { title, body } = buildStatusPush({
       lang,
-      presetId: status.preset_id,
-      emoji: status.emoji,
-      label: status.label,
+      // Never the mood itself: a sealed Room's server does not have it (MA3-322, PB12).
+      presetId: null,
+      emoji: null,
+      label: null,
       nickname: nickname.data?.nickname,
       profileName: sender.data?.name,
     });
@@ -126,7 +124,6 @@ Deno.serve(async (request) => {
       title,
       body,
       data: { spaceId: status.space_id, room: '1' },
-      hideContent,
     });
   });
   if (pushes.length === 0) return json({ sent: 0 });
