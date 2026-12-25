@@ -233,6 +233,11 @@ export type Database = {
       };
       messages: {
         Row: {
+          sealed: string | null;
+          sender_key: string | null;
+          recipient_key: string | null;
+          rev: number;
+          resealed_at: string | null;
           body: string | null;
           client_id: string;
           created_at: string;
@@ -608,6 +613,10 @@ export type Database = {
       };
       room_sounds: {
         Row: {
+          sealed: string | null;
+          sender_key: string | null;
+          recipient_key: string | null;
+          rev: number;
           bytes: number;
           created_at: string;
           created_by: string;
@@ -653,6 +662,7 @@ export type Database = {
       };
       device_keys: {
         Row: {
+          delivered_before: string | null;
           created_at: string;
           key_id: string;
           public_key: string;
@@ -717,6 +727,8 @@ export type Database = {
       };
       room_secrets: {
         Row: {
+          sender_key: string | null;
+          recipient_key: string | null;
           hidden_by: string[];
           id: string;
           kind: string;
@@ -736,6 +748,11 @@ export type Database = {
       };
       scheduled_arrivals: {
         Row: {
+          sealed: string | null;
+          sender_key: string | null;
+          recipient_key: string | null;
+          rev: number;
+          schedule_id: string | null;
           body: string;
           delivered_at: string;
           hidden_by: string[];
@@ -754,6 +771,10 @@ export type Database = {
       };
       scheduled_messages: {
         Row: {
+          sealed: string | null;
+          sender_key: string | null;
+          recipient_key: string | null;
+          rev: number;
           body: string;
           created_at: string;
           id: string;
@@ -841,6 +862,10 @@ export type Database = {
       };
       space_stickers: {
         Row: {
+          sealed: string | null;
+          sender_key: string | null;
+          recipient_key: string | null;
+          rev: number;
           bytes: number;
           created_at: string;
           created_by: string;
@@ -1054,6 +1079,113 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      send_sealed: {
+        Args: {
+          p_space: string;
+          p_client_id: string;
+          p_kind: string;
+          p_sealed: string;
+          p_sender_key: string;
+          p_recipient_key: string;
+          p_reply_to?: string;
+        };
+        Returns: Database['public']['Tables']['messages']['Row'];
+      };
+      send_sealed_media: {
+        Args: {
+          p_space: string;
+          p_id: string;
+          p_kind: string;
+          p_sealed: string;
+          p_sender_key: string;
+          p_recipient_key: string;
+        };
+        Returns: Database['public']['Tables']['messages']['Row'];
+      };
+      edit_sealed_message: {
+        Args: {
+          p_message: string;
+          p_sealed: string;
+          p_sender_key: string;
+          p_recipient_key: string;
+          p_rev: number;
+        };
+        Returns: Database['public']['Tables']['messages']['Row'];
+      };
+      add_sealed_preview: {
+        Args: {
+          p_message: string;
+          p_sealed: string;
+          p_sender_key: string;
+          p_recipient_key: string;
+          p_rev: number;
+        };
+        Returns: Database['public']['Tables']['messages']['Row'];
+      };
+      reseal_item: {
+        Args: {
+          p_table: string;
+          p_id: string;
+          p_sealed: string;
+          p_sender_key: string;
+          p_recipient_key: string;
+          p_rev: number;
+        };
+        Returns: undefined;
+      };
+      send_sealed_secret: {
+        Args: {
+          p_space: string;
+          p_id: string;
+          p_kind: string;
+          p_sealed: string;
+          p_sender_key: string;
+          p_recipient_key: string;
+          p_seconds?: number;
+        };
+        Returns: Database['public']['Tables']['room_secrets']['Row'];
+      };
+      save_sealed_scheduled: {
+        Args: {
+          p_id: string;
+          p_space: string;
+          p_sealed: string;
+          p_sender_key: string;
+          p_recipient_key: string;
+          p_date: string;
+          p_time: string;
+          p_timezone: string;
+          p_repeat: string;
+          p_weekdays: number[];
+          p_until: string | null;
+          p_edit: boolean;
+          p_rev: number;
+        };
+        Returns: Database['public']['Tables']['scheduled_messages']['Row'];
+      };
+      add_sealed_sticker: {
+        Args: {
+          p_space: string;
+          p_id: string;
+          p_sealed: string;
+          p_sender_key: string;
+          p_recipient_key: string;
+        };
+        Returns: Database['public']['Tables']['space_stickers']['Row'];
+      };
+      add_sealed_room_sound: {
+        Args: {
+          p_space: string;
+          p_id: string;
+          p_sealed: string;
+          p_sender_key: string;
+          p_recipient_key: string;
+          p_icon: string;
+          p_format: string;
+          p_duration_ms: number;
+        };
+        Returns: Database['public']['Tables']['room_sounds']['Row'];
+      };
       publish_device_key: {
         Args: { p_key_id: string; p_public: string };
         Returns: Database['public']['Tables']['device_keys']['Row'];
@@ -1075,12 +1207,15 @@ export type Database = {
         Returns: Database['public']['Tables']['scheduled_messages']['Row'];
       };
       open_secret: {
-        Args: { p_open_id: string; p_secret: string; p_stickers?: boolean };
+        Args: { p_open_id: string; p_secret: string; p_stickers?: boolean; p_sealed?: boolean };
         Returns: {
           audio: string | null;
           body: string | null;
           duration_ms: number | null;
           remaining_ms: number | null;
+          sealed?: string | null;
+          sender_key?: string | null;
+          recipient_key?: string | null;
           seconds: number | null;
           status: string;
         }[];
@@ -1207,14 +1342,7 @@ export type Database = {
       };
       add_sticker: {
         Args: { p_id: string; p_space: string };
-        Returns: {
-          bytes: number;
-          created_at: string;
-          created_by: string;
-          deleted_at: string | null;
-          id: string;
-          space_id: string;
-        };
+        Returns: Database['public']['Tables']['space_stickers']['Row'];
       };
       bump_checkin: {
         Args: { p_day: string; p_delta: number; p_habit: string };
@@ -1320,17 +1448,7 @@ export type Database = {
           p_name: string;
           p_space: string;
         };
-        Returns: {
-          bytes: number;
-          created_at: string;
-          created_by: string;
-          duration_ms: number;
-          format: string;
-          icon: string;
-          id: string;
-          name: string;
-          space_id: string;
-        };
+        Returns: Database['public']['Tables']['room_sounds']['Row'];
         SetofOptions: {
           from: '*';
           to: 'room_sounds';
@@ -1340,17 +1458,7 @@ export type Database = {
       };
       list_room_sounds: {
         Args: { p_space: string };
-        Returns: {
-          bytes: number;
-          created_at: string;
-          created_by: string;
-          duration_ms: number;
-          format: string;
-          icon: string;
-          id: string;
-          name: string;
-          space_id: string;
-        }[];
+        Returns: Database['public']['Tables']['room_sounds']['Row'][];
         SetofOptions: {
           from: '*';
           to: 'room_sounds';
