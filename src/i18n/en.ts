@@ -834,7 +834,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'roomHome.days': { one: '{count} day', other: '{count} days' },
   'roomHome.yearsUnit': { one: 'year', other: 'years' },
   'roomHome.daysUnit': { one: 'day', other: 'days' },
-  'roomHome.ourStory': 'of our little story ✨',
   'later.title': 'Saved for later',
   'later.intro': 'Write it now; it arrives when you choose. {name} cannot see it before then.',
   'later.emptyTitle': 'Tuck a few words away',

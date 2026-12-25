@@ -24,14 +24,17 @@ function Lantern({ value, unit, delay }: { value: number; unit: string; delay: n
 
 /**
  * How long it has been the two of us, as lanterns with a beating heart between them. Null time:
- * there is no "days together" date yet. A screen reader hears `label` as one sentence.
+ * there is no "days together" date yet. `name` is what the couple called that date. A screen
+ * reader hears `label` and the name as one sentence.
  */
 export function DaysLanterns({
   time,
+  name,
   label,
   onPress,
 }: {
   time: TimeTogether | null;
+  name: string | null;
   label: string;
   onPress: () => void;
 }) {
@@ -43,7 +46,7 @@ export function DaysLanterns({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={counting && name ? `${label}. ${name}` : label}
       hitSlop={Spacing.two}
       onPress={onPress}
       style={styles.wrap}
@@ -69,9 +72,11 @@ export function DaysLanterns({
               />
             ) : null}
           </View>
-          <AppText variant="caption" style={styles.muted}>
-            {t('roomHome.ourStory')}
-          </AppText>
+          {name ? (
+            <AppText variant="caption" numberOfLines={2} style={[styles.muted, styles.name]}>
+              {name}
+            </AppText>
+          ) : null}
         </>
       ) : (
         <View style={[styles.lantern, styles.row]}>
@@ -102,4 +107,5 @@ const styles = StyleSheet.create({
   },
   number: { fontFamily: FontFamily.love, fontSize: 20, lineHeight: 32, color: BOARD.fresh },
   muted: { color: BOARD.muted },
+  name: { textAlign: 'center' },
 });

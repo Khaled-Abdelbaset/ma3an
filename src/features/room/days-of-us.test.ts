@@ -1,6 +1,6 @@
 import { yearsAndDays, type SpecialDate } from '@/features/dates/logic';
 
-import { daysOfUs, timeTogether } from './days-of-us';
+import { daysOfUs, timeTogether, togetherName } from './days-of-us';
 
 const together = (date: string): SpecialDate => ({
   id: date,
@@ -37,6 +37,19 @@ describe('timeTogether', () => {
 
   it('is null without a "days together" date', () => {
     expect(timeTogether([], '2026-01-01')).toBeNull();
+  });
+});
+
+describe('togetherName', () => {
+  it('is the name of the date the days count from', () => {
+    const later = { ...together('2025-01-01'), title: 'Our wedding' };
+    const first = { ...together('2024-01-01'), title: 'The day we met' };
+    expect(togetherName([later, first])).toBe('The day we met');
+  });
+
+  it('is null without a date or a name', () => {
+    expect(togetherName([])).toBeNull();
+    expect(togetherName([{ ...together('2024-01-01'), title: '  ' }])).toBeNull();
   });
 });
 

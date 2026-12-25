@@ -6,7 +6,7 @@ import { useLocalDay, useSpecialDates } from '@/features/dates/use-dates';
 import { StatusCircles } from '@/features/status/components/status-circles';
 import { useTranslation } from '@/i18n';
 
-import { daysOfUs, timeTogether } from '../../days-of-us';
+import { daysOfUs, timeTogether, togetherName } from '../../days-of-us';
 import { BOARD } from '../palette';
 import { BoardButton } from './board-button';
 import { DaysLanterns } from './days-lanterns';
@@ -77,6 +77,7 @@ export function RoomHeader({
           {data ? (
             <DaysLanterns
               time={timeTogether(data, today)}
+              name={togetherName(data)}
               label={daysOfUs(data, today) ?? t('roomHome.addDay')}
               onPress={onDates}
             />

@@ -875,7 +875,6 @@ export const ar = {
     many: 'يومًا',
     other: 'يوم',
   },
-  'roomHome.ourStory': 'من حكايتنا الصغيرة ✨',
   'roomHome.days': {
     zero: 'ولا يوم',
     one: 'يوم',
