@@ -42,6 +42,21 @@ Test after the build: first use downloads the model with progress (needs interne
 | `expo-document-picker` | ~58.0.5 | Choosing an audio file from the phone (`src/features/room/sounds/pick-sound.ts`) | none needed on Android | negligible | Low. Opens Android's own file picker, so no storage permission. Loaded on use: a build without it still opens the Room and only says that the sound could not be opened |
 | `expo-sqlite` | ~58.0.20 | The Room saved on the phone (PB2, `ROOM_STORAGE.md`) | none | about 1 MB | Low. Loaded on use: a build without it reads the Room from the server as before |
 
+## Added for the phone keys (MA3-322, PB3, 2026-12-25): needs a new build
+
+| Package | Version | Needed by | Config plugin | Cost | Risk |
+| --- | --- | --- | --- | --- | --- |
+| `react-native-quick-crypto` | ^1.1.12 | X25519, HKDF, AES-GCM, PBKDF2, Argon2id (`src/features/crypto/primitives.ts`) | `react-native-quick-crypto` (does nothing on Android without sodium) | Native OpenSSL; size not measured | **Not proven with Expo SDK 58.** Native code: check the build does not run out of memory |
+| `react-native-nitro-modules` | ^0.37.2 | Required by the above (0.36 or newer for React Native 0.88) | none | small | Same |
+| `react-native-quick-base64` | ^3.0.3 | Required by the above | none | small | Low |
+| `expo-secure-store` | ~58.0.4 | The private keys, in the Android Keystore | `expo-secure-store` | negligible | Low |
+
+The app loads all four only when present, so an older build still runs without keys.
+
+Test after the build: open the design screen (`/design`), press **Run** under "Crypto self-test" and
+note the Argon2id time. Then two phones: the safety codes match; reinstall one and choose "Start
+fresh"; the other shows that the partner is on a new phone.
+
 ## Left out (and why)
 
 | Package | Why not |

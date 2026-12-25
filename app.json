@@ -52,7 +52,9 @@
           "microphonePermission": "Ma3an needs the microphone to record voice notes for your partner."
         }
       ],
-      "./modules/sticker-maker/app.plugin.js"
+      "./modules/sticker-maker/app.plugin.js",
+      "react-native-quick-crypto",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,
