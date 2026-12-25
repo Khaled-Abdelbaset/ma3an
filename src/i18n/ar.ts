@@ -3,6 +3,7 @@ import { keysAr } from './keys.ar';
 import { replyAr } from './reply.ar';
 import type { MessageValue } from './types';
 import { mediaAr } from './media.ar';
+import { memoriesFlowAr } from './memories-flow.ar';
 
 /**
  * Arabic is the source language: `en.ts` must have exactly the same keys (the compiler and
@@ -14,6 +15,7 @@ export const ar = {
   ...keysAr,
   ...partnerAr,
   ...replyAr,
+  ...memoriesFlowAr,
   // Common
   'common.appName': 'معًا',
   'common.cancel': 'إلغاء',
