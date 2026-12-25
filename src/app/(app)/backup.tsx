@@ -15,6 +15,7 @@ import {
   SwitchRow,
 } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { BackupRunStatus } from '@/features/backup/components/backup-run-status';
 import { sizeParts } from '@/features/backup/logic';
 import { FREQUENCIES } from '@/features/backup/settings';
 import { useBackup } from '@/features/backup/use-backup';
@@ -88,7 +89,7 @@ export default function BackupScreen() {
               <Button
                 title={t('backup.disconnect')}
                 variant="ghost"
-                disabled={backup.busy}
+                disabled={backup.busy || backup.running}
                 onPress={() => setConfirmOpen(true)}
               />
             ) : null}
@@ -116,6 +117,7 @@ export default function BackupScreen() {
               ) : (
                 <AppText color="textSecondary">{t('backup.status.none')}</AppText>
               )}
+              <BackupRunStatus run={backup.run} />
               {/* Disabled until there is something real to back up. */}
               <Button
                 title={t('backup.now')}

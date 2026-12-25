@@ -2,6 +2,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import type { Session } from '@supabase/supabase-js';
 
 import { forgetBackup } from '@/features/backup/api';
+import { resetRuns } from '@/features/backup/run';
 import { unregisterPushToken } from '@/features/push/register';
 import { clearReminders } from '@/features/reminders/sync';
 import { clearOfflineQueues } from '@/lib/offline-queue';
@@ -97,6 +98,7 @@ export async function signOut(): Promise<AuthResult> {
     await unregisterPushToken();
     // The Drive backup account is this person's too.
     await forgetBackup().catch(() => null);
+    resetRuns();
     await unlocks.clear(); // MA3-322: the next sign-in answers the Room lock again
     const { error } = await supabase.auth.signOut();
     // Also forget the Google account so the next sign-in shows the picker again. Harmless for

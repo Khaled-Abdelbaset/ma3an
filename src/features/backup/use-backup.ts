@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { useSession } from '@/features/auth/session-provider';
 import { t } from '@/i18n';
@@ -9,6 +9,7 @@ import { errorText, unwrap } from '@/lib/query/unwrap';
 
 import { connectDrive, disconnectDrive, listBackups, loadConnection, type Connection } from './api';
 import { summarizeBackups } from './logic';
+import { getRun, isRunning, subscribeRuns } from './run';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type BackupSettings } from './settings';
 
 type State = {
@@ -48,6 +49,13 @@ export function useBackup() {
     enabled: !!userId,
     ...cacheOptions('backup'),
   });
+
+  const current = useSyncExternalStore(subscribeRuns, () => getRun(userId ?? ''));
+  const { refetch } = query;
+  // A finished backup changes the date and size in Drive.
+  useEffect(() => {
+    if (current.state === 'done') void refetch();
+  }, [current.state, refetch]);
 
   async function run(work: () => Promise<void>) {
     if (busy || !userId) return;
@@ -94,6 +102,8 @@ export function useBackup() {
     error: actionError ?? errorText(query.error),
     notice,
     busy,
+    run: current,
+    running: isRunning(current),
     connect,
     disconnect,
     change,
