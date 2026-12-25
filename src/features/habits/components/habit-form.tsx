@@ -14,6 +14,7 @@ import {
   SegmentedControl,
   Stepper,
   TextField,
+  ValueRow,
 } from '@/components/ui';
 import { FontFamily, Radius, Sizes, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -94,6 +95,8 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
   const [busy, setBusy] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [addingSection, setAddingSection] = useState(false);
+  // Section and repeat days stay one line until asked for.
+  const [open, setOpen] = useState<'section' | 'days' | null>(null);
   const [pickedSection, setPickedSection] = useState<string | undefined>(
     habit?.section_id ?? sectionId,
   );
@@ -166,6 +169,12 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
 
   const currentTarget = parseTarget(targetText);
   const activeSection = pickedSection ?? sections[0]?.id;
+  const shownSection = sections.find((s) => s.id === activeSection);
+  const repeatText = isEveryDay(days)
+    ? t('scheduleP4.everyDay')
+    : WEEKDAYS.filter((d) => (days & (1 << d)) !== 0)
+        .map((d) => t(`todayUi.day.long.${d}` as MessageKey))
+        .join(' · ');
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
@@ -187,12 +196,9 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
           </>
         }
         footer={
-          <View
-            style={[styles.bar, { backgroundColor: theme.surface, borderTopColor: theme.border }]}
-          >
+          <View style={styles.bar}>
             <Button
               title={editing ? t('common.save') : t('formR13.addButton')}
-              icon="check"
               size="lg"
               fullWidth
               loading={busy && !confirmingDelete}
@@ -224,6 +230,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
             >
               {HABIT_PRESETS.map((preset) => (
                 <Chip
+                  quiet
                   key={preset.id}
                   label={`${presetTitle(preset.id)} · ${formatNumber(preset.target)}`}
                   selected={
@@ -304,6 +311,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
             >
               {QUICK_TARGETS.map((value) => (
                 <Chip
+                  quiet
                   key={value}
                   label={formatNumber(value)}
                   selected={currentTarget === value}
@@ -324,11 +332,13 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
           </View>
         ) : null}
 
-        <View style={styles.row}>
-          <AppText variant="label" color="textSecondary" style={styles.label}>
-            {t('habit.section')}
-          </AppText>
-          <View style={[styles.flex, styles.chipWrap]}>
+        <ValueRow
+          label={t('habit.section')}
+          value={shownSection ? sectionLabel(shownSection) : ''}
+          expanded={open === 'section'}
+          onPress={() => setOpen((now) => (now === 'section' ? null : 'section'))}
+        >
+          <View style={styles.chipWrap}>
             {sections.map((s) => (
               <Chip
                 key={s.id}
@@ -343,12 +353,14 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
               onPress={() => setAddingSection(true)}
             />
           </View>
-        </View>
+        </ValueRow>
 
-        <View style={styles.group}>
-          <AppText variant="label" color="textSecondary">
-            {t('scheduleP4.repeat')}
-          </AppText>
+        <ValueRow
+          label={t('scheduleP4.repeat')}
+          value={repeatText}
+          expanded={open === 'days'}
+          onPress={() => setOpen((now) => (now === 'days' ? null : 'days'))}
+        >
           <View style={styles.chipWrap}>
             <Chip
               label={t('scheduleP4.everyDay')}
@@ -368,12 +380,12 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
               />
             ))}
           </View>
-          {editing && normalizeMask(habit?.days) !== days ? (
-            <AppText variant="caption" color="textSecondary">
-              {t('scheduleP4.startsTomorrow')}
-            </AppText>
-          ) : null}
-        </View>
+        </ValueRow>
+        {editing && normalizeMask(habit?.days) !== days ? (
+          <AppText variant="caption" color="textSecondary">
+            {t('scheduleP4.startsTomorrow')}
+          </AppText>
+        ) : null}
 
         <ReminderField value={reminder} onChange={setReminder} />
 
@@ -381,8 +393,7 @@ export function HabitForm({ spaceId, habit, sectionId, onDone, onBack }: Props) 
           <View style={styles.delete}>
             <Button
               title={t('habit.delete')}
-              icon="trash-can-outline"
-              variant="danger"
+              variant="dangerText"
               disabled={busy}
               onPress={() => setConfirmingDelete(true)}
             />
@@ -448,8 +459,5 @@ const styles = StyleSheet.create({
     writingDirection: START_ALIGN === 'right' ? 'rtl' : 'ltr',
   },
   delete: { alignItems: 'center' },
-  bar: {
-    padding: Spacing.three,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
+  bar: { padding: Spacing.three },
 });

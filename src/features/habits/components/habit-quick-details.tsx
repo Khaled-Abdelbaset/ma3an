@@ -108,12 +108,12 @@ export function HabitQuickDetails({
       <Row
         label={t('spaceSheet.section')}
         value={sectionTitle}
-        icon={open === 'section' ? 'chevron-up' : 'chevron-down'}
+        icon={open === 'section' ? 'chevron-up' : undefined}
         expanded={open === 'section'}
         onPress={() => toggle('section')}
       >
         {open === 'section' ? (
-          <View style={[styles.picker, { backgroundColor: theme.backgroundElement }]}>
+          <View style={styles.picker}>
             <View style={styles.chips}>
               {sections.map((s) => (
                 <Chip
@@ -142,7 +142,6 @@ export function HabitQuickDetails({
             ? t('spaceSheet.reminderAt', { time: formatReminderTime(reminder, clock) })
             : t('formR13.timeNone')
         }
-        icon={reminder ? 'clock-outline' : 'bell-off-outline'}
         onPress={() => {
           setOpen(null);
           setTimeOpen(true);
@@ -152,12 +151,12 @@ export function HabitQuickDetails({
       <Row
         label={t('spaceSheet.repeat')}
         value={repeatText}
-        icon={open === 'days' ? 'chevron-up' : 'chevron-down'}
+        icon={open === 'days' ? 'chevron-up' : undefined}
         expanded={open === 'days'}
         onPress={() => toggle('days')}
       >
         {open === 'days' ? (
-          <View style={[styles.picker, { backgroundColor: theme.backgroundElement }]}>
+          <View style={styles.picker}>
             <View style={styles.chips}>
               <Chip
                 label={t('scheduleP4.everyDay')}
@@ -200,12 +199,12 @@ export function HabitQuickDetails({
         <Row
           label={t('spaceSheet.goal')}
           value={formatNumber(habit.target)}
-          icon={open === 'goal' ? 'chevron-up' : 'chevron-down'}
+          icon={open === 'goal' ? 'chevron-up' : undefined}
           expanded={open === 'goal'}
           onPress={() => toggle('goal')}
         >
           {open === 'goal' ? (
-            <View style={[styles.picker, { backgroundColor: theme.backgroundElement }]}>
+            <View style={styles.picker}>
               <Stepper
                 incrementLabel={t('forms.stepper.increase')}
                 decrementLabel={t('forms.stepper.decrease')}
@@ -226,7 +225,7 @@ export function HabitQuickDetails({
                     styles.number,
                     {
                       color: theme.text,
-                      backgroundColor: theme.surface,
+                      backgroundColor: theme.surfaceSoft,
                       borderColor: goalValid ? 'transparent' : theme.error,
                     },
                   ]}
@@ -304,7 +303,7 @@ function Row({
 }: {
   label: string;
   value: string;
-  icon: IconName;
+  icon?: IconName;
   /** Set for a row whose picker opens under it. */
   expanded?: boolean;
   onPress: () => void;
@@ -328,7 +327,7 @@ function Row({
           <AppText variant="body" style={styles.valueText} numberOfLines={2}>
             {value}
           </AppText>
-          <Icon name={icon} size={18} color="textSecondary" />
+          {icon ? <Icon name={icon} size={18} color="textSecondary" /> : null}
         </View>
       </Pressable>
       {children}
@@ -349,7 +348,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   value: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one, flexShrink: 1 },
   valueText: { flexShrink: 1, textAlign: START_ALIGN === 'right' ? 'left' : 'right' },
-  picker: { gap: Spacing.two, padding: Spacing.two, borderRadius: Radius.lg },
+  picker: { gap: Spacing.two, paddingBottom: Spacing.two },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   number: {
     alignSelf: 'stretch',

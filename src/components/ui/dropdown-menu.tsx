@@ -9,7 +9,7 @@ import { useMotion } from '@/lib/motion';
 
 import { Icon, type IconName } from './icon';
 import { AppText } from './text';
-import { useSoft } from './soft';
+import { useSoftTone } from './soft';
 
 export type DropdownItem = {
   icon: IconName;
@@ -34,7 +34,8 @@ export type DropdownMenuProps = {
  */
 export function DropdownMenu({ visible, top, items, onClose }: DropdownMenuProps) {
   const theme = useTheme();
-  const soft = useSoft();
+  const tone = useSoftTone();
+  const teal = tone === 'teal';
   const scheme = useColorScheme();
   const { policy, duration } = useMotion();
   const [grow] = useState(() => new Animated.Value(0));
@@ -66,8 +67,8 @@ export function DropdownMenu({ visible, top, items, onClose }: DropdownMenuProps
         accessibilityViewIsModal
         style={[
           styles.menu,
-          { top, backgroundColor: theme.pill, borderColor: theme.border },
-          soft && { borderWidth: 0 },
+          { top, backgroundColor: teal ? theme.surface : theme.pill, borderColor: theme.border },
+          tone !== null && { borderWidth: 0 },
           elevation('high', scheme === 'dark'),
           { opacity: grow, transform: [{ scale }] },
         ]}
@@ -84,8 +85,8 @@ export function DropdownMenu({ visible, top, items, onClose }: DropdownMenuProps
             }}
             style={styles.item}
           >
-            <View style={[styles.icon, { backgroundColor: theme.blush }]}>
-              <Icon name={item.icon} size={18} color="onBlush" />
+            <View style={[styles.icon, !teal && { backgroundColor: theme.blush }]}>
+              <Icon name={item.icon} size={18} color={teal ? 'primaryText' : 'onBlush'} />
             </View>
             <AppText style={styles.label}>{item.label}</AppText>
           </Pressable>

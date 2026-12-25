@@ -107,15 +107,21 @@ export default function InviteScreen() {
           <EmptyState icon="account-outline" title={t('invite.personal')} />
         ) : (
           <>
-            <Card variant="soft" accent={space.type} style={styles.codeCard}>
+            <Card
+              variant="soft"
+              accent={space.type}
+              style={styles.codeCard}
+              onPress={copy}
+              accessibilityLabel={
+                code ? `${t('invite.codeLabel', { code })}. ${t('invite.copy')}` : undefined
+              }
+            >
               <AppText variant="label" color="textSecondary">
                 {t('homeR4.inviteCodeCaption')}
               </AppText>
               <AppText
                 variant="display"
-                selectable
                 style={[styles.code, { color: spaceAccent(space.type, theme).text }]}
-                accessibilityLabel={code ? t('invite.codeLabel', { code }) : undefined}
               >
                 {code ? formatInviteCode(code) : '—'}
               </AppText>
@@ -131,35 +137,26 @@ export default function InviteScreen() {
               fullWidth
               onPress={share}
             />
-            <Button
-              title={copied ? t('invite.copied') : t('invite.copy')}
-              icon={copied ? 'check' : 'content-copy'}
-              variant="secondary"
-              size="lg"
-              fullWidth
-              onPress={copy}
-            />
-            {space.isOwner ? (
+            <View style={styles.links}>
               <Button
-                title={t('invite.newCode')}
-                icon="refresh"
-                variant="outline"
-                size="lg"
-                fullWidth
-                loading={renewing}
-                onPress={confirmRenew}
+                title={copied ? t('invite.copied') : t('invite.copy')}
+                variant="ghost"
+                onPress={copy}
               />
-            ) : (
+              {space.isOwner ? (
+                <Button
+                  title={t('invite.newCode')}
+                  variant="ghost"
+                  loading={renewing}
+                  onPress={confirmRenew}
+                />
+              ) : null}
+            </View>
+            {space.isOwner ? null : (
               <AppText variant="caption" color="textSecondary" style={styles.centered}>
                 {t('homeR4.inviteOwnerOnly')}
               </AppText>
             )}
-            <Button
-              title={t('common.done')}
-              variant="ghost"
-              fullWidth
-              onPress={() => router.back()}
-            />
           </>
         )}
       </ScrollView>
@@ -178,5 +175,6 @@ const styles = StyleSheet.create({
   },
   // The code is Latin letters and digits: keep it left-to-right and widely spaced.
   code: { writingDirection: 'ltr', letterSpacing: 8, textAlign: 'center' },
+  links: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.three },
   centered: { textAlign: 'center' },
 });

@@ -13,9 +13,9 @@ import { useTheme } from '@/hooks/use-theme';
 
 import { AppText } from './text';
 import { Icon, type IconName } from './icon';
-import { useSoft } from './soft';
+import { useSoftTone } from './soft';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'dangerText';
 
 export type ButtonProps = {
   title: string;
@@ -34,7 +34,7 @@ export type ButtonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** The app's button: five variants, two sizes, a loading state that disables and announces busy. */
+/** The app's button: six variants, two sizes, a loading state that disables and announces busy. */
 export function Button({
   title,
   onPress,
@@ -49,7 +49,7 @@ export function Button({
   style,
 }: ButtonProps) {
   const theme = useTheme();
-  const soft = useSoft();
+  const tone = useSoftTone();
   const inactive = disabled || loading;
 
   const softPalette = {
@@ -58,6 +58,7 @@ export function Button({
     outline: { bg: theme.pill, fg: theme.onBlush, border: 'transparent' },
     ghost: { bg: 'transparent', fg: theme.onBlush, border: 'transparent' },
     danger: { bg: theme.errorSoft, fg: theme.error, border: 'transparent' },
+    dangerText: { bg: 'transparent', fg: theme.error, border: 'transparent' },
   }[variant];
   const strong = {
     primary: { bg: theme.primary, fg: theme.onPrimary, border: theme.primary },
@@ -65,8 +66,11 @@ export function Button({
     outline: { bg: 'transparent', fg: theme.primaryText, border: theme.border },
     ghost: { bg: 'transparent', fg: theme.primaryText, border: 'transparent' },
     danger: { bg: theme.errorSoft, fg: theme.error, border: theme.errorSoft },
+    dangerText: { bg: 'transparent', fg: theme.error, border: 'transparent' },
   }[variant];
-  const palette = soft ? softPalette : strong;
+  // Outside the Room the colours stay; an outlined button becomes a gentle fill.
+  const teal = variant === 'outline' ? { ...strong, bg: theme.surfaceSoft } : strong;
+  const palette = tone === 'rose' ? softPalette : tone === 'teal' ? teal : strong;
 
   return (
     <Pressable
@@ -85,7 +89,7 @@ export function Button({
           borderColor: palette.border,
           opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
         },
-        soft && styles.soft,
+        tone !== null && styles.soft,
         fullWidth && styles.full,
         style,
       ]}

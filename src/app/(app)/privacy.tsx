@@ -90,8 +90,7 @@ export default function PrivacyScreen() {
         >
           <Button
             title={t('privacy.delete.button')}
-            icon="delete-outline"
-            variant="danger"
+            variant="dangerText"
             onPress={() => setDeleteOpen(true)}
           />
         </FormSection>

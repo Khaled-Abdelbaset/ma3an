@@ -1,10 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Avatar, BottomSheet, Button, Icon, IconButton } from '@/components/ui';
-import { Radius, Spacing } from '@/constants/theme';
+import { AppText, Avatar, BottomSheet, Button, Icon, IconButton, ListRow } from '@/components/ui';
+import { Spacing } from '@/constants/theme';
 import { HabitQuickDetails } from '@/features/habits/components/habit-quick-details';
 import { useKeepPrevious } from '@/hooks/use-keep-previous';
-import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 import { NUMBER_LINE_ROW } from '@/lib/rtl';
@@ -59,7 +58,6 @@ export function HabitSheet({
   onDismiss: () => void;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
   // Keeps the content while the sheet slides out.
   const shown = useKeepPrevious(habit);
   const statuses = shown ? sortByFinish(memberStatuses(shown.id, members, checkins, userId)) : [];
@@ -127,9 +125,9 @@ export function HabitSheet({
           ) : null}
           {due && !isCounter ? (
             mine?.finished ? (
-              <View style={[styles.doneBox, { backgroundColor: theme.successSoft }]}>
+              <View style={styles.doneBox}>
                 <View style={styles.doneState}>
-                  <Icon name="check-circle" size={26} color="success" />
+                  <Icon name="check" size={20} color="success" />
                   <AppText variant="bodyStrong" color="success" style={styles.grow}>
                     {mine.completedAt
                       ? t('spaceSheet.doneAt', { time: formatFinishTime(mine.completedAt) })
@@ -153,9 +151,9 @@ export function HabitSheet({
             )
           ) : null}
           {due && isCounter && mine?.finished ? (
-            <View style={[styles.doneBox, { backgroundColor: theme.successSoft }]}>
+            <View style={styles.doneBox}>
               <View style={styles.doneState}>
-                <Icon name="check-circle" size={26} color="success" />
+                <Icon name="check" size={20} color="success" />
                 <AppText variant="bodyStrong" color="success">
                   {mine.completedAt
                     ? t('spaceSheet.doneAt', { time: formatFinishTime(mine.completedAt) })
@@ -208,20 +206,14 @@ export function HabitSheet({
           ) : null}
 
           {isCounter ? (
-            <Button
+            <ListRow
+              height={48}
               title={t('habitCard.openMisbaha')}
-              variant="secondary"
-              icon="counter"
               onPress={() => onOpenMisbaha(shown)}
+              trailing={<Icon name="chevron-right" size={20} color="textSecondary" />}
+              style={styles.misbaha}
             />
           ) : null}
-          <View style={[styles.rule, { backgroundColor: theme.border }]} />
-          <Button
-            title={t('habitQuick.editMore')}
-            variant="outline"
-            icon="pencil-outline"
-            onPress={() => onEdit(shown)}
-          />
         </>
       ) : null}
     </BottomSheet>
@@ -234,11 +226,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Spacing.two,
-    borderRadius: Radius.lg,
-    paddingStart: Spacing.three,
-    paddingEnd: Spacing.one,
-    paddingVertical: Spacing.one,
-    minHeight: 52,
+    minHeight: 48,
   },
   doneState: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexShrink: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
@@ -247,5 +235,5 @@ const styles = StyleSheet.create({
   counter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   people: { gap: Spacing.two },
   person: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 44 },
-  rule: { height: StyleSheet.hairlineWidth },
+  misbaha: { paddingHorizontal: 0 },
 });

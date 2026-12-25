@@ -105,7 +105,7 @@ export function roomScreenLayout({ route, children }: ScreenLayoutProps) {
   const { id } = (route.params ?? {}) as { id?: string };
   if (!id) return children;
   return (
-    <SoftContext.Provider value={isSoftRoute(route.name)}>
+    <SoftContext.Provider value={isSoftRoute(route.name) ? 'rose' : null}>
       <RoomLockGate key={id} spaceId={id}>
         {children}
       </RoomLockGate>

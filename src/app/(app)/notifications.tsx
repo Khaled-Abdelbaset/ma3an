@@ -118,7 +118,6 @@ export default function NotificationSettingsScreen() {
                         own > 0 ? t('notif.spaces.own', { count: own }) : t('notif.spaces.same')
                       }
                       height={56}
-                      accent={space.type}
                       trailing={<Icon name="chevron-right" color="textSecondary" />}
                       onPress={() => router.push(`/spaces/${space.id}/notifications` as Href)}
                     />

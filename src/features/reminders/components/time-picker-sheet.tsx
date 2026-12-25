@@ -67,7 +67,7 @@ function TimePart({ shown, accessibilityLabel, onCommit }: PartProps) {
       selectionColor={theme.primary}
       style={[
         styles.part,
-        { color: theme.text, backgroundColor: theme.backgroundElement, borderColor: theme.border },
+        { color: theme.text, backgroundColor: theme.backgroundElement, borderColor: 'transparent' },
       ]}
       accessibilityValue={{ text: shown }}
       importantForAutofill="no"

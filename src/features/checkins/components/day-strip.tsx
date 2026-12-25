@@ -17,17 +17,20 @@ export function DayStrip({
   week,
   today,
   palette,
+  shaded,
   onOpenDay,
 }: {
   week: StripDay[];
   today: string;
   palette: HeroPalette;
+  /** A shade behind the strip, for a photo background. */
+  shaded: boolean;
   onOpenDay: (day: string) => void;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   return (
-    <View style={[styles.strip, { backgroundColor: palette.overlay }]}>
+    <View style={[styles.strip, shaded && { backgroundColor: palette.overlay }]}>
       {week.map((d) => {
         const weekday = weekdayOf(d.day);
         const state = dayState(d);

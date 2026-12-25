@@ -36,11 +36,7 @@ export function OverflowMenu({
       >
         <View
           accessibilityViewIsModal
-          style={[
-            styles.sheet,
-            { backgroundColor: theme.surface, borderColor: theme.border },
-            elevation('high', dark),
-          ]}
+          style={[styles.sheet, { backgroundColor: theme.surface }, elevation('high', dark)]}
         >
           {items.map((item) => (
             <Pressable
@@ -69,7 +65,6 @@ const styles = StyleSheet.create({
   sheet: {
     minWidth: 220,
     borderRadius: Radius.lg,
-    borderWidth: 1,
     paddingVertical: Spacing.one,
     overflow: 'hidden',
   },
