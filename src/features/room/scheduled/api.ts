@@ -1,8 +1,12 @@
+import { cryptoSupported } from '@/features/crypto/primitives';
 import { deviceTimeZone } from '@/features/notifications/logic';
+import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
 import type { Result } from '../api';
+import { openValue } from '../sealed/open';
+import { currentUserId, retryStale, sealing } from '../sealed/sealing';
 import { scheduleError, type Draft } from './logic';
 
 export type Scheduled = Database['public']['Tables']['scheduled_messages']['Row'];
@@ -10,6 +14,24 @@ export type Arrival = Database['public']['Tables']['scheduled_arrivals']['Row'];
 
 function fail(e: unknown): { data: null; error: string } {
   return { data: null, error: scheduleError((e as { message?: string }).message) };
+}
+
+/** Sealed words are opened here; a repeat was sealed once, for its schedule's id. */
+async function openRows<T extends Scheduled | Arrival>(rows: T[]): Promise<T[]> {
+  if (!rows.some((row) => row.sealed)) return rows;
+  const userId = await currentUserId();
+  return Promise.all(
+    rows.map(async (row) => {
+      if (!row.sealed) return row;
+      const payload = await openValue(userId, row, {
+        table: 'scheduled_messages',
+        spaceId: row.space_id,
+        senderId: row.sender_id,
+        itemId: ('schedule_id' in row ? row.schedule_id : row.id) ?? row.id,
+      });
+      return { ...row, sealed: null, body: payload?.text ?? t('keys.unreadable') };
+    }),
+  );
 }
 
 /** My schedules in this Room, next one first. RLS shows nobody else's. */
@@ -20,7 +42,7 @@ export async function loadScheduled(spaceId: string): Promise<Result<Scheduled[]
       .select('*')
       .eq('space_id', spaceId)
       .order('next_at', { ascending: true });
-    return error ? fail(error) : { data, error: null };
+    return error ? fail(error) : { data: await openRows(data), error: null };
   } catch (e) {
     return fail(e);
   }
@@ -47,9 +69,44 @@ export async function saveScheduled(
     ...(draft.repeat !== 'none' && draft.until ? { p_until: draft.until } : {}),
   };
   try {
-    const { error } = edit
-      ? await supabase.rpc('update_scheduled_message', values)
-      : await supabase.rpc('create_scheduled_message', { ...values, p_space: spaceId });
+    let refused: string | null = null;
+    const { error } = await retryStale(async () => {
+      const how = await sealing(spaceId);
+      if (how.mode === 'refused') {
+        refused = how.error;
+        return { error: null };
+      }
+      if (how.mode === 'plain') {
+        return edit
+          ? supabase.rpc('update_scheduled_message', values)
+          : supabase.rpc('create_scheduled_message', { ...values, p_space: spaceId });
+      }
+      const { sealer } = how;
+      let rev = 1;
+      if (edit && cryptoSupported()) {
+        const current = await supabase
+          .from('scheduled_messages')
+          .select('rev')
+          .eq('id', id)
+          .single();
+        if (current.error) return current;
+        rev = current.data.rev + 1;
+      }
+      const { p_body, ...rules } = values;
+      return supabase.rpc('save_sealed_scheduled', {
+        ...rules,
+        p_until: values.p_until ?? null,
+        p_space: spaceId,
+        p_sealed: sealer.seal({ table: 'scheduled_messages', spaceId, itemId: id }, rev, {
+          text: p_body,
+        }),
+        p_sender_key: sealer.senderKey,
+        p_recipient_key: sealer.recipientKey,
+        p_edit: edit,
+        p_rev: rev,
+      });
+    });
+    if (refused) return { data: null, error: refused };
     return error ? fail(error) : { data: true, error: null };
   } catch (e) {
     return fail(e);
@@ -86,7 +143,7 @@ export async function loadDelivered(spaceId: string): Promise<Result<Arrival[]>>
       .eq('space_id', spaceId)
       .order('delivered_at', { ascending: false })
       .limit(50);
-    return error ? fail(error) : { data, error: null };
+    return error ? fail(error) : { data: await openRows(data), error: null };
   } catch (e) {
     return fail(e);
   }

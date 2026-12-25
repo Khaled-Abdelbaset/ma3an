@@ -184,7 +184,13 @@ export default function SecretsScreen() {
                         <AppText variant="caption" color={sealed ? 'coupleText' : 'textSecondary'}>
                           {secret.opened_at
                             ? t('secret.openedAt', { time: moment(secret.opened_at) })
-                            : t(sealed ? 'secret.waiting' : 'secret.removedUnopened')}
+                            : t(
+                                secret.lost
+                                  ? 'keys.secretLost'
+                                  : sealed
+                                    ? 'secret.waiting'
+                                    : 'secret.removedUnopened',
+                              )}
                         </AppText>
                       </View>
                       {mine && sealed ? (

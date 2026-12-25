@@ -41,6 +41,10 @@ export type Secret = {
   /** The words are gone from the database. */
   wiped_at: string | null;
   taken_back_at: string | null;
+  /** The key that can open it, when encrypted. */
+  recipient_key?: string | null;
+  /** Never opened, and the phone it was encrypted for is gone. */
+  lost?: boolean;
 };
 
 /** Sealed: nobody has read it and it can still be opened. */
@@ -53,7 +57,7 @@ export function isSealed(secret: Secret): boolean {
  * showed (`unshown`: the answer was lost), while the server still keeps it for that request.
  */
 export function canOpen(secret: Secret, myId: string, unshown: boolean, now: number): boolean {
-  if (secret.sender_id === myId) return false;
+  if (secret.sender_id === myId || secret.lost) return false;
   if (isSealed(secret)) return true;
   if (!unshown || !secret.opened_at || secret.wiped_at) return false;
   const kept = secret.seconds === null ? ONCE_KEPT_SECONDS : secret.seconds + TIMER_SPARE_SECONDS;
@@ -76,7 +80,7 @@ export function splitSecrets(
   for (const secret of list) {
     if (secret.taken_back_at) continue;
     if (canOpen(secret, myId, isUnshown(secret.id), now)) forMe.push(secret);
-    else if (secret.opened_at || secret.sender_id === myId) history.push(secret);
+    else if (secret.opened_at || secret.sender_id === myId || secret.lost) history.push(secret);
   }
   const at = (secret: Secret) => Date.parse(secret.opened_at ?? secret.sent_at);
   forMe.sort((a, b) => Date.parse(a.sent_at) - Date.parse(b.sent_at));
