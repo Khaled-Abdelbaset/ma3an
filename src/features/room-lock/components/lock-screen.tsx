@@ -85,7 +85,7 @@ export function LockScreen({ spaceId, state, receivedAt, onUnlocked, onChanged }
       <View style={styles.hero}>
         <Icon name="lock-outline" size={40} color="coupleText" />
         <AppText variant="heading" style={styles.question}>
-          {state.question}
+          {state.question || t('keys.roomLocked')}
         </AppText>
       </View>
 
