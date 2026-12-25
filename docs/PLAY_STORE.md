@@ -54,14 +54,18 @@ Category: Lifestyle (or Productivity). Contains ads: no. In-app purchases: no.
 | Other user-generated content | Yes | With members of your spaces | App functionality | Habits, nicknames, space titles and photos |
 | App activity (check-ins, counts) | Yes | With members of your spaces | App functionality | |
 | Device or other IDs | Yes | No | App functionality | Push token for notifications |
-| Photos | Optional | With members of your spaces | App functionality | Space background; photos sent in a couple room (when released) |
-| Messages | Yes (when the Room is released) | With the other member of the couple space | App functionality | Text, stickers, status and mood; readable by the server, not end-to-end encrypted |
-| Audio files | Optional (when released) | With the other member of the couple space | App functionality | Voice notes (2 minutes at most) and short sounds, recorded or chosen from the phone (30 seconds at most) |
+| Photos | Optional | With members of your spaces | App functionality | Space background; photos sent in a couple Room (end-to-end encrypted once both phones have the new version) |
+| Messages | Yes | With the other member of the couple space | App functionality | Text, stickers, status and mood. End-to-end encrypted once both phones have the new version (status and mood once the Room has switched); older items stay readable by the server |
+| Audio files | Optional | With the other member of the couple space | App functionality | Voice notes (2 minutes at most) and short sounds, recorded or chosen from the phone (30 seconds at most). Same encryption rule as messages |
 | Location | **No** | n/a | n/a | Live location is backlog; update this table first if it is built |
 
-- Data is encrypted in transit (HTTPS). Users can request deletion (see "Account deletion" above).
+- Data is encrypted in transit (HTTPS). Room content is also end-to-end encrypted as noted above. Do not describe the whole app as end-to-end encrypted: account details, metadata, pings and all of Tasks are not.
+- Optional backup: a password-locked copy of the Room goes to the user's own Google Drive (`drive.appdata`). The developer cannot read or receive it.
+- The server keeps delivered items until they are deleted (automatic removal is off). Do not claim otherwise.
+- A link typed in a message may make the sender's phone visit that site for a preview.
+- Users can request deletion (see "Account deletion" above).
 - No data is sold, and no advertising or analytics SDK is included.
-- Third parties that process data: Supabase (database and authentication, region eu-central-1), Google (sign-in), Expo and Google Firebase Cloud Messaging (push delivery).
+- Third parties that process data: Supabase (database and authentication, region eu-central-1), Google (sign-in; Drive, only for an optional backup into the user's own account; ML Kit metrics when a photo sticker is cut out), Expo and Google Firebase Cloud Messaging (push delivery).
 
 ## Content rating
 
