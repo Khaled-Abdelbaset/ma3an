@@ -123,7 +123,7 @@ export function GoogleButton({
       loading={loading}
       disabled={disabled}
       leading={<Icon name="google" size={22} color="#4285F4" />}
-      style={{ backgroundColor: theme.surface, borderColor: theme.border }}
+      style={{ backgroundColor: theme.surfaceSoft }}
     />
   );
 }

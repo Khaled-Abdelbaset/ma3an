@@ -241,8 +241,7 @@ export default function SpaceSettingsScreen() {
           >
             <Button
               title={t('settings.leave')}
-              icon="logout"
-              variant="danger"
+              variant="dangerText"
               fullWidth
               disabled={busy}
               onPress={() => setConfirmLeaving(true)}
@@ -254,8 +253,7 @@ export default function SpaceSettingsScreen() {
                 </AppText>
                 <Button
                   title={t('deleteSpace.button')}
-                  icon="delete-outline"
-                  variant="danger"
+                  variant="dangerText"
                   fullWidth
                   disabled={busy}
                   onPress={() => setConfirmDeleting(true)}

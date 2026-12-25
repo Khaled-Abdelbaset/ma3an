@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, BottomSheet, Button, Icon, TextField } from '@/components/ui';
-import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import type { MessageKey } from '@/i18n';
@@ -133,8 +133,7 @@ export function StatusSheet({
               style={[
                 styles.cell,
                 {
-                  backgroundColor: selected ? theme[STATUS_TONES[tone].soft] : theme.surfaceSoft,
-                  borderColor: selected ? theme[STATUS_TONES[tone].color] : theme.border,
+                  borderColor: selected ? theme[STATUS_TONES[tone].color] : 'transparent',
                 },
               ]}
             >
@@ -165,8 +164,7 @@ export function StatusSheet({
               style={[
                 styles.cell,
                 {
-                  backgroundColor: theme[STATUS_TONES[key].soft],
-                  borderColor: selected ? theme[color] : theme.border,
+                  borderColor: selected ? theme[color] : 'transparent',
                 },
               ]}
             >
@@ -194,7 +192,7 @@ const styles = StyleSheet.create({
   cell: {
     width: 48,
     height: 48,
-    borderRadius: Radius.lg,
+    borderRadius: 24,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',

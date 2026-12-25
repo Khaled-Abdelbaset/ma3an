@@ -8,7 +8,7 @@ import { isLatinInput } from '@/lib/direction';
 import { START_ALIGN } from '@/lib/rtl';
 
 import { Icon } from './icon';
-import { SOFT_RADIUS, useSoft } from './soft';
+import { SOFT_RADIUS, useSoftTone } from './soft';
 import { AppText } from './text';
 
 export type TextFieldProps = Omit<TextInputProps, 'style'> & {
@@ -34,9 +34,9 @@ export function TextField({
   ...rest
 }: TextFieldProps) {
   const theme = useTheme();
-  const inRoom = useSoft();
-  // A screen may ask for it outside the Room's soft style too.
-  const soft = asked || inRoom;
+  const tone = useSoftTone();
+  // A screen may ask for it where the soft style is off.
+  const soft = asked || tone !== null;
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
   const isSecret = !!secureTextEntry;
@@ -60,7 +60,10 @@ export function TextField({
         style={[
           styles.box,
           { backgroundColor: theme.surface, borderColor, borderWidth: focused || error ? 2 : 1 },
-          soft && { backgroundColor: theme.pill, borderRadius: SOFT_RADIUS },
+          soft && {
+            backgroundColor: tone === 'teal' ? theme.surfaceSoft : theme.pill,
+            borderRadius: SOFT_RADIUS,
+          },
           asked && {
             backgroundColor: theme.surfaceSoft,
             borderRadius: Radius.xl,

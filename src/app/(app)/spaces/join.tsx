@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Banner, Button, Icon, KeyboardScreen, ScreenHeader } from '@/components/ui';
-import { FontFamily, Radius, Spacing } from '@/constants/theme';
+import { AppText, Banner, Button, KeyboardScreen, ScreenHeader } from '@/components/ui';
+import { SOFT_RADIUS } from '@/components/ui/soft';
+import { FontFamily, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { joinSpace } from '@/features/spaces/api';
 import { CODE_LENGTH, normalizeInviteCode, validateInviteCode } from '@/features/spaces/logic';
@@ -46,7 +47,7 @@ export default function JoinSpaceScreen() {
     router.back();
   }
 
-  const borderColor = codeError ? theme.error : focused ? theme.primary : theme.border;
+  const borderColor = codeError ? theme.error : focused ? theme.primary : 'transparent';
 
   return (
     <>
@@ -62,12 +63,6 @@ export default function JoinSpaceScreen() {
           subtitle={t('homeR4.joinSubtitle')}
           onBack={() => router.back()}
         />
-
-        <View style={styles.hero}>
-          <View style={[styles.badge, { backgroundColor: theme.primarySoft }]}>
-            <Icon name="key-variant" size={30} color="primaryText" />
-          </View>
-        </View>
 
         <View style={styles.field}>
           <AppText variant="label" color="textSecondary">
@@ -93,9 +88,9 @@ export default function JoinSpaceScreen() {
               styles.input,
               {
                 color: theme.text,
-                backgroundColor: theme.surface,
+                backgroundColor: theme.surfaceSoft,
                 borderColor,
-                borderWidth: focused || codeError ? 2 : 1,
+                borderWidth: 2,
               },
             ]}
           />
@@ -124,19 +119,11 @@ export default function JoinSpaceScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
-  hero: { alignItems: 'center' },
-  badge: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   field: { gap: Spacing.one },
   // The code is Latin letters and digits: keep it left-to-right, big and widely spaced.
   input: {
     minHeight: 64,
-    borderRadius: Radius.lg,
+    borderRadius: SOFT_RADIUS,
     textAlign: 'center',
     writingDirection: 'ltr',
     letterSpacing: 8,

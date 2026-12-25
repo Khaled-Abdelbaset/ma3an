@@ -16,7 +16,7 @@ import {
   OfflineBanner,
   type IconName,
 } from '@/components/ui';
-import { MaxContentWidth, Radius, Sizes, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Sizes, Spacing } from '@/constants/theme';
 import { DayStrip } from '@/features/checkins/components/day-strip';
 import { HabitRow } from '@/features/checkins/components/habit-row';
 import { HabitSheet } from '@/features/checkins/components/habit-sheet';
@@ -180,7 +180,6 @@ export default function SpaceScreen() {
   const openSettings = () => router.push(`/spaces/${id}/settings`);
 
   const menu: MenuItem[] = [
-    { key: 'add', label: t('todayUi.addHabitCta'), icon: 'plus-circle-outline', onPress: addHabit },
     {
       key: 'sections',
       label: t('today.manageSections'),
@@ -236,7 +235,8 @@ export default function SpaceScreen() {
   }
 
   const topBarStyle = [styles.bar, { top: insets.top, height: Sizes.topBar }];
-  const barButton = [styles.barButton, { backgroundColor: palette.overlay }];
+  // The icons need a shade of their own only on a photo.
+  const barButton = [styles.barButton, !!photoUrl && { backgroundColor: palette.overlay }];
 
   return (
     <SpaceBackground
@@ -273,7 +273,13 @@ export default function SpaceScreen() {
               onOpenFace={setMemberId}
               onOpenAll={openSettings}
             />
-            <DayStrip week={shared.week} today={day} palette={palette} onOpenDay={setMissedDay} />
+            <DayStrip
+              week={shared.week}
+              today={day}
+              palette={palette}
+              shaded={!!photoUrl}
+              onOpenDay={setMissedDay}
+            />
           </>
         )}
       </View>
@@ -303,15 +309,14 @@ export default function SpaceScreen() {
               ) : null}
 
               {partner === undefined && type === 'couple' && canInvite ? (
-                <View style={[styles.invite, { backgroundColor: theme.coupleSoft }]}>
-                  <Icon name="heart-outline" size={22} color="couple" />
-                  <AppText variant="body" color="coupleText" style={styles.grow}>
+                <View style={styles.invite}>
+                  <AppText variant="caption" color="textSecondary" style={styles.grow}>
                     {t('spaceR12.invitePartnerHint')}
                   </AppText>
                   <Button
                     title={t('spaceR12.invitePartner')}
                     size="md"
-                    variant="primary"
+                    variant="ghost"
                     onPress={openInvite}
                   />
                 </View>
@@ -432,7 +437,7 @@ export default function SpaceScreen() {
                 <Button
                   title={t('todayUi.addHabitCta')}
                   icon="plus"
-                  variant="secondary"
+                  variant="ghost"
                   onPress={addHabit}
                   style={styles.add}
                 />
@@ -592,8 +597,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: Spacing.two,
-    padding: Spacing.snug,
-    borderRadius: Radius.lg,
   },
   restingHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 40 },
   bar: {

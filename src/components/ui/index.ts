@@ -24,3 +24,4 @@ export * from './switch-row';
 export * from './keyboard-screen';
 export * from './guided-step';
 export * from './dropdown-menu';
+export * from './value-row';

@@ -160,7 +160,7 @@ Built from the pieces above and used by one feature only. Listed so nothing in t
 | `NicknameRow` | profile | One contact with my private nickname for them |
 | `ReminderField`, `TimePickerSheet`, `RemindersGate` | reminders | Reminder time field, the picker sheet, and the gate that syncs local reminders |
 | `PushGate` | push | Registers the push token and opens the right space from a tapped notification |
-| `SoftContext`, `SOFT_RADIUS` | ui | The soft look: inside it `Button`, `Card`, `TextField`, `SegmentedControl`, `Chip`, `ListRow`, `Dialog` and menus lose their borders and turn very round. On for the Room screens except the secret ones (`isSoftRoute`); the rest of the app later |
+| `SoftContext`, `SOFT_RADIUS` | ui | The soft look: inside it `Button`, `Card`, `TextField`, `SegmentedControl`, `Chip`, `ListRow`, `Dialog` and menus lose their borders and turn very round. Two tones: `'rose'` on the Room screens (`isSoftRoute`), `'teal'` everywhere else, `null` on the secret screens |
 | `StatusCard`, `CardAction` | room | A scheduled message: amber while waiting, blue sent, purple delivered, green seen, always with the word and icon; small rounded actions inside |
 | `RoomCard` | room | The Room on the home screen: none yet, waiting, or paired (two pictures on a curved string with a beating heart, the Room's name in the love font, days of us, next date, status, pills for what is new). Soft: no border, very round corners |
 | `HomeSpaceRow`, `SpaceCard` | spaces | A space on the home screen (row and couple tile) |
@@ -174,6 +174,17 @@ Rule: **a screen never goes blank while it reloads.** The first load shows skele
 - `useKeepPrevious(value)` (`src/hooks/use-keep-previous.ts`) returns the last non-empty value while the new one is `undefined`/`null`.
 - Caching and the data layer itself are story D1 (MA3-267); these are only the shared helpers.
 - `useReducedMotion()` (`src/hooks/use-reduced-motion.ts`) tells components to skip scale, pulse and slide.
+
+### 8.1 Calm rules (V4-11, MA3-322)
+
+Outside the Room the soft tone is teal, and screens follow four rules:
+
+1. No outlines and no shadows. Space separates things; a soft fill only where something is tappable or selected.
+2. One filled button per screen. Other actions are plain text (`ghost`, `dangerText`) or a row.
+3. No box inside a box: `FormSection` is a heading and its rows, `ListRow` is open unless tinted.
+4. An action appears once per screen.
+
+A choice in a form is one `ValueRow` that opens on a tap. A notice is one quiet line; only errors keep a fill. Confirm dialogs keep filled buttons.
 
 ## 9. Right-to-left (RTL) and left-to-right rules
 

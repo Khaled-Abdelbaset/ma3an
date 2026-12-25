@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Avatar, Icon, Skeleton } from '@/components/ui';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import {
   STATUS_ICONS,
   STATUS_TONES,
@@ -151,14 +151,18 @@ export function SpaceTop({
             accessibilityRole="button"
             accessibilityLabel={t('status.edit', { text: line.status.text })}
             onPress={onEditStatus}
-            style={[styles.chip, { backgroundColor: theme[STATUS_TONES[line.status.tone].soft] }]}
+            style={styles.chip}
           >
             <Icon
               name={STATUS_ICONS[line.status.icon]}
               size={18}
               color={STATUS_TONES[line.status.tone].color}
             />
-            <AppText variant="label" color={STATUS_TONES[line.status.tone].color} numberOfLines={1}>
+            <AppText
+              variant="label"
+              style={[{ color: palette.foreground }, shadow]}
+              numberOfLines={1}
+            >
               {line.status.text}
             </AppText>
           </Pressable>
@@ -167,10 +171,10 @@ export function SpaceTop({
             accessibilityRole="button"
             accessibilityLabel={`${t('streak.label', { count: streak })}. ${t('status.title')}`}
             onPress={onEditStatus}
-            style={[styles.chip, { backgroundColor: theme.streakSoft }]}
+            style={styles.chip}
           >
             <Icon name="fire" size={18} color="streak" />
-            <AppText variant="label" color="streak">
+            <AppText variant="label" style={[{ color: palette.foreground }, shadow]}>
               {streak > 0
                 ? t(streakCapped ? 'streak.daysCapped' : 'streak.days', { count: streak })
                 : t('todayUi.streakStart')}
@@ -178,17 +182,22 @@ export function SpaceTop({
           </Pressable>
         )}
         {counted > 0 ? (
+          <AppText variant="label" style={{ color: palette.muted }}>
+            ·
+          </AppText>
+        ) : null}
+        {counted > 0 ? (
           <View
             accessible
             accessibilityLabel={t('today.together', { done, total: counted })}
-            style={[styles.chip, { backgroundColor: theme.surface }]}
+            style={styles.chip}
           >
             <Icon
               name={allDone ? 'check-decagram' : 'check'}
               size={18}
               color={allDone ? 'success' : 'textSecondary'}
             />
-            <AppText variant="label" color={allDone ? 'success' : 'text'}>
+            <AppText variant="label" style={[{ color: palette.foreground }, shadow]}>
               {t('todayUi.sectionProgress', {
                 done: formatNumber(done),
                 total: formatNumber(counted),
@@ -212,13 +221,17 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.two },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.two,
+  },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
     paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.two + 2,
-    borderRadius: Radius.pill,
   },
 });
