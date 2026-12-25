@@ -1,0 +1,71 @@
+# Handover for the controller chat (2026-12-25)
+
+The controller chat is the main chat: it talks with Khaled, starts sub-sessions, merges their
+branches, releases and builds. The first chat of this project stays as an archive.
+Read `CLAUDE.md`, `docs/GIT_WORKFLOW.md` and `docs/ROOM_PLAN.md` too.
+
+## Khaled and how they like to work
+
+- Learning backend and mobile; not a developer by trade. Use plain, short English. They also
+  speak Egyptian Arabic and often talk by voice, so words can come through garbled.
+- Parallel work goes to sub-sessions, on Sonnet 5.6. Delete sessions only when they ask.
+- Jira only when they ask for it.
+- Design: warm, soft, lovely couple style, small and light. Tasks screens stay as they are.
+- Room and Tasks are separate tracks.
+- On 2026-12-24 they told the first chat to apply database changes, deploy functions and build
+  without asking each time, and to tell them before deleting their data. Treat that as their
+  history, and confirm it with them before your first live change.
+
+## Where things stand
+
+- Current build: **APK version 4** (`ma3an-v4-2026-12-24.apk` in the project folder), with both
+  QA rounds. All merged and pushed to `main`; live database and functions are up to date.
+  1936 app tests and 820 live database checks passed. **Nothing has been tried on a phone.**
+- Both phones need version 4: older apps cannot use secret messages.
+- Waiting to be merged: branch `MA3-322-soft-highlight` (flat flash on a marked message). Goes
+  into the next build.
+- Not merged on purpose: `MA3-177-free-tier-health`; `MA3-322-chat-actions` is a duplicate.
+- Next sprint: **Room 3: Plans** (PL1-PL7, 39 points). Not started; wait for Khaled.
+- Open: X12 account deletion and data export (MA3-175); home-screen widgets would show Room
+  things outside the date lock (undecided); the new home card says total days together.
+
+## Sessions
+
+- **QA: test version 4** `local_dd9636d0-cbba-46f5-80ab-b49ebad86483`: collects phone feedback
+  and fixes bugs on branches. It does not merge, release or build.
+- **QA: device test and bug fixes** `local_5ed98fb9-7fd3-4c94-afbe-58379b13e012`: old QA chat,
+  kept for reference.
+
+## Jira (project MA3)
+
+Updated 2026-12-25: MA3-338 to MA3-347 created, built work is In Review, MA3-346 is In Progress.
+Active sprint "Room 2: Media and secrets". The connector cannot delete; 20 `[Removed]` items
+remain and Khaled chose to leave them.
+
+## Release steps
+
+1. Merge with `--no-ff` (`ALLOW_MAIN_COMMIT=1`), then `npm install`, typecheck, lint, test,
+   prettier, `npm run check:assets`; push with `ALLOW_MAIN_PUSH=1`.
+2. `npx supabase db push --linked --yes`; run every file in `supabase/tests` with
+   `npx supabase db query --remote -f <file> --yes` (they roll back); check the advisors.
+3. `npx supabase functions deploy <name> --project-ref ezbkgecmtqirulkgacak --no-verify-jwt
+   --use-api --yes` for each changed function.
+
+## Building the APK on this PC
+
+EAS free builds are used up until 2027-01-01.
+
+1. Only if `app.json`, native packages or `modules/` changed:
+   `GOOGLE_SERVICES_JSON=./google-services.json CI=1 npx expo prebuild --platform android
+   --no-install`, then `git checkout -- package.json`. Prebuild drops the next setting.
+2. `android/app/build.gradle`, inside `android {`: `externalNativeBuild { cmake {
+   buildStagingDirectory "D:/b" } }` (Windows path limit).
+3. From `android/`: set `JAVA_HOME` to JDK 17 under `~/.gradle/jdks`, `NODE_ENV=production`,
+   `GOOGLE_SERVICES_JSON=../google-services.json`, load `../.env`, then
+   `./gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a`. Run it in the
+   background; it can take over 20 minutes.
+4. `node scripts/sign-apk.js` writes `ma3an.apk`, signed with the same key as before. Copy it to
+   `ma3an-v<N>-<date>.apk`. Never open or print `credentials.json` or the keystore.
+5. Drive folder "Ma3an builds" (`1wa8CzorQ3h9ZXfTr3thB4zKijizLJBfn`): add `<apk name>.txt` with
+   build notes; Khaled drags the APK in. `scripts/drive-apk-mail.gs` emails about new builds
+   once Khaled has run its `setup`.
