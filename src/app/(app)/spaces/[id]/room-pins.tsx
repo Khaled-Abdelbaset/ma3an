@@ -4,8 +4,15 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Button, Dialog, EmptyState, IconButton, OfflineBanner } from '@/components/ui';
-import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import {
+  AppText,
+  Dialog,
+  EmptyState,
+  IconButton,
+  OfflineBanner,
+  type DialogAction,
+} from '@/components/ui';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { dayLabel } from '@/features/room/day-label';
 import { useQuoteText } from '@/features/room/reply/components/quote-preview';
@@ -32,31 +39,54 @@ function PinRow({
   onCopy: (text: string) => void;
   onUnpin: () => void;
 }) {
-  const theme = useTheme();
   const { t } = useTranslation();
+  const [menu, setMenu] = useState(false);
   const text = useQuoteText(quoteOf(message));
   const day = dayLabel(toLocalDateString(new Date(message.created_at)));
   const body = message.body;
+  // Copy and Unpin wait behind a long press; a screen reader offers them by name too.
+  const actions = [
+    ...(body ? [{ name: 'copy', label: t('room.copy'), run: () => onCopy(body) }] : []),
+    { name: 'unpin', label: t('reply.unpin'), run: onUnpin },
+  ];
+  const choices: DialogAction[] = [
+    ...actions.map(({ label, run }): DialogAction => ({
+      label,
+      variant: 'secondary',
+      onPress: () => {
+        setMenu(false);
+        run();
+      },
+    })),
+    { label: t('common.cancel'), variant: 'ghost', onPress: () => setMenu(false) },
+  ];
   return (
-    <View style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+    <>
       <Pressable
         accessibilityRole="button"
         accessibilityHint={t('reply.jumpHint')}
+        accessibilityActions={actions.map(({ name, label }) => ({ name, label }))}
+        onAccessibilityAction={(e) =>
+          actions.find((a) => a.name === e.nativeEvent.actionName)?.run()
+        }
         onPress={onOpen}
-        style={styles.words}
+        onLongPress={() => setMenu(true)}
+        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
         <AppText variant="caption" color="textSecondary">
           {`${author} · ${day} · ${formatClockTime(message.created_at)}`}
         </AppText>
         <AppText>{text}</AppText>
       </Pressable>
-      <View style={styles.actions}>
-        {body ? (
-          <Button title={t('room.copy')} variant="ghost" size="md" onPress={() => onCopy(body)} />
-        ) : null}
-        <Button title={t('reply.unpin')} variant="ghost" size="md" onPress={onUnpin} />
-      </View>
-    </View>
+      {menu ? (
+        <Dialog
+          visible
+          title={t('reply.pinnedTitle')}
+          actions={choices}
+          onDismiss={() => setMenu(false)}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -160,7 +190,6 @@ const styles = StyleSheet.create({
   },
   body: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   list: { padding: Spacing.three, gap: Spacing.two },
-  row: { borderRadius: Radius.xl + Spacing.one, padding: Spacing.three, gap: Spacing.one },
-  words: { gap: Spacing.one },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.two },
+  row: { paddingVertical: Spacing.two, gap: Spacing.one },
+  pressed: { opacity: 0.6 },
 });

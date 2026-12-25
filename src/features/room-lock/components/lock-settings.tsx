@@ -51,6 +51,7 @@ export function LockSettings({ spaceId }: { spaceId: string }) {
       {data ? (
         <>
           <ListRow
+            style={openRow}
             leading={<Icon name="chat-question-outline" color="coupleText" />}
             title={t('roomLock.settings.question')}
             subtitle={data.question}
@@ -60,6 +61,7 @@ export function LockSettings({ spaceId }: { spaceId: string }) {
           />
           {data.hasLock ? (
             <ListRow
+              style={openRow}
               leading={<Icon name="calendar-heart" color="coupleText" />}
               title={t('roomLock.settings.answer')}
               subtitle={t('roomLock.settings.secret')}
@@ -83,5 +85,8 @@ export function LockSettings({ spaceId }: { spaceId: string }) {
     </View>
   );
 }
+
+/** A settings row without a fill. */
+const openRow = { backgroundColor: 'transparent', paddingHorizontal: 0 } as const;
 
 const styles = StyleSheet.create({ section: { gap: Spacing.two } });

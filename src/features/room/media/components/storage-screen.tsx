@@ -8,7 +8,6 @@ import {
   AppText,
   Banner,
   Button,
-  Card,
   Dialog,
   Icon,
   ProgressRing,
@@ -106,7 +105,7 @@ export function StorageScreen({ spaceId }: { spaceId: string }) {
               })}
             />
           ) : null}
-          <Card style={styles.card}>
+          <View style={styles.lines}>
             <Line icon="image-outline" label={t('media.storage.photos')} bytes={data.photo_bytes} />
             <Line
               icon="microphone-outline"
@@ -123,7 +122,7 @@ export function StorageScreen({ spaceId }: { spaceId: string }) {
               label={t('media.storage.sounds')}
               bytes={data.sound_bytes}
             />
-          </Card>
+          </View>
           <AppText variant="caption" color="textSecondary">
             {t('media.storage.budget', {
               size: formatNumber(megabytes(data.budget_bytes)),
@@ -165,7 +164,7 @@ const styles = StyleSheet.create({
   },
   ring: { alignItems: 'center', gap: Spacing.two },
   center: { textAlign: 'center' },
-  card: { gap: Spacing.three },
+  lines: { gap: Spacing.three },
   line: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   flex: { flex: 1 },
 });
