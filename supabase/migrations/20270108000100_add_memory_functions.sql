@@ -28,7 +28,7 @@ declare
 begin
   if p_kind is null or p_kind not in ('moment', 'date', 'trip', 'visit', 'anniversary', 'letter')
      or p_day is null or p_day not between '1900-01-01' and '2100-12-31'
-     or p_sealed is null or char_length(p_sealed) not between 1 and 16000 or p_epoch is null then
+     or p_sealed is null or char_length(p_sealed) not between 1 and 24000 or p_epoch is null then
     raise exception 'invalid_input';
   end if;
   if p_kind = 'letter' then

@@ -88,5 +88,5 @@ export type MemoriesData = {
   the backup.
 - As with dates and drawings, a later partner sees nothing made before they joined.
 - Screens: `update` keeps the photo unless given a new one or `removePhoto`. Limits are
-  `MEMORY_TITLE_MAX` (80) and `MEMORY_NOTE_MAX` (3000) in `logic.ts`.
+  `MEMORY_TITLE_MAX` (80), `MEMORY_NOTE_MAX` (3000) and `MEMORY_LETTER_MAX` (4000) in `logic.ts`.
 - No push notification yet.

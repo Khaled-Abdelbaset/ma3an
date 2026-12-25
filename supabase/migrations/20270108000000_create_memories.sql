@@ -29,7 +29,7 @@ create index memories_author_idx on public.memories (author_id, created_at);
 
 create table public.memory_bodies (
   memory_id uuid primary key references public.memories (id) on delete cascade,
-  sealed    text not null constraint memory_bodies_sealed check (char_length(sealed) <= 16000),
+  sealed    text not null constraint memory_bodies_sealed check (char_length(sealed) <= 24000),
   epoch     integer not null check (epoch > 0)
 );
 

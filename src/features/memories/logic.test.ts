@@ -14,6 +14,9 @@ describe('validInput', () => {
     expect(validInput({ ...input, title: 'a'.repeat(80), note: 'b'.repeat(3000) })).toBe(true);
     expect(validInput({ ...input, title: 'a'.repeat(81) })).toBe(false);
     expect(validInput({ ...input, note: 'b'.repeat(3001) })).toBe(false);
+    const letter = { ...input, kind: 'letter' as const };
+    expect(validInput({ ...letter, note: 'b'.repeat(4000) })).toBe(true);
+    expect(validInput({ ...letter, note: 'b'.repeat(4001) })).toBe(false);
   });
 });
 

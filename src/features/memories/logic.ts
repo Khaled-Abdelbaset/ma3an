@@ -6,6 +6,8 @@ import type { Memory, NewMemory } from './types';
 export const MEMORY_BUCKET = 'room-memories';
 export const MEMORY_TITLE_MAX = 80;
 export const MEMORY_NOTE_MAX = 3000;
+/** A letter's words travel in `note`. */
+export const MEMORY_LETTER_MAX = 4000;
 
 /** What a memory's sealed value holds. */
 export type MemoryValue = { title: string; note: string | null; photo: SealedFile | null };
@@ -28,7 +30,8 @@ export function validInput(input: NewMemory): boolean {
   return (
     title.length >= 1 &&
     title.length <= MEMORY_TITLE_MAX &&
-    (input.note?.trim().length ?? 0) <= MEMORY_NOTE_MAX &&
+    (input.note?.trim().length ?? 0) <=
+      (input.kind === 'letter' ? MEMORY_LETTER_MAX : MEMORY_NOTE_MAX) &&
     /^(19|20)\d{2}-\d{2}-\d{2}$/.test(input.day)
   );
 }

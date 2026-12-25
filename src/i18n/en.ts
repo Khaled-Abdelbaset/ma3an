@@ -1033,7 +1033,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'memories.errNotReady': 'Open the Room on both phones and share the Room key first.',
   'memories.errNoPartner': 'You can add memories once your partner has joined.',
   'memories.errInput':
-    'Add a title (up to 80 letters) and a date. A note can be up to 3000 letters.',
+    'Add a title (up to 80 letters) and a date. A note can be up to 3000 letters, a letter 4000.',
   'memories.errPhoto': "This photo couldn't be used. Choose another.",
   'memories.errFull': 'Your Room is out of space. Free some in the storage screen.',
   'memories.errTooMany': "You've added a lot today. Try again later.",
