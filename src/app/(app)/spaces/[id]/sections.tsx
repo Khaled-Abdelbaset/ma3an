@@ -1,15 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, View, useWindowDimensions, type ViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   AppText,
   Banner,
   Button,
-  Card,
   Dialog,
+  DropdownMenu,
   EmptyState,
   FormSection,
   IconButton,
@@ -37,12 +37,35 @@ import { canDeleteSection, moveTargets, sectionLabel } from '@/features/sections
 
 type DeleteDialog = { section: Section; habits: number; step: 'choose' | 'confirm-habits' };
 
+/** The ⋮ of one row; it says where its bottom edge is, so the menu opens under it. */
+function MenuButton({
+  label,
+  disabled,
+  onOpen,
+}: {
+  label: string;
+  disabled: boolean;
+  onOpen: (top: number) => void;
+}) {
+  const box = useRef<ViewInstance>(null);
+  return (
+    <View ref={box} collapsable={false}>
+      <IconButton
+        icon="dots-vertical"
+        accessibilityLabel={label}
+        disabled={disabled}
+        onPress={() => box.current?.measureInWindow((_x, y, _w, h) => onOpen(y + h))}
+      />
+    </View>
+  );
+}
+
 /** F18: manage a space's sections. Open with `router.push('/spaces/<id>/sections')`. */
 export default function SectionsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const theme = useTheme();
-  const { t, formatNumber } = useTranslation();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const myId = useSession().session?.user.id;
   // The same cached list the habit form reads: the screen opens with it, then checks.
@@ -54,6 +77,9 @@ export default function SectionsScreen() {
   const [newTitle, setNewTitle] = useState('');
   const [editing, setEditing] = useState<{ id: string; title: string } | null>(null);
   const [deleting, setDeleting] = useState<DeleteDialog | null>(null);
+  // The ⋮ menu of one section, and how far down the screen it opens.
+  const [menu, setMenu] = useState<{ section: Section; top: number } | null>(null);
+  const { height } = useWindowDimensions();
 
   async function reload() {
     await refetchSections();
@@ -194,6 +220,42 @@ export default function SectionsScreen() {
 
   const dialog = deleteDialog();
 
+  function menuItems() {
+    if (!menu || !sections) return [];
+    const { section } = menu;
+    const index = sections.findIndex((s) => s.id === section.id);
+    return [
+      ...(index > 0
+        ? [
+            {
+              icon: 'chevron-up' as const,
+              label: t('sections.moveUp'),
+              onPress: () => void move(section, -1),
+            },
+          ]
+        : []),
+      ...(index < sections.length - 1
+        ? [
+            {
+              icon: 'chevron-down' as const,
+              label: t('sections.moveDown'),
+              onPress: () => void move(section, 1),
+            },
+          ]
+        : []),
+      {
+        icon: 'pencil-outline' as const,
+        label: t('forms.sections.rename'),
+        onPress: () => setEditing({ id: section.id, title: sectionLabel(section) }),
+      },
+      {
+        icon: 'trash-can-outline' as const,
+        label: t('common.delete'),
+        onPress: () => void askDelete(section),
+      },
+    ];
+  }
+
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
       <KeyboardScreen contentContainerStyle={styles.content}>
@@ -238,11 +300,11 @@ export default function SectionsScreen() {
               />
             ) : null}
             <View style={styles.list}>
-              {sections.map((section, index) => {
+              {sections.map((section) => {
                 const label = sectionLabel(section);
                 const isEditing = editing?.id === section.id;
                 return (
-                  <Card key={section.id} style={styles.card}>
+                  <View key={section.id}>
                     {isEditing ? (
                       <View style={styles.edit}>
                         <TextField
@@ -269,43 +331,18 @@ export default function SectionsScreen() {
                       </View>
                     ) : (
                       <View style={styles.row}>
-                        <View style={[styles.number, { backgroundColor: theme.primarySoft }]}>
-                          <AppText variant="label" color="primaryText">
-                            {formatNumber(index + 1)}
-                          </AppText>
-                        </View>
                         <AppText variant="bodyStrong" style={styles.grow} numberOfLines={2}>
                           {label}
                         </AppText>
-                        <IconButton
-                          icon="chevron-up"
-                          accessibilityLabel={t('forms.sections.moveUpLabel', { title: label })}
-                          disabled={busy || index === 0}
-                          onPress={() => move(section, -1)}
-                        />
-                        <IconButton
-                          icon="chevron-down"
-                          accessibilityLabel={t('forms.sections.moveDownLabel', { title: label })}
-                          disabled={busy || index === sections.length - 1}
-                          onPress={() => move(section, 1)}
-                        />
-                        <IconButton
-                          icon="pencil-outline"
-                          tone="primary"
-                          accessibilityLabel={t('forms.sections.renameLabel', { title: label })}
+                        <MenuButton
+                          label={`${t('todayUi.menu')}: ${label}`}
                           disabled={busy}
-                          onPress={() => setEditing({ id: section.id, title: label })}
-                        />
-                        <IconButton
-                          icon="trash-can-outline"
-                          tone="danger"
-                          accessibilityLabel={t('forms.sections.deleteLabel', { title: label })}
-                          disabled={busy}
-                          onPress={() => askDelete(section)}
+                          // Kept on the screen when the row is near the bottom.
+                          onOpen={(top) => setMenu({ section, top: Math.min(top, height - 260) })}
                         />
                       </View>
                     )}
-                  </Card>
+                  </View>
                 );
               })}
             </View>
@@ -332,6 +369,13 @@ export default function SectionsScreen() {
         )}
       </KeyboardScreen>
 
+      <DropdownMenu
+        visible={menu !== null}
+        top={menu?.top ?? 0}
+        items={menuItems()}
+        onClose={() => setMenu(null)}
+      />
+
       <Dialog
         visible={dialog !== null}
         title={dialog?.title ?? ''}
@@ -347,15 +391,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
   list: { gap: Spacing.two },
-  card: { padding: Spacing.two, paddingStart: Spacing.three },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
-  edit: { gap: Spacing.three, padding: Spacing.one },
-  grow: { flex: 1, marginHorizontal: Spacing.one },
-  number: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  edit: { gap: Spacing.three },
+  grow: { flex: 1 },
 });
