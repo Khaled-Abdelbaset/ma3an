@@ -66,7 +66,7 @@ export const mediaEn: Record<keyof typeof mediaAr, MessageValue> = {
   'media.sound.done.later': 'Later',
   'media.sound.remove.title': 'Delete “{name}”?',
   'media.sound.remove.hint':
-    'It goes for both of you. Messages that carried it stay, and say the sound was deleted.',
+    "It is removed from this phone and our server. If your partner's phone has already saved it, it stays there. Messages that carried it stay.",
   'media.sound.remove.confirm': 'Delete the sound',
   'media.sound.remove.keep': 'Keep it',
   'media.sound.err.tooLong': 'That one is lovely but long. Choose a shorter one, up to 30 seconds.',
@@ -106,7 +106,7 @@ export const mediaEn: Record<keyof typeof mediaAr, MessageValue> = {
   'media.storage.budget': 'Your Room has {size} MB.',
   'media.storage.clean': 'Remove old voice notes',
   'media.storage.cleanHint':
-    'Voice notes older than 30 days are removed for both of you and cannot be brought back. Your texts and photos stay.',
+    "Voice notes older than 30 days are removed from this phone and our server, and cannot be brought back from there. Copies your partner's phone has saved stay on it. Your texts and photos stay.",
   'media.storage.cleanConfirm': 'Remove them',
   'media.storage.cleaned': {
     one: 'Removed {count} voice note.',

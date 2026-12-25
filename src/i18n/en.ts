@@ -606,7 +606,8 @@ export const en: Record<keyof typeof ar, MessageValue> = {
     'This phone has far fewer messages than the backup. Replacing it removes what is in the backup and not here. Restore first if you want those messages.',
   'backup.replace.go': 'Replace the backup',
   'backup.options.title': 'Automatic backup',
-  'backup.options.hint': 'It runs when your phone allows it, not at a set time.',
+  'backup.options.hint':
+    'It runs when your phone allows it, not at a set time, and may run only when you next open the app.',
   'backup.wifiOnly': 'Over Wi-Fi only',
   'backup.wifiOnlyHint': 'Automatic backup starts only on Wi-Fi',
   'backup.frequency': 'How often',
@@ -671,7 +672,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
     "Your device's push token to send reminders, and your notification choices and quiet hours.",
   'privacy.data.room': 'The private room',
   'privacy.data.roomBody':
-    'In a couple space: messages, status, mood, photos and voice notes. Only the two of you see them. Once you both have this version, new messages, photos and voice notes are end-to-end encrypted.',
+    'In a couple space: messages, status, mood, photos and voice notes. Only the two of you see them, and your phone keeps a copy of the chat. Once you both have this version, new messages, photos, voice notes and sounds are end-to-end encrypted; dates, drawings, moods and names too once one of you agrees to share the Room key. Our servers still keep what you send until it is deleted.',
   'privacy.data.backup': 'Backup',
   'privacy.data.backupBody':
     'Only if you turn it on: a copy of your Room in your own Google Drive, locked with your password. We never receive it.',
@@ -680,7 +681,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
     'We do not collect your location, sell your data, show ads or use analytics tools.',
   'privacy.consent.title': 'What you let others see',
   'privacy.consent.hint':
-    'Everything starts off. Your choice is saved on the server and every change is logged with its time. These choices take effect when the private room features arrive.',
+    'Everything starts off. Your choice is saved on the server and every change is logged with its time.',
   'privacy.flag.presence_visible': 'Show when you are online or typing',
   'privacy.flag.presence_visible.hint': 'Your partner sees that you are here or typing now',
   'privacy.flag.read_receipts': 'Read receipts',
