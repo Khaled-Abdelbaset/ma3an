@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query/keys';
 
 import { editMessage } from './api';
+import { attachLinkPreview } from './links/attach';
 import { keepMessage } from './local/room';
 import { withMessage } from './logic';
 import { refreshDerived } from './refresh-derived';
@@ -32,5 +33,7 @@ export async function saveEdit(
     void room.client.invalidateQueries({ queryKey: key });
   }
   refreshDerived(room.client, room.userId, room.spaceId);
+  // New words may hold a new link; the server dropped the card of one that is gone.
+  void attachLinkPreview(room, result.data);
   return null;
 }

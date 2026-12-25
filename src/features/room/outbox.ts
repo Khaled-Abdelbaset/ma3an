@@ -4,6 +4,7 @@ import { createOfflineQueue } from '@/lib/offline-queue';
 import { queryKeys } from '@/lib/query/keys';
 
 import { sendMessage } from './api';
+import { attachLinkPreview } from './links/attach';
 import { keepMessage } from './local/room';
 import { newClientId, withMessage } from './logic';
 import type { History, Outgoing } from './types';
@@ -107,6 +108,8 @@ function drain(room: Room): Promise<void> {
           );
           keepMessage(room, result.data, true);
           drop(room, clientId);
+          // Not waited for: the next message does not queue behind a website.
+          void attachLinkPreview(room, result.data);
         } else if (result.transient) {
           for (const o of items(room)) {
             if (o.status !== 'failed') patch(room, o.clientId, { status: 'waiting' });

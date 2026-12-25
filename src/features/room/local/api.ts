@@ -33,7 +33,7 @@ export async function loadMessagesSince(
   }
 }
 
-/** Messages edited or unsent from `since` on, however old they are. */
+/** Messages edited, unsent or given a link preview from `since` on, however old they are. */
 export async function loadChanges(
   spaceId: string,
   since: string,
@@ -44,7 +44,7 @@ export async function loadChanges(
       .from('messages')
       .select('*')
       .eq('space_id', spaceId)
-      .or(`edited_at.gte."${since}",deleted_at.gte."${since}"`)
+      .or(`edited_at.gte."${since}",deleted_at.gte."${since}",link_preview_at.gte."${since}"`)
       .order('created_at', { ascending: true })
       .order('id', { ascending: true })
       .range(from, from + SYNC_PAGE - 1);

@@ -8,6 +8,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { formatClockTime } from '@/lib/date';
 
+import { LinkedText } from '../links/components/linked-text';
+import { LinkPreviewCard } from '../links/components/link-preview-card';
 import type { ThreadItem } from '../logic';
 import { MediaMessage } from '../media/components/media-message';
 import type { Tick } from '../types';
@@ -77,6 +79,7 @@ export const MessageBubble = memo(function MessageBubble({
     );
   }
   const failed = item.tick === 'failed';
+  const hold = item.id === null ? undefined : () => onLongPress(item.id as string);
   const time = formatClockTime(item.createdAt);
   const stamp = item.edited ? `${t('room.edited')} · ${time}` : time;
   const note = item.text === null;
@@ -93,7 +96,7 @@ export const MessageBubble = memo(function MessageBubble({
       <Pressable
         disabled={!failed && item.id === null}
         onPress={failed ? () => onRetry(item.clientId) : undefined}
-        onLongPress={item.id === null ? undefined : () => onLongPress(item.id as string)}
+        onLongPress={hold}
         accessible
         accessibilityRole={failed ? 'button' : 'text'}
         accessibilityLabel={failed ? `${label}. ${t('room.tapToRetry')}` : label}
@@ -105,9 +108,16 @@ export const MessageBubble = memo(function MessageBubble({
         ]}
       >
         {/* Not selectable: a long press opens the options, which include Copy. */}
-        <AppText color={note ? 'textSecondary' : 'text'} style={note && styles.note}>
-          {text}
-        </AppText>
+        {note ? (
+          <AppText color="textSecondary" style={styles.note}>
+            {text}
+          </AppText>
+        ) : (
+          <>
+            <LinkPreviewCard preview={item.linkPreview} text={item.text} onLongPress={hold} />
+            <LinkedText text={text} onLongPress={hold} />
+          </>
+        )}
         <View style={styles.meta}>
           {starred ? <StarMark /> : null}
           <AppText variant="caption" color="textSecondary">

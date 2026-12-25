@@ -10,8 +10,10 @@ import type { Message } from '../types';
  */
 export function storable(message: Message): Message | null {
   if (!isChatKind(message.kind) || message.kind === 'secret') return null;
-  if (message.deleted_at) return { ...message, body: null, item_id: null };
-  return message.kind === 'text' ? message : { ...message, body: null };
+  if (message.kind === 'text' && !message.deleted_at) return message;
+  // A link's preview is kept exactly as long as the words that hold the link.
+  const bare = message.link_preview ? { ...message, link_preview: null } : message;
+  return message.deleted_at ? { ...bare, body: null, item_id: null } : { ...bare, body: null };
 }
 
 /**
