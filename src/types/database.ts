@@ -241,6 +241,8 @@ export type Database = {
           id: string;
           item_id: string | null;
           kind: string;
+          link_preview: Json | null;
+          link_preview_at: string | null;
           pinned_at: string | null;
           pinned_by: string | null;
           reply_to: string | null;
@@ -257,6 +259,8 @@ export type Database = {
           id?: string;
           item_id?: string | null;
           kind?: string;
+          link_preview?: Json | null;
+          link_preview_at?: string | null;
           pinned_at?: string | null;
           pinned_by?: string | null;
           reply_to?: string | null;
@@ -272,6 +276,8 @@ export type Database = {
           id?: string;
           item_id?: string | null;
           kind?: string;
+          link_preview?: Json | null;
+          link_preview_at?: string | null;
           pinned_at?: string | null;
           pinned_by?: string | null;
           reply_to?: string | null;
@@ -1516,6 +1522,32 @@ export type Database = {
           id: string;
           item_id: string | null;
           kind: string;
+          pinned_at: string | null;
+          pinned_by: string | null;
+          reply_to: string | null;
+          sender_id: string;
+          space_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'messages';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      set_link_preview: {
+        Args: { p_message: string; p_preview: Json };
+        Returns: {
+          body: string | null;
+          client_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          edited_at: string | null;
+          id: string;
+          item_id: string | null;
+          kind: string;
+          link_preview: Json | null;
+          link_preview_at: string | null;
           pinned_at: string | null;
           pinned_by: string | null;
           reply_to: string | null;

@@ -4,7 +4,10 @@ import type { Database } from '@/types/database';
 
 import type { MessageMedia } from './media/logic';
 
-export type Message = Database['public']['Tables']['messages']['Row'];
+type Row = Database['public']['Tables']['messages']['Row'];
+/** The preview columns may be absent: in rows the phone's copy kept before they existed. */
+export type Message = Omit<Row, 'link_preview' | 'link_preview_at'> &
+  Partial<Pick<Row, 'link_preview' | 'link_preview_at'>>;
 export type Receipt = Database['public']['Tables']['room_receipts']['Row'];
 
 /** Where the next older page starts: the oldest message already loaded. */

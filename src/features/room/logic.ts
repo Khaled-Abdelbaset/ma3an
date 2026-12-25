@@ -97,6 +97,8 @@ export type ThreadItem =
       edited?: boolean;
       /** The message this one answers (MA3-11). */
       replyTo?: string;
+      /** The card of a link in the words, as stored: checked where it is drawn (MA3-322). */
+      linkPreview?: unknown;
     };
 
 /**
@@ -152,6 +154,7 @@ export function buildThread(
         : {}),
       ...(m.edited_at && !m.deleted_at ? { edited: true } : {}),
       ...(m.reply_to && !m.deleted_at ? { replyTo: m.reply_to } : {}),
+      ...(m.link_preview && !m.deleted_at ? { linkPreview: m.link_preview } : {}),
     };
   });
 
