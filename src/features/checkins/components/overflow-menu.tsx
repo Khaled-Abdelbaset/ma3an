@@ -36,11 +36,7 @@ export function OverflowMenu({
       >
         <View
           accessibilityViewIsModal
-          style={[
-            styles.sheet,
-            { backgroundColor: theme.surface },
-            elevation('high', dark),
-          ]}
+          style={[styles.sheet, { backgroundColor: theme.surface }, elevation('high', dark)]}
         >
           {items.map((item) => (
             <Pressable

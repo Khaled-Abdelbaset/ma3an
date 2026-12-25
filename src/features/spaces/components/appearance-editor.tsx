@@ -109,11 +109,7 @@ export function AppearanceEditor({
             photoUrl={optimistic ? null : photoUrl}
             style={[
               styles.preview,
-              background.kind === 'none' && {
-                backgroundColor: theme.backgroundElement,
-                borderColor: theme.border,
-                borderWidth: 1,
-              },
+              background.kind === 'none' && { backgroundColor: theme.backgroundElement },
             ]}
           >
             <AppText variant="title" style={{ color: previewText }} numberOfLines={2}>
