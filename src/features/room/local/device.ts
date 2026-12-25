@@ -50,6 +50,12 @@ export const deviceFiles: FileArea = {
     return new File(Paths.document, FOLDER, path).uri;
   },
 
+  async size(path) {
+    const { Directory, Paths } = await fileSystem();
+    const folder = new Directory(Paths.document, FOLDER, path);
+    return folder.exists ? (folder.size ?? 0) : 0;
+  },
+
   async remove(path) {
     const { Directory, File, Paths } = await fileSystem();
     const file = new File(Paths.document, FOLDER, path);

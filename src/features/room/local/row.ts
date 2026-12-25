@@ -17,6 +17,35 @@ export function storable(message: Message): Message | null {
 }
 
 /**
+ * Words as they are compared in a search: the same folding as `private.search_text` in the
+ * database. Harakat and tatweel are dropped, the alef, hamza, ya and ta marbuta spellings count
+ * as one letter, and Arabic digits as Latin ones. What is stored and shown never changes.
+ */
+export function foldSearch(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱىةؤئ٠-٩]/g, (c) => FOLDED[c]);
+}
+
+const FOLDED: Record<string, string> = Object.fromEntries(
+  [...'أإآٱىةؤئ٠١٢٣٤٥٦٧٨٩'].map((from, i) => [from, 'اااايهوي0123456789'[i]]),
+);
+
+/** The folded words of a message a search may find, or null. */
+export function searchable(message: Message): string | null {
+  const found = message.kind === 'text' && !message.deleted_at && message.body !== null;
+  return found ? foldSearch(message.body as string) : null;
+}
+
+/** Whether the words (or the sticker) are there to be shown. */
+export function hasContent(message: Message): boolean {
+  if (message.unreadable) return false;
+  if (message.kind === 'text') return message.body !== null;
+  return message.kind !== 'sticker' || message.item_id !== null;
+}
+
+/**
  * The time in microseconds, to order and page by. The strings cannot be compared: the database
  * drops trailing zeros from the fraction, and `Date` keeps only milliseconds of it.
  */

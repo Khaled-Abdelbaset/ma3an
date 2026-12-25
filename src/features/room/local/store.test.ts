@@ -1,6 +1,7 @@
 import type { Message } from '../types';
-import { sortKey } from './row';
-import { memoryStore } from './test-db';
+import { foldSearch, sortKey } from './row';
+import { createRoomStore } from './store';
+import { memoryDb, memoryFiles, memoryStore } from './test-db';
 
 const me = { userId: 'me', spaceId: 'room' };
 
@@ -197,5 +198,93 @@ describe('without the database', () => {
     expect(await store.page(me, null, 10)).toEqual([]);
     expect(await store.saveFile(me, 'a', 'https://x', store.epoch())).toBeNull();
     await store.wipe();
+  });
+});
+
+describe('what the screens look up (PB6)', () => {
+  it('folds Arabic as the database does', () => {
+    expect(foldSearch('أَهْـلاً إلى مدرسةٍ ١٢')).toBe('اهلا الي مدرسه 12');
+  });
+
+  it('finds words in text messages only, and not in unsent ones', async () => {
+    const { store } = await setUp();
+    await store.saveMessages(
+      me,
+      [
+        message(1, { body: 'صَباح الخير' }),
+        message(2, { body: 'مساء الخير' }),
+        message(3, { kind: 'sticker', body: null, item_id: 'خير' }),
+        message(4, { body: 'كل خير', deleted_at: message(5).created_at }),
+      ],
+      store.epoch(),
+    );
+    const found = await store.search(me, foldSearch('الخير'), null, 10);
+    expect(ids(found)).toEqual(['m002', 'm001']);
+    const next = { createdAt: found[0].created_at, id: found[0].id };
+    expect(ids(await store.search(me, foldSearch('صباح'), next, 10))).toEqual(['m001']);
+
+    await store.updateMessages(
+      me,
+      [message(1, { body: 'تعديل', edited_at: message(6).created_at })],
+      store.epoch(),
+    );
+    expect(await store.search(me, foldSearch('صباح'), null, 10)).toEqual([]);
+  });
+
+  it('lists photos that were not unsent, and pins', async () => {
+    const { store } = await setUp();
+    const photo = (n: number, extra: Partial<Message> = {}) =>
+      message(n, { kind: 'photo', body: null, item_id: `p${n}`, ...extra });
+    await store.saveMessages(me, [photo(1), photo(2), message(3)], store.epoch());
+    await store.updateMessages(
+      me,
+      [photo(2, { deleted_at: message(4).created_at, item_id: null })],
+      store.epoch(),
+    );
+    expect(ids(await store.photos(me, null, 10))).toEqual(['m001']);
+
+    const pinned = { pinned_at: message(5).created_at, pinned_by: 'me' };
+    await store.setPins(me, [message(3, pinned)], store.epoch());
+    expect(ids(await store.pinned(me))).toEqual(['m003']);
+    await store.setPins(me, [photo(1, pinned)], store.epoch());
+    expect(ids(await store.pinned(me))).toEqual(['m001']);
+  });
+
+  it('gives a message with what surrounded it', async () => {
+    const { store } = await setUp();
+    await store.saveMessages(
+      me,
+      [1, 2, 3, 4, 5, 6].map((n) => message(n)),
+      store.epoch(),
+    );
+    expect(ids(await store.around(me, message(3), 1, 2))).toEqual(['m005', 'm004', 'm003', 'm002']);
+  });
+
+  it('keeps the words of a row the server no longer carries (PB9)', async () => {
+    const { store } = await setUp();
+    await store.saveMessages(me, [message(1)], store.epoch());
+    await store.saveMessages(me, [message(1, { body: null })], store.epoch());
+    expect((await store.page(me, null, 1))[0].body).toBe('words 1');
+
+    const unsent = message(1, { body: null, deleted_at: message(2).created_at });
+    await store.saveMessages(me, [unsent], store.epoch());
+    expect((await store.page(me, null, 1))[0].body).toBeNull();
+  });
+
+  it('fills in the new columns of a copy made before them', async () => {
+    const db = memoryDb();
+    await db.exec(`CREATE TABLE messages (
+      user_id TEXT NOT NULL, space_id TEXT NOT NULL, id TEXT NOT NULL,
+      at INTEGER NOT NULL, row TEXT NOT NULL, PRIMARY KEY (user_id, space_id, id))`);
+    const old = message(1);
+    await db.run('INSERT INTO messages VALUES (?, ?, ?, ?, ?)', [
+      'me',
+      'room',
+      old.id,
+      sortKey(old.created_at),
+      JSON.stringify(old),
+    ]);
+    const store = createRoomStore(async () => db, memoryFiles().area);
+    expect(ids(await store.search(me, 'words', null, 10))).toEqual(['m001']);
   });
 });
