@@ -1,7 +1,6 @@
-import { Image } from 'expo-image';
 import { useIsFocused, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -15,11 +14,10 @@ import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
-import type { Memory } from '../../types';
+import { OnThisDayCard } from '../../flows/components/on-this-day-card';
 import { useMemories } from '../../use-memories';
-import { memoryDate } from '../date-text';
 import { SCENE, SLOTS } from '../layout';
-import { growth, hanging, isResting, onThisDay, type Growth } from '../logic';
+import { growth, hanging, isResting, type Growth } from '../logic';
 import { TreeScene } from './tree-scene';
 
 /** Night for the dark theme, dawn for the light one. Top, middle, bottom. */
@@ -84,44 +82,6 @@ function GrowthCard({ state, count, resting }: { state: Growth; count: number; r
   );
 }
 
-function OnThisDay({
-  memory,
-  years,
-  onPress,
-}: {
-  memory: Memory;
-  years: number;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  const { t, language } = useTranslation();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.today,
-        { backgroundColor: theme.surface },
-        pressed && styles.pressed,
-      ]}
-    >
-      {memory.photoUri ? (
-        <Image source={{ uri: memory.photoUri }} contentFit="cover" style={styles.thumb} />
-      ) : (
-        <View style={[styles.thumb, styles.thumbIcon, { backgroundColor: theme.coupleSoft }]}>
-          <Icon name="calendar-heart" size={24} color="couple" />
-        </View>
-      )}
-      <View style={styles.growthText}>
-        <AppText variant="heading">{t('memories.tree.onThisDay', { count: years })}</AppText>
-        <AppText variant="caption" color="textSecondary" numberOfLines={1}>
-          {memory.title ?? memoryDate(memory.day, language)}
-        </AppText>
-      </View>
-    </Pressable>
-  );
-}
-
 /** MA3-322: the Memory Tree of a Room (docs/MEMORIES.md). */
 export function TreeScreen({ spaceId }: { spaceId: string }) {
   const router = useRouter();
@@ -142,7 +102,6 @@ export function TreeScreen({ spaceId }: { spaceId: string }) {
 
   const state = growth(memories.length);
   const shown = hanging(memories, SLOTS[state.stage].length, today);
-  const past = onThisDay(memories, today);
   // The picture takes what room is left, whole.
   const width = Math.min(area.width, (area.height * SCENE.width) / SCENE.height);
 
@@ -190,13 +149,7 @@ export function TreeScreen({ spaceId }: { spaceId: string }) {
               <ActivityIndicator style={styles.spinner} color={theme.couple} />
             ) : null}
           </View>
-          {past ? (
-            <OnThisDay
-              memory={past.memory}
-              years={past.years}
-              onPress={() => open(`room-memory?memoryId=${past.memory.id}`)}
-            />
-          ) : null}
+          <OnThisDayCard spaceId={spaceId} memories={memories} />
           {alone ? (
             <AppText color="textSecondary" style={styles.centred}>
               {t('memories.tree.needPartner')}
@@ -261,16 +214,6 @@ const styles = StyleSheet.create({
   // It gives way on a short phone, but the tree never gets smaller than this: the page scrolls.
   area: { flex: 1, minHeight: 320, alignItems: 'center', justifyContent: 'flex-end' },
   spinner: { position: 'absolute', top: Spacing.four },
-  today: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.snug,
-    padding: Spacing.snug,
-    borderRadius: Radius.xl,
-  },
-  pressed: { opacity: 0.8 },
-  thumb: { width: 56, height: 56, borderRadius: Radius.md },
-  thumbIcon: { alignItems: 'center', justifyContent: 'center' },
   centred: { textAlign: 'center' },
   row: { flexDirection: 'row', gap: Spacing.two },
   half: { flex: 1 },

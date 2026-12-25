@@ -23,10 +23,6 @@ export const treeEn: Record<keyof typeof treeAr, MessageValue> = {
   'memories.tree.open.bud': 'A plan: {title}, {date}',
   'memories.tree.open.letter': 'Letter: {title}, {date}',
   'memories.tree.open.envelope': 'Sealed letter, opens on {date}',
-  'memories.tree.onThisDay': {
-    one: 'On this day, a year ago',
-    other: 'On this day, {count} years ago',
-  },
   'memories.tree.add': 'Add a memory',
   'memories.tree.timeline': 'Timeline',
   'memories.tree.writeLetter': 'Write a letter',
