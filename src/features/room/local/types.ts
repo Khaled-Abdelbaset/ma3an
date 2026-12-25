@@ -62,6 +62,13 @@ export interface RoomStore {
   /** Newest first, older than `before`. */
   page(scope: Scope, before: Cursor | null, limit: number): Promise<Message[]>;
   byIds(scope: Scope, ids: string[]): Promise<Message[]>;
+  /**
+   * Everything kept of one Room, for backup: messages newest first and the records. Unlike the
+   * reads above it throws when the copy cannot be read, so that never looks like "empty".
+   */
+  snapshot(
+    scope: Scope,
+  ): Promise<{ messages: Message[]; values: { key: string; value: unknown }[] }>;
 
   /** Small records beside the messages: how far the sync got, details of media and sounds. */
   getValue<T>(scope: Scope, key: string): Promise<T | null>;
