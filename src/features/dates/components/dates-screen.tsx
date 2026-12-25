@@ -24,16 +24,14 @@ function DateCard({ view, onPress }: { view: DateView; onPress: () => void }) {
         detail: `${headline(view)}. ${detail(view)}`,
       })}
       onPress={onPress}
-      style={[
+      // Only today's date keeps a fill.
+      style={({ pressed }) => [
         styles.card,
-        {
-          backgroundColor: view.isToday ? theme.blush : theme.pill,
-        },
+        view.isToday && { backgroundColor: theme.blush },
+        pressed && styles.pressed,
       ]}
     >
-      <View style={[styles.badge, { backgroundColor: theme.coupleSoft }]}>
-        <Icon name={ICON_NAME[view.date.icon]} size={28} color="coupleText" />
-      </View>
+      <Icon name={ICON_NAME[view.date.icon]} size={28} color="coupleText" />
       <View style={styles.text}>
         <AppText variant="caption" color="textSecondary" numberOfLines={1}>
           {view.date.title}
@@ -127,13 +125,7 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     borderRadius: Radius.xl + Spacing.one,
   },
-  badge: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  pressed: { opacity: 0.7 },
   text: { flex: 1, gap: Spacing.one },
   footer: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two },
 });
