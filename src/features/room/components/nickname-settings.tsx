@@ -64,6 +64,7 @@ export function NicknameSettings({ spaceId, partnerId, userId, saved }: Props) {
         {t('roomSettings.nickname')}
       </AppText>
       <ListRow
+        style={openRow}
         leading={<Icon name="heart-outline" color="coupleText" />}
         title={saved || t('roomSettings.noNickname')}
         subtitle={t('roomSettings.nicknameHint')}
@@ -117,6 +118,9 @@ export function NicknameSettings({ spaceId, partnerId, userId, saved }: Props) {
     </View>
   );
 }
+
+/** A settings row without a fill. */
+const openRow = { backgroundColor: 'transparent', paddingHorizontal: 0 } as const;
 
 const styles = StyleSheet.create({
   section: { gap: Spacing.two },

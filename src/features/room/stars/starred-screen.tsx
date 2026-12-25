@@ -11,7 +11,7 @@ import {
   OfflineBanner,
   ScreenHeader,
 } from '@/components/ui';
-import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { formatClockTime, toLocalDateString } from '@/lib/date';
@@ -35,12 +35,11 @@ function StarRow({
   onOpen: () => void;
   onRemove: () => void;
 }) {
-  const theme = useTheme();
   const { t } = useTranslation();
   const text = useQuoteText(quoteOf(message));
   const day = dayLabel(toLocalDateString(new Date(message.created_at)));
   return (
-    <View style={[styles.row, { backgroundColor: theme.surface }]}>
+    <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
         accessibilityHint={t('reply.jumpHint')}
@@ -138,8 +137,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    padding: Spacing.snug,
-    borderRadius: Radius.xl,
+    paddingVertical: Spacing.one,
   },
   words: { flex: 1, gap: Spacing.half },
 });

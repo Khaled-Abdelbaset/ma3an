@@ -37,6 +37,7 @@ export function RoomSettings({ spaceId }: { spaceId: string }) {
           {t('roomHome.name')}
         </AppText>
         <ListRow
+          style={openRow}
           leading={<Icon name="home-heart" color="coupleText" />}
           title={roomTitle(roomName, myName, partnerId ? partnerName : null)}
           trailing={<Icon name="pencil-outline" size={20} color="textSecondary" />}
@@ -66,6 +67,9 @@ export function RoomSettings({ spaceId }: { spaceId: string }) {
     </KeyboardScreen>
   );
 }
+
+/** A settings row without a fill. */
+const openRow = { backgroundColor: 'transparent', paddingHorizontal: 0 } as const;
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Spacing.three, gap: Spacing.four },

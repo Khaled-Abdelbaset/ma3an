@@ -131,24 +131,15 @@ export default function ScheduledMessagesScreen() {
                   {describeRepeat(row.repeat, row.weekdays, row.until_date)}
                 </AppText>
                 <View style={styles.actions}>
+                  <CardAction label={t('common.edit')} onPress={() => edit(row)} />
                   <CardAction
-                    icon="pencil-outline"
-                    label={t('common.edit')}
-                    onPress={() => edit(row)}
-                  />
-                  <CardAction
-                    icon={row.status === 'active' ? 'pause' : 'play'}
                     label={t(row.status === 'active' ? 'later.pause' : 'later.resume')}
                     busy={busy === row.id}
                     onPress={() =>
                       void run(row.id, () => setScheduledPaused(row.id, row.status === 'active'))
                     }
                   />
-                  <CardAction
-                    icon="trash-can-outline"
-                    label={t('common.delete')}
-                    onPress={() => setCancelling(row.id)}
-                  />
+                  <CardAction label={t('common.delete')} onPress={() => setCancelling(row.id)} />
                 </View>
               </StatusCard>
             ))}
@@ -209,7 +200,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     gap: Spacing.three,
   },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.four },
   floating: { position: 'absolute', start: 0, end: 0, alignItems: 'center' },
   write: {
     flexDirection: 'row',

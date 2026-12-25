@@ -49,6 +49,7 @@ export function LeaveRoom({
       {error ? <Banner tone="error" message={error} /> : null}
       {row ? (
         <ListRow
+          style={openRow}
           leading={<Icon name="logout" color="error" />}
           title={t('room.leave')}
           onPress={() => setAsking(true)}
@@ -75,5 +76,8 @@ export function LeaveRoom({
     </View>
   );
 }
+
+/** A settings row without a fill. */
+const openRow = { backgroundColor: 'transparent', paddingHorizontal: 0 } as const;
 
 const styles = StyleSheet.create({ wrap: { gap: Spacing.two } });

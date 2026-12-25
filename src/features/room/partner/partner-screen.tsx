@@ -32,21 +32,14 @@ const SHORTCUTS: { place: string; icon: IconName; label: MessageKey }[] = [
 
 /** A soft rounded row, no border. */
 function Row({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
-  const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.row,
-        { backgroundColor: theme.surface },
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={[styles.badge, { backgroundColor: theme.blush }]}>
-        <Icon name={icon} size={20} color="onBlush" />
-      </View>
+      <Icon name={icon} size={22} color="coupleText" />
       <AppText variant="bodyStrong" style={styles.flex}>
         {label}
       </AppText>
@@ -173,16 +166,8 @@ const styles = StyleSheet.create({
     minHeight: MinTarget + Spacing.two,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.snug,
-    paddingHorizontal: Spacing.snug,
-    borderRadius: Radius.xl,
-  },
-  badge: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
+    gap: Spacing.three,
+    paddingHorizontal: Spacing.one,
   },
   pressed: { opacity: 0.85 },
 });
