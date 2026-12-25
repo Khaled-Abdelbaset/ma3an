@@ -18,4 +18,6 @@ export const keysEn: Record<keyof typeof keysAr, string> = {
   'keys.replacedTitle': 'Another phone',
   'keys.replaced': 'This account is now used on another phone.',
   'keys.partnerNewPhone': '{name} is on a new phone. Compare the safety code in Room settings.',
+  'keys.unreadable': 'Could not open this message',
+  'keys.secretLost': 'Can no longer be opened',
 };
