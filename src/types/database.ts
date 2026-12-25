@@ -631,6 +631,43 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      memories: {
+        Row: {
+          author_id: string;
+          created_at: string;
+          day: string;
+          id: string;
+          kind: string;
+          opens_at: string | null;
+          photo_bytes: number | null;
+          photo_id: string | null;
+          space_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      memory_bodies: {
+        Row: {
+          epoch: number;
+          memory_id: string;
+          sealed: string;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: 'memory_bodies_memory_id_fkey';
+            columns: ['memory_id'];
+            isOneToOne: true;
+            referencedRelation: 'memories';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       room_sounds: {
         Row: {
           file_removed_at: string | null;
@@ -1167,6 +1204,37 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_memory: {
+        Args: {
+          p_space: string;
+          p_id: string;
+          p_kind: string;
+          p_day: string;
+          p_sealed: string;
+          p_epoch: number;
+          p_opens_at?: string;
+          p_photo_id?: string;
+        };
+        Returns: Database['public']['Tables']['memories']['Row'];
+      };
+      update_memory: {
+        Args: {
+          p_id: string;
+          p_kind: string;
+          p_day: string;
+          p_sealed: string;
+          p_epoch: number;
+          p_opens_at?: string;
+          p_photo_id?: string;
+        };
+        Returns: Database['public']['Tables']['memories']['Row'];
+      };
+      delete_memory: {
+        Args: {
+          p_id: string;
+        };
+        Returns: undefined;
+      };
       put_room_key_wrap: {
         Args: {
           p_space: string;

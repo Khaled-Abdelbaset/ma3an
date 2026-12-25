@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 
 /** The tables whose changes keep the cache fresh. */
 export type ChangedTable =
-  'space_members' | 'habits' | 'checkins' | 'spaces' | 'statuses' | 'special_dates';
+  'space_members' | 'habits' | 'checkins' | 'spaces' | 'statuses' | 'special_dates' | 'memories';
 
 /** One Realtime event, reduced to what the cache bridge needs. */
 export type TableChange = {
@@ -27,6 +27,7 @@ const TABLES: ChangedTable[] = [
   'spaces',
   'statuses',
   'special_dates',
+  'memories',
 ];
 
 /**

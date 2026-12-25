@@ -101,7 +101,7 @@ export const MIN_PASSWORD = 8;
 
 const randomId = () => hex(randomBytes(8));
 
-/** The photos, voice notes and our own sounds this copy refers to, newest first. */
+/** The photos, voice notes, our own sounds and memory photos this copy refers to, newest first. */
 export function keptFiles(
   spaceId: string,
   messages: Message[],
@@ -109,6 +109,9 @@ export function keptFiles(
 ): string[] {
   const names = messages.flatMap((message) => attachments(message).files);
   for (const { key, value } of values) {
+    // A memory's photo, under the name its record holds.
+    const photo = key.startsWith('memory:') ? (value as { photo: string | null }).photo : null;
+    if (photo) names.push(photo);
     if (!key.startsWith('sound:')) continue;
     const sound = value as { id: string; format: string };
     names.push(soundFile(spaceId, sound.id, sound.format));
