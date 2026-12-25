@@ -1,51 +1,50 @@
-import { uploadBackup } from './api';
-import { getRun, resetRuns, runBackup, subscribeRuns } from './run';
+import { BackupError } from './errors';
+import { cancelRun, getRun, resetRuns, runJob, setWaiting, subscribeRuns } from './run';
 
-jest.mock('./api', () => ({ uploadBackup: jest.fn() }));
+const ok = { missing: 0, chats: true };
 
-const upload = jest.mocked(uploadBackup);
-const prepare = async () => ({ uri: 'file:///b', name: 'b' });
-const uploaded = { data: { id: 'f', name: 'b', size: 10, modifiedTime: '' }, error: null };
+beforeEach(resetRuns);
 
-beforeEach(() => {
-  jest.clearAllMocks();
-  resetRuns();
-});
-
-it('goes from preparing through progress to done', async () => {
-  upload.mockImplementation(async (_user, _uri, _name, onProgress) => {
-    onProgress?.(5, 10);
-    return uploaded;
-  });
+it('shows the steps and then the result', async () => {
   const seen: string[] = [];
   const stop = subscribeRuns(() => seen.push(getRun('u1').state));
-  await runBackup('u1', prepare);
+  await runJob('u1', 'backup', async (watch) => {
+    watch.report({ step: 'files', done: 0, total: 2 });
+    return ok;
+  });
   stop();
-  expect(seen).toEqual(['preparing', 'uploading', 'done']);
+  expect(seen).toEqual(['running', 'running', 'done']);
   expect(getRun('u2')).toEqual({ state: 'idle' });
 });
 
-it('reports a failed upload or a file that could not be made', async () => {
-  upload.mockResolvedValue({ data: null, error: 'full' });
-  await expect(runBackup('u1', prepare)).resolves.toEqual({ state: 'failed', error: 'full' });
-  const broken = await runBackup('u1', async () => {
-    throw new Error('disk');
+it('keeps the reason of a failure, and runs one job at a time', async () => {
+  const first = runJob('u1', 'backup', async () => {
+    throw new BackupError('full');
   });
-  expect(broken.state).toBe('failed');
+  setWaiting('u1', 'wifi');
+  await expect(runJob('u1', 'restore', async () => ok)).resolves.toMatchObject({ job: 'backup' });
+  await expect(first).resolves.toEqual({ state: 'failed', job: 'backup', code: 'full' });
 });
 
-it('runs one backup at a time', async () => {
-  upload.mockResolvedValue(uploaded);
-  const first = runBackup('u1', prepare);
-  await expect(runBackup('u1', prepare)).resolves.toEqual({ state: 'preparing' });
-  await first;
-  expect(upload).toHaveBeenCalledTimes(1);
+it('cancels at the next safe point and goes back to idle', async () => {
+  const run = runJob('u1', 'backup', async (watch) => {
+    await Promise.resolve();
+    if (watch.cancelled()) throw new BackupError('cancelled');
+    return ok;
+  });
+  cancelRun('u1');
+  await expect(run).resolves.toEqual({ state: 'idle' });
 });
 
-it('keeps nothing after sign-out, even from a run that finishes later', async () => {
-  upload.mockResolvedValue(uploaded);
-  const run = runBackup('u1', prepare);
+it('cancels at sign-out and writes nothing back', async () => {
+  let cancelled = false;
+  const run = runJob('u1', 'backup', async (watch) => {
+    await Promise.resolve();
+    cancelled = watch.cancelled();
+    return ok;
+  });
   resetRuns();
   await run;
+  expect(cancelled).toBe(true);
   expect(getRun('u1')).toEqual({ state: 'idle' });
 });

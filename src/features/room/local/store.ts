@@ -257,6 +257,27 @@ export function createRoomStore(open: () => Promise<SqlDb | null>, files: FileAr
       }, [] as Message[]);
     },
 
+    snapshot(scope) {
+      const next = chain.then(async () => {
+        const db = await database();
+        if (!db) throw new Error('room copy not available');
+        const rows = await db.all<RowText>(
+          'SELECT row FROM messages WHERE user_id = ? AND space_id = ? ORDER BY at DESC, id DESC',
+          at(scope),
+        );
+        const values = await db.all<{ key: string; value: string }>(
+          'SELECT key, value FROM stored_values WHERE user_id = ? AND space_id = ?',
+          at(scope),
+        );
+        return {
+          messages: rows.map((r) => JSON.parse(r.row) as Message),
+          values: values.map((r) => ({ key: r.key, value: JSON.parse(r.value) as unknown })),
+        };
+      });
+      chain = next.catch(() => undefined);
+      return next;
+    },
+
     byIds(scope, ids) {
       return inTurn(async (db) => {
         const found: Message[] = [];

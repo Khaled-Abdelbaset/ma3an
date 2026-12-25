@@ -10,7 +10,8 @@ export const keysEn: Record<keyof typeof keysAr, string> = {
   'keys.unavailable': 'We couldn’t check just now.',
   'keys.newPhoneTitle': 'A new phone?',
   'keys.newPhoneBody':
-    'Your Room key is on your previous phone. Restoring from Google Drive isn’t available yet. You can start fresh on this phone: messages protected for your previous phone may then not open here, and your partner will see that you are on a new phone.',
+    'Your Room key is on your previous phone. Restore it from your Google Drive backup if you made one. Or start fresh on this phone: messages protected for your previous phone may then not open here, and your partner will see that you are on a new phone.',
+  'keys.restore': 'Restore from Google Drive',
   'keys.startFresh': 'Start fresh',
   'keys.later': 'Not now',
   'keys.startFailed': 'That didn’t work. Check your internet and try again.',
