@@ -7,7 +7,7 @@ import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { errorText, unwrap } from '@/lib/query/unwrap';
 
 import type { Cursor, Message } from '../types';
-import { loadAround, searchMessages } from './api';
+import { aroundMessage, searchPage } from '../local/room';
 import { SEARCH_DELAY_MS, SEARCH_PAGE, searchTerm } from './logic';
 
 /** Search of one Room as the person types. Memory only, like the chat itself. */
@@ -25,7 +25,7 @@ export function useSearch(spaceId: string, typed: string) {
   const query = useInfiniteQuery({
     queryKey: queryKeys.roomSearch(userId, spaceId, term ?? ''),
     queryFn: async ({ pageParam }) =>
-      unwrap(await searchMessages(spaceId, term as string, pageParam)),
+      unwrap(await searchPage({ userId, spaceId }, term as string, pageParam)),
     initialPageParam: null as Cursor | null,
     getNextPageParam: (page): Cursor | undefined => {
       const last = page[page.length - 1];
@@ -55,7 +55,7 @@ export function useAround(spaceId: string, target: Message) {
   const userId = useSession().session?.user.id ?? '';
   const query = useQuery({
     queryKey: queryKeys.roomAround(userId, spaceId, target.id),
-    queryFn: async () => unwrap(await loadAround(spaceId, target)),
+    queryFn: async () => unwrap(await aroundMessage({ userId, spaceId }, target)),
     enabled: !!userId,
     ...cacheOptions('room'),
     meta: PRIVATE_META,

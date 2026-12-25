@@ -8,7 +8,8 @@ import { errorText, unwrap } from '@/lib/query/unwrap';
 
 import type { Message } from '../types';
 import { useHiddenIds } from '../use-delete-message';
-import { loadStarred, saveStar } from './api';
+import { starredMessages } from '../local/room';
+import { saveStar } from './api';
 import { visibleStars, withStar } from './logic';
 
 const NONE: Message[] = [];
@@ -19,7 +20,7 @@ export function useStars(spaceId: string) {
   const client = useQueryClient();
   const query = useQuery({
     queryKey: queryKeys.roomStars(userId, spaceId),
-    queryFn: async () => unwrap(await loadStarred(spaceId)),
+    queryFn: async () => unwrap(await starredMessages({ userId, spaceId })),
     enabled: !!userId,
     ...cacheOptions('room'),
     meta: PRIVATE_META,

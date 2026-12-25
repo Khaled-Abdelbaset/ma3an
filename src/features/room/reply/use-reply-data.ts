@@ -6,10 +6,9 @@ import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { errorText, unwrap } from '@/lib/query/unwrap';
 
-import { quotedMessages } from '../local/room';
+import { pinnedMessages, quotedMessages } from '../local/room';
 import type { Message } from '../types';
 import { useHiddenIds } from '../use-delete-message';
-import { loadPins } from './api';
 import { missingQuoteIds, visiblePins } from './logic';
 
 const NONE: Message[] = [];
@@ -22,7 +21,7 @@ export function usePins(spaceId: string) {
   const userId = useSession().session?.user.id ?? '';
   const query = useQuery({
     queryKey: queryKeys.roomPins(userId, spaceId),
-    queryFn: async () => unwrap(await loadPins(spaceId)),
+    queryFn: async () => unwrap(await pinnedMessages({ userId, spaceId })),
     enabled: !!userId,
     ...cacheOptions('room'),
     meta: PRIVATE_META,
