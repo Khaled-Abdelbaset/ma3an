@@ -6,7 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 import type { SpaceType } from '@/features/spaces/types';
 import { spaceAccent } from '@/lib/space-accent';
 
-import { SOFT_RADIUS, useSoft } from './soft';
+import { SOFT_RADIUS, useSoftTone } from './soft';
 import { AppText } from './text';
 
 export type ListRowProps = {
@@ -45,8 +45,10 @@ export function ListRow({
   style,
 }: ListRowProps) {
   const theme = useTheme();
-  const soft = useSoft();
-  const tint = accent ? spaceAccent(accent, theme).soft : theme.surface;
+  const tone = useSoftTone();
+  // Outside the Room a row is open (no box); only a tinted one is filled.
+  const plain = tone === 'teal' ? 'transparent' : theme.surface;
+  const tint = accent ? spaceAccent(accent, theme).soft : plain;
   const body = (
     <>
       {leading}
@@ -66,7 +68,7 @@ export function ListRow({
   const base = [
     styles.row,
     { minHeight: height, backgroundColor: tint, borderColor: theme.border },
-    soft && { borderWidth: 0, borderRadius: SOFT_RADIUS },
+    tone !== null && { borderWidth: 0, borderRadius: SOFT_RADIUS },
     style,
   ];
 

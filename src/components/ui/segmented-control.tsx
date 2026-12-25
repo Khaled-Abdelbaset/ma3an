@@ -4,7 +4,7 @@ import { Radius, Sizes, Spacing, hitSlopFor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Icon, type IconName } from './icon';
-import { useSoft } from './soft';
+import { useSoftTone } from './soft';
 import { AppText } from './text';
 
 export type SegmentOption<T extends string> = { value: T; label: string; icon?: IconName };
@@ -27,7 +27,9 @@ export function SegmentedControl<T extends string>({
   disabled = false,
 }: SegmentedControlProps<T>) {
   const theme = useTheme();
-  const soft = useSoft();
+  const tone = useSoftTone();
+  const soft = tone !== null;
+  const rose = tone === 'rose';
   return (
     <View
       accessibilityRole="radiogroup"
@@ -40,8 +42,8 @@ export function SegmentedControl<T extends string>({
     >
       {options.map((option) => {
         const selected = option.value === value;
-        const fill = soft ? theme.blush : theme.primary;
-        const fg = selected ? (soft ? theme.onBlush : theme.onPrimary) : theme.text;
+        const fill = rose ? theme.blush : theme.primary;
+        const fg = selected ? (rose ? theme.onBlush : theme.onPrimary) : theme.text;
         return (
           <Pressable
             key={option.value}
