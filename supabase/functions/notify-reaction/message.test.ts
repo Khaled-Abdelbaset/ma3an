@@ -18,17 +18,30 @@ describe('notify-reaction helpers', () => {
 
   it('names the sender as the receiver knows them', () => {
     const push = (nickname: string | null, profileName: string | null) =>
-      buildReactionPush({ lang: 'en', target: 'message', emoji: '❤️', nickname, profileName });
-    expect(push('Honey', 'Sam')).toEqual({ title: 'Honey', body: '❤️ to your message' });
+      buildReactionPush({ lang: 'en', target: 'message', nickname, profileName });
+    expect(push('Honey', 'Sam')).toEqual({ title: 'Honey', body: 'Reacted to your message' });
     expect(push('  ', 'Sam').title).toBe('Sam');
     expect(push(null, null).title).toBe('Your partner');
   });
 
   it('says what was reacted to, in the receiver language', () => {
-    const base = { emoji: '🎉', nickname: null, profileName: 'x' };
-    expect(buildReactionPush({ ...base, lang: 'ar', target: 'status' }).body).toBe('🎉 على حالتك');
-    expect(buildReactionPush({ ...base, lang: 'ar', target: 'message' }).body).toBe(
-      '🎉 على رسالتك',
+    const base = { nickname: null, profileName: 'x' };
+    expect(buildReactionPush({ ...base, lang: 'ar', target: 'status' }).body).toBe(
+      'تفاعل جديد على حالتك',
     );
+    expect(buildReactionPush({ ...base, lang: 'ar', target: 'message' }).body).toBe(
+      'تفاعل جديد على رسالتك',
+    );
+  });
+
+  it('never carries the emoji, even if one were passed', () => {
+    const input = {
+      lang: 'en' as const,
+      target: 'message' as const,
+      nickname: null,
+      profileName: 'x',
+      emoji: '🎉',
+    };
+    expect(JSON.stringify(buildReactionPush(input))).not.toContain('🎉');
   });
 });

@@ -6,13 +6,13 @@
 // never trusted: the reaction is read from the database, must be under two minutes old, and is
 // pushed only once (reactions.pushed_at).
 //
-// A reaction is part of the chat, so it follows the "message" category: the same mute, channel,
-// quiet hours and preview consent.
+// A reaction is part of the chat, so it follows the "message" category: the same mute, channel and
+// quiet hours. Like a message push, it carries no content: not even the emoji (MA3-322).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { channelFor } from '../_shared/channels.ts';
 import { decidePush, type PrefRow, type QuietHours } from '../_shared/prefs.ts';
-import { buildExpoPush, pushLang, shouldHideContent, type ExpoPush } from '../_shared/push.ts';
+import { buildExpoPush, pushLang, type ExpoPush } from '../_shared/push.ts';
 import { buildReactionPush, isFresh, parseReactionId, type TargetType } from './message.ts';
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
@@ -70,7 +70,7 @@ Deno.serve(async (request) => {
   const receiver = members?.[0]?.user_id as string | undefined;
   if (!receiver) return json({ sent: 0 });
 
-  const [tokens, sender, nickname, prefs, quiet, consent] = await Promise.all([
+  const [tokens, sender, nickname, prefs, quiet] = await Promise.all([
     admin.from('push_tokens').select('token, language').eq('user_id', receiver),
     admin.from('profiles').select('name').eq('id', reaction.user_id).maybeSingle(),
     admin
@@ -90,7 +90,6 @@ Deno.serve(async (request) => {
       .select('enabled, start_minute, end_minute, timezone')
       .eq('user_id', receiver)
       .maybeSingle(),
-    admin.from('profile_consents').select('push_previews').eq('user_id', receiver).maybeSingle(),
   ]);
   // A failed read must not turn into "everyone is on": better a missing push than ignoring a mute.
   if (prefs.error || quiet.error) return json({ error: 'preferences_lookup_failed' }, 500);
@@ -105,14 +104,11 @@ Deno.serve(async (request) => {
   if (decision !== 'send') return json({ skipped: decision });
 
   const channel = channelFor('message');
-  // A failed consent read hides the text: the private choice is the default.
-  const hideContent = shouldHideContent(channel.sensitive, consent.data?.push_previews);
   const pushes: ExpoPush[] = (tokens.data ?? []).map((row) => {
     const lang = pushLang(row.language);
     const { title, body } = buildReactionPush({
       lang,
       target: reaction.target_type as TargetType,
-      emoji: reaction.emoji as string,
       nickname: nickname.data?.nickname,
       profileName: sender.data?.name,
     });
@@ -123,7 +119,6 @@ Deno.serve(async (request) => {
       title,
       body,
       data: { spaceId: reaction.space_id, room: '1' },
-      hideContent,
     });
   });
   if (pushes.length === 0) return json({ sent: 0 });
