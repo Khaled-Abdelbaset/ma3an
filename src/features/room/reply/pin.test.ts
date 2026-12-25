@@ -2,10 +2,12 @@ import { QueryClient } from '@tanstack/react-query';
 
 import { queryKeys } from '@/lib/query/keys';
 
+import { keepMessage } from '../local/room';
 import type { Message } from '../types';
 import { savePin } from './api';
 import { setPin } from './pin';
 
+jest.mock('../local/room', () => ({ keepMessage: jest.fn() }));
 jest.mock('./api', () => ({ savePin: jest.fn() }));
 
 const message = { id: 'm1', pinned_at: null, pinned_by: null } as Message;
@@ -20,6 +22,7 @@ it('keeps the pin the server answered with', async () => {
   jest.mocked(savePin).mockResolvedValue({ data: saved, error: null });
   await expect(setPin(r, message, true)).resolves.toBeNull();
   expect(pinsOf(r)).toEqual([saved]);
+  expect(keepMessage).toHaveBeenCalledWith(r, saved, false);
   r.client.clear();
 });
 

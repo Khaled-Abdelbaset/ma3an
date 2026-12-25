@@ -6,9 +6,10 @@ import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { errorText, unwrap } from '@/lib/query/unwrap';
 
+import { quotedMessages } from '../local/room';
 import type { Message } from '../types';
 import { useHiddenIds } from '../use-delete-message';
-import { loadMessagesById, loadPins } from './api';
+import { loadPins } from './api';
 import { missingQuoteIds, visiblePins } from './logic';
 
 const NONE: Message[] = [];
@@ -43,7 +44,7 @@ export function useQuotes(spaceId: string, messages: Message[]): Map<string, Mes
   const ids = useMemo(() => missingQuoteIds(messages), [messages]);
   const older = useQuery({
     queryKey: queryKeys.roomQuoted(userId, spaceId, ids.join()),
-    queryFn: async () => unwrap(await loadMessagesById(spaceId, ids)),
+    queryFn: async () => unwrap(await quotedMessages({ userId, spaceId }, ids)),
     enabled: !!userId && ids.length > 0,
     ...cacheOptions('room'),
     meta: PRIVATE_META,

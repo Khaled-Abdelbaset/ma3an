@@ -4,9 +4,11 @@ import { queryKeys } from '@/lib/query/keys';
 
 import { editMessage } from './api';
 import { saveEdit } from './edit-message';
+import { keepMessage } from './local/room';
 import { buildThread } from './logic';
 import type { History, Message } from './types';
 
+jest.mock('./local/room', () => ({ keepMessage: jest.fn(), forgetMessage: jest.fn() }));
 jest.mock('./api', () => ({ editMessage: jest.fn() }));
 const editMock = jest.mocked(editMessage);
 
@@ -48,6 +50,7 @@ it("writes the server's row into the loaded history and marks copies of it stale
   editMock.mockResolvedValue({ data: edited, error: null });
   await expect(saveEdit(room, 'm1', 'hello')).resolves.toBeNull();
   expect(shown()).toEqual(edited);
+  expect(keepMessage).toHaveBeenCalledWith(room, edited, false);
   for (const queryKey of copies) {
     expect(client.getQueryState(queryKey)!.isInvalidated).toBe(true);
   }

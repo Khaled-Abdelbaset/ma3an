@@ -4,7 +4,10 @@ import Constants from 'expo-constants';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
+import { onSignedOut } from '@/features/auth/api';
 import { useSession } from '@/features/auth/session-provider';
+import { roomStore } from '@/features/room/local';
+import { clearRoomCopy } from '@/features/room/local/clear';
 
 import { cacheBuster } from './buster';
 import { isOnline, probeConnection, watchOffline } from './connectivity';
@@ -46,6 +49,14 @@ export function AppQueryProvider({ children }: { children: ReactNode }) {
   }, [userId, cache]);
 
   useEffect(() => setupQueryManagers(), []);
+
+  // PB2: the Room's copy on this phone belongs to one account. Another account signing in, or
+  // the session being ended, removes it. No session at all is not enough: offline, an expired
+  // one cannot be renewed for a while.
+  useEffect(() => {
+    if (userId) void roomStore.setOwner(userId);
+  }, [userId]);
+  useEffect(() => onSignedOut(() => void clearRoomCopy()), []);
 
   // While offline, ask the server now and then whether the network is back. When it is, every
   // screen's data is refetched (Realtime does not replay what was missed meanwhile).

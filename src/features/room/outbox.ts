@@ -4,13 +4,14 @@ import { createOfflineQueue } from '@/lib/offline-queue';
 import { queryKeys } from '@/lib/query/keys';
 
 import { sendMessage } from './api';
+import { keepMessage } from './local/room';
 import { newClientId, withMessage } from './logic';
 import type { History, Outgoing } from './types';
 
 /**
  * My messages on their way (MS8). The screen reads them from the query cache; the same list is
  * kept on disk, only until each one is sent, so a message written without internet survives the
- * app being closed. Nothing else of the Room is written to disk.
+ * app being closed. What has been sent is in the Room's copy (`local/`, PB2).
  */
 type Room = { client: QueryClient; userId: string; spaceId: string };
 
@@ -104,6 +105,7 @@ function drain(room: Room): Promise<void> {
             queryKeys.roomMessages(room.userId, room.spaceId),
             (history) => (history ? withMessage(history, result.data, true) : history),
           );
+          keepMessage(room, result.data, true);
           drop(room, clientId);
         } else if (result.transient) {
           for (const o of items(room)) {

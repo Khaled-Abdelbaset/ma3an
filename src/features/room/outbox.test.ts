@@ -6,6 +6,7 @@ import { queryKeys } from '@/lib/query/keys';
 import { isPersistable } from '@/lib/query/policy';
 
 import { sendMessage } from './api';
+import { keepMessage } from './local/room';
 import { discard, flush, MAX_WAIT_MS, restore, retry, send, sendSticker } from './outbox';
 import type { History, Message, Outgoing } from './types';
 
@@ -13,6 +14,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
+jest.mock('./local/room', () => ({ keepMessage: jest.fn(), forgetMessage: jest.fn() }));
 jest.mock('./api', () => ({ sendMessage: jest.fn() }));
 const sendMock = jest.mocked(sendMessage);
 
@@ -70,6 +72,7 @@ describe('room outbox', () => {
     await done;
     expect(outbox()).toEqual([]);
     expect(history().map((m) => m.body)).toEqual(['hi']);
+    expect(keepMessage).toHaveBeenCalledWith(room, history()[0], true);
   });
 
   it('ignores blank text', async () => {

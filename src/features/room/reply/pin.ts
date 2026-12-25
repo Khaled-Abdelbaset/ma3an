@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { queryKeys } from '@/lib/query/keys';
 
+import { keepMessage } from '../local/room';
 import { withMessage } from '../logic';
 import type { History, Message } from '../types';
 import { savePin } from './api';
@@ -29,8 +30,10 @@ export async function setPin(room: Room, message: Message, pinned: boolean) {
     pinned_by: pinned ? room.userId : null,
   });
   const result = await savePin(message.id, pinned);
-  if (result.error === null) write(room, result.data);
-  else write(room, message);
+  if (result.error === null) {
+    write(room, result.data);
+    keepMessage(room, result.data, false);
+  } else write(room, message);
   void room.client.invalidateQueries({ queryKey: key });
   return result.error;
 }

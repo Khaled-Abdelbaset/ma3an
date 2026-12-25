@@ -2,11 +2,15 @@ import { QueryClient } from '@tanstack/react-query';
 
 import { queryKeys } from '@/lib/query/keys';
 
+import { roomStore } from '../local';
+import { keepMessage } from '../local/room';
 import { buildThread } from '../logic';
 import type { History, Message, Outgoing } from '../types';
 import { sendMediaMessage, sendSoundMessage, uploadMedia } from './api';
 import { discardMedia, retryAllMedia, sendPhoto, sendSound, sendVoice } from './outbox';
 
+jest.mock('../local', () => ({ roomStore: { epoch: () => 0, saveFile: jest.fn() } }));
+jest.mock('../local/room', () => ({ keepMessage: jest.fn() }));
 jest.mock('./api', () => ({
   uploadMedia: jest.fn(),
   sendMediaMessage: jest.fn(),
@@ -137,4 +141,15 @@ describe('media in the thread', () => {
     expect(rows[2]).toMatchObject({ deleted: true });
     expect(rows[2]).not.toHaveProperty('media');
   });
+});
+
+it('copies a sent photo from this phone instead of downloading it again', async () => {
+  const { room } = setup();
+  await sendPhoto(room, photo);
+  await new Promise<void>((resolve) => setImmediate(() => resolve()));
+  expect(jest.mocked(roomStore.saveFile).mock.calls.map((c) => c[2])).toEqual([
+    'file://t',
+    'file://p',
+  ]);
+  expect(keepMessage).toHaveBeenCalled();
 });

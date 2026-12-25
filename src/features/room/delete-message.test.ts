@@ -5,8 +5,10 @@ import { isPersistable } from '@/lib/query/policy';
 
 import { deleteMessageForMe, unsendMessage } from './api';
 import { deleteForMe, unsend } from './delete-message';
+import { forgetMessage, keepMessage } from './local/room';
 import type { History, Message } from './types';
 
+jest.mock('./local/room', () => ({ keepMessage: jest.fn(), forgetMessage: jest.fn() }));
 jest.mock('./api', () => ({ unsendMessage: jest.fn(), deleteMessageForMe: jest.fn() }));
 const unsendMock = jest.mocked(unsendMessage);
 const hideMock = jest.mocked(deleteMessageForMe);
@@ -41,6 +43,7 @@ function setup() {
 }
 
 beforeEach(() => {
+  jest.clearAllMocks();
   unsendMock.mockReset();
   hideMock.mockReset();
 });
@@ -55,12 +58,14 @@ describe('unsend', () => {
     expect(shown().deleted_at).not.toBeNull();
     await expect(done).resolves.toBeNull();
     expect(shown()).toEqual(server);
+    expect(keepMessage).toHaveBeenCalledWith(room, server, false);
   });
 
   it('brings the message back and says why when the server refuses', async () => {
     const { room, shown } = setup();
     unsendMock.mockResolvedValue({ data: null, error: 'too late' });
     await expect(unsend(room, row)).resolves.toBe('too late');
+    expect(keepMessage).not.toHaveBeenCalled();
     expect(shown()).toEqual(row);
   });
 });
@@ -73,12 +78,14 @@ describe('delete for me', () => {
     expect(hidden()).toEqual(['m1']);
     await expect(done).resolves.toBeNull();
     expect(shown().id).toBe('m1');
+    expect(forgetMessage).toHaveBeenCalledWith(room, 'm1');
   });
 
   it('shows it again when it fails', async () => {
     const { room, hidden } = setup();
     hideMock.mockResolvedValue({ data: null, error: 'offline' });
     await expect(deleteForMe(room, 'm1')).resolves.toBe('offline');
+    expect(forgetMessage).not.toHaveBeenCalled();
     expect(hidden()).toEqual([]);
   });
 });

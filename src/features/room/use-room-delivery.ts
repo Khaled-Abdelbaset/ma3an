@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { useSession } from '@/features/auth/session-provider';
 
 import { markRoomsDelivered, subscribeToIncoming } from './api';
+import { syncMyRoom } from './local/room';
 
 /**
  * Mounted once for the signed-in app: tells my partner their messages reached this phone (the
@@ -19,7 +20,11 @@ export function useRoomDelivery() {
     // A burst of messages makes one call.
     const mark = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => void markRoomsDelivered(), 500);
+      timer = setTimeout(() => {
+        void markRoomsDelivered();
+        // The message is saved here even if the chat is never opened before going offline.
+        void syncMyRoom(userId);
+      }, 500);
     };
     mark();
     const unsubscribe = subscribeToIncoming(userId, mark);

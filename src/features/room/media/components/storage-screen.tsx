@@ -22,6 +22,7 @@ import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 import { queryKeys } from '@/lib/query/keys';
 
+import { dropRemovedFiles } from '../../local/sync';
 import { cleanOldVoiceNotes } from '../api';
 import { megabytes, storageLevel } from '../logic';
 import { useStorageUsage } from '../use-storage-usage';
@@ -60,6 +61,8 @@ export function StorageScreen({ spaceId }: { spaceId: string }) {
     setBusy(false);
     if (cleaned.error !== null) return setResult({ tone: 'error', text: cleaned.error });
     setResult({ tone: 'success', text: t('media.storage.cleaned', { count: cleaned.data! }) });
+    // Removed for both of us, so from this phone too.
+    await dropRemovedFiles({ userId, spaceId });
     void client.invalidateQueries({ queryKey: queryKeys.roomStorage(userId, spaceId) });
     void client.invalidateQueries({ queryKey: ['room', userId, 'media'] });
   }

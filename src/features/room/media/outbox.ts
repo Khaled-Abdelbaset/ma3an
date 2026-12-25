@@ -2,6 +2,9 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { queryKeys } from '@/lib/query/keys';
 
+import { roomStore } from '../local';
+import { keepMessage } from '../local/room';
+import { photoFile, voiceFile } from '../local/row';
 import { newClientId, withMessage } from '../logic';
 import type { History, Message, Outgoing } from '../types';
 import { sendMediaMessage, sendSoundMessage, uploadMedia } from './api';
@@ -118,12 +121,27 @@ async function dispatch(room: Room, clientId: string, media: MessageMedia): Prom
     history ? withMessage(history, message, true) : history,
   );
   update(room, (items) => items.filter((item) => item.clientId !== clientId));
+  void keepSent(room, message, media);
   // The Room holds one file more: the 80 % warning may be due.
   if (media.kind !== 'sound') {
     void room.client.invalidateQueries({
       queryKey: queryKeys.roomStorage(room.userId, room.spaceId),
     });
   }
+}
+
+/** My own photo or voice note is already on this phone: copied, not downloaded again. */
+async function keepSent(room: Room, message: Message, media: MessageMedia) {
+  const epoch = roomStore.epoch();
+  const { spaceId } = room;
+  const copy = (name: string, uri: string) => roomStore.saveFile(room, name, uri, epoch);
+  if (media.photo && message.item_id) {
+    await copy(photoFile(spaceId, message.item_id, true), media.photo.thumbUri);
+    await copy(photoFile(spaceId, message.item_id), media.photo.uri);
+  } else if (media.voice && message.item_id) {
+    await copy(voiceFile(spaceId, message.item_id), media.voice.uri);
+  }
+  keepMessage(room, message, true);
 }
 
 function start(room: Room, media: (clientId: string) => MessageMedia): Promise<void> {
