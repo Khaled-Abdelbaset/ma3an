@@ -1,6 +1,7 @@
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import type { Session } from '@supabase/supabase-js';
 
+import { forgetBackup } from '@/features/backup/api';
 import { unregisterPushToken } from '@/features/push/register';
 import { clearReminders } from '@/features/reminders/sync';
 import { clearOfflineQueues } from '@/lib/offline-queue';
@@ -47,10 +48,8 @@ export async function signInWithEmail(input: {
   }
 }
 
-let googleConfigured = false;
-
+/** Set again on every use: Drive backup configures the same library with its own scope. */
 function configureGoogle() {
-  if (googleConfigured) return;
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
   if (!webClientId) {
     throw Object.assign(new Error('Missing EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID'), {
@@ -59,7 +58,6 @@ function configureGoogle() {
   }
   // The *web* client ID makes Google put the audience Supabase expects into the ID token.
   GoogleSignin.configure({ webClientId });
-  googleConfigured = true;
 }
 
 /**
@@ -97,6 +95,8 @@ export async function signOut(): Promise<AuthResult> {
     // Reminders of this account must not keep firing on a phone nobody is signed in on.
     await clearReminders().catch(() => null);
     await unregisterPushToken();
+    // The Drive backup account is this person's too.
+    await forgetBackup().catch(() => null);
     await unlocks.clear(); // MA3-322: the next sign-in answers the Room lock again
     const { error } = await supabase.auth.signOut();
     // Also forget the Google account so the next sign-in shows the picker again. Harmless for
