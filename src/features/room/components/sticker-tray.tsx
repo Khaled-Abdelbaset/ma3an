@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { memo, useCallback, useContext, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   BackHandler,
   FlatList,
   Pressable,
@@ -25,6 +26,7 @@ import { usePhotoStickers } from '../stickers/use-photo-stickers';
 import { useStickerPacks } from '../stickers/use-sticker-packs';
 import { useStickerName } from '../stickers/use-sticker-name';
 import { useStickerHistory } from '../stickers/use-sticker-history';
+import { Appear } from './smooth';
 import { StickerArt } from './sticker-art';
 
 const COLUMNS = 4;
@@ -115,10 +117,15 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
   const theme = useTheme();
   const { t, language } = useTranslation();
   const { width } = useWindowDimensions();
-  const { history, used, toggle } = useStickerHistory(userId);
+  const { history, loaded, used, toggle } = useStickerHistory(userId);
   const [chosen, setChosen] = useState<Tab | null>(null);
   // Recent first, but a new person has none, so they start on the whole list.
   const tab = chosen ?? (history.recent.length > 0 ? 'recent' : 'emoji');
+  // The recent ones keep their places while they are looked at: a pick must not move them
+  // from under the finger. The new order shows the next time.
+  const [recent, setRecent] = useState<string[] | null>(null);
+  if (tab === 'recent' && loaded && recent === null) setRecent(history.recent);
+  if (tab !== 'recent' && recent !== null) setRecent(null);
   const router = useRouter();
   const spaceId = useContext(StickerSpace) ?? '';
   const photos = usePhotoStickers(spaceId);
@@ -137,9 +144,9 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
   const data = useMemo(() => {
     if (tab === 'emoji') return pack ? pack.stickers.map((s) => s.id) : EMOJI_IDS;
     if (tab === 'photos') return StickerMaker && !picking ? [MAKE, ...photos.ids] : photos.ids;
-    const stored = tab === 'recent' ? history.recent : history.favorites;
+    const stored = tab === 'recent' ? (recent ?? history.recent) : history.favorites;
     return pickable(stored, photos.live, packIds);
-  }, [tab, history, photos.ids, photos.live, pack, packIds, picking]);
+  }, [tab, history, recent, photos.ids, photos.live, pack, packIds, picking]);
   const cellWidth = Math.floor(Math.min(width, MaxContentWidth) / COLUMNS);
 
   // Only while the Room is in front: under another screen it would swallow that screen's back.
@@ -211,90 +218,100 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
           ))}
         </ScrollView>
       ) : null}
-      {moods ? (
-        <FlatList
-          key="moods"
-          data={MOOD_ROWS}
-          keyExtractor={(row) => row.key}
-          getItemLayout={(_data, index) => ({
-            length: MOOD_OFFSETS[index + 1] - MOOD_OFFSETS[index],
-            offset: MOOD_OFFSETS[index],
-            index,
-          })}
-          initialNumToRender={6}
-          windowSize={5}
-          keyboardShouldPersistTaps="handled"
-          renderItem={({ item: row }) =>
-            'preset' in row ? (
-              <AppText
-                accessibilityRole="header"
-                variant="label"
-                color="textSecondary"
-                numberOfLines={1}
-                style={styles.heading}
-              >
-                {`${PRESETS.find((p) => p.id === row.preset)?.emoji} ${t(`mood.preset.${row.preset}`)}`}
-              </AppText>
-            ) : (
-              <View style={styles.moodRow}>
-                {row.ids.map((id) => (
-                  <Cell
-                    key={id}
-                    id={id}
-                    width={cellWidth}
-                    favorite={history.favorites.includes(id)}
-                    onPick={pick}
-                    onHold={hold}
-                  />
-                ))}
-              </View>
-            )
-          }
-        />
-      ) : (
-        <FlatList
-          key={`${tab}-${pack?.id ?? ''}`}
-          data={data}
-          numColumns={COLUMNS}
-          keyExtractor={(id) => id}
-          getItemLayout={(_data, index) => ({ length: CELL, offset: CELL * index, index })}
-          windowSize={5}
-          keyboardShouldPersistTaps="handled"
-          renderItem={({ item }) =>
-            item === MAKE ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('sticker.make.title')}
-                onPress={() => router.push(`/spaces/${spaceId}/make-sticker` as Href)}
-                style={[styles.cell, { width: cellWidth }]}
-              >
-                <View style={[styles.make, { backgroundColor: theme.pill }]}>
-                  <Icon name="plus" size={28} color="primary" />
+      <Appear key={`${loaded}-${tab}-${packId ?? ''}`} style={styles.list}>
+        {!loaded ? null : moods ? (
+          <FlatList
+            key="moods"
+            data={MOOD_ROWS}
+            keyExtractor={(row) => row.key}
+            getItemLayout={(_data, index) => ({
+              length: MOOD_OFFSETS[index + 1] - MOOD_OFFSETS[index],
+              offset: MOOD_OFFSETS[index],
+              index,
+            })}
+            initialNumToRender={6}
+            windowSize={5}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item: row }) =>
+              'preset' in row ? (
+                <AppText
+                  accessibilityRole="header"
+                  variant="label"
+                  color="textSecondary"
+                  numberOfLines={1}
+                  style={styles.heading}
+                >
+                  {`${PRESETS.find((p) => p.id === row.preset)?.emoji} ${t(`mood.preset.${row.preset}`)}`}
+                </AppText>
+              ) : (
+                <View style={styles.moodRow}>
+                  {row.ids.map((id) => (
+                    <Cell
+                      key={id}
+                      id={id}
+                      width={cellWidth}
+                      favorite={history.favorites.includes(id)}
+                      onPick={pick}
+                      onHold={hold}
+                    />
+                  ))}
                 </View>
-              </Pressable>
-            ) : (
-              <Cell
-                id={item}
-                width={cellWidth}
-                favorite={history.favorites.includes(item)}
-                onPick={pick}
-                onHold={hold}
-              />
-            )
-          }
-          ListEmptyComponent={
-            <AppText color="textSecondary" style={styles.empty}>
-              {t(
-                tab === 'recent'
-                  ? 'sticker.emptyRecent'
-                  : tab === 'favorite'
-                    ? 'sticker.emptyFavorite'
-                    : 'sticker.emptyPhotos',
-              )}
-            </AppText>
-          }
-        />
-      )}
+              )
+            }
+          />
+        ) : (
+          <FlatList
+            key={`${tab}-${pack?.id ?? ''}`}
+            data={data}
+            numColumns={COLUMNS}
+            keyExtractor={(id) => id}
+            getItemLayout={(_data, index) => ({ length: CELL, offset: CELL * index, index })}
+            windowSize={5}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item }) =>
+              item === MAKE ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('sticker.make.title')}
+                  onPress={() => router.push(`/spaces/${spaceId}/make-sticker` as Href)}
+                  style={[styles.cell, { width: cellWidth }]}
+                >
+                  <View style={[styles.make, { backgroundColor: theme.pill }]}>
+                    <Icon name="plus" size={28} color="primary" />
+                  </View>
+                </Pressable>
+              ) : (
+                <Cell
+                  id={item}
+                  width={cellWidth}
+                  favorite={history.favorites.includes(item)}
+                  onPick={pick}
+                  onHold={hold}
+                />
+              )
+            }
+            ListEmptyComponent={
+              tab === 'photos' && photos.loading ? (
+                <ActivityIndicator
+                  color={theme.primary}
+                  accessibilityLabel={t('polish.loading')}
+                  style={styles.empty}
+                />
+              ) : (
+                <AppText color="textSecondary" style={styles.empty}>
+                  {t(
+                    tab === 'recent'
+                      ? 'sticker.emptyRecent'
+                      : tab === 'favorite'
+                        ? 'sticker.emptyFavorite'
+                        : 'sticker.emptyPhotos',
+                  )}
+                </AppText>
+              )
+            }
+          />
+        )}
+      </Appear>
       {tab === 'photos' && photos.error ? (
         <Button title={t('common.retry')} variant="ghost" size="md" onPress={photos.reload} />
       ) : null}
@@ -332,6 +349,7 @@ const styles = StyleSheet.create({
   },
   filling: { flex: 1, height: undefined, borderTopWidth: 0 },
   tabs: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
+  list: { flex: 1 },
   cell: { height: CELL, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.6 },
   make: {

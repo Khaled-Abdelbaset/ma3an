@@ -29,9 +29,9 @@ export type VoiceState = {
   /** The microphone is really recording (or paused on a real recording). */
   ready: boolean;
   elapsedMs: number;
-  /** The latest loudness samples, 0 to 100, oldest first. */
+  /** Every loudness sample of this recording, 0 to 100, oldest first. */
   levels: number[];
-  /** The closed recording, in `review`. */
+  /** What can be listened to: while `paused`, and the closed file in `review`. */
   voice: LocalVoice | null;
   hint: VoiceHint | null;
   problem: VoiceProblem | null;
@@ -58,8 +58,8 @@ export type VoiceDeps = {
 
 export type VoiceLimits = { minMs: number; maxMs: number; maxBytes: number };
 
-/** How many live bars are kept. */
-export const LIVE_BARS = 40;
+/** How often the recorder is read while recording; one bar for each reading. */
+export const TICK_MS = 100;
 
 const IDLE: VoiceState = {
   phase: 'idle',
@@ -79,7 +79,6 @@ export function createVoiceNote(deps: VoiceDeps, limits: VoiceLimits) {
   /** The permission question is open, so the finger is no longer on the button. */
   let asking = false;
   let released = false;
-  let samples: number[] = [];
   let file: string | null = null;
   let queue: Promise<void> = Promise.resolve();
 
@@ -118,7 +117,6 @@ export function createVoiceNote(deps: VoiceDeps, limits: VoiceLimits) {
     const id = ++take;
     pressedAt = deps.now();
     released = false;
-    samples = [];
     reset({ phase });
     return run(async () => {
       if (id !== take) return;
@@ -183,13 +181,24 @@ export function createVoiceNote(deps: VoiceDeps, limits: VoiceLimits) {
         return reset({ problem: 'tooLarge' });
       }
       if (id !== take) return drop(uri);
-      const voice = { uri, durationMs, waveform: toBars(samples) };
+      const voice = { uri, durationMs, waveform: toBars(state.levels) };
       if (then === 'review') return set({ phase: 'review', voice, elapsedMs: durationMs, hint });
       file = null;
       reset();
       deps.send(voice);
       deps.feel('send');
     });
+  }
+
+  /**
+   * Pauses with the file still open, so it can go on later. It is ADTS (see `use-voice-note.ts`),
+   * which plays without being closed, so it can also be heard now.
+   */
+  function hold() {
+    const { durationMs, uri } = deps.recorder.status();
+    const ms = Math.min(Math.round(durationMs), limits.maxMs);
+    const voice = uri ? { uri, durationMs: ms, waveform: toBars(state.levels) } : null;
+    set({ phase: 'paused', elapsedMs: ms, voice });
   }
 
   return {
@@ -260,22 +269,13 @@ export function createVoiceNote(deps: VoiceDeps, limits: VoiceLimits) {
     pause() {
       if (state.phase !== 'locked' || !state.ready) return;
       deps.recorder.pause();
-      set({ phase: 'paused' });
+      hold();
     },
 
     resume() {
       if (state.phase !== 'paused') return;
       deps.recorder.record();
-      set({ phase: 'locked' });
-    },
-
-    /**
-     * Closes the paused recording to hear it. A file can only be played once it is closed, so it
-     * cannot be continued afterwards.
-     */
-    listen() {
-      if (state.phase !== 'paused') return queue;
-      return finish('review');
+      set({ phase: 'locked', voice: null });
     },
 
     send() {
@@ -308,7 +308,7 @@ export function createVoiceNote(deps: VoiceDeps, limits: VoiceLimits) {
         } catch {
           // Already paused by the system.
         }
-        set({ phase: 'paused' });
+        hold();
       }
       return queue;
     },
@@ -318,10 +318,9 @@ export function createVoiceNote(deps: VoiceDeps, limits: VoiceLimits) {
       if (!state.ready || (state.phase !== 'holding' && state.phase !== 'locked')) return queue;
       const { durationMs, bytes, db } = deps.recorder.status();
       const level = loudness(db);
-      samples.push(level);
       set({
         elapsedMs: Math.min(durationMs, limits.maxMs),
-        levels: [...state.levels, level].slice(-LIVE_BARS),
+        levels: [...state.levels, level],
       });
       if (!reachedLimit(durationMs, bytes, limits)) return queue;
       deps.feel('limit');

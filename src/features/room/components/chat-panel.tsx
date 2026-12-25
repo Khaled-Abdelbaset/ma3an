@@ -8,6 +8,7 @@ import { useTranslation } from '@/i18n';
 
 import type { SoundItem } from '../media/logic';
 import { SoundPicker } from '../sounds/components/sound-picker';
+import { Appear } from './smooth';
 import { StickerTray } from './sticker-tray';
 
 type Tab = 'stickers' | 'sounds';
@@ -55,21 +56,23 @@ export function ChatPanel({
           ]}
         />
       </View>
-      {tab === 'stickers' ? (
-        <StickerTray userId={userId} onSend={onSticker} onClose={onClose} />
-      ) : (
-        <ScrollView
-          style={styles.sounds}
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-        >
-          <SoundPicker
-            spaceId={spaceId}
-            onSend={onSound}
-            onMake={() => router.push(`/spaces/${spaceId}/room-sound` as Href)}
-          />
-        </ScrollView>
-      )}
+      <Appear key={tab}>
+        {tab === 'stickers' ? (
+          <StickerTray userId={userId} onSend={onSticker} onClose={onClose} />
+        ) : (
+          <ScrollView
+            style={styles.sounds}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+          >
+            <SoundPicker
+              spaceId={spaceId}
+              onSend={onSound}
+              onMake={() => router.push(`/spaces/${spaceId}/room-sound` as Href)}
+            />
+          </ScrollView>
+        )}
+      </Appear>
     </View>
   );
 }

@@ -18,13 +18,14 @@ import { useScreenReader } from '@/hooks/use-screen-reader';
 import { useTheme } from '@/hooks/use-theme';
 import { getLanguage, useTranslation } from '@/i18n';
 import { numberLineRow } from '@/lib/direction';
-import { useMotion } from '@/lib/motion';
+import { usePressScale } from '@/lib/motion';
 
 import { MESSAGE_MAX } from '../logic';
 import { HoldingStrip, LockedBar, LockPill, VoiceNotice } from '../media/components/voice-bar';
 import type { LocalVoice } from '../media/logic';
 import { useVoiceNote } from '../media/use-voice-note';
 import { useKeyboardStickers } from '../stickers/use-keyboard-stickers';
+import { GrowIn } from './smooth';
 
 type Props = {
   onSend: (text: string) => void;
@@ -70,7 +71,8 @@ export function Composer({
   const empty = text.trim() === '';
   const { state: voice, note } = useVoiceNote(onVoice);
   const screenReader = useScreenReader();
-  const { policy } = useMotion();
+  // The mic swells under the finger.
+  const { style: swell, onPressIn: swellUp, onPressOut: settle } = usePressScale(1.35);
   const holding = voice.phase === 'holding';
   // Anything past the finger: the buttons take the place of the bar.
   const locked = voice.phase !== 'idle' && !holding;
@@ -91,7 +93,11 @@ export function Composer({
         drag.setValue({ x: Math.min(0, g.dx), y: Math.min(0, g.dy) });
         note.drag(g.dx, g.dy);
       },
-      onPanResponderRelease: () => void note.release(),
+      onPanResponderRelease: (_e, g) => {
+        // A quick slide can end before a move says it got there.
+        note.drag(g.dx, g.dy);
+        void note.release();
+      },
       onPanResponderTerminate: () => void note.lostTouch(),
     }),
   );
@@ -106,6 +112,11 @@ export function Composer({
     return () => cancelAnimationFrame(frame);
   }, [focusAsk, inputRef]);
 
+  useEffect(() => {
+    if (holding) swellUp();
+    else settle();
+  }, [holding, swellUp, settle]);
+
   function submit() {
     if (disabled || empty) return;
     dismissError();
@@ -118,14 +129,15 @@ export function Composer({
       {keyboardError ? <Banner tone="error" message={keyboardError} /> : null}
       <VoiceNotice state={voice} />
       {locked ? (
-        <LockedBar
-          state={voice}
-          onDelete={() => void note.remove()}
-          onPause={() => note.pause()}
-          onResume={() => note.resume()}
-          onListen={() => void note.listen()}
-          onSend={() => void note.send()}
-        />
+        <GrowIn from={MinTarget}>
+          <LockedBar
+            state={voice}
+            onDelete={() => void note.remove()}
+            onPause={() => note.pause()}
+            onResume={() => note.resume()}
+            onSend={() => void note.send()}
+          />
+        </GrowIn>
       ) : null}
       {/* Kept mounted while locked, so the box keeps what belongs to it. */}
       <View
@@ -200,7 +212,7 @@ export function Composer({
         <View style={styles.micArea}>
           {holding ? <LockPill drag={drag} /> : null}
           {mic && !screenReader ? (
-            <View
+            <Animated.View
               {...(disabled ? {} : pan.panHandlers)}
               accessible
               accessibilityRole="button"
@@ -210,11 +222,11 @@ export function Composer({
                 styles.send,
                 { backgroundColor: theme.couple },
                 disabled && styles.off,
-                holding && policy.transforms && styles.held,
+                swell,
               ]}
             >
               <Icon name="microphone" size={22} color={theme.onPrimary} />
-            </View>
+            </Animated.View>
           ) : (
             <Pressable
               accessibilityRole="button"
@@ -255,5 +267,4 @@ const styles = StyleSheet.create({
   off: { opacity: 0.4 },
   gone: { display: 'none' },
   micArea: { alignItems: 'center' },
-  held: { transform: [{ scale: 1.35 }] },
 });

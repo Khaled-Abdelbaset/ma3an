@@ -7,7 +7,7 @@
 /** Slide this far to the left to throw the recording away. */
 export const CANCEL_DISTANCE = 96;
 /** Slide this far up to lock the recording and take the finger off. */
-export const LOCK_DISTANCE = 72;
+export const LOCK_DISTANCE = 56;
 /** A press shorter than this is a tap, not a hold. */
 export const TAP_MS = 350;
 /** Bytes kept free under the size limit, so the file is still under it once closed. */

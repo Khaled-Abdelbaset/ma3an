@@ -53,8 +53,12 @@ export function useStickerHistory(userId: string) {
     void load(userId);
   }, [userId]);
 
+  // Until it is read from the phone it looks empty.
+  const loaded = useSyncExternalStore(subscribe, () => cache.has(userId));
+
   return {
     history,
+    loaded,
     used: useCallback((id: string) => void change(userId, (h) => withRecent(h, id)), [userId]),
     toggle: useCallback(
       (id: string) => void change(userId, (h) => toggleFavorite(h, id)),

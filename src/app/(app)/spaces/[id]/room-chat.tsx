@@ -33,6 +33,7 @@ import { Composer } from '@/features/room/components/composer';
 import { FloatingDay, type FloatingDayHandle } from '@/features/room/components/floating-day';
 import { MessageBubble } from '@/features/room/components/message-bubble';
 import { ChatPanel } from '@/features/room/components/chat-panel';
+import { PanelSlot } from '@/features/room/components/panel-slot';
 import { PartnerHeader } from '@/features/room/components/partner-header';
 import { dayLabel } from '@/features/room/day-label';
 import { dayOfTop } from '@/features/room/floating-day';
@@ -163,6 +164,10 @@ function RoomChat({ id }: { id: string }) {
   const endBurst = useCallback(() => setBurst(0), [setBurst]);
   const toNewest = () => list.current?.scrollToOffset({ offset: 0, animated: false });
   const closeStickers = useCallback(() => setStickersOpen(false), []);
+  /** Tapping the words closed the panel: it keeps its place until the keyboard is there. */
+  const [keyboardComing, setKeyboardComing] = useState(false);
+  const stopWaiting = useCallback(() => setKeyboardComing(false), []);
+  if (keyboardComing && keyboardOpen) setKeyboardComing(false);
   const quotes = useQuotes(id, room.messages);
   const jump = useJump({ list, thread: room.thread, reach: room.reach });
   const { jumpTo } = jump;
@@ -206,6 +211,7 @@ function RoomChat({ id }: { id: string }) {
   // Typing a new message ends the selection, and closes the stickers as before.
   function composerFocused() {
     selection.clear();
+    if (stickersOpen) setKeyboardComing(true);
     closeStickers();
   }
 
@@ -460,15 +466,7 @@ function RoomChat({ id }: { id: string }) {
 
         <PartnerPresence state={presence.partner} name={partnerName} />
 
-        <View
-          style={[
-            styles.composer,
-            {
-              paddingBottom:
-                (keyboardOpen || (stickersOpen && !editing) ? 0 : insets.bottom) + Spacing.two,
-            },
-          ]}
-        >
+        <View style={styles.composer}>
           {editing ? (
             <EditComposer
               key={editing.id}
@@ -504,11 +502,17 @@ function RoomChat({ id }: { id: string }) {
             />
           </View>
         </View>
-        {stickersOpen && !editing && !alone && userId ? (
+        <PanelSlot
+          open={stickersOpen && !editing && !alone && !!userId}
+          keyboardOpen={keyboardOpen}
+          keyboardComing={keyboardComing}
+          onKeyboardLate={stopWaiting}
+          inset={insets.bottom}
+        >
           <View style={{ paddingBottom: insets.bottom }}>
             <ChatPanel
               spaceId={id}
-              userId={userId}
+              userId={userId ?? ''}
               onSticker={sendSticker}
               onSound={(sound) => {
                 room.sendSound(sound);
@@ -517,7 +521,7 @@ function RoomChat({ id }: { id: string }) {
               onClose={closeStickers}
             />
           </View>
-        ) : null}
+        </PanelSlot>
         <ComposerSheets
           sheet={sheet}
           onClose={() => setSheet(null)}
@@ -601,6 +605,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: Spacing.snug,
     paddingTop: Spacing.two,
+    paddingBottom: Spacing.two,
   },
   skeleton: { flex: 1, justifyContent: 'flex-end', gap: Spacing.two, padding: Spacing.three },
   start: { alignSelf: 'flex-start' },
