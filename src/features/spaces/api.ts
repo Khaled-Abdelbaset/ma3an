@@ -7,6 +7,7 @@ import {
   summarizeDay,
 } from '@/features/checkins/together';
 import { nicknameKey } from '@/features/profile/logic';
+import { nicknameText } from '@/features/profile/open-nicknames';
 import { resolveAvatarUrl } from '@/features/profile/avatar-api';
 import { requestReminderSync } from '@/features/reminders/sync';
 import { toLocalDateString } from '@/lib/date';
@@ -173,7 +174,7 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
         // RLS returns only my own nicknames; they are private to me.
         supabase
           .from('nicknames')
-          .select('space_id, target_user_id, nickname')
+          .select('space_id, owner_id, target_user_id, nickname, sealed, epoch')
           .eq('owner_id', userId),
       ]);
       if (profiles.error === null)
@@ -182,8 +183,10 @@ export async function listSpaces(userId: string): Promise<Result<SpaceSummary[]>
           if (p.avatar_url?.trim()) stored[p.id] = p.avatar_url.trim();
         }
       if (nicks.error === null)
-        for (const n of nicks.data)
-          nicknames[nicknameKey(n.space_id, n.target_user_id)] = n.nickname;
+        for (const n of nicks.data) {
+          const name = await nicknameText(n);
+          if (name) nicknames[nicknameKey(n.space_id, n.target_user_id)] = name;
+        }
       // #26: a Google link as is, or a signed link for a photo chosen in the app.
       photos = await resolveAvatarLinks(Object.values(stored), resolveAvatarUrl, avatarLinks);
     }

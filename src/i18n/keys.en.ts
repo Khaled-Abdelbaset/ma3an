@@ -19,6 +19,11 @@ export const keysEn: Record<keyof typeof keysAr, string> = {
   'keys.replacedTitle': 'Another phone',
   'keys.replaced': 'This account is now used on another phone.',
   'keys.partnerNewPhone': '{name} is on a new phone. Compare the safety code in Room settings.',
+  'keys.roomLocked': 'Waiting for your partner to open the app.',
+  'keys.shareRoomTitle': "Let {name} see your Room's details?",
+  'keys.shareRoomBody':
+    'Dates, drawings, names and the lock question are encrypted. Say yes only if you know {name} has a new phone or has just started using the app.',
+  'keys.shareRoomYes': 'Yes, let them',
   'keys.unreadable': 'Could not open this message',
   'keys.secretLost': 'Can no longer be opened',
 };

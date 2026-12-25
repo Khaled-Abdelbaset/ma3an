@@ -4,7 +4,11 @@ import type { SpaceStatus } from './status';
 
 export type SpaceType = 'personal' | 'couple' | 'group';
 
-export type SpaceRow = Tables<'spaces'>;
+/** Without the Room-only key columns: the functions that make or join a space predate them. */
+export type SpaceRow = Omit<
+  Tables<'spaces'>,
+  'sealed_from' | 'key_epoch' | 'key_stale' | 'seal_old_ok' | 'room_name_sealed' | 'room_name_epoch'
+>;
 
 /** A space as the list shows it: the row, who is in it, and today's progress. */
 export type SpaceSummary = {

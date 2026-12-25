@@ -44,12 +44,12 @@ Deno.serve(async (request) => {
 
   const { data: reaction, error: reactionError } = await admin
     .from('reactions')
-    .select('id, space_id, user_id, target_type, emoji, created_at')
+    .select('id, space_id, user_id, target_type, emoji, sealed, created_at')
     .eq('id', reactionId)
     .maybeSingle();
   if (reactionError) return json({ error: 'reaction_lookup_failed' }, 500);
   // Removed again before this call: nothing to say.
-  if (!reaction?.emoji) return json({ skipped: 'reaction_not_found' });
+  if (!reaction?.emoji && !reaction?.sealed) return json({ skipped: 'reaction_not_found' });
   if (!isFresh(reaction.created_at, Date.now())) return json({ skipped: 'not_fresh' });
 
   // First writer wins: a repeated call for the same reaction stops here.

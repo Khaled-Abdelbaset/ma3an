@@ -6,7 +6,14 @@ import { newClientId } from '@/features/room/logic';
 
 import { loadKeys, publishKey } from './api';
 import { fromBase64, toBase64 } from './bytes';
-import { findKey, startAction, withNewKey, type Keyring, type ServerKey } from './logic';
+import {
+  findKey,
+  mergeRoomKeys,
+  startAction,
+  withNewKey,
+  type Keyring,
+  type ServerKey,
+} from './logic';
 import { cryptoSupported, generateKeyPair, sharedSecret } from './primitives';
 import { loadKeyring, saveKeyring } from './store';
 
@@ -95,6 +102,27 @@ export function startFresh(userId: string): Promise<KeyState> {
 export const exportKeyring = loadKeyring;
 export function importKeyring(userId: string, ring: Keyring): Promise<void> {
   return inTurn(() => saveKeyring(userId, ring));
+}
+
+export async function findRoomKey(
+  userId: string,
+  spaceId: string,
+  epoch: number,
+): Promise<string | null> {
+  const ring = await loadKeyring(userId);
+  return ring?.rooms?.find((r) => r.spaceId === spaceId && r.epoch === epoch)?.key ?? null;
+}
+
+/** Kept beside the phone keys. The first key of a Room and epoch stays. */
+export function keepRoomKey(userId: string, spaceId: string, epoch: number, key: string) {
+  return inTurn(async () => {
+    const ring = await loadKeyring(userId);
+    if (!ring) throw new Error('no keyring');
+    await saveKeyring(userId, {
+      ...ring,
+      rooms: mergeRoomKeys(ring.rooms, [{ spaceId, epoch, key }]),
+    });
+  });
 }
 
 /**

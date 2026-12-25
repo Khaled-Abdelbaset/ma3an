@@ -8,6 +8,7 @@ import { useMyRoom } from '@/features/room/use-my-room';
 import { useTranslation } from '@/i18n';
 
 import { useDeviceKey, usePartnerKey, useStartFresh } from '../use-keys';
+import { RoomKeyGate } from './room-key-gate';
 
 /**
  * The start-up check (PRIVACY_DESIGN.md §3.4). It publishes this phone's key without a word; it
@@ -33,7 +34,9 @@ function KeyQuestions() {
   useEffect(() => {
     if (ready && spaceId && theirs) void resealFor(spaceId, theirs);
   }, [ready, spaceId, theirs]);
-  if (!room || closed === state) return null;
+  if (!room) return null;
+  if (ready) return <RoomKeyGate key={room.id} spaceId={room.id} />;
+  if (closed === state) return null;
 
   if (state === 'replaced') {
     const close = () => setClosed(state);

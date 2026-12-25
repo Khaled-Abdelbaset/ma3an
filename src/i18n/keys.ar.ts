@@ -16,6 +16,11 @@ export const keysAr = {
   'keys.replacedTitle': 'هاتف آخر',
   'keys.replaced': 'هذا الحساب يُستخدم الآن على هاتف آخر.',
   'keys.partnerNewPhone': '{name} على هاتف جديد. قارنا رمز الأمان في إعدادات الغرفة.',
+  'keys.roomLocked': 'ننتظر أن يفتح شريكك التطبيق.',
+  'keys.shareRoomTitle': 'أتسمح لـ {name} برؤية تفاصيل غرفتكما؟',
+  'keys.shareRoomBody':
+    'التواريخ والرسومات والأسماء وسؤال القفل مشفّرة. وافق فقط إن كنت تعرف أن {name} غيّر هاتفه أو بدأ استخدام التطبيق.',
+  'keys.shareRoomYes': 'نعم، اسمح',
   'keys.unreadable': 'تعذّر فتح هذه الرسالة',
   'keys.secretLost': 'لم يعد ممكنًا فتحها',
 } as const;

@@ -1,6 +1,12 @@
 import type { Database } from '@/types/database';
 
-export type Reaction = Database['public']['Tables']['reactions']['Row'];
+export type Reaction = Omit<
+  Database['public']['Tables']['reactions']['Row'],
+  'sealed' | 'epoch'
+> & {
+  sealed?: string | null;
+  epoch?: number | null;
+};
 
 /** What can be reacted to. A new kind also goes into the check of the reactions table. */
 export type TargetType = 'message' | 'status';

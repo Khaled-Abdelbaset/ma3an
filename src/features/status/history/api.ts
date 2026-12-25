@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 
 import { statusErrorMessage } from '../errors';
+import { openStatuses } from '../open';
 import type { Status } from '../types';
 
 export type Result<T> = { data: T; error: null } | { data: null; error: string };
@@ -25,7 +26,7 @@ export async function loadMoodMonth(
       // Newest first, so a month too big for one answer loses its oldest entries.
       .order('created_at', { ascending: false })
       .limit(1000);
-    return error ? fail(error) : { data, error: null };
+    return error ? fail(error) : { data: await openStatuses(data), error: null };
   } catch (e) {
     return fail(e);
   }

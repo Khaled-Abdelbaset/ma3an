@@ -99,6 +99,7 @@ export const queryKeys = {
   /** Whether this phone's key is ready (PB3). Kind 'room': memory only. */
   deviceKey: (userId: string) => ['room', userId, 'deviceKey'] as const,
   /** My partner's current public key, and the safety code of the two. */
+  roomKey: (userId: string, spaceId: string) => ['room', userId, 'roomKey', spaceId] as const,
   partnerKey: (userId: string, partnerId: string) =>
     ['room', userId, 'partnerKey', partnerId] as const,
   safetyCode: (userId: string, mine: string, theirs: string) =>

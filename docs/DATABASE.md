@@ -132,6 +132,7 @@ Typing and "here now" (MA3-11, SM6) are not tables: they are Broadcast and Prese
 | `board.sql` | couple-only board, no direct writes, either partner erases, a late retry after an erase, point checks, both limits, a new partner sees an empty board, account deletion |
 | `reactions.sql` | add, change and remove, one per target, only the partner's targets, outsiders, no direct writes, unsend, rate limit, target and account deletion |
 | `device_keys.sql` | phone keys: owner and Room partner only, no direct writes, one current key, a late retry cannot take over |
+| `sealed_room.sql` | the Room key: wraps, the switch, what an old app may still do after it, sealed dates, board, moods, reactions and names, the date lock by proof |
 | `sealed.sql` | encrypted items: keys checked (`stale_key`), edit revisions, secrets, scheduled, stickers and sounds, re-encrypting after a key change, what an old app may still do |
 | `message_stars.sql` | stars: private to their owner, no direct writes, unsent and hidden not listed, gone on leaving |
 | `room_edit.sql` | edit: own text only, 15 minutes, length, not unsent, search finds the new text, reactions and pins stay, no direct writes, rate limit, partner gone |
@@ -149,6 +150,17 @@ The design is `docs/PRIVACY_DESIGN.md` §5. New messages, secrets, scheduled mes
 - Writers: `send_sealed`, `send_sealed_media`, `edit_sealed_message` (`stale_rev`), `add_sealed_preview`, `send_sealed_secret`, `save_sealed_scheduled`, `add_sealed_sticker`, `add_sealed_room_sound`. `open_secret(..., p_sealed)` hands a sealed secret only to an app that can open it.
 - `reseal_item`: after my partner's new phone, I encrypt again what their old one had not received (`device_keys.delivered_before`).
 - Server search does not find sealed messages; search moves to the phone's copy in PB6.
+
+## The Room key (MA3-322, PB12)
+
+The design is `docs/PRIVACY_DESIGN.md` §14. What stays on the server (special dates, drawing, moods, reactions, Room nicknames, Room name, lock question) is sealed with a 32-byte Room key in `sealed` and `epoch` columns beside the old readable ones. The phone keeps the key in the same secure-store ring as its own keys, so the backup carries it.
+
+- `room_key_wraps`: the key wrapped for the other member (`put_room_key_wrap`, only for the two current phone keys). Read by members; no direct writes; a leaver’s wraps are deleted.
+- `spaces`: `sealed_from` (set by `switch_room` once both have a key, or by `create_room_sealed`), `key_epoch`, `key_stale` (a member left; `next_room_epoch` makes the next one) and `seal_old_ok`.
+- After the switch a trigger refuses readable values, also from the functions version 4 calls, and accepts sealed ones only with the current epoch.
+- Writers: `draw_stroke_sealed`, `set_status_sealed`, `set_reaction_sealed`, `set_room_name_sealed`, `set_room_nickname_sealed`, `reseal_room_lock`; special dates are written directly.
+- The date lock: the phone sends `HMAC(lock secret, date)`, so the server never sees a date (`check_room_lock_sealed`, `set_room_lock_sealed`, `reset_partner_room_lock_sealed`). An old lock is converted at the next right answer (`upgrade_room_lock`).
+- Old readable rows are replaced only after the owner’s yes, by hand: `update public.spaces set seal_old_ok = true where id = ...;`. One phone then calls `seal_existing` for each row.
 
 ## Secret messages (MA3-11)
 

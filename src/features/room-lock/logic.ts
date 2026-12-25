@@ -26,6 +26,11 @@ export const EMPTY_ANSWER: AnswerFields = { day: '', month: '', year: '', hour: 
 /** `date` is YYYY-MM-DD, `time` HH:MM on a 24-hour clock, or null without a time. */
 export type Answer = { date: string; time: string | null };
 
+/** The one text of an answer, as the server writes it for a date lock: it is what gets proved. */
+export function answerText(answer: Answer, withTime: boolean): string {
+  return withTime && answer.time ? `${answer.date} ${answer.time.slice(0, 5)}` : answer.date;
+}
+
 /** Arabic-Indic and Persian digits to Latin, so either keyboard works. */
 export function latinDigits(text: string): string {
   return text.replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 0xf));
