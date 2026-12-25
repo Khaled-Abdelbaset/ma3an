@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, type ReactNode } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -188,11 +188,14 @@ function PairedCard({
       <AppText numberOfLines={2} style={[styles.centered, styles.roomName]}>
         {title}
       </AppText>
-      {dates.celebrations.map((day) => (
+      {dates.celebrations.map((day, index) => (
         <View key={day.id} style={styles.center}>
-          <AppText numberOfLines={2} style={styles.centered}>
-            {day.title}
-          </AppText>
+          {/* The first one's icon is already on the string above. */}
+          <DateName icon={index > 0 ? day.icon : null}>
+            <AppText numberOfLines={2} style={[styles.centered, styles.dateText]}>
+              {day.title}
+            </AppText>
+          </DateName>
           <AppText variant="label" color="coupleText" style={styles.centered}>
             {day.line}
           </AppText>
@@ -204,16 +207,29 @@ function PairedCard({
             {dates.days}
           </AppText>
           {dates.daysTitle ? (
-            <AppText variant="caption" numberOfLines={2} style={styles.centered}>
-              {dates.daysTitle}
-            </AppText>
+            <DateName icon={dates.daysIcon}>
+              <AppText
+                variant="caption"
+                numberOfLines={2}
+                style={[styles.centered, styles.dateText]}
+              >
+                {dates.daysTitle}
+              </AppText>
+            </DateName>
           ) : null}
         </View>
       ) : null}
       {dates.next ? (
-        <AppText variant="caption" color="textSecondary" numberOfLines={2} style={styles.centered}>
-          {dates.next}
-        </AppText>
+        <DateName icon={dates.nextIcon} color="textSecondary">
+          <AppText
+            variant="caption"
+            color="textSecondary"
+            numberOfLines={2}
+            style={[styles.centered, styles.dateText]}
+          >
+            {dates.next}
+          </AppText>
+        </DateName>
       ) : null}
       {noDates ? (
         <AppText variant="caption" style={styles.centered}>
@@ -253,6 +269,24 @@ function PairedCard({
         </View>
       ) : null}
     </Pressable>
+  );
+}
+
+/** The words about one date, with the icon chosen for it beside them. */
+function DateName({
+  icon,
+  color = 'coupleText',
+  children,
+}: {
+  icon: IconName | null;
+  color?: 'coupleText' | 'textSecondary';
+  children: ReactNode;
+}) {
+  return (
+    <View style={styles.dateName}>
+      {icon ? <Icon name={icon} size={16} color={color} /> : null}
+      {children}
+    </View>
   );
 }
 
@@ -356,6 +390,15 @@ const styles = StyleSheet.create({
   },
   center: { alignItems: 'center', gap: Spacing.one },
   centered: { textAlign: 'center' },
+  dateName: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'stretch',
+    gap: Spacing.one,
+  },
+  // A long name wraps beside its icon instead of pushing it off the card.
+  dateText: { flexShrink: 1 },
   pressed: { opacity: 0.85 },
   faces: { flexDirection: 'row', justifyContent: 'center' },
   face: {
