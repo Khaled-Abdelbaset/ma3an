@@ -40,6 +40,7 @@ Test after the build: first use downloads the model with progress (needs interne
 | Package | Version | Needed by | Config plugin | Cost | Risk |
 | --- | --- | --- | --- | --- | --- |
 | `expo-document-picker` | ~58.0.5 | Choosing an audio file from the phone (`src/features/room/sounds/pick-sound.ts`) | none needed on Android | negligible | Low. Opens Android's own file picker, so no storage permission. Loaded on use: a build without it still opens the Room and only says that the sound could not be opened |
+| `expo-sqlite` | ~58.0.20 | The Room saved on the phone (PB2, `ROOM_STORAGE.md`) | none | about 1 MB | Low. Loaded on use: a build without it reads the Room from the server as before |
 
 ## Left out (and why)
 

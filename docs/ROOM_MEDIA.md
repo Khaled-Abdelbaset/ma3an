@@ -20,6 +20,8 @@ Everything here belongs to the Room. Tasks is not changed.
 Native modules: none new. `expo-audio`, `expo-image-manipulator` and `expo-image-picker` are already
 in the development build batch (`docs/NATIVE_BATCH.md`). A build made before that batch needs a new one.
 
+Photos, voice notes and own sounds are saved on the phone once fetched (`ROOM_STORAGE.md`).
+
 ## The couple's own sounds (R3-6)
 
 | Part | Choice |
