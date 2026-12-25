@@ -78,12 +78,7 @@ export function ContextView({
                   }
                 : undefined
             }
-            style={
-              item.id === target.id && [
-                styles.hit,
-                { backgroundColor: theme.blush, boxShadow: `0 0 16px 2px ${theme.couple}55` },
-              ]
-            }
+            style={item.id === target.id && [styles.hit, { backgroundColor: `${theme.couple}24` }]}
           >
             {/* No ticks and no options: this is for reading. */}
             <MessageBubble
