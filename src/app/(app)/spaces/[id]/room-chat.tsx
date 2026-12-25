@@ -334,7 +334,9 @@ function RoomChat({ id }: { id: string }) {
 
         <View style={styles.body}>
           <OfflineBanner />
-          {partnerId ? <KeyNotices partnerId={partnerId} partnerName={partnerName} /> : null}
+          {partnerId ? (
+            <KeyNotices spaceId={id} partnerId={partnerId} partnerName={partnerName} />
+          ) : null}
           {alone ? null : <StorageWarning spaceId={id} />}
           <PinnedBar
             spaceId={id}
