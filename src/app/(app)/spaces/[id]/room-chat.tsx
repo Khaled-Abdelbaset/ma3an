@@ -8,6 +8,7 @@ import {
   KeyboardAvoidingView,
   StyleSheet,
   View,
+  type FlatListProps,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,10 +30,12 @@ import { useReactions } from '@/features/reactions/use-reactions';
 import { setOpenRoom } from '@/features/room/active-room';
 import { ChatMore } from '@/features/room/components/chat-more';
 import { Composer } from '@/features/room/components/composer';
+import { FloatingDay, type FloatingDayHandle } from '@/features/room/components/floating-day';
 import { MessageBubble } from '@/features/room/components/message-bubble';
 import { ChatPanel } from '@/features/room/components/chat-panel';
 import { PartnerHeader } from '@/features/room/components/partner-header';
 import { dayLabel } from '@/features/room/day-label';
+import { dayOfTop } from '@/features/room/floating-day';
 import { PartnerPresence } from '@/features/room/presence/components/partner-presence';
 import { usePresence } from '@/features/room/presence/use-presence';
 import {
@@ -119,6 +122,11 @@ function RoomSkeleton() {
   );
 }
 
+type Viewable = Parameters<NonNullable<FlatListProps<ThreadItem>['onViewableItemsChanged']>>[0];
+
+/** A row counts as in sight as soon as any of it is. Must keep its identity for the list. */
+const VIEWABILITY = { itemVisiblePercentThreshold: 1 };
+
 /** MA3-179: the Room's chat, messages and stickers. The Room home is the board (room.tsx). */
 export default function RoomChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -143,6 +151,11 @@ function RoomChat({ id }: { id: string }) {
   const theirNewest = room.thread.find((item) => item.type === 'message' && !item.mine)?.key;
   const presence = usePresence(id, userId, partnerId, seen, theirNewest ?? null);
   const list = useRef<FlatList<ThreadItem>>(null);
+  const floatingDay = useRef<FloatingDayHandle>(null);
+  // The list refuses a new one of these while it is on screen.
+  const seeDay = useCallback(({ viewableItems }: Viewable) => {
+    floatingDay.current?.see(dayOfTop(viewableItems));
+  }, []);
   const [stickersOpen, setStickersOpen] = useState(false);
   const [sheet, setSheet] = useState<ComposerSheet | null>(null);
   /** Counts reactions picked, so each gets its own burst of hearts. */
@@ -372,10 +385,24 @@ function RoomChat({ id }: { id: string }) {
                 contentContainerStyle={styles.list}
                 keyboardShouldPersistTaps="handled"
                 // The reactions follow the selected message: away while it moves.
-                onScrollBeginDrag={selection.hide}
-                onScrollEndDrag={selection.measure}
-                onMomentumScrollBegin={selection.hide}
-                onMomentumScrollEnd={selection.measure}
+                onScrollBeginDrag={() => {
+                  selection.hide();
+                  floatingDay.current?.scrolling();
+                }}
+                onScrollEndDrag={() => {
+                  selection.measure();
+                  floatingDay.current?.rest();
+                }}
+                onMomentumScrollBegin={() => {
+                  selection.hide();
+                  floatingDay.current?.sliding();
+                }}
+                onMomentumScrollEnd={() => {
+                  selection.measure();
+                  floatingDay.current?.rest();
+                }}
+                onViewableItemsChanged={seeDay}
+                viewabilityConfig={VIEWABILITY}
                 onContentSizeChange={selection.measure}
                 onScrollToIndexFailed={jump.onScrollToIndexFailed}
                 onEndReached={room.loadOlder}
@@ -401,6 +428,7 @@ function RoomChat({ id }: { id: string }) {
                   ) : undefined
                 }
               />
+              <FloatingDay ref={floatingDay} />
               {selected && selection.spot && canReact(selected) ? (
                 <FloatingReactions
                   key={selected.id}
