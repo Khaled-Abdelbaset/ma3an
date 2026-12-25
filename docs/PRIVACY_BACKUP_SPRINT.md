@@ -68,11 +68,12 @@ the restore are proven on two phones.
 | PB8 | Restore on a new phone | 5 | Chats and media come back on a clean install |
 | PB9 | Server removes delivered items; limit for a phone that stays off | 5 | Storage stays low; nothing is lost in two-phone tests |
 | PB10 | Sizes and performance: review compression, previews, paging, storage screen | 5 | Measured before and after on a phone with a long chat |
+| PB12 | Encrypt everything else private in the Room: special dates, drawing board, mood, reactions, nicknames, Room name, lock question | 13 | The database shows only scrambled data for them; version 4 keeps working while migrations are applied |
 | PB11 | Privacy policy, in-app explanations and warnings (Arabic and English) | 3 | The text matches what the app really does |
 
-Total: 68 points. Earlier sprints were 29 to 57, so two parts are suggested:
+Total: 81 points with PB12. Earlier sprints were 29 to 57, so two parts are suggested:
 
-- **Part A, private and safe on the phone:** PB1 to PB6 (42).
+- **Part A, private and safe on the phone:** PB1 to PB6 and PB12 (55).
 - **Part B, backup and a light server:** PB7 to PB11 (26).
 
 Both phones would update together. New native pieces mean a new APK.
@@ -86,7 +87,7 @@ Both phones would update together. New native pieces mean a new APK.
 - Existing messages and files are readable until they are moved or deleted. The owner is told before
   anything is deleted.
 
-## Open questions
+## Open questions (answered 2026-12-25, see PRIVACY_DESIGN.md §15)
 
 1. Notifications: show the message text (more native work), or only "New message"?
 2. Recovery: a password the user chooses, or a long recovery key the app gives?
