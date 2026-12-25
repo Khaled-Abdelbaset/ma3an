@@ -9,6 +9,8 @@ export type Database = {
     Tables: {
       board_strokes: {
         Row: {
+          sealed: string | null;
+          epoch: number | null;
           author_id: string;
           color: number;
           rgb: number | null;
@@ -23,6 +25,8 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          sealed?: string | null;
+          epoch?: number | null;
           author_id: string;
           color: number;
           rgb?: number | null;
@@ -36,6 +40,8 @@ export type Database = {
           space_id: string;
         };
         Update: {
+          sealed?: string | null;
+          epoch?: number | null;
           author_id?: string;
           color?: number;
           rgb?: number | null;
@@ -301,7 +307,9 @@ export type Database = {
       };
       nicknames: {
         Row: {
-          nickname: string;
+          sealed: string | null;
+          epoch: number | null;
+          nickname: string | null;
           owner_id: string;
           space_id: string;
           target_user_id: string;
@@ -309,14 +317,18 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          nickname: string;
+          sealed?: string | null;
+          epoch?: number | null;
+          nickname: string | null;
           owner_id: string;
           space_id: string;
           target_user_id: string;
           updated_at?: string;
         };
         Update: {
-          nickname?: string;
+          sealed?: string | null;
+          epoch?: number | null;
+          nickname?: string | null;
           owner_id?: string;
           space_id?: string;
           target_user_id?: string;
@@ -550,6 +562,8 @@ export type Database = {
       };
       reactions: {
         Row: {
+          sealed: string | null;
+          epoch: number | null;
           created_at: string;
           emoji: string | null;
           id: string;
@@ -562,6 +576,8 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          sealed?: string | null;
+          epoch?: number | null;
           created_at?: string;
           emoji?: string | null;
           id?: string;
@@ -573,6 +589,8 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          sealed?: string | null;
+          epoch?: number | null;
           created_at?: string;
           emoji?: string | null;
           id?: string;
@@ -900,11 +918,47 @@ export type Database = {
           },
         ];
       };
+      room_key_wraps: {
+        Row: {
+          space_id: string;
+          epoch: number;
+          user_id: string;
+          sender_id: string;
+          sender_key: string;
+          recipient_key: string;
+          wrapped: string;
+          created_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          space_id: string;
+          epoch: number;
+          user_id: string;
+          sender_id: string;
+          sender_key: string;
+          recipient_key: string;
+          wrapped: string;
+          created_at: string;
+        };
+        Update: {
+          space_id: string;
+          epoch: number;
+          user_id: string;
+          sender_id: string;
+          sender_key: string;
+          recipient_key: string;
+          wrapped: string;
+          created_at: string;
+        };
+        Relationships: [];
+      };
       special_dates: {
         Row: {
+          sealed: string | null;
+          epoch: number | null;
           created_at: string;
           created_by: string | null;
-          date: string;
+          date: string | null;
           direction: string;
           icon: string;
           id: string;
@@ -912,14 +966,16 @@ export type Database = {
           repeat: string;
           show_on_home: boolean;
           space_id: string;
-          title: string;
+          title: string | null;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          sealed?: string | null;
+          epoch?: number | null;
           created_at?: string;
           created_by?: string | null;
-          date: string;
+          date: string | null;
           direction?: string;
           icon?: string;
           id?: string;
@@ -927,13 +983,15 @@ export type Database = {
           repeat?: string;
           show_on_home?: boolean;
           space_id: string;
-          title: string;
+          title: string | null;
           updated_at?: string;
         };
         Update: {
+          sealed?: string | null;
+          epoch?: number | null;
           created_at?: string;
           created_by?: string | null;
-          date?: string;
+          date?: string | null;
           direction?: string;
           icon?: string;
           id?: string;
@@ -941,7 +999,7 @@ export type Database = {
           repeat?: string;
           show_on_home?: boolean;
           space_id?: string;
-          title?: string;
+          title?: string | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -979,6 +1037,12 @@ export type Database = {
       };
       spaces: {
         Row: {
+          sealed_from: string | null;
+          key_epoch: number;
+          key_stale: boolean;
+          seal_old_ok: boolean;
+          room_name_sealed: string | null;
+          room_name_epoch: number | null;
           background_color: string | null;
           background_path: string | null;
           created_at: string;
@@ -995,6 +1059,12 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          sealed_from?: string | null;
+          key_epoch?: number;
+          key_stale?: boolean;
+          seal_old_ok?: boolean;
+          room_name_sealed?: string | null;
+          room_name_epoch?: number | null;
           background_color?: string | null;
           background_path?: string | null;
           created_at?: string;
@@ -1010,6 +1080,12 @@ export type Database = {
           type: string;
         };
         Update: {
+          sealed_from?: string | null;
+          key_epoch?: number;
+          key_stale?: boolean;
+          seal_old_ok?: boolean;
+          room_name_sealed?: string | null;
+          room_name_epoch?: number | null;
           background_color?: string | null;
           background_path?: string | null;
           created_at?: string;
@@ -1028,6 +1104,8 @@ export type Database = {
       };
       statuses: {
         Row: {
+          sealed: string | null;
+          epoch: number | null;
           client_id: string | null;
           created_at: string;
           day: string;
@@ -1041,6 +1119,8 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          sealed?: string | null;
+          epoch?: number | null;
           client_id?: string | null;
           created_at?: string;
           day?: string;
@@ -1053,6 +1133,8 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          sealed?: string | null;
+          epoch?: number | null;
           client_id?: string | null;
           created_at?: string;
           day?: string;
@@ -1079,6 +1161,145 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      put_room_key_wrap: {
+        Args: {
+          p_space: string;
+          p_epoch: number;
+          p_sender_key: string;
+          p_recipient_key: string;
+          p_wrapped: string;
+        };
+        Returns: undefined;
+      };
+      switch_room: {
+        Args: {
+          p_space: string;
+        };
+        Returns: string;
+      };
+      next_room_epoch: {
+        Args: {
+          p_space: string;
+          p_from: number;
+        };
+        Returns: number;
+      };
+      draw_stroke_sealed: {
+        Args: {
+          p_space: string;
+          p_id: string;
+          p_sealed: string;
+          p_epoch: number;
+          p_age_ms?: number;
+        };
+        Returns: Database['public']['Tables']['board_strokes']['Row'];
+      };
+      set_status_sealed: {
+        Args: {
+          p_space: string;
+          p_client_id: string;
+          p_day: string;
+          p_sealed: string;
+          p_epoch: number;
+          p_minutes?: number;
+        };
+        Returns: Database['public']['Tables']['statuses']['Row'];
+      };
+      set_reaction_sealed: {
+        Args: {
+          p_space: string;
+          p_target_type: string;
+          p_target: string;
+          p_sealed?: string;
+          p_epoch?: number;
+        };
+        Returns: undefined;
+      };
+      set_room_name_sealed: {
+        Args: {
+          p_space: string;
+          p_sealed: string | null;
+          p_epoch: number;
+        };
+        Returns: undefined;
+      };
+      set_room_nickname_sealed: {
+        Args: {
+          p_space: string;
+          p_target: string;
+          p_sealed: string | null;
+          p_epoch: number;
+        };
+        Returns: undefined;
+      };
+      seal_existing: {
+        Args: {
+          p_space: string;
+          p_table: string;
+          p_id: string;
+          p_sealed: string;
+          p_epoch: number;
+        };
+        Returns: boolean;
+      };
+      create_room_sealed: {
+        Args: {
+          p_space: string;
+          p_sealed: string;
+          p_has_time: boolean;
+          p_proof: string;
+        };
+        Returns: Database['public']['Tables']['spaces']['Row'];
+      };
+      check_room_lock_sealed: {
+        Args: {
+          p_space: string;
+          p_proof: string;
+        };
+        Returns: Json;
+      };
+      upgrade_room_lock: {
+        Args: {
+          p_space: string;
+          p_date: string;
+          p_time: string;
+          p_sealed: string;
+          p_epoch: number;
+          p_proof: string;
+        };
+        Returns: Json;
+      };
+      set_room_lock_sealed: {
+        Args: {
+          p_space: string;
+          p_sealed: string;
+          p_epoch: number;
+          p_has_time: boolean;
+          p_proof: string;
+          p_current_proof?: string;
+          p_current_date?: string;
+          p_current_time?: string;
+        };
+        Returns: Json;
+      };
+      reset_partner_room_lock_sealed: {
+        Args: {
+          p_space: string;
+          p_sealed: string;
+          p_epoch: number;
+          p_has_time: boolean;
+          p_proof: string;
+        };
+        Returns: undefined;
+      };
+      reseal_room_lock: {
+        Args: {
+          p_space: string;
+          p_sealed: string;
+          p_epoch: number;
+        };
+        Returns: undefined;
+      };
       send_sealed: {
         Args: {
           p_space: string;
