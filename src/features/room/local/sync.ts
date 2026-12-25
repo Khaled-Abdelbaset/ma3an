@@ -10,9 +10,9 @@ import { loadMessages } from '../api';
 import { PAGE_SIZE } from '../logic';
 import { loadPins } from '../reply/api';
 import type { Cursor, Message } from '../types';
-import { loadChanges, loadHides, loadKept, loadMessagesSince, SYNC_PAGE } from './api';
+import { loadChanges, loadHides, loadMessagesSince, SYNC_PAGE } from './api';
 import { roomStore, type Scope } from './index';
-import { mediaKey, soundFile, soundKey, voiceFile } from './row';
+import { mediaKey, voiceFile } from './row';
 
 /** Asked again this far back: a row can be committed a little after its time. */
 const SLACK_MS = 5 * 60 * 1000;
@@ -93,48 +93,70 @@ async function run(scope: Scope): Promise<boolean> {
   const pins = await loadPins(spaceId);
   if (pins.data) await roomStore.setPins(scope, pins.data, epoch);
   if (top) await roomStore.setValue(scope, 'seen', top, epoch);
-  await dropRemovedFiles(scope);
   return true;
 }
 
 /**
- * Two things are removed on the server without the message changing: old voice notes (one tap on
- * the storage screen, "removed for both of you") and a sound its maker deleted. They go here too.
+ * "Clean old voice notes", tapped on this phone: its own copies older than a month go too.
  *
- * PB9 note: this reads a missing server record as "delete it". Before the server starts removing
- * delivered items, that removal must be told apart from these two.
+ * Only that tap removes them. A record the server no longer has is never read as "delete it": the
+ * server removes delivered items (PB9), and then the phone's copy is the only one.
  */
-export async function dropRemovedFiles(scope: Scope, now: number = Date.now()): Promise<void> {
-  const voices = await roomStore.values<{ kind: string; created_at: string }>(scope, 'media:');
-  const old = voices
-    .filter(
-      (v) =>
-        v.value.kind === 'voice' && now - Date.parse(v.value.created_at) > VOICE_CLEANUP_AGE_MS,
-    )
-    .map((v) => v.key.slice(mediaKey('').length));
-  for (const id of await gone('room_media', old)) {
-    await roomStore.removeFile(scope, voiceFile(scope.spaceId, id));
-    await roomStore.removeValue(scope, mediaKey(id));
-  }
-
-  const sounds = await roomStore.values<{ format: string }>(scope, 'sound:');
-  const byId = new Map(sounds.map((s) => [s.key.slice(soundKey('').length), s.value]));
-  for (const id of await gone('room_sounds', [...byId.keys()])) {
-    await roomStore.removeFile(scope, soundFile(scope.spaceId, id, byId.get(id)!.format));
-    await roomStore.removeValue(scope, soundKey(id));
+export async function dropOldVoiceNotes(scope: Scope, now: number = Date.now()): Promise<void> {
+  const kept = await roomStore.values<{ kind: string; created_at: string }>(scope, 'media:');
+  for (const { key, value } of kept) {
+    if (value.kind !== 'voice' || now - Date.parse(value.created_at) <= VOICE_CLEANUP_AGE_MS) {
+      continue;
+    }
+    await roomStore.removeFile(scope, voiceFile(scope.spaceId, key.slice(mediaKey('').length)));
+    await roomStore.removeValue(scope, key);
   }
 }
 
-async function gone(table: 'room_media' | 'room_sounds', ids: string[]): Promise<string[]> {
-  const missing: string[] = [];
-  for (let from = 0; from < ids.length; from += SYNC_PAGE) {
-    const some = ids.slice(from, from + SYNC_PAGE);
-    const kept = await loadKept(table, some);
-    if (!kept.data) break;
-    const there = new Set(kept.data);
-    missing.push(...some.filter((id) => !there.has(id)));
+/** A page of the server's history for the backfill. */
+const FILL_PAGE = 100;
+
+async function fill(scope: Scope): Promise<boolean> {
+  if (await roomStore.getValue<boolean>(scope, 'complete')) return true;
+  // The run must reach the newest message first, or walking back could leave a gap.
+  if (!(await roomStore.getValue<string>(scope, 'newest')) && !(await syncRoom(scope))) {
+    return false;
   }
-  return missing;
+  const epoch = roomStore.epoch();
+  // Its own place, not the oldest message held: that one may sit behind a gap (a restore).
+  let cursor = await roomStore.getValue<Cursor>(scope, 'filled');
+  while (epoch === roomStore.epoch()) {
+    if (await roomStore.getValue<boolean>(scope, 'complete')) return true;
+    const older = await loadMessages(scope.spaceId, cursor, FILL_PAGE);
+    if (!older.data) return false;
+    await roomStore.saveMessages(scope, older.data, epoch);
+    if (older.data.length < FILL_PAGE) {
+      await roomStore.setValue(scope, 'complete', true, epoch);
+      return true;
+    }
+    const last = older.data[older.data.length - 1];
+    cursor = { createdAt: last.created_at, id: last.id };
+    await roomStore.setValue(scope, 'filled', cursor, epoch);
+  }
+  return false;
+}
+
+const filling = new Map<string, Promise<boolean>>();
+
+/**
+ * PB6: brings the whole history into the copy, so that search and the photos screen see all of
+ * it. Resumes where it stopped. True once everything is here.
+ */
+export function fillHistory(scope: Scope): Promise<boolean> {
+  const key = `${scope.userId}:${scope.spaceId}`;
+  let current = filling.get(key);
+  if (!current) {
+    current = fill(scope)
+      .catch(() => false)
+      .finally(() => filling.delete(key));
+    filling.set(key, current);
+  }
+  return current;
 }
 
 const running = new Map<string, { now: Promise<boolean>; next: Promise<boolean> | null }>();

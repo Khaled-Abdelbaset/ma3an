@@ -80,6 +80,7 @@ async function phone(drive: ReturnType<typeof fakeDrive>, keys: Keyring | null =
       return `copy:${path}`;
     },
     remove: async () => {},
+    size: async () => 0,
   };
   // Each phone has its own folder.
   const id = Math.random().toString(36).slice(2);
@@ -87,6 +88,7 @@ async function phone(drive: ReturnType<typeof fakeDrive>, keys: Keyring | null =
     uri: (path) => area.uri(`${id}/${path}`),
     save: (path, source) => area.save(`${id}/${path}`, source),
     remove: (path) => area.remove(`${id}/${path}`),
+    size: (path) => area.size(`${id}/${path}`),
   };
   const db = memoryDb();
   const store = createRoomStore(async () => db, own);

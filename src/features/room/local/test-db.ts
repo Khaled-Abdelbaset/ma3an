@@ -32,6 +32,8 @@ export function memoryFiles() {
       held.set(path, source);
       return `file:///copy/${path}`;
     },
+    // Every file counts as a thousand bytes.
+    size: async (path) => [...held.keys()].filter((k) => k.startsWith(`${path}/`)).length * 1000,
     remove: async (path) => {
       for (const key of held.keys()) {
         if (path === '' || key === path || key.startsWith(`${path}/`)) held.delete(key);

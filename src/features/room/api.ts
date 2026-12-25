@@ -37,6 +37,7 @@ function fail(e: unknown): { data: null; error: string } {
 export async function loadMessages(
   spaceId: string,
   before: Cursor | null,
+  limit: number = PAGE_SIZE,
 ): Promise<Result<Message[]>> {
   try {
     let query = supabase
@@ -48,7 +49,7 @@ export async function loadMessages(
       .not('kind', 'in', '(ping,status)')
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
-      .limit(PAGE_SIZE);
+      .limit(limit);
     if (before) {
       query = query.or(
         `created_at.lt.${before.createdAt},and(created_at.eq.${before.createdAt},id.lt.${before.id})`,

@@ -9,7 +9,7 @@ import type { Cursor, Message } from '../types';
  *    is another implementation of these two; nothing above them changes.
  *  - Server rows enter through `sync.ts`, which hands the store what the screen shows. Opening
  *    end-to-end encrypted rows and files belongs there, before they are saved.
- * Backup reads with `page` (walking back with the cursor), `values` and `files`, and restores
+ * Backup reads with `snapshot` and `fileUri`, and restores
  * with `saveMessages`, `setValue` and `saveFile`.
  */
 export type Scope = { userId: string; spaceId: string };
@@ -29,6 +29,8 @@ export type FileArea = {
   save: (path: string, source: string) => Promise<string>;
   /** Removes a file or a folder with everything in it. Harmless when it is not there. */
   remove: (path: string) => Promise<void>;
+  /** Bytes of everything in a folder; 0 when it is not there. */
+  size: (path: string) => Promise<number>;
 };
 
 export interface RoomStore {
@@ -62,6 +64,16 @@ export interface RoomStore {
   /** Newest first, older than `before`. */
   page(scope: Scope, before: Cursor | null, limit: number): Promise<Message[]>;
   byIds(scope: Scope, ids: string[]): Promise<Message[]>;
+  /** Text messages holding these folded words (`foldSearch`), newest first. */
+  search(scope: Scope, words: string, before: Cursor | null, limit: number): Promise<Message[]>;
+  /** Photo messages that were not unsent, newest first. */
+  photos(scope: Scope, before: Cursor | null, limit: number): Promise<Message[]>;
+  /** The pinned messages held here, newest pin first. */
+  pinned(scope: Scope): Promise<Message[]>;
+  /** The message with up to `older` before it and `newer` after it, newest first. */
+  around(scope: Scope, target: Message, older: number, newer: number): Promise<Message[]>;
+  /** Bytes of the files kept for this Room. */
+  fileBytes(scope: Scope): Promise<number>;
   /**
    * Everything kept of one Room, for backup: messages newest first and the records. Unlike the
    * reads above it throws when the copy cannot be read, so that never looks like "empty".

@@ -100,6 +100,7 @@ export const mediaAr = {
   'media.storage.voice': 'الرسائل الصوتية',
   'media.storage.stickers': 'ملصقاتكما',
   'media.storage.sounds': 'أصواتكما',
+  'media.storage.phone': 'ملفات محفوظة على هذا الهاتف',
   'media.storage.mb': '{size} م.ب',
   'media.storage.budget': 'مساحة غرفتكما {size} م.ب.',
   'media.storage.clean': 'حذف الرسائل الصوتية القديمة',

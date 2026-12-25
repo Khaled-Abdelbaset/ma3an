@@ -36,23 +36,17 @@ async function storedRecord(scope: Scope, id: string) {
 }
 
 /**
- * A sound of our own: asked from the server first, so one its maker deleted goes from here too;
- * the kept record answers when the server cannot.
+ * A sound of our own: kept ones first (they never change). One the server no longer has still
+ * plays from here: missing there is not "deleted" (PB9). Its maker's phone removes its copy when
+ * they delete it (`use-room-sounds.ts`).
  */
 export async function soundRecord(scope: Scope, id: string) {
+  const kept = await roomStore.getValue<RoomSound>(scope, soundKey(id));
+  if (kept) return { data: kept, error: null };
   const epoch = roomStore.epoch();
   const result = await loadRoomSound(id);
-  if (result.error === null) {
-    if (result.data) await roomStore.setValue(scope, soundKey(id), result.data, epoch);
-    else {
-      const kept = await roomStore.getValue<RoomSound>(scope, soundKey(id));
-      if (kept) await roomStore.removeFile(scope, soundFile(scope.spaceId, id, kept.format));
-      await roomStore.removeValue(scope, soundKey(id));
-    }
-    return result;
-  }
-  const kept = await roomStore.getValue<RoomSound>(scope, soundKey(id));
-  return kept ? { data: kept, error: null } : result;
+  if (result.data) await roomStore.setValue(scope, soundKey(id), result.data, epoch);
+  return result;
 }
 
 /** Downloads a file unless it is here. False when the server could not be asked. */

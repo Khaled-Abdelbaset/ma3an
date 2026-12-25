@@ -91,8 +91,9 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     const refreshPinsAndQuotes = () => refreshDerived(client, userId, spaceId);
     return subscribeToRoom(spaceId, {
       onMessage: (message, isNew) => {
-        if (!isNew) refreshPinsAndQuotes();
+        // The copy first: the lists refreshed below are read from it.
         if (isChatKind(message.kind)) keepMessage({ userId, spaceId }, message, isNew);
+        if (!isNew) refreshPinsAndQuotes();
         client.setQueryData<History>(messagesKey, (data) =>
           data ? withMessage(data, message, isNew) : data,
         );

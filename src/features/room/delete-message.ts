@@ -6,6 +6,7 @@ import { deleteMessageForMe, unsendMessage } from './api';
 import { asUnsent } from './delete-logic';
 import { forgetMessage, keepMessage } from './local/room';
 import { withMessage } from './logic';
+import { refreshDerived } from './refresh-derived';
 import type { History, Message } from './types';
 
 type Room = { client: QueryClient; userId: string; spaceId: string };
@@ -56,6 +57,8 @@ export async function deleteForMe(room: Room, messageId: string): Promise<string
     return result.error;
   }
   forgetMessage(room, messageId);
+  // It leaves the search, star and photo lists too.
+  refreshDerived(room.client, room.userId, room.spaceId);
   // The server now leaves it out of every page; reloading keeps the pages full.
   void reload(room);
   return null;

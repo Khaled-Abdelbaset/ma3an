@@ -72,16 +72,3 @@ export async function loadHides(since: string, from: number): Promise<Result<str
     return fail(e);
   }
 }
-
-/** Which of these files' records the server still has. */
-export async function loadKept(
-  table: 'room_media' | 'room_sounds',
-  ids: string[],
-): Promise<Result<string[]>> {
-  try {
-    const { data, error } = await supabase.from(table).select('id').in('id', ids);
-    return error ? fail(error) : { data: data.map((r) => r.id), error: null };
-  } catch (e) {
-    return fail(e);
-  }
-}

@@ -2,9 +2,9 @@ import { loadMessages } from '../api';
 import { PAGE_SIZE } from '../logic';
 import { loadPins } from '../reply/api';
 import type { Message } from '../types';
-import { loadChanges, loadHides, loadKept, loadMessagesSince } from './api';
+import { loadChanges, loadHides, loadMessagesSince } from './api';
 import { roomStore } from './index';
-import { readPage, syncRoom } from './sync';
+import { dropOldVoiceNotes, fillHistory, readPage, syncRoom } from './sync';
 
 jest.mock('../api', () => ({ loadMessages: jest.fn() }));
 jest.mock('../reply/api', () => ({ loadPins: jest.fn() }));
@@ -12,7 +12,6 @@ jest.mock('./api', () => ({
   SYNC_PAGE: 100,
   loadChanges: jest.fn(),
   loadHides: jest.fn(),
-  loadKept: jest.fn(),
   loadMessagesSince: jest.fn(),
 }));
 jest.mock('./index', () => {
@@ -53,7 +52,6 @@ beforeEach(async () => {
   jest.mocked(loadPins).mockResolvedValue(ok([]));
   jest.mocked(loadChanges).mockResolvedValue(ok([]));
   jest.mocked(loadHides).mockResolvedValue(ok([]));
-  jest.mocked(loadKept).mockResolvedValue(ok([]));
   jest.mocked(loadMessagesSince).mockResolvedValue(ok([]));
   await roomStore.wipe();
   await roomStore.setOwner('me');
@@ -123,25 +121,43 @@ it('fetches an older page once and then has it', async () => {
   expect(loadMessages).toHaveBeenCalledTimes(2);
 });
 
-it('removes voice notes and sounds the server no longer keeps', async () => {
+it('keeps voice notes and sounds the server no longer has, until I clear them', async () => {
   jest.mocked(loadMessages).mockResolvedValueOnce(ok([message(1)]));
   const epoch = roomStore.epoch();
-  const voice = (id: string) => ({ id, kind: 'voice', created_at: '2026-01-01T00:00:00Z' });
-  await roomStore.setValue(me, 'media:old', voice('old'), epoch);
-  await roomStore.setValue(me, 'media:kept', voice('kept'), epoch);
+  const voice = (id: string, created_at: string) => ({ id, kind: 'voice', created_at });
+  await roomStore.setValue(me, 'media:old', voice('old', '2026-01-01T00:00:00Z'), epoch);
+  await roomStore.setValue(me, 'media:new', voice('new', '2026-12-24T00:00:00Z'), epoch);
   await roomStore.setValue(me, 'sound:s1', { id: 's1', format: 'mp3' }, epoch);
   await roomStore.saveFile(me, 'room-media/room/voice/old.m4a', 'https://x/o', epoch);
+  await roomStore.saveFile(me, 'room-media/room/voice/new.m4a', 'https://x/n', epoch);
   await roomStore.saveFile(me, 'room-sounds/room/s1.mp3', 'https://x/s', epoch);
-  jest
-    .mocked(loadKept)
-    .mockImplementation(async (table) => ok(table === 'room_media' ? ['kept'] : []));
 
   await syncRoom(me);
+  expect(await roomStore.fileUri(me, 'room-media/room/voice/old.m4a')).not.toBeNull();
+  expect(await roomStore.fileUri(me, 'room-sounds/room/s1.mp3')).not.toBeNull();
 
+  await dropOldVoiceNotes(me, Date.parse('2026-12-25T00:00:00Z'));
   expect(await roomStore.fileUri(me, 'room-media/room/voice/old.m4a')).toBeNull();
-  expect(await roomStore.fileUri(me, 'room-sounds/room/s1.mp3')).toBeNull();
-  expect(await roomStore.getValue(me, 'media:kept')).not.toBeNull();
-  expect(await roomStore.getValue(me, 'media:old')).toBeNull();
+  expect(await roomStore.fileUri(me, 'room-media/room/voice/new.m4a')).not.toBeNull();
+  expect(await roomStore.fileUri(me, 'room-sounds/room/s1.mp3')).not.toBeNull();
+});
+
+it('brings in the whole history once, and picks up where it stopped', async () => {
+  // Newest page for the sync, then pages of 100 for the backfill.
+  jest.mocked(loadMessages).mockResolvedValueOnce(ok(range(221, 250)));
+  jest.mocked(loadMessages).mockResolvedValueOnce(ok(range(151, 250)));
+  jest.mocked(loadMessages).mockResolvedValueOnce(offline);
+  expect(await fillHistory(me)).toBe(false);
+
+  jest.mocked(loadMessages).mockResolvedValueOnce(ok(range(51, 150)));
+  jest.mocked(loadMessages).mockResolvedValueOnce(ok(range(1, 50)));
+  expect(await fillHistory(me)).toBe(true);
+  expect(await roomStore.page(me, null, 1000)).toHaveLength(250);
+  // It went on from the oldest it had fetched.
+  expect(jest.mocked(loadMessages).mock.calls[3][1]?.id).toBe('m151');
+
+  expect(await fillHistory(me)).toBe(true);
+  expect(loadMessages).toHaveBeenCalledTimes(5);
 });
 
 it('writes nothing when I signed out while the server was answering', async () => {

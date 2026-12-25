@@ -1,5 +1,5 @@
 import type { Cursor, Message } from '../types';
-import { attachments, localName, sortKey, storable } from './row';
+import { attachments, hasContent, localName, searchable, sortKey, storable } from './row';
 import type { FileArea, RoomStore, Scope, SqlDb } from './types';
 
 /**
@@ -23,6 +23,62 @@ const SCHEMA = `
 type RowText = { row: string };
 
 /**
+ * PB6: what the screens look messages up by, beside the row itself, so that no read has to open
+ * every message of a long chat. A copy made before has them filled in once.
+ */
+async function upgrade(db: SqlDb) {
+  const [{ user_version: version }] = await db.all<{ user_version: number }>('PRAGMA user_version');
+  if (version >= 1) return;
+  await transaction(db, async () => {
+    await db.exec(`
+      ALTER TABLE messages ADD COLUMN kind TEXT;
+      ALTER TABLE messages ADD COLUMN folded TEXT;
+      ALTER TABLE messages ADD COLUMN pinned_at TEXT;
+      CREATE INDEX messages_photos ON messages (user_id, space_id, at DESC, id DESC)
+        WHERE kind = 'photo';
+      CREATE INDEX messages_pinned ON messages (user_id, space_id) WHERE pinned_at IS NOT NULL;
+    `);
+    const rows = await db.all<RowText & { user_id: string }>('SELECT user_id, row FROM messages');
+    for (const { user_id, row } of rows) {
+      const message = JSON.parse(row) as Message;
+      await put(db, { userId: user_id, spaceId: message.space_id }, message);
+    }
+    await db.exec('PRAGMA user_version = 1');
+  });
+}
+
+/** All or nothing, and written to the disk once rather than once a row. */
+async function transaction(db: SqlDb, work: () => Promise<void>) {
+  await db.exec('BEGIN');
+  try {
+    await work();
+    await db.exec('COMMIT');
+  } catch (error) {
+    await db.exec('ROLLBACK').catch(() => undefined);
+    throw error;
+  }
+}
+
+function put(db: SqlDb, scope: Scope, message: Message) {
+  return db.run(
+    `INSERT OR REPLACE INTO messages (user_id, space_id, id, at, row, kind, folded, pinned_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      scope.userId,
+      scope.spaceId,
+      message.id,
+      sortKey(message.created_at),
+      JSON.stringify(message),
+      message.kind,
+      searchable(message),
+      message.pinned_at,
+    ],
+  );
+}
+
+const parse = (rows: RowText[]) => rows.map((r) => JSON.parse(r.row) as Message);
+
+/**
  * The store over a database and a folder. Everything runs one after another: two writes cannot
  * interleave, and a read sees the writes asked for before it.
  */
@@ -43,7 +99,10 @@ export function createRoomStore(open: () => Promise<SqlDb | null>, files: FileAr
   function database(): Promise<SqlDb | null> {
     opening ??= (async () => {
       const db = await open();
-      if (db) await db.exec(SCHEMA);
+      if (db) {
+        await db.exec(SCHEMA);
+        await upgrade(db);
+      }
       return db;
     })().catch((error) => {
       // The name only: nothing of a message goes into a log.
@@ -100,26 +159,53 @@ export function createRoomStore(open: () => Promise<SqlDb | null>, files: FileAr
   function write(scope: Scope, messages: Message[], epoch: number, insert: boolean) {
     return inTurn(async (db) => {
       if (!mayWrite(scope, epoch)) return;
-      for (const message of messages) {
-        if (message.space_id !== scope.spaceId) continue;
-        const next = storable(message);
-        if (!next) continue;
-        const before = await stored(db, scope, next.id);
-        if (!before && !insert) continue;
-        // An older answer arriving late must not bring unsent words back.
-        if (before?.deleted_at && !next.deleted_at) continue;
-        // Nor an older sealed version, nor one that cannot be opened over words that are here.
-        if (before && !next.deleted_at) {
-          const [had, has] = [before.rev ?? 1, next.rev ?? 1];
-          if (has < had || (next.unreadable && !before.unreadable && has === had)) continue;
-        }
-        if (before && next.deleted_at) await dropAttachments(db, scope, before);
-        await db.run(
-          'INSERT OR REPLACE INTO messages (user_id, space_id, id, at, row) VALUES (?, ?, ?, ?, ?)',
-          [...at(scope), next.id, sortKey(next.created_at), JSON.stringify(next)],
-        );
-      }
+      await transaction(db, () => writeAll(db, scope, messages, insert));
     }, undefined);
+  }
+
+  async function writeAll(db: SqlDb, scope: Scope, messages: Message[], insert: boolean) {
+    for (const message of messages) {
+      if (message.space_id !== scope.spaceId) continue;
+      let next = storable(message);
+      if (!next) continue;
+      const before = await stored(db, scope, next.id);
+      if (!before && !insert) continue;
+      // An older answer arriving late must not bring unsent words back.
+      if (before?.deleted_at && !next.deleted_at) continue;
+      // Nor an older sealed version, nor one that cannot be opened over words that are here.
+      if (before && !next.deleted_at) {
+        const [had, has] = [before.rev ?? 1, next.rev ?? 1];
+        if (has < had || (next.unreadable && !before.unreadable && has === had)) continue;
+      }
+      if (before && next.deleted_at) await dropAttachments(db, scope, before);
+      // A row that no longer carries what it said (the server removes delivered items, PB9) is
+      // not an edit: what this phone holds stays.
+      if (before && !next.deleted_at && !next.unreadable && !hasContent(next)) {
+        const { body, item_id, link_preview, unreadable } = before;
+        next = { ...next, body, item_id, link_preview, unreadable };
+      }
+      await put(db, scope, next);
+    }
+  }
+
+  /** Messages newest first, older than `before`, that `filter` lets through. */
+  function newest(
+    scope: Scope,
+    filter: string,
+    params: string[],
+    before: Cursor | null,
+    limit: number,
+  ) {
+    return inTurn(async (db) => {
+      const older = before ? 'AND (at < ? OR (at = ? AND id < ?))' : '';
+      const key = before ? sortKey(before.createdAt) : 0;
+      const rows = await db.all<RowText>(
+        `SELECT row FROM messages WHERE user_id = ? AND space_id = ? ${filter} ${older}
+         ORDER BY at DESC, id DESC LIMIT ?`,
+        [...at(scope), ...params, ...(before ? [key, key, before.id] : []), limit],
+      );
+      return parse(rows);
+    }, [] as Message[]);
   }
 
   /** Removes every room that `keep` does not want, rows and files. */
@@ -223,39 +309,71 @@ export function createRoomStore(open: () => Promise<SqlDb | null>, files: FileAr
       return inTurn(async (db) => {
         if (!mayWrite(scope, epoch)) return;
         const wanted = new Map(pinned.map((m) => [m.id, m]));
-        const rows = await db.all<RowText>(
-          'SELECT row FROM messages WHERE user_id = ? AND space_id = ?',
-          at(scope),
+        // Only the pinned before and the pinned now are read.
+        const before = parse(
+          await db.all<RowText>(
+            `SELECT row FROM messages
+             WHERE user_id = ? AND space_id = ? AND pinned_at IS NOT NULL`,
+            at(scope),
+          ),
         );
-        for (const { row } of rows) {
-          const message = JSON.parse(row) as Message;
+        const changed = new Map(before.map((m) => [m.id, m]));
+        for (const id of wanted.keys()) {
+          const message = changed.get(id) ?? (await stored(db, scope, id));
+          if (message) changed.set(id, message);
+        }
+        for (const message of changed.values()) {
           const pin = wanted.get(message.id);
           const pinned_at = pin?.pinned_at ?? null;
           if (message.pinned_at === pinned_at) continue;
-          await db.run(
-            'UPDATE messages SET row = ? WHERE user_id = ? AND space_id = ? AND id = ?',
-            [
-              JSON.stringify({ ...message, pinned_at, pinned_by: pin?.pinned_by ?? null }),
-              ...at(scope),
-              message.id,
-            ],
-          );
+          await put(db, scope, { ...message, pinned_at, pinned_by: pin?.pinned_by ?? null });
         }
       }, undefined);
     },
 
-    page(scope, before: Cursor | null, limit) {
+    page: (scope, before, limit) => newest(scope, '', [], before, limit),
+
+    search: (scope, words, before, limit) =>
+      newest(scope, 'AND instr(folded, ?) > 0', [words], before, limit),
+
+    photos: (scope, before, limit) =>
+      newest(
+        scope,
+        "AND kind = 'photo' AND json_extract(row, '$.deleted_at') IS NULL",
+        [],
+        before,
+        limit,
+      ),
+
+    pinned(scope) {
       return inTurn(async (db) => {
-        const older = before ? 'AND (at < ? OR (at = ? AND id < ?))' : '';
-        const key = before ? sortKey(before.createdAt) : 0;
         const rows = await db.all<RowText>(
-          `SELECT row FROM messages WHERE user_id = ? AND space_id = ? ${older}
-           ORDER BY at DESC, id DESC LIMIT ?`,
-          [...at(scope), ...(before ? [key, key, before.id] : []), limit],
+          `SELECT row FROM messages
+           WHERE user_id = ? AND space_id = ? AND pinned_at IS NOT NULL
+           ORDER BY pinned_at DESC`,
+          at(scope),
         );
-        return rows.map((r) => JSON.parse(r.row) as Message);
+        return parse(rows).filter((m) => !m.deleted_at);
       }, [] as Message[]);
     },
+
+    around(scope, target, older, newer) {
+      return inTurn(async (db) => {
+        const key = sortKey(target.created_at);
+        const room = 'SELECT row FROM messages WHERE user_id = ? AND space_id = ?';
+        const after = await db.all<RowText>(
+          `${room} AND (at > ? OR (at = ? AND id > ?)) ORDER BY at, id LIMIT ?`,
+          [...at(scope), key, key, target.id, newer],
+        );
+        const before = await db.all<RowText>(
+          `${room} AND (at < ? OR (at = ? AND id <= ?)) ORDER BY at DESC, id DESC LIMIT ?`,
+          [...at(scope), key, key, target.id, older + 1],
+        );
+        return parse([...after.reverse(), ...before]);
+      }, [] as Message[]);
+    },
+
+    fileBytes: (scope) => inTurn(() => files.size(`${scope.userId}/${scope.spaceId}`), 0),
 
     snapshot(scope) {
       const next = chain.then(async () => {
@@ -270,7 +388,7 @@ export function createRoomStore(open: () => Promise<SqlDb | null>, files: FileAr
           at(scope),
         );
         return {
-          messages: rows.map((r) => JSON.parse(r.row) as Message),
+          messages: parse(rows),
           values: values.map((r) => ({ key: r.key, value: JSON.parse(r.value) as unknown })),
         };
       });
@@ -322,9 +440,10 @@ export function createRoomStore(open: () => Promise<SqlDb | null>, files: FileAr
       return inTurn(
         async (db) => {
           const rows = await db.all<{ key: string; value: string }>(
+            // A range, so that the index is used: everything that starts with the prefix.
             `SELECT key, value FROM stored_values
-             WHERE user_id = ? AND space_id = ? AND substr(key, 1, ?) = ?`,
-            [...at(scope), prefix.length, prefix],
+             WHERE user_id = ? AND space_id = ? AND key >= ? AND key < ?`,
+            [...at(scope), prefix, `${prefix}\uffff`],
           );
           return rows.map((r) => ({ key: r.key, value: JSON.parse(r.value) as T }));
         },
