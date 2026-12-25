@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-/** Kept on the phone only, one entry per app account, and removed at sign-out. */
+/** Kept on the phone only, one entry per app account. It stays through sign-out. */
 const PREFIX = 'ma3an.backup.';
 
 export const FREQUENCIES = ['off', 'daily', 'weekly', 'monthly'] as const;
@@ -11,9 +11,16 @@ export type BackupSettings = {
   email: string | null;
   wifiOnly: boolean;
   frequency: BackupFrequency;
+  /** When this phone last finished a backup. */
+  lastBackupAt: string | null;
 };
 
-export const DEFAULT_SETTINGS: BackupSettings = { email: null, wifiOnly: true, frequency: 'off' };
+export const DEFAULT_SETTINGS: BackupSettings = {
+  email: null,
+  wifiOnly: true,
+  frequency: 'off',
+  lastBackupAt: null,
+};
 
 export function parseSettings(text: string | null): BackupSettings {
   try {
@@ -22,6 +29,7 @@ export function parseSettings(text: string | null): BackupSettings {
       email: typeof raw?.email === 'string' && raw.email ? raw.email : null,
       wifiOnly: typeof raw?.wifiOnly === 'boolean' ? raw.wifiOnly : DEFAULT_SETTINGS.wifiOnly,
       frequency: FREQUENCIES.find((f) => f === raw?.frequency) ?? DEFAULT_SETTINGS.frequency,
+      lastBackupAt: typeof raw?.lastBackupAt === 'string' ? raw.lastBackupAt : null,
     };
   } catch {
     return DEFAULT_SETTINGS;
@@ -39,11 +47,4 @@ export async function saveSettings(
   const next = { ...(await loadSettings(userId)), ...change };
   await AsyncStorage.setItem(PREFIX + userId, JSON.stringify(next));
   return next;
-}
-
-export async function clearAllSettings(): Promise<void> {
-  const keys = await AsyncStorage.getAllKeys();
-  await Promise.all(
-    keys.filter((key) => key.startsWith(PREFIX)).map((key) => AsyncStorage.removeItem(key)),
-  );
 }

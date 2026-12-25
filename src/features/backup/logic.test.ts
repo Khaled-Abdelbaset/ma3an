@@ -29,5 +29,6 @@ it('falls back to the defaults for missing or broken settings', () => {
     email: 'a@b.c',
     wifiOnly: false,
     frequency: 'off',
+    lastBackupAt: null,
   });
 });

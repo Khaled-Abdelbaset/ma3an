@@ -13,25 +13,34 @@ import {
   SegmentedControl,
   Skeleton,
   SwitchRow,
+  type DialogAction,
 } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { BackupRunStatus } from '@/features/backup/components/backup-run-status';
+import { PasswordForm } from '@/features/backup/components/password-form';
 import { sizeParts } from '@/features/backup/logic';
+import { errorMessageKey } from '@/features/backup/messages';
 import { FREQUENCIES } from '@/features/backup/settings';
 import { useBackup } from '@/features/backup/use-backup';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
 import { formatClockTime } from '@/lib/date';
 
-/** PB7: the app-wide backup to my own Google Drive. */
+type Ask = 'disconnect' | 'delete' | 'mobile' | 'replace';
+
+/** PB7 and PB8: the app-wide backup to my own Google Drive, and bringing it back. */
 export default function BackupScreen() {
   const router = useRouter();
   const theme = useTheme();
   const { t, language } = useTranslation();
   const backup = useBackup();
-  const { connection, settings, summary } = backup;
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  const { connection, settings, info, run, running } = backup;
+  const [ask, setAsk] = useState<Ask | null>(null);
+  const [changing, setChanging] = useState(false);
   const connected = connection?.state === 'connected';
+  const found = info?.found ?? null;
+  const hasKey = info?.hasKey ?? false;
+  const locked = backup.busy || running;
 
   function lastDate(iso: string) {
     const day = new Date(iso).toLocaleDateString(language === 'ar' ? 'ar-EG' : 'en-US', {
@@ -47,12 +56,54 @@ export default function BackupScreen() {
     return t(`backup.size.${unit}`, { n: value });
   }
 
+  async function backUpNow() {
+    if (await backup.onMobileData()) setAsk('mobile');
+    else backup.backUp();
+  }
+
+  const answer = (label: string, work: () => void, variant?: DialogAction['variant']) => ({
+    label,
+    variant,
+    onPress: () => {
+      setAsk(null);
+      work();
+    },
+  });
+  const cancel = answer(t('common.cancel'), () => {}, 'ghost');
+
+  const dialogs: Record<Ask, { title: string; message: string; actions: DialogAction[] }> = {
+    disconnect: {
+      title: t('backup.disconnectTitle'),
+      message: t('backup.disconnectMessage'),
+      actions: [
+        answer(t('backup.disconnectKeep'), () => void backup.disconnect(false)),
+        answer(t('backup.disconnectDelete'), () => void backup.disconnect(true), 'danger'),
+        cancel,
+      ],
+    },
+    delete: {
+      title: t('backup.delete.title'),
+      message: t('backup.delete.message'),
+      actions: [answer(t('backup.delete'), () => void backup.erase(), 'danger'), cancel],
+    },
+    mobile: {
+      title: t('backup.mobile.title'),
+      message: t('backup.mobile.message'),
+      actions: [answer(t('backup.mobile.go'), () => backup.backUp()), cancel],
+    },
+    replace: {
+      title: t('backup.replace.title'),
+      message: t('backup.replace.message'),
+      actions: [answer(t('backup.replace.go'), () => backup.backUp(true), 'danger'), cancel],
+    },
+  };
+  const dialog = ask ? dialogs[ask] : null;
+  const shrunk = run.state === 'failed' && run.code === 'shrunk';
+
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <ScreenHeader title={t('backup.title')} onBack={() => router.back()} />
-
-        <Banner tone="info" message={t('backup.notReady')} />
 
         {backup.error ? (
           <>
@@ -77,100 +128,170 @@ export default function BackupScreen() {
             {connection.state === 'reconnect' ? (
               <Banner tone="error" message={t('backup.reconnectNeeded')} />
             ) : null}
-            {!connected ? (
-              <Button
-                title={t(connection.state === 'none' ? 'backup.connect' : 'backup.reconnect')}
-                icon="google-drive"
-                loading={backup.busy}
-                onPress={backup.connect}
-              />
-            ) : null}
+            <Button
+              title={t(
+                connection.state === 'none'
+                  ? 'backup.connect'
+                  : connected
+                    ? 'backup.changeAccount'
+                    : 'backup.reconnect',
+              )}
+              icon="google-drive"
+              variant={connected ? 'secondary' : 'primary'}
+              loading={backup.busy}
+              disabled={running}
+              onPress={backup.connect}
+            />
             {connection.state !== 'none' ? (
               <Button
                 title={t('backup.disconnect')}
                 variant="ghost"
-                disabled={backup.busy || backup.running}
-                onPress={() => setConfirmOpen(true)}
+                disabled={locked}
+                onPress={() => setAsk('disconnect')}
               />
             ) : null}
           </FormSection>
         ) : null}
 
-        {connected ? (
+        {info?.error ? (
+          <>
+            <Banner tone="error" message={t(errorMessageKey(info.error))} />
+            <Button
+              title={t('common.retry')}
+              icon="refresh"
+              variant="secondary"
+              onPress={backup.reload}
+            />
+          </>
+        ) : null}
+
+        {connected && info && !info.error ? (
           <>
             <FormSection title={t('backup.status.title')}>
-              {backup.listError ? (
+              {found ? (
                 <>
-                  <Banner tone="error" message={backup.listError} />
-                  <Button
-                    title={t('common.retry')}
-                    icon="refresh"
-                    variant="secondary"
-                    onPress={backup.reload}
-                  />
-                </>
-              ) : summary ? (
-                <>
-                  <AppText>{t('backup.status.last', { date: lastDate(summary.lastAt) })}</AppText>
-                  <AppText>{t('backup.status.size', { size: size(summary.bytes) })}</AppText>
+                  <AppText>{t('backup.status.last', { date: lastDate(found.createdAt) })}</AppText>
+                  <AppText>{t('backup.status.size', { size: size(found.bytes) })}</AppText>
+                  {hasKey && backup.overdue ? (
+                    <Banner tone="info" message={t('backup.status.overdue')} />
+                  ) : null}
                 </>
               ) : (
                 <AppText color="textSecondary">{t('backup.status.none')}</AppText>
               )}
-              <BackupRunStatus run={backup.run} />
-              {/* Disabled until there is something real to back up. */}
-              <Button
-                title={t('backup.now')}
-                icon="cloud-upload-outline"
-                disabled
-                onPress={() => {}}
-              />
-              <AppText variant="caption" color="textSecondary">
-                {t('backup.nowHint')}
-              </AppText>
+              <BackupRunStatus run={run} onCancel={backup.cancel} />
+              {shrunk ? (
+                <Button
+                  title={t('backup.replace.go')}
+                  variant="ghost"
+                  onPress={() => setAsk('replace')}
+                />
+              ) : null}
+              {hasKey && !running ? (
+                <Button
+                  title={t('backup.now')}
+                  icon="cloud-upload-outline"
+                  disabled={backup.busy}
+                  onPress={() => void backUpNow()}
+                />
+              ) : null}
             </FormSection>
 
-            <FormSection title={t('backup.options.title')} description={t('backup.options.hint')}>
-              <SwitchRow
-                title={t('backup.wifiOnly')}
-                subtitle={t('backup.wifiOnlyHint')}
-                value={settings.wifiOnly}
-                onValueChange={(wifiOnly) => void backup.change({ wifiOnly })}
+            {found ? (
+              <FormSection title={t('backup.restore.title')} description={t('backup.restore.hint')}>
+                {running ? null : (
+                  <PasswordForm
+                    confirm={false}
+                    action={t('backup.restore.action')}
+                    variant={hasKey ? 'secondary' : 'primary'}
+                    busy={backup.busy}
+                    onSubmit={backup.restore}
+                  />
+                )}
+              </FormSection>
+            ) : null}
+
+            {!hasKey && !found ? (
+              <FormSection
+                title={t('backup.password.title')}
+                description={t('backup.password.hint')}
+              >
+                <PasswordForm
+                  confirm
+                  action={t('backup.password.set')}
+                  busy={backup.busy}
+                  onSubmit={(password) => void backup.setPassword(password)}
+                />
+              </FormSection>
+            ) : null}
+
+            {hasKey ? (
+              <>
+                <FormSection
+                  title={t('backup.options.title')}
+                  description={t('backup.options.hint')}
+                >
+                  <AppText variant="bodyStrong">{t('backup.frequency')}</AppText>
+                  <SegmentedControl
+                    accessibilityLabel={t('backup.frequency')}
+                    options={FREQUENCIES.map((value) => ({
+                      value,
+                      label: t(`backup.frequency.${value}`),
+                    }))}
+                    value={settings.frequency}
+                    onChange={(frequency) => void backup.change({ frequency })}
+                  />
+                  <SwitchRow
+                    title={t('backup.wifiOnly')}
+                    subtitle={t('backup.wifiOnlyHint')}
+                    value={settings.wifiOnly}
+                    onValueChange={(wifiOnly) => void backup.change({ wifiOnly })}
+                  />
+                </FormSection>
+
+                <FormSection
+                  title={t('backup.password.title')}
+                  description={t('backup.password.hint')}
+                >
+                  {changing ? (
+                    <PasswordForm
+                      confirm
+                      action={t('backup.password.set')}
+                      busy={backup.busy}
+                      onSubmit={(password) => {
+                        setChanging(false);
+                        void backup.changePassword(password);
+                      }}
+                    />
+                  ) : (
+                    <Button
+                      title={t('backup.password.change')}
+                      variant="secondary"
+                      disabled={locked}
+                      onPress={() => setChanging(true)}
+                    />
+                  )}
+                </FormSection>
+              </>
+            ) : null}
+
+            {found ? (
+              <Button
+                title={t('backup.delete')}
+                variant="ghost"
+                disabled={locked}
+                onPress={() => setAsk('delete')}
               />
-              <AppText variant="bodyStrong">{t('backup.frequency')}</AppText>
-              <SegmentedControl
-                accessibilityLabel={t('backup.frequency')}
-                options={FREQUENCIES.map((value) => ({
-                  value,
-                  label: t(`backup.frequency.${value}`),
-                }))}
-                value={settings.frequency}
-                onChange={(frequency) => void backup.change({ frequency })}
-              />
-            </FormSection>
+            ) : null}
           </>
         ) : null}
 
         <Dialog
-          visible={confirmOpen}
-          title={t('backup.disconnectTitle')}
-          message={t('backup.disconnectMessage')}
-          onDismiss={() => setConfirmOpen(false)}
-          actions={[
-            {
-              label: t('backup.disconnect'),
-              variant: 'danger',
-              onPress: () => {
-                setConfirmOpen(false);
-                void backup.disconnect();
-              },
-            },
-            {
-              label: t('backup.disconnectKeep'),
-              variant: 'secondary',
-              onPress: () => setConfirmOpen(false),
-            },
-          ]}
+          visible={!!dialog}
+          title={dialog?.title ?? ''}
+          message={dialog?.message}
+          onDismiss={() => setAsk(null)}
+          actions={dialog?.actions ?? []}
         />
       </ScrollView>
     </SafeAreaView>

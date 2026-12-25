@@ -1,14 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
-import {
-  connectDrive,
-  disconnectDrive,
-  DRIVE_SCOPE,
-  forgetBackup,
-  listBackups,
-  loadConnection,
-} from './api';
+import { connectDrive, disconnectDrive, DRIVE_SCOPE, loadConnection, openBackupDrive } from './api';
 import { loadSettings, saveSettings } from './settings';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -69,7 +62,7 @@ it('says when the account needs connecting again', async () => {
 it('never touches the Drive of another account', async () => {
   await saveSettings('u1', { email: 'me@x.com' });
   google.getCurrentUser.mockReturnValue(account('other@x.com'));
-  expect((await listBackups('u1')).error).not.toBeNull();
+  await expect(openBackupDrive('u1')).rejects.toMatchObject({ code: 'auth' });
   expect(google.getTokens).not.toHaveBeenCalled();
 });
 
@@ -83,12 +76,5 @@ it('disconnect withdraws the permission and keeps the other choices', async () =
 it('disconnect still works when Google cannot be told', async () => {
   await saveSettings('u1', { email: 'me@x.com' });
   await expect(disconnectDrive('u1')).resolves.toEqual({ data: { revoked: false }, error: null });
-  expect((await loadSettings('u1')).email).toBeNull();
-});
-
-it('app sign-out forgets every connection', async () => {
-  await saveSettings('u1', { email: 'me@x.com' });
-  await forgetBackup();
-  expect(google.signOut).toHaveBeenCalled();
   expect((await loadSettings('u1')).email).toBeNull();
 });

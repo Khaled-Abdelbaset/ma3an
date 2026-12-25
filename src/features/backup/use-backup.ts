@@ -7,78 +7,83 @@ import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions } from '@/lib/query/policy';
 import { errorText, unwrap } from '@/lib/query/unwrap';
 
-import { connectDrive, disconnectDrive, listBackups, loadConnection, type Connection } from './api';
-import { summarizeBackups } from './logic';
-import { getRun, isRunning, subscribeRuns } from './run';
+import { connectDrive, disconnectDrive, loadConnection, type Connection } from './api';
+import { scheduleBackupTask } from './background';
+import { network } from './device';
+import { errorCode } from './errors';
+import { errorMessageKey } from './messages';
+import { cancelRun, getRun, subscribeRuns } from './run';
+import { isOverdue } from './schedule';
+import {
+  backupInfo,
+  changeBackupPassword,
+  deleteBackup,
+  setBackupPassword,
+  startBackup,
+  startRestore,
+  type BackupInfo,
+} from './service';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type BackupSettings } from './settings';
 
 type State = {
   connection: Connection;
   settings: BackupSettings;
-  summary: ReturnType<typeof summarizeBackups>;
-  /** Set when the account is fine but its files could not be listed. */
-  listError: string | null;
+  info: BackupInfo | null;
+  /** When the screen loaded, to judge how old the last backup is. */
+  loadedAt: number;
 };
 
 /** Everything the Backup screen shows and does. */
 export function useBackup() {
   const { session } = useSession();
-  const userId = session?.user.id;
+  const userId = session?.user.id ?? '';
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const key = queryKeys.backup(userId ?? '');
+  const key = queryKeys.backup(userId);
 
   const query = useQuery({
     queryKey: key,
     queryFn: async (): Promise<State> => {
-      const connection = unwrap(await loadConnection(userId as string));
-      const settings = await loadSettings(userId as string);
-      if (connection.state !== 'connected') {
-        return { connection, settings, summary: null, listError: null };
-      }
-      const files = await listBackups(userId as string);
-      return {
-        connection,
-        settings,
-        summary: summarizeBackups(files.data ?? []),
-        listError: files.error,
-      };
+      const connection = unwrap(await loadConnection(userId));
+      const info = connection.state === 'connected' ? await backupInfo(userId) : null;
+      return { connection, settings: await loadSettings(userId), info, loadedAt: Date.now() };
     },
     enabled: !!userId,
     ...cacheOptions('backup'),
   });
-
-  const current = useSyncExternalStore(subscribeRuns, () => getRun(userId ?? ''));
   const { refetch } = query;
-  // A finished backup changes the date and size in Drive.
-  useEffect(() => {
-    if (current.state === 'done') void refetch();
-  }, [current.state, refetch]);
+  const connected = query.data?.connection.state === 'connected';
+  const settings = query.data?.settings ?? DEFAULT_SETTINGS;
 
-  async function run(work: () => Promise<void>) {
+  const run = useSyncExternalStore(subscribeRuns, () => getRun(userId));
+  const ended = run.state === 'done' ? run.job : null;
+  useEffect(() => {
+    // A backup changes the date and size; a restore changes what the whole app shows.
+    if (ended === 'backup') void refetch();
+    else if (ended === 'restore') void queryClient.invalidateQueries();
+  }, [ended, refetch, queryClient]);
+
+  const scheduled = connected && settings.frequency !== 'off';
+  useEffect(() => {
+    if (query.data) void scheduleBackupTask(scheduled).catch(() => undefined);
+  }, [query.data, scheduled]);
+
+  /** One action at a time; its failure is shown, and the screen reloads what is true now. */
+  async function act(work: () => Promise<string | null | void>) {
     if (busy || !userId) return;
     setBusy(true);
     setActionError(null);
     setNotice(null);
-    await work();
-    await query.refetch();
+    try {
+      setActionError((await work()) ?? null);
+    } catch (e) {
+      setActionError(t(errorMessageKey(errorCode(e))));
+    }
+    await refetch();
     setBusy(false);
   }
-
-  const connect = () =>
-    run(async () => {
-      const result = await connectDrive(userId as string);
-      setActionError(result.error);
-    });
-
-  const disconnect = () =>
-    run(async () => {
-      const result = await disconnectDrive(userId as string);
-      setActionError(result.error);
-      if (result.data && !result.data.revoked) setNotice(t('backup.notRevoked'));
-    });
 
   async function change(values: Partial<BackupSettings>) {
     if (!userId) return;
@@ -89,24 +94,45 @@ export function useBackup() {
       await saveSettings(userId, values);
     } catch {
       setActionError(t('error.generic'));
-      await query.refetch();
+      await refetch();
     }
   }
 
+  const lastAt = query.data?.info?.found?.createdAt;
+  const overdue = !!lastAt && isOverdue(settings.frequency, lastAt, query.data?.loadedAt ?? 0);
+
   return {
+    overdue,
     connection: query.data?.connection ?? null,
-    settings: query.data?.settings ?? DEFAULT_SETTINGS,
-    summary: query.data?.summary ?? null,
-    listError: query.data?.listError ?? null,
+    settings,
+    info: query.data?.info ?? null,
     loading: query.isPending,
     error: actionError ?? errorText(query.error),
     notice,
     busy,
-    run: current,
-    running: isRunning(current),
-    connect,
-    disconnect,
+    run,
+    running: run.state === 'running',
     change,
-    reload: () => void query.refetch(),
+    reload: () => void refetch(),
+    connect: () => act(async () => (await connectDrive(userId)).error),
+    disconnect: (alsoDelete: boolean) =>
+      act(async () => {
+        if (alsoDelete) await deleteBackup(userId);
+        const result = await disconnectDrive(userId);
+        if (result.data && !result.data.revoked) setNotice(t('backup.notRevoked'));
+        return result.error;
+      }),
+    setPassword: (password: string) => act(() => setBackupPassword(userId, password)),
+    changePassword: (password: string) =>
+      act(async () => {
+        await changeBackupPassword(userId, password);
+        setNotice(t('backup.password.changed'));
+      }),
+    erase: () => act(() => deleteBackup(userId)),
+    /** Whether "Back up now" should ask before spending mobile data. */
+    onMobileData: async () => !(await network()).wifi,
+    backUp: (replace = false) => void startBackup(userId, { replace }),
+    restore: (password: string) => void startRestore(userId, password),
+    cancel: () => cancelRun(userId),
   };
 }

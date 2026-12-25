@@ -1,9 +1,6 @@
 /**
  * Google Drive for the app-wide backup (PB7). The only file that talks to Google's sign-in
- * library or the phone's files; screens and the backup job use what is exported here.
- *
- * The files are opaque: this folder neither builds nor reads a backup, and it never encrypts.
- * Whatever is passed to `uploadBackup` is stored as it is.
+ * library. It moves opaque files: what is in them, and their encryption, is format.ts.
  */
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { fetch } from 'expo/fetch';
@@ -11,10 +8,9 @@ import { File, FileMode } from 'expo-file-system';
 
 import { t } from '@/i18n';
 
-import { createDrive, DriveError, type DriveFile } from './drive';
-import { clearAllSettings, loadSettings, saveSettings } from './settings';
-
-export type { DriveFile } from './drive';
+import { createDrive, DriveError } from './drive';
+import type { BackupDrive } from './engine';
+import { loadSettings, saveSettings } from './settings';
 
 /** Lets the app use only its own hidden folder, never the person's other files. */
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
@@ -113,18 +109,11 @@ export function disconnectDrive(userId: string): Promise<Result<{ revoked: boole
   });
 }
 
-/** App sign-out: the next person on this phone must not reach the Drive of the last one. */
-export async function forgetBackup(): Promise<void> {
-  configure();
-  await GoogleSignin.signOut().catch(() => null);
-  await clearAllSettings();
-}
-
-/** A Drive client that only ever acts for the account this app user chose. */
-async function driveFor(userId: string) {
+/** The app's Drive folder, only ever for the account this app user chose. Throws `DriveError`. */
+export async function openBackupDrive(userId: string): Promise<BackupDrive> {
   const { email } = await loadSettings(userId);
   if (!email || !(await hasAccess(email))) throw new DriveError('auth');
-  return createDrive({
+  const drive = createDrive({
     // expo/fetch sends bytes as they are; its types only list the web's body kinds.
     fetch: (url, init) => fetch(url, { ...init, body: init.body as BodyInit | undefined }),
     getToken: async (stale) => {
@@ -134,58 +123,31 @@ async function driveFor(userId: string) {
       return (await GoogleSignin.getTokens()).accessToken;
     },
   });
-}
 
-/** The files in the app's Drive folder, newest first. */
-export function listBackups(userId: string): Promise<Result<DriveFile[]>> {
-  return attempt(async () => (await driveFor(userId)).list());
-}
-
-/** Uploads the file at `sourceUri` as a new Drive file. Older ones are left for the caller. */
-export function uploadBackup(
-  userId: string,
-  sourceUri: string,
-  name: string,
-  onProgress?: (sent: number, total: number) => void,
-): Promise<Result<DriveFile>> {
-  return attempt(async () => {
-    const drive = await driveFor(userId);
-    const handle = new File(sourceUri).open(FileMode.ReadOnly);
-    try {
-      const source = {
-        size: handle.size ?? 0,
-        read: (offset: number, length: number) => {
-          handle.offset = offset;
-          return handle.readBytes(length);
-        },
-      };
-      return await drive.upload(name, source, onProgress);
-    } finally {
-      handle.close();
-    }
-  });
-}
-
-/** Downloads a Drive file to `targetUri`, replacing what is there. */
-export function downloadBackup(
-  userId: string,
-  fileId: string,
-  targetUri: string,
-): Promise<Result<string>> {
-  return attempt(async () => {
-    const drive = await driveFor(userId);
-    const { url, headers } = await drive.downloadRequest(fileId);
-    const file = await File.downloadFileAsync(url, new File(targetUri), {
-      headers,
-      idempotent: true,
-    });
-    return file.uri;
-  });
-}
-
-export function deleteBackup(userId: string, fileId: string): Promise<Result<true>> {
-  return attempt<true>(async () => {
-    await (await driveFor(userId)).remove(fileId);
-    return true;
-  });
+  return {
+    list: drive.list,
+    remove: drive.remove,
+    upload: async (uri, name) => {
+      const handle = new File(uri).open(FileMode.ReadOnly);
+      try {
+        return await drive.upload(name, {
+          size: handle.size ?? 0,
+          read: (offset, length) => {
+            handle.offset = offset;
+            return handle.readBytes(length);
+          },
+        });
+      } finally {
+        handle.close();
+      }
+    },
+    download: async (id, targetUri) => {
+      const { url, headers } = await drive.downloadRequest(id);
+      try {
+        await File.downloadFileAsync(url, new File(targetUri), { headers, idempotent: true });
+      } catch {
+        throw new DriveError('network');
+      }
+    },
+  };
 }

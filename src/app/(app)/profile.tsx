@@ -289,6 +289,15 @@ export default function ProfileScreen() {
               onPress: confirmSignOut,
             },
             {
+              // Signing out removes the chat from this phone (PRIVACY_DESIGN.md §6.6).
+              label: t('backup.signOutFirst'),
+              variant: 'secondary',
+              onPress: () => {
+                setSignOutOpen(false);
+                router.push('/backup' as Href);
+              },
+            },
+            {
               label: t('homeR5.signOutStay'),
               variant: 'secondary',
               onPress: () => setSignOutOpen(false),
