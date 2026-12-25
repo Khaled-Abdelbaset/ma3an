@@ -37,6 +37,13 @@ async function fit(
 
 const OPTIONS: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
 
+/** A picked picture made small enough to send, without a thumbnail. Throws `too_large`. */
+export async function shrinkPhoto(source: Source): Promise<Source> {
+  const photo = await fit(source, PHOTO_STEPS, PHOTO_MAX_BYTES);
+  if (!photo) throw new Error('too_large');
+  return { uri: photo.uri, width: photo.width, height: photo.height };
+}
+
 /**
  * A photo from the phone's pictures. It is shrunk on the phone to about 200-400 KB plus a small
  * thumbnail, and the original never leaves the phone. Null when the person cancels; throws when

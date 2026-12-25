@@ -23,7 +23,10 @@ export type NewMemory = {
   day: string;
   title: string;
   note?: string;
+  /** In `update`, leaving it out keeps the photo the memory has. */
   photo?: { uri: string; width: number; height: number };
+  /** `update` only: take the photo off. */
+  removePhoto?: boolean;
 };
 
 export type MemoriesData = {

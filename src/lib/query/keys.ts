@@ -110,6 +110,9 @@ export const queryKeys = {
   roomDates: (userId: string, spaceId: string) => ['room', userId, 'dates', spaceId] as const,
   /** Every Room's dates, for invalidation after a change that names no space. */
   allRoomDates: (userId: string) => ['room', userId, 'dates'] as const,
+  /** The Memory Tree, opened on this phone. Kind 'room': memory only. */
+  roomMemories: (userId: string, spaceId: string) => ['room', userId, 'memories', spaceId] as const,
+  allRoomMemories: (userId: string) => ['room', userId, 'memories'] as const,
   /** The Room's date lock (MA3-322). Kind 'room': memory only. */
   roomLock: (userId: string, spaceId: string) => ['room', userId, spaceId, 'lock'] as const,
   /** Message search, and the chat around one result (SM7). Kind 'room': memory only. */

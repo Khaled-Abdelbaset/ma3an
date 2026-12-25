@@ -1077,6 +1077,15 @@ export const ar = {
   'dates.errDay.future': 'اختر يومًا مضى أو اليوم.',
   'dates.errTooMany': 'وصلتم إلى ٥٠ تاريخًا. احذفوا واحدًا أولًا.',
   'dates.errGeneric': 'لم يُحفظ التغيير.',
+  // MA3-322: the Memory Tree's data
+  'memories.errNotReady': 'افتحا الغرفة على الهاتفين وشاركا مفتاحها أولًا.',
+  'memories.errNoPartner': 'يمكنك إضافة الذكريات بعد انضمام شريكك.',
+  'memories.errInput': 'أضف عنوانًا (حتى ٨٠ حرفًا) وتاريخًا. الملاحظة حتى ٣٠٠٠ حرف.',
+  'memories.errPhoto': 'تعذّر استخدام هذه الصورة. اختر غيرها.',
+  'memories.errFull': 'امتلأت مساحة غرفتكما. أفرِغ بعضها من شاشة التخزين.',
+  'memories.errTooMany': 'أضفت الكثير اليوم. حاول لاحقًا.',
+  'memories.errLoad': 'تعذّر تحميل ذكرياتكما. تحقّق من الاتصال وحاول مرة أخرى.',
+  'memories.errGeneric': 'لم يُحفظ التغيير.',
   'dates.today': 'اليوم!',
   'dates.passed': 'مضى',
   'dates.daysLeft': {

@@ -154,7 +154,7 @@ export async function rotateRoomKey(spaceId: string): Promise<void> {
   }
 }
 
-type Old = { table: Exclude<RoomTable, 'room_locks'>; id: string; rowId: string; value: object };
+type Old = { table: Exclude<RoomTable, 'room_locks' | 'memory_bodies'>; id: string; rowId: string; value: object };
 
 /** Every row of the Room that still holds words. */
 async function readable(spaceId: string): Promise<Old[]> {

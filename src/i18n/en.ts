@@ -1029,6 +1029,16 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'dates.errDay.future': 'Choose today or a day gone by.',
   'dates.errTooMany': 'You have 50 dates. Delete one first.',
   'dates.errGeneric': "The change wasn't saved.",
+  // MA3-322: the Memory Tree's data
+  'memories.errNotReady': 'Open the Room on both phones and share the Room key first.',
+  'memories.errNoPartner': 'You can add memories once your partner has joined.',
+  'memories.errInput':
+    'Add a title (up to 80 letters) and a date. A note can be up to 3000 letters.',
+  'memories.errPhoto': "This photo couldn't be used. Choose another.",
+  'memories.errFull': 'Your Room is out of space. Free some in the storage screen.',
+  'memories.errTooMany': "You've added a lot today. Try again later.",
+  'memories.errLoad': "We couldn't load your memories. Check your connection and try again.",
+  'memories.errGeneric': "The change wasn't saved.",
   'dates.today': 'Today!',
   'dates.passed': 'Passed',
   'dates.daysLeft': {

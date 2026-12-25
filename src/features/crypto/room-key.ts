@@ -21,7 +21,8 @@ export type RoomTable =
   | 'reactions'
   | 'nicknames'
   | 'spaces'
-  | 'room_locks';
+  | 'room_locks'
+  | 'memory_bodies';
 
 /** Which row a value belongs to. A nickname's row is its writer; the name and lock, the Room. */
 export type RoomContext = { table: RoomTable; spaceId: string; rowId: string; epoch: number };
