@@ -1,6 +1,6 @@
 # Private Room: phone storage, encryption and backup (PB1)
 
-**Status: approved by the owner on 2026-12-25 ([§15](#15-owners-answers-2026-12-25)).** Only PB2 (storage on the phone) and the Drive connection are built. Stories are in
+**Status: approved by the owner on 2026-12-25 ([§15](#15-owners-answers-2026-12-25)).** PB2 (storage), the Drive connection, PB7 (backup) and PB8 (restore) are built; PB7 and PB8 are not yet proven on a phone. A restore adds to what is on the phone instead of replacing it (§9.1). Stories are in
 [PRIVACY_BACKUP_SPRINT.md](PRIVACY_BACKUP_SPRINT.md). Words such as "recommended" below are now
 decided.
 

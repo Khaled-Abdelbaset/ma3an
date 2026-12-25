@@ -1,3 +1,4 @@
+import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 
 import { Banner, Dialog } from '@/components/ui';
@@ -21,6 +22,7 @@ function KeyQuestions() {
   const state = useDeviceKey().data?.state;
   const room = useMyRoom().data;
   const fresh = useStartFresh();
+  const router = useRouter();
   // Asked once per run; Room settings keeps the way back.
   const [closed, setClosed] = useState<string | null>(null);
   if (!room || closed === state) return null;
@@ -49,7 +51,19 @@ function KeyQuestions() {
       title={t('keys.newPhoneTitle')}
       message={t('keys.newPhoneBody')}
       actions={[
-        { label: t('keys.startFresh'), loading: fresh.isPending, onPress: () => fresh.mutate() },
+        {
+          label: t('keys.restore'),
+          onPress: () => {
+            later();
+            router.push('/backup' as Href);
+          },
+        },
+        {
+          label: t('keys.startFresh'),
+          variant: 'secondary',
+          loading: fresh.isPending,
+          onPress: () => fresh.mutate(),
+        },
         { label: t('keys.later'), variant: 'ghost', onPress: later },
       ]}
       onDismiss={later}

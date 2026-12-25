@@ -1,7 +1,7 @@
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import type { Session } from '@supabase/supabase-js';
 
-import { forgetBackup } from '@/features/backup/api';
+import { loadSettings } from '@/features/backup/settings';
 import { resetRuns } from '@/features/backup/run';
 import { unregisterPushToken } from '@/features/push/register';
 import { clearReminders } from '@/features/reminders/sync';
@@ -87,6 +87,12 @@ export async function signInWithGoogle(): Promise<AuthResult> {
   }
 }
 
+/** Google remembers one account: forgetting it would also cut the backup's access to Drive. */
+async function keepsDriveAccount(): Promise<boolean> {
+  const userId = (await supabase.auth.getSession()).data.session?.user.id;
+  return !!userId && !!(await loadSettings(userId)).email;
+}
+
 export async function signOut(): Promise<AuthResult> {
   try {
     // First, before any network call that can fail: this person's cached data (memory and disk)
@@ -99,14 +105,14 @@ export async function signOut(): Promise<AuthResult> {
     // Reminders of this account must not keep firing on a phone nobody is signed in on.
     await clearReminders().catch(() => null);
     await unregisterPushToken();
-    // The Drive backup account is this person's too.
-    await forgetBackup().catch(() => null);
+    // A backup account stays for the next sign-in (PRIVACY_DESIGN.md §9), so read it now.
+    const backupConnected = await keepsDriveAccount().catch(() => false);
     resetRuns();
     await unlocks.clear(); // MA3-322: the next sign-in answers the Room lock again
     const { error } = await supabase.auth.signOut();
     // Also forget the Google account so the next sign-in shows the picker again. Harmless for
     // email users, and a failure here must not block sign-out.
-    await GoogleSignin.signOut().catch(() => null);
+    if (!backupConnected) await GoogleSignin.signOut().catch(() => null);
     return { error: error ? authErrorMessage(error) : null };
   } catch (e) {
     return { error: authErrorMessage(e as Error) };

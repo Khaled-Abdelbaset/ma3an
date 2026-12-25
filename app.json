@@ -54,7 +54,8 @@
       ],
       "./modules/sticker-maker/app.plugin.js",
       "react-native-quick-crypto",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-background-task"
     ],
     "experiments": {
       "typedRoutes": true,

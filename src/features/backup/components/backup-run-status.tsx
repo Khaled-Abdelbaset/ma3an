@@ -1,42 +1,72 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { AppText, Banner, ProgressRing } from '@/components/ui';
+import { AppText, Banner, Button, ProgressRing } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
 
+import { errorMessageKey } from '../messages';
 import type { BackupRun } from '../run';
 
-/** What the backup is doing now: preparing, uploading with a percentage, done or failed. */
-export function BackupRunStatus({ run }: { run: BackupRun }) {
+/** What the backup or restore is doing now: waiting, running with progress, done or failed. */
+export function BackupRunStatus({ run, onCancel }: { run: BackupRun; onCancel: () => void }) {
   const theme = useTheme();
   const { t } = useTranslation();
 
   if (run.state === 'idle') return null;
-  if (run.state === 'done') return <Banner tone="success" message={t('backup.run.done')} />;
-  if (run.state === 'failed') {
-    return <Banner tone="error" message={t('backup.run.failed', { reason: run.error })} />;
+  if (run.state === 'waiting') {
+    return <Banner tone="info" message={t(`backup.waiting.${run.on}`)} />;
   }
-  const progress = run.state === 'uploading' && run.total > 0 ? run.sent / run.total : null;
+  if (run.state === 'done') {
+    const lines = [t(run.job === 'backup' ? 'backup.run.done' : 'backup.restore.done')];
+    if (!run.chats) lines.push(t('backup.restore.noChats'));
+    if (run.missing > 0) lines.push(t('backup.run.missing', { count: run.missing }));
+    return <Banner tone="success" message={lines.join(' ')} />;
+  }
+  if (run.state === 'failed') {
+    const reason = t(errorMessageKey(run.code));
+    return (
+      <Banner
+        tone="error"
+        message={t(run.job === 'backup' ? 'backup.run.failed' : 'backup.restore.failed', {
+          reason,
+        })}
+      />
+    );
+  }
+
+  const { step } = run;
+  const progress = step.step === 'files' && step.total > 0 ? step.done / step.total : null;
   const label =
-    progress === null
-      ? t('backup.run.preparing')
-      : t('backup.run.uploading', { percent: Math.floor(progress * 100) });
+    step.step === 'files'
+      ? t(run.job === 'backup' ? 'backup.run.files' : 'backup.restore.files', {
+          done: step.done + 1,
+          total: step.total,
+        })
+      : t(step.step === 'finishing' ? 'backup.run.finishing' : 'backup.run.preparing');
 
   return (
-    <View style={styles.row} accessibilityLiveRegion="polite">
-      {progress === null ? (
-        <ActivityIndicator color={theme.primary} />
-      ) : (
-        <ProgressRing progress={progress} size={40} strokeWidth={4} accessibilityLabel={label} />
-      )}
-      <View style={styles.text}>
-        <AppText variant="bodyStrong">{label}</AppText>
-        <AppText variant="caption" color="textSecondary">
-          {t('backup.run.keepOpen')}
-        </AppText>
+    <>
+      <View style={styles.row} accessibilityLiveRegion="polite">
+        {progress === null ? (
+          <ActivityIndicator color={theme.primary} />
+        ) : (
+          <ProgressRing progress={progress} size={40} strokeWidth={4} accessibilityLabel={label} />
+        )}
+        <View style={styles.text}>
+          <AppText variant="bodyStrong">{label}</AppText>
+          <AppText variant="caption" color="textSecondary">
+            {t('backup.run.keepOpen')}
+          </AppText>
+        </View>
       </View>
-    </View>
+      <Button
+        title={t('common.cancel')}
+        variant="ghost"
+        disabled={run.cancelling}
+        onPress={onCancel}
+      />
+    </>
   );
 }
 

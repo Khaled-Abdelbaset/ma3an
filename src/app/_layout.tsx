@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { AppThemeProvider } from '@/components/theme-provider';
 import { SessionProvider, useSession } from '@/features/auth/session-provider';
+import { defineBackupTask } from '@/features/backup/background';
 import { useBrandFonts } from '@/hooks/use-brand-fonts';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { setActiveLanguage } from '@/i18n';
@@ -12,6 +13,8 @@ import { AppQueryProvider, useCacheRestoring } from '@/lib/query/provider';
 import { applyDirection } from '@/lib/rtl';
 
 SplashScreen.preventAutoHideAsync();
+// Android may start the app just for this task, so it is defined as the code loads.
+defineBackupTask();
 
 function RootStack() {
   const { session, loading } = useSession();
