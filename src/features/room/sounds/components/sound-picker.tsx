@@ -6,6 +6,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
+import { Appear } from '../../components/smooth';
 import { SoundButton } from '../../media/components/sound-button';
 import { SOUND_IDS, type SoundItem } from '../../media/logic';
 import type { RoomSound } from '../api';
@@ -81,9 +82,15 @@ export function SoundPicker({ spaceId, onSend, onMake }: Props) {
 
   return (
     <View style={styles.list}>
-      <AppText variant="heading" accessibilityRole="header">
-        {t('media.menu.sound')}
-      </AppText>
+      <View style={styles.heading}>
+        <AppText variant="heading" accessibilityRole="header">
+          {t('media.menu.sound')}
+        </AppText>
+        {/* Beside the title, so nothing moves when it comes and goes. */}
+        {own.loading ? (
+          <ActivityIndicator color={theme.primary} accessibilityLabel={t('polish.loading')} />
+        ) : null}
+      </View>
       <AppText color="textSecondary">{t('media.sound.hint')}</AppText>
       {own.sounds.length >= SOUNDS_PER_ROOM ? (
         <Banner tone="info" message={t('media.sound.full')} />
@@ -95,32 +102,32 @@ export function SoundPicker({ spaceId, onSend, onMake }: Props) {
           onPress={onMake}
         />
       )}
-      {own.loading ? (
-        <ActivityIndicator color={theme.primary} accessibilityLabel={t('polish.loading')} />
-      ) : own.error && !own.loaded ? (
+      {own.error && !own.loaded ? (
         <Button title={t('common.retry')} variant="ghost" size="md" onPress={own.reload} />
       ) : null}
       {own.sounds.length > 0 ? (
-        <AppText variant="label" color="coupleText" accessibilityRole="header">
-          {t('media.sound.ours')}
-        </AppText>
-      ) : null}
-      {own.sounds.map((sound) =>
-        row(
-          sound.id,
-          sound.name,
-          ownSoundItem(sound.id),
-          <OwnSoundButton
-            sound={sound}
-            holdLabel={t('media.sound.remove.confirm')}
-            onHold={sound.created_by === own.userId ? () => setLeaving(sound) : undefined}
-          />,
-        ),
-      )}
-      {mine ? (
-        <AppText variant="caption" color="textSecondary">
-          {t('media.sound.holdHint')}
-        </AppText>
+        <Appear style={styles.list}>
+          <AppText variant="label" color="coupleText" accessibilityRole="header">
+            {t('media.sound.ours')}
+          </AppText>
+          {own.sounds.map((sound) =>
+            row(
+              sound.id,
+              sound.name,
+              ownSoundItem(sound.id),
+              <OwnSoundButton
+                sound={sound}
+                holdLabel={t('media.sound.remove.confirm')}
+                onHold={sound.created_by === own.userId ? () => setLeaving(sound) : undefined}
+              />,
+            ),
+          )}
+          {mine ? (
+            <AppText variant="caption" color="textSecondary">
+              {t('media.sound.holdHint')}
+            </AppText>
+          ) : null}
+        </Appear>
       ) : null}
       {SOUND_IDS.map((sound) =>
         row(sound, t(`media.sound.${sound}`), sound, <SoundButton sound={sound} />),
@@ -131,6 +138,7 @@ export function SoundPicker({ spaceId, onSend, onMake }: Props) {
 
 const styles = StyleSheet.create({
   list: { gap: Spacing.two },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   sound: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   flex: { flex: 1 },
 });
