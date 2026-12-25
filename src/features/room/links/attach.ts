@@ -25,7 +25,7 @@ export async function attachLinkPreview(room: Room, message: Message): Promise<v
   try {
     const preview = await buildPreview(link);
     if (!preview) return;
-    const saved = await saveLinkPreview(message.id, preview);
+    const saved = await saveLinkPreview(message, preview);
     if (!saved) return;
     keepMessage(room, saved, false);
     const key = queryKeys.roomMessages(room.userId, room.spaceId);

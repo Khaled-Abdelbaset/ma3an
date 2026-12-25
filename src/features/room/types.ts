@@ -6,8 +6,19 @@ import type { MessageMedia } from './media/logic';
 
 type Row = Database['public']['Tables']['messages']['Row'];
 /** The preview columns may be absent: in rows the phone's copy kept before they existed. */
-export type Message = Omit<Row, 'link_preview' | 'link_preview_at'> &
-  Partial<Pick<Row, 'link_preview' | 'link_preview_at'>>;
+type Later =
+  | 'link_preview'
+  | 'link_preview_at'
+  | 'sealed'
+  | 'sender_key'
+  | 'recipient_key'
+  | 'rev'
+  | 'resealed_at';
+export type Message = Omit<Row, Later> &
+  Partial<Pick<Row, Later>> & {
+    /** Sealed for keys this phone does not have, or changed on the way. */
+    unreadable?: boolean;
+  };
 export type Receipt = Database['public']['Tables']['room_receipts']['Row'];
 
 /** Where the next older page starts: the oldest message already loaded. */

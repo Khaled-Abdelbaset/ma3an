@@ -99,6 +99,8 @@ export type ThreadItem =
       replyTo?: string;
       /** The card of a link in the words, as stored: checked where it is drawn (MA3-322). */
       linkPreview?: unknown;
+      /** Encrypted for keys this phone does not have. */
+      unreadable?: boolean;
     };
 
 /**
@@ -149,7 +151,8 @@ export function buildThread(
       error: null,
       clientId: m.client_id,
       id: m.id,
-      ...(!m.deleted_at && isMediaKind(m.kind) && m.item_id
+      ...(m.unreadable && !m.deleted_at ? { unreadable: true } : {}),
+      ...(!m.deleted_at && !m.unreadable && isMediaKind(m.kind) && m.item_id
         ? { media: { kind: m.kind, id: m.item_id } }
         : {}),
       ...(m.edited_at && !m.deleted_at ? { edited: true } : {}),

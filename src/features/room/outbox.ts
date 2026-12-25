@@ -112,7 +112,9 @@ function drain(room: Room): Promise<void> {
           void attachLinkPreview(room, result.data);
         } else if (result.transient) {
           for (const o of items(room)) {
-            if (o.status !== 'failed') patch(room, o.clientId, { status: 'waiting' });
+            if (o.status !== 'failed') {
+              patch(room, o.clientId, { status: 'waiting', error: result.waiting ?? null });
+            }
           }
           return;
         } else {

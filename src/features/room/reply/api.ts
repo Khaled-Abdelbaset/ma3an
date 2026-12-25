@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 
 import type { Result } from '../api';
 import { roomErrorMessage } from '../errors';
+import { openMessages, openOne } from '../sealed/messages';
 import type { Message } from '../types';
 import { PIN_LIMIT } from './logic';
 
@@ -25,7 +26,7 @@ export async function loadPins(spaceId: string): Promise<Result<Message[]>> {
       .is('deleted_at', null)
       .order('pinned_at', { ascending: false })
       .limit(PIN_LIMIT);
-    return error ? fail(error) : { data, error: null };
+    return error ? fail(error) : { data: await openMessages(data), error: null };
   } catch (e) {
     return fail(e);
   }
@@ -39,7 +40,7 @@ export async function loadMessagesById(spaceId: string, ids: string[]): Promise<
       .select('*')
       .eq('space_id', spaceId)
       .in('id', ids);
-    return error ? fail(error) : { data, error: null };
+    return error ? fail(error) : { data: await openMessages(data), error: null };
   } catch (e) {
     return fail(e);
   }
@@ -51,7 +52,7 @@ export async function savePin(messageId: string, pinned: boolean): Promise<Resul
       p_message: messageId,
       p_pinned: pinned,
     });
-    return error ? fail(error) : { data, error: null };
+    return error ? fail(error) : { data: await openOne(data), error: null };
   } catch (e) {
     return fail(e);
   }

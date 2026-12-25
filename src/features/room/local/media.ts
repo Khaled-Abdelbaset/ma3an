@@ -3,12 +3,30 @@ import { loadMedia, mediaLink, type RoomMedia } from '../media/api';
 import { MEDIA_BUCKET, photoPath, voicePath } from '../media/logic';
 import { loadRoomSound, soundLink, type RoomSound } from '../sounds/api';
 import { ownSoundId } from '../sounds/logic';
+import { fileMeta, keepSealedFile } from '../sealed/files';
 import type { Message } from '../types';
 import { roomStore, type Scope } from './index';
 import { mediaKey, photoFile, soundFile, soundKey, voiceFile } from './row';
 
 /** The details of a photo or voice note: kept ones first (they never change). */
 export async function mediaRecord(scope: Scope, id: string) {
+  const result = await storedRecord(scope, id);
+  const file = result.data ? await fileMeta(scope, id) : null;
+  if (!result.data || !file) return result;
+  // An encrypted file's shape and length are not on the server: they came with the message.
+  return {
+    data: {
+      ...result.data,
+      duration_ms: file.ms ?? result.data.duration_ms,
+      width: file.w ?? result.data.width,
+      height: file.h ?? result.data.height,
+      waveform: file.wave ?? result.data.waveform,
+    },
+    error: null,
+  };
+}
+
+async function storedRecord(scope: Scope, id: string) {
   const kept = await roomStore.getValue<RoomMedia>(scope, mediaKey(id));
   if (kept) return { data: kept, error: null };
   const epoch = roomStore.epoch();
@@ -43,11 +61,15 @@ async function ensureFile(
   name: string,
   link: () => Promise<{ data: string | null; error: string | null }>,
   epoch: number,
+  /** Set when the file may be encrypted. */
+  sealed?: { id: string; variant: 'main' | 'thumb' },
 ): Promise<boolean> {
   if (await roomStore.fileUri(scope, name)) return true;
   const url = await link();
   if (!url.data) return false;
-  await roomStore.saveFile(scope, name, url.data, epoch);
+  const file = sealed ? await fileMeta(scope, sealed.id) : null;
+  if (!file) await roomStore.saveFile(scope, name, url.data, epoch);
+  else await keepSealedFile(scope, name, url.data, file, sealed!.variant);
   return true;
 }
 
@@ -60,16 +82,16 @@ async function keep(scope: Scope, message: Message, epoch: number): Promise<bool
     const record = await mediaRecord(scope, id);
     if (record.error !== null) return false;
     if (!record.data) return true; // Cleared from the server.
-    const files: [string, string][] =
+    const files: [string, string, 'main' | 'thumb'][] =
       kind === 'photo'
         ? [
-            [photoFile(spaceId, id, true), photoPath(spaceId, id, true)],
-            [photoFile(spaceId, id), photoPath(spaceId, id)],
+            [photoFile(spaceId, id, true), photoPath(spaceId, id, true), 'thumb'],
+            [photoFile(spaceId, id), photoPath(spaceId, id), 'main'],
           ]
-        : [[voiceFile(spaceId, id), voicePath(spaceId, id)]];
-    for (const [name, path] of files) {
-      if (!(await ensureFile(scope, name, () => mediaLink(path, MEDIA_BUCKET), epoch)))
-        return false;
+        : [[voiceFile(spaceId, id), voicePath(spaceId, id), 'main']];
+    for (const [name, path, variant] of files) {
+      const link = () => mediaLink(path, MEDIA_BUCKET);
+      if (!(await ensureFile(scope, name, link, epoch, { id, variant }))) return false;
     }
     return true;
   }
@@ -79,7 +101,10 @@ async function keep(scope: Scope, message: Message, epoch: number): Promise<bool
   if (record.error !== null) return false;
   if (!record.data) return true;
   const kept = record.data;
-  return ensureFile(scope, soundFile(spaceId, kept.id, kept.format), () => soundLink(kept), epoch);
+  return ensureFile(scope, soundFile(spaceId, kept.id, kept.format), () => soundLink(kept), epoch, {
+    id: kept.id,
+    variant: 'main',
+  });
 }
 
 let queue: Promise<unknown> = Promise.resolve();

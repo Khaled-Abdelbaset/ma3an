@@ -50,6 +50,7 @@ export type Quote =
 export function quoteOf(message: Message | undefined): Quote {
   if (!message) return { kind: 'unavailable' };
   if (message.deleted_at) return { kind: 'deleted' };
+  if (message.unreadable) return { kind: 'unavailable' };
   if (message.kind === 'text' && message.body) return { kind: 'text', text: message.body };
   if (message.kind === 'sticker' && message.item_id) {
     return { kind: 'sticker', itemId: message.item_id };

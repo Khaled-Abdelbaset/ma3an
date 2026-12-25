@@ -83,7 +83,9 @@ export const MessageBubble = memo(function MessageBubble({
   const time = formatClockTime(item.createdAt);
   const stamp = item.edited ? `${t('room.edited')} · ${time}` : time;
   const note = item.text === null;
-  const text = item.text ?? t(item.deleted ? 'room.deleted' : 'room.unsupported');
+  const text =
+    item.text ??
+    t(item.deleted ? 'room.deleted' : item.unreadable ? 'keys.unreadable' : 'room.unsupported');
   const state = item.tick ? t(`room.tick.${item.tick}` as MessageKey) : '';
   const spoken = item.mine
     ? t('room.a11yMine', { text, time: stamp, state })
@@ -132,7 +134,9 @@ export const MessageBubble = memo(function MessageBubble({
           ) : null}
         </View>
       </Pressable>
-      {item.tick === 'waiting' ? <WaitingNote onCancel={() => onDiscard(item.clientId)} /> : null}
+      {item.tick === 'waiting' ? (
+        <WaitingNote reason={item.error} onCancel={() => onDiscard(item.clientId)} />
+      ) : null}
       {failed ? (
         <View style={styles.failed}>
           <AppText variant="caption" color="error" style={styles.failedText}>

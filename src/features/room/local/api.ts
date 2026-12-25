@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 
 import type { Result } from '../api';
 import { roomErrorMessage } from '../errors';
+import { openMessages } from '../sealed/messages';
 import type { Message } from '../types';
 
 export const SYNC_PAGE = 100;
@@ -27,13 +28,13 @@ export async function loadMessagesSince(
       .order('created_at', { ascending: true })
       .order('id', { ascending: true })
       .range(from, from + SYNC_PAGE - 1);
-    return error ? fail(error) : { data, error: null };
+    return error ? fail(error) : { data: await openMessages(data), error: null };
   } catch (e) {
     return fail(e);
   }
 }
 
-/** Messages edited, unsent or given a link preview from `since` on, however old they are. */
+/** Messages edited, unsent, sealed again or given a link preview from `since` on. */
 export async function loadChanges(
   spaceId: string,
   since: string,
@@ -44,11 +45,13 @@ export async function loadChanges(
       .from('messages')
       .select('*')
       .eq('space_id', spaceId)
-      .or(`edited_at.gte."${since}",deleted_at.gte."${since}",link_preview_at.gte."${since}"`)
+      .or(
+        `edited_at.gte."${since}",deleted_at.gte."${since}",link_preview_at.gte."${since}",resealed_at.gte."${since}"`,
+      )
       .order('created_at', { ascending: true })
       .order('id', { ascending: true })
       .range(from, from + SYNC_PAGE - 1);
-    return error ? fail(error) : { data, error: null };
+    return error ? fail(error) : { data: await openMessages(data), error: null };
   } catch (e) {
     return fail(e);
   }

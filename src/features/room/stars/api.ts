@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 
 import type { Result } from '../api';
 import { roomErrorMessage } from '../errors';
+import { openMessages } from '../sealed/messages';
 import type { Message } from '../types';
 
 function fail(e: unknown, key: 'stars.failed' | 'stars.loadFailed'): { data: null; error: string } {
@@ -15,7 +16,9 @@ function fail(e: unknown, key: 'stars.failed' | 'stars.loadFailed'): { data: nul
 export async function loadStarred(spaceId: string): Promise<Result<Message[]>> {
   try {
     const { data, error } = await supabase.rpc('starred_messages', { p_space: spaceId });
-    return error ? fail(error, 'stars.loadFailed') : { data: data ?? [], error: null };
+    return error
+      ? fail(error, 'stars.loadFailed')
+      : { data: await openMessages(data ?? []), error: null };
   } catch (e) {
     return fail(e, 'stars.loadFailed');
   }

@@ -30,6 +30,11 @@ export function mediaKey(mediaId: string): string {
   return `media:${mediaId}`;
 }
 
+/** The key of an encrypted file, by the file's id. */
+export function fileKeyKey(fileId: string): string {
+  return `filekey:${fileId}`;
+}
+
 export function soundKey(soundId: string): string {
   return `sound:${soundId}`;
 }
@@ -56,9 +61,14 @@ export function attachments(message: Message): { files: string[]; keys: string[]
     return { files: [], keys: [] };
   }
   if (kind === 'photo') {
-    return { files: [photoFile(spaceId, id), photoFile(spaceId, id, true)], keys: [mediaKey(id)] };
+    return {
+      files: [photoFile(spaceId, id), photoFile(spaceId, id, true)],
+      keys: [mediaKey(id), fileKeyKey(id)],
+    };
   }
-  if (kind === 'voice') return { files: [voiceFile(spaceId, id)], keys: [mediaKey(id)] };
+  if (kind === 'voice') {
+    return { files: [voiceFile(spaceId, id)], keys: [mediaKey(id), fileKeyKey(id)] };
+  }
   return { files: [], keys: [] };
 }
 
