@@ -1,6 +1,6 @@
 import type { Memory } from '../types';
 import { KEEPSAKE_SIZE, SCENE, SLOTS } from './layout';
-import { growth, hanging, isResting, keepsakeOf, onThisDay } from './logic';
+import { growth, hanging, isResting, keepsakeOf } from './logic';
 
 const TODAY = '2026-12-25';
 
@@ -61,20 +61,6 @@ describe('keepsakes', () => {
     ];
     expect(hanging(list, 3, TODAY).map((m) => m.id)).toEqual(['soon', 'later', 'new']);
     expect(hanging(list, 0, TODAY)).toEqual([]);
-  });
-});
-
-describe('on this day', () => {
-  it('finds the latest earlier year, and never a locked letter or today itself', () => {
-    const list = [
-      memory({ id: 'today', day: TODAY }),
-      memory({ id: 'two', day: '2024-12-25' }),
-      memory({ id: 'one', day: '2025-12-25' }),
-      memory({ id: 'sealed', day: '2025-12-25', kind: 'letter', locked: true }),
-    ];
-    expect(onThisDay(list.slice(0, 2), TODAY)).toMatchObject({ memory: { id: 'two' }, years: 2 });
-    expect(onThisDay(list, TODAY)).toMatchObject({ memory: { id: 'one' }, years: 1 });
-    expect(onThisDay([list[0], list[3]], TODAY)).toBeNull();
   });
 });
 

@@ -27,12 +27,6 @@ export const treeAr = {
   'memories.tree.open.bud': 'خطة قادمة: {title}، {date}',
   'memories.tree.open.letter': 'رسالة: {title}، {date}',
   'memories.tree.open.envelope': 'رسالة مختومة، تُفتح يوم {date}',
-  'memories.tree.onThisDay': {
-    one: 'في مثل هذا اليوم، منذ سنة',
-    two: 'في مثل هذا اليوم، منذ سنتين',
-    few: 'في مثل هذا اليوم، منذ {count} سنوات',
-    other: 'في مثل هذا اليوم، منذ {count} سنة',
-  },
   'memories.tree.add': 'أضف ذكرى',
   'memories.tree.timeline': 'شريط الذكريات',
   'memories.tree.writeLetter': 'اكتب رسالة',

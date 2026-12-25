@@ -66,18 +66,6 @@ export function hanging(memories: Memory[], room: number, today: string): Memory
   return [...sealed, ...rest].slice(0, room);
 }
 
-/** A memory of this day and month in an earlier year, the latest such year first. */
-export function onThisDay(
-  memories: Memory[],
-  today: string,
-): { memory: Memory; years: number } | null {
-  const found = memories
-    .filter((m) => !m.locked && m.day.slice(5) === today.slice(5) && m.day < today)
-    .sort((a, b) => b.day.localeCompare(a.day))[0];
-  if (!found) return null;
-  return { memory: found, years: Number(today.slice(0, 4)) - Number(found.day.slice(0, 4)) };
-}
-
 const RESTING_AFTER_DAYS = 30;
 
 /** Nothing was added for a month: the tree rests. It never dries out. */
