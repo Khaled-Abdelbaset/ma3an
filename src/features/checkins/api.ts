@@ -1,4 +1,5 @@
 import { resolveAvatarUrl } from '@/features/profile/avatar-api';
+import { nicknameText } from '@/features/profile/open-nicknames';
 import { supabase } from '@/lib/supabase';
 
 import { checkinErrorMessage } from './logic';
@@ -84,12 +85,13 @@ export async function loadPeople(
       // RLS already returns only my rows; the filter makes the intent explicit.
       supabase
         .from('nicknames')
-        .select('target_user_id, nickname')
+        .select('space_id, owner_id, target_user_id, nickname, sealed, epoch')
         .eq('owner_id', myId)
         .eq('space_id', spaceId),
     ]);
     if (profiles.error) return fail(profiles.error);
     if (nicknames.error) return fail(nicknames.error);
+    const names = await Promise.all(nicknames.data.map(nicknameText));
     const links = await Promise.all(profiles.data.map((p) => resolveAvatarUrl(p.avatar_url)));
     const avatars: Record<string, string> = {};
     profiles.data.forEach((p, i) => {
@@ -100,7 +102,12 @@ export async function loadPeople(
       data: {
         avatars,
         profiles: Object.fromEntries(profiles.data.map((p) => [p.id, p.name])),
-        nicknames: Object.fromEntries(nicknames.data.map((n) => [n.target_user_id, n.nickname])),
+        nicknames: Object.fromEntries(
+          nicknames.data.flatMap((n, i) => {
+            const name = names[i];
+            return name ? [[n.target_user_id, name]] : [];
+          }),
+        ),
       },
       error: null,
     };
