@@ -10,7 +10,7 @@ import { daysOfUs, timeTogether } from '../../days-of-us';
 import { BOARD } from '../palette';
 import { BoardButton } from './board-button';
 import { DaysLanterns } from './days-lanterns';
-import { LoveThread } from './love-thread';
+import { LoveThread, THREAD_HEIGHT } from './love-thread';
 
 const STATUS_COLORS = {
   fill: BOARD.panel,
@@ -57,12 +57,13 @@ export function RoomHeader({
         partnerId={partnerId}
         partnerName={partnerName}
         palette={STATUS_COLORS}
+        style={styles.statuses}
       >
         {partnerId ? <LoveThread /> : null}
       </StatusCircles>
       <View pointerEvents="box-none" style={styles.row}>
         <BoardButton icon="arrow-left" label={t('common.back')} onPress={onBack} />
-        <View pointerEvents="box-none" style={styles.middle}>
+        <View pointerEvents="box-none" style={[styles.middle, styles.lifted]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${title}. ${t('roomHome.rename')}`}
@@ -88,7 +89,14 @@ export function RoomHeader({
   );
 }
 
+/** A status circle with its two lines; held while they load, so the title never jumps. */
+const STATUS_HEIGHT = 62;
+
 const styles = StyleSheet.create({
+  statuses: { minHeight: STATUS_HEIGHT },
+  // Up into the empty space under the love string, which is shorter than the circles beside it.
+  // The sides keep clear of the circles' columns, which reach past the back button.
+  lifted: { marginTop: THREAD_HEIGHT - STATUS_HEIGHT, paddingHorizontal: Spacing.three },
   row: { flexDirection: 'row', alignItems: 'flex-start' },
   middle: { flex: 1, alignItems: 'center' },
   name: {

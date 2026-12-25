@@ -9,7 +9,7 @@ import { BOARD } from '../palette';
 import { useBeat } from './use-beat';
 
 const Line = Animated.createAnimatedComponent(Path);
-const HEIGHT = 34;
+export const THREAD_HEIGHT = 34;
 const DRAW_MS = 1600;
 
 /**
@@ -46,7 +46,7 @@ export function LoveThread() {
       style={styles.thread}
     >
       {w > 0 ? (
-        <Svg width={w} height={HEIGHT}>
+        <Svg width={w} height={THREAD_HEIGHT}>
           <Line
             d={`M 0 10 C ${w * 0.25} 40 ${w * 0.4} -6 ${w / 2} 18 C ${w * 0.6} 40 ${w * 0.75} -6 ${w} 12`}
             fill="none"
@@ -66,6 +66,6 @@ export function LoveThread() {
 }
 
 const styles = StyleSheet.create({
-  thread: { alignSelf: 'stretch', height: HEIGHT },
+  thread: { alignSelf: 'stretch', height: THREAD_HEIGHT },
   heart: { position: 'absolute', top: 10, start: 0, end: 0, alignItems: 'center' },
 });
