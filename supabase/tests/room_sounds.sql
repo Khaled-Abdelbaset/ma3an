@@ -241,9 +241,9 @@ select pg_temp.check_('grants: anon calls no sound function',
   and not has_function_privilege('authenticated', 'public.stale_sound_files(integer)', 'execute'));
 select pg_temp.check_('grants: anon reads no sounds',
   not has_table_privilege('anon', 'public.room_sounds', 'select'));
-select pg_temp.check_('bucket: private, audio only, 500 KB',
-  (select not public and file_size_limit = 512000
-      and allowed_mime_types = array['audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/wav']
+select pg_temp.check_('bucket: private, audio or encrypted, 500 KB plus the 33 bytes of encryption',
+  (select not public and file_size_limit = 512033
+      and allowed_mime_types = array['audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/wav', 'application/octet-stream']
    from storage.buckets where id = 'room-sounds'));
 
 select name, ok from results order by ok, name;

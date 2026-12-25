@@ -16,4 +16,6 @@ export const keysAr = {
   'keys.replacedTitle': 'هاتف آخر',
   'keys.replaced': 'هذا الحساب يُستخدم الآن على هاتف آخر.',
   'keys.partnerNewPhone': '{name} على هاتف جديد. قارنا رمز الأمان في إعدادات الغرفة.',
+  'keys.unreadable': 'تعذّر فتح هذه الرسالة',
+  'keys.secretLost': 'لم يعد ممكنًا فتحها',
 } as const;

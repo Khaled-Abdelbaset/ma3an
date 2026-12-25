@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 
 import { roomErrorMessage } from '../errors';
+import { openMessages } from '../sealed/messages';
 import type { Cursor, Message } from '../types';
 import { aroundOf, CONTEXT_NEWER, CONTEXT_OLDER } from './logic';
 
@@ -22,7 +23,7 @@ export async function searchMessages(
       p_query: term,
       ...(before ? { p_before_at: before.createdAt, p_before_id: before.id } : {}),
     });
-    return error ? fail(error) : { data: data ?? [], error: null };
+    return error ? fail(error) : { data: await openMessages(data ?? []), error: null };
   } catch (e) {
     return fail(e);
   }
@@ -42,7 +43,8 @@ export async function loadAround(spaceId: string, target: Message): Promise<Resu
       room().gt('created_at', at).order('created_at', { ascending: true }).limit(CONTEXT_NEWER),
     ]);
     if (older.error || newer.error) return fail(older.error ?? newer.error);
-    return { data: aroundOf(older.data, newer.data), error: null };
+    const [before, after] = [await openMessages(older.data), await openMessages(newer.data)];
+    return { data: aroundOf(before, after), error: null };
   } catch (e) {
     return fail(e);
   }

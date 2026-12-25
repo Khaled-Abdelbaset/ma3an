@@ -14,6 +14,7 @@ export function canEdit(message: Message, myId: string, now: number): boolean {
     message.sender_id === myId &&
     message.kind === 'text' &&
     message.deleted_at === null &&
+    !message.unreadable &&
     now - Date.parse(message.created_at) < EDIT_WINDOW_MS
   );
 }

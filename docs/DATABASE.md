@@ -132,12 +132,23 @@ Typing and "here now" (MA3-11, SM6) are not tables: they are Broadcast and Prese
 | `board.sql` | couple-only board, no direct writes, either partner erases, a late retry after an erase, point checks, both limits, a new partner sees an empty board, account deletion |
 | `reactions.sql` | add, change and remove, one per target, only the partner's targets, outsiders, no direct writes, unsend, rate limit, target and account deletion |
 | `device_keys.sql` | phone keys: owner and Room partner only, no direct writes, one current key, a late retry cannot take over |
+| `sealed.sql` | encrypted items: keys checked (`stale_key`), edit revisions, secrets, scheduled, stickers and sounds, re-encrypting after a key change, what an old app may still do |
 | `message_stars.sql` | stars: private to their owner, no direct writes, unsent and hidden not listed, gone on leaving |
 | `room_edit.sql` | edit: own text only, 15 minutes, length, not unsent, search finds the new text, reactions and pins stay, no direct writes, rate limit, partner gone |
 | `reply_pin.sql` | replies and retries, no quoting another room, pin and unpin by either partner, unsend and delete-for-me, the 20-pin limit, outsiders and anon |
 | `room.sql` | couple-only reading (outsider, group member), no direct writes, `send_message` rules and rate limit, ticks and read-receipt consent, a new partner sees no old messages, account deletion |
 | `stickers.sql` | photo stickers: a third user reads no row and no file, functions only, size and 200 limit, sending only a live sticker of the room, what cleanup removes |
 | `sticker_packs.sql` | server packs: read by signed-in users only, no client writes or uploads, only a visible pack sticker can be sent |
+
+## Encrypted items (MA3-322, PB4)
+
+The design is `docs/PRIVACY_DESIGN.md` §5. New messages, secrets, scheduled messages, Room sounds and photo stickers are sealed on the phone (`src/features/crypto/envelope.ts`, `src/features/room/sealed/`). The server keeps who, when, kind and size, and holds the rest in `sealed` with `sender_key`, `recipient_key` (`device_keys`) and `rev`. Files are encrypted before upload, each with its own key inside the sealed value.
+
+- Columns are on `messages` (also `resealed_at`), `scheduled_messages`, `scheduled_arrivals`, `room_secrets` (the value itself in `private.secret_bodies`), `room_sounds` and `space_stickers`. Rows without `sealed` are the readable ones of older apps and keep working.
+- `private.check_sealed` accepts only my current key and my partner's (`stale_key` otherwise; the phone reads the keys again and seals once more).
+- Writers: `send_sealed`, `send_sealed_media`, `edit_sealed_message` (`stale_rev`), `add_sealed_preview`, `send_sealed_secret`, `save_sealed_scheduled`, `add_sealed_sticker`, `add_sealed_room_sound`. `open_secret(..., p_sealed)` hands a sealed secret only to an app that can open it.
+- `reseal_item`: after my partner's new phone, I encrypt again what their old one had not received (`device_keys.delivered_before`).
+- Server search does not find sealed messages; search moves to the phone's copy in PB6.
 
 ## Secret messages (MA3-11)
 

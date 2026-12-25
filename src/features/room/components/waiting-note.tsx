@@ -4,13 +4,20 @@ import { AppText } from '@/components/ui';
 import { MinTarget, Spacing, hitSlopFor } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 
-/** Under a message that waits for the network (MS8): why, and a way to give up on it. */
-export function WaitingNote({ onCancel }: { onCancel: () => void }) {
+/** Under a message that waits to be sent (MS8): why, and a way to give up on it. */
+export function WaitingNote({
+  reason,
+  onCancel,
+}: {
+  /** Set when it is not the network that is missing. */
+  reason?: string | null;
+  onCancel: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <View style={styles.row}>
       <AppText variant="caption" color="textSecondary" style={styles.text}>
-        {t('room.waitingNote')}
+        {reason ?? t('room.waitingNote')}
       </AppText>
       <Pressable
         accessibilityRole="button"

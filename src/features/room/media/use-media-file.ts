@@ -7,6 +7,7 @@ import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { unwrap } from '@/lib/query/unwrap';
 
 import { roomStore } from '../local';
+import { fileMeta, keepSealedFile } from '../sealed/files';
 import { mediaLink } from './api';
 import { MEDIA_BUCKET } from './logic';
 
@@ -26,6 +27,13 @@ export function useMediaFile(path: string | null) {
       const epoch = roomStore.epoch();
       const kept = await roomStore.fileUri(scope, cacheKey!);
       if (kept) return kept;
+      // `<space>/<kind>/<id>.jpg`, with `_thumb` for the small picture.
+      const fileName = path!.split('/').pop()!.split('.')[0];
+      const variant = fileName.endsWith('_thumb') ? 'thumb' : 'main';
+      const file = await fileMeta(scope, fileName.replace(/_thumb$/, ''));
+      if (file) {
+        return keepSealedFile(scope, cacheKey!, unwrap(await mediaLink(path!)), file, variant);
+      }
       const cached = await Image.getCachePathAsync(cacheKey!);
       if (cached) return `file://${cached}`;
       const link = unwrap(await mediaLink(path!));

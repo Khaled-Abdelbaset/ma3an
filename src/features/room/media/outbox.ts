@@ -6,8 +6,10 @@ import { roomStore } from '../local';
 import { keepMessage } from '../local/room';
 import { photoFile, voiceFile } from '../local/row';
 import { newClientId, withMessage } from '../logic';
+import { sealBytes } from '../sealed/files';
+import { sealing, type Sealer } from '../sealed/sealing';
 import type { History, Message, Outgoing } from '../types';
-import { sendMediaMessage, sendSoundMessage, uploadMedia } from './api';
+import { sendMediaMessage, sendSealedMedia, sendSoundMessage, uploadMedia } from './api';
 import { mediaErrorMessage } from './errors';
 import {
   photoPath,
@@ -62,6 +64,10 @@ async function deliver(
     return sent.error ?? sent.data!;
   }
   const report = (share: number) => progress(room, clientId, share);
+  // Before anything is uploaded: a refused send leaves no files behind.
+  const how = await sealing(room.spaceId);
+  if (how.mode === 'refused') return how.error;
+  if (how.mode === 'sealed') return deliverSealed(room, clientId, media, how.sealer, report);
   if (media.photo) {
     const thumb = await uploadMedia(
       photoPath(room.spaceId, clientId, true),
@@ -100,6 +106,64 @@ async function deliver(
     kind: 'voice',
     durationMs: media.voice.durationMs,
     waveform: media.voice.waveform,
+  });
+  return sent.error ?? sent.data!;
+}
+
+/** The same, with every file encrypted and its details inside the message. */
+async function deliverSealed(
+  room: Room,
+  clientId: string,
+  media: MessageMedia,
+  sealer: Sealer,
+  report: (share: number) => void,
+): Promise<Message | string> {
+  const { spaceId } = room;
+  const id = clientId;
+  const put = (path: string, bytes: ArrayBuffer, share: (done: number) => void) =>
+    uploadMedia(path, bytes, 'application/octet-stream', share);
+  const seal = async (uri: string, variant: 'main' | 'thumb') =>
+    sealBytes({ spaceId, fileId: id, variant }, await fileBytes(uri));
+
+  if (media.photo) {
+    const thumb = await seal(media.photo.thumbUri, 'thumb');
+    const main = await seal(media.photo.uri, 'main');
+    const failed =
+      (await put(photoPath(spaceId, id, true), thumb.bytes, (s) => report(s * 0.1))) ??
+      (await put(photoPath(spaceId, id), main.bytes, (s) => report(0.1 + s * 0.9)));
+    if (failed) return failed;
+    const sent = await sendSealedMedia(sealer, {
+      spaceId,
+      id,
+      kind: 'photo',
+      file: {
+        id,
+        key: main.key,
+        sha256: main.sha256,
+        thumbSha256: thumb.sha256,
+        bytes: main.size,
+        w: media.photo.width,
+        h: media.photo.height,
+      },
+    });
+    return sent.error ?? sent.data!;
+  }
+  if (!media.voice) return mediaErrorMessage(null);
+  const voice = await seal(media.voice.uri, 'main');
+  const failed = await put(voicePath(spaceId, id), voice.bytes, report);
+  if (failed) return failed;
+  const sent = await sendSealedMedia(sealer, {
+    spaceId,
+    id,
+    kind: 'voice',
+    file: {
+      id,
+      key: voice.key,
+      sha256: voice.sha256,
+      bytes: voice.size,
+      ms: media.voice.durationMs,
+      wave: media.voice.waveform,
+    },
   });
   return sent.error ?? sent.data!;
 }

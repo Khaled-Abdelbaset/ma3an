@@ -17,6 +17,9 @@ jest.mock('./api', () => ({
   sendSoundMessage: jest.fn(),
 }));
 
+// A build without the crypto modules: the plain path.
+jest.mock('../sealed/sealing', () => ({ sealing: async () => ({ mode: 'plain' }) }));
+
 const upload = jest.mocked(uploadMedia);
 const send = jest.mocked(sendMediaMessage);
 const sound = jest.mocked(sendSoundMessage);

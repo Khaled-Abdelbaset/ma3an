@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import type { Result } from '../api';
 import { roomErrorMessage } from '../errors';
 import { PAGE_SIZE } from '../logic';
+import { openMessages } from '../sealed/messages';
 import type { Cursor, Message } from '../types';
 
 /** One page of photo messages, newest first. RLS limits it as it does the chat. */
@@ -30,7 +31,7 @@ export async function loadPhotos(
       );
     }
     const { data, error } = await query;
-    return error ? failed(error) : { data, error: null };
+    return error ? failed(error) : { data: await openMessages(data), error: null };
   } catch (e) {
     return failed(e);
   }

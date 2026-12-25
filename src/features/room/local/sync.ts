@@ -22,7 +22,12 @@ const VOICE_CLEANUP_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const before = (iso: string) => new Date(Date.parse(iso) - SLACK_MS).toISOString();
 
 function latest(current: string | null, message: Message): string {
-  return [message.created_at, message.edited_at, message.deleted_at].reduce<string>(
+  return [
+    message.created_at,
+    message.edited_at,
+    message.deleted_at,
+    message.resealed_at,
+  ].reduce<string>(
     (top, time) => (time && (!top || Date.parse(time) > Date.parse(top)) ? time : top),
     current ?? '',
   );

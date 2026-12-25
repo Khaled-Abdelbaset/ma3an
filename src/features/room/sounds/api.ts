@@ -1,8 +1,12 @@
+import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
 import type { Result } from '../api';
 import { mediaLink, uploadMedia } from '../media/api';
+import { rememberFile, sealBytes } from '../sealed/files';
+import { openValue } from '../sealed/open';
+import { currentUserId, retryStale, sealing } from '../sealed/sealing';
 import { soundErrorMessage } from './errors';
 import { SOUNDS_BUCKET, SOUND_TYPES, soundPath, type SoundTake } from './logic';
 
@@ -13,10 +17,29 @@ function fail(e: unknown): { data: null; error: string } {
 }
 
 /** The sounds both of us can hear, newest first. */
+/** A sealed sound's name and file key come with it. */
+async function openSounds(rows: RoomSound[]): Promise<RoomSound[]> {
+  if (!rows.some((row) => row.sealed)) return rows;
+  const userId = await currentUserId();
+  return Promise.all(
+    rows.map(async (row) => {
+      if (!row.sealed) return row;
+      const payload = await openValue(userId, row, {
+        table: 'room_sounds',
+        spaceId: row.space_id,
+        senderId: row.created_by,
+        itemId: row.id,
+      });
+      if (payload?.file) await rememberFile({ userId, spaceId: row.space_id }, payload.file);
+      return { ...row, sealed: null, name: payload?.name ?? t('keys.unreadable') };
+    }),
+  );
+}
+
 export async function loadRoomSounds(spaceId: string): Promise<Result<RoomSound[]>> {
   try {
     const { data, error } = await supabase.rpc('list_room_sounds', { p_space: spaceId });
-    return error ? fail(error) : { data, error: null };
+    return error ? fail(error) : { data: await openSounds(data), error: null };
   } catch (e) {
     return fail(e);
   }
@@ -30,7 +53,8 @@ export async function loadRoomSound(id: string): Promise<Result<RoomSound | null
       .select('*')
       .eq('id', id)
       .maybeSingle();
-    return error ? fail(error) : { data, error: null };
+    if (error) return fail(error);
+    return { data: data ? (await openSounds([data]))[0] : null, error: null };
   } catch (e) {
     return fail(e);
   }
@@ -44,24 +68,53 @@ export async function saveRoomSound(
   icon: string,
 ): Promise<Result<RoomSound>> {
   try {
-    const bytes = await (await fetch(take.uri)).arrayBuffer();
+    let bytes = await (await fetch(take.uri)).arrayBuffer();
+    const how = await sealing(spaceId);
+    if (how.mode === 'refused') return { data: null, error: how.error };
+    const sealed =
+      how.mode === 'sealed'
+        ? sealBytes({ spaceId, fileId: take.id, variant: 'main' }, bytes)
+        : null;
+    if (sealed) bytes = sealed.bytes;
     const failed = await uploadMedia(
       soundPath(spaceId, take.id, take.format),
       bytes,
-      SOUND_TYPES[take.format],
+      sealed ? 'application/octet-stream' : SOUND_TYPES[take.format],
       () => {},
       SOUNDS_BUCKET,
     );
     if (failed) return { data: null, error: failed };
-    const { data, error } = await supabase.rpc('add_room_sound', {
+    const details = {
       p_space: spaceId,
       p_id: take.id,
-      p_name: name,
       p_icon: icon,
       p_format: take.format,
       p_duration_ms: take.durationMs,
+    };
+    if (!sealed) {
+      const { data, error } = await supabase.rpc('add_room_sound', { ...details, p_name: name });
+      return error ? fail(error) : { data, error: null };
+    }
+    let refused: string | null = null;
+    const { data, error } = await retryStale(async () => {
+      const now = await sealing(spaceId);
+      if (now.mode !== 'sealed') {
+        refused = now.mode === 'refused' ? now.error : t('error.generic');
+        return { data: null, error: null };
+      }
+      const { sealer } = now;
+      return supabase.rpc('add_sealed_room_sound', {
+        ...details,
+        p_sealed: sealer.seal({ table: 'room_sounds', spaceId, itemId: take.id }, 1, {
+          name: name.trim(),
+          file: { id: take.id, key: sealed.key, sha256: sealed.sha256, bytes: sealed.size },
+        }),
+        p_sender_key: sealer.senderKey,
+        p_recipient_key: sealer.recipientKey,
+      });
     });
-    return error ? fail(error) : { data, error: null };
+    if (refused) return { data: null, error: refused };
+    return error || !data ? fail(error) : { data: (await openSounds([data]))[0], error: null };
   } catch (e) {
     return fail(e);
   }

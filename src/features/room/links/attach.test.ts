@@ -51,7 +51,7 @@ it('attaches the card of the first link and shows it', async () => {
   await attachLinkPreview(target, message);
 
   expect(buildPreview).toHaveBeenCalledWith('https://a.com/x');
-  expect(saveLinkPreview).toHaveBeenCalledWith('m1', preview);
+  expect(saveLinkPreview).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }), preview);
   expect(keepMessage).toHaveBeenCalledWith(target, saved, false);
   const history = target.client.getQueryData<History>(queryKeys.roomMessages('u', 's'));
   expect(history?.pages[0][0]).toEqual(saved);

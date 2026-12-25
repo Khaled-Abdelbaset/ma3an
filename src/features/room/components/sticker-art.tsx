@@ -11,7 +11,7 @@ import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { unwrap } from '@/lib/query/unwrap';
 
 import { builtinSticker } from '../stickers/catalog';
-import { stickerLink } from '../stickers/photo-api';
+import { openedSticker, stickerLink } from '../stickers/photo-api';
 import { PACK_BUCKET } from '../stickers/packs';
 import { photoStickerId, STICKER_BUCKET, stickerPath } from '../stickers/photo';
 import { StickerSpace } from '../stickers/space-context';
@@ -37,11 +37,16 @@ type Stored = { bucket: string; path: string };
  * The image cache is keyed by bucket and path, so each phone downloads a sticker once and can
  * draw it offline afterwards.
  */
-function useStoredSource(stored: Stored | null) {
+function useStoredSource(stored: Stored | null, ephemeral: boolean) {
   const cacheKey = stored ? `${stored.bucket}/${stored.path}` : null;
   const { data } = useQuery({
-    queryKey: queryKeys.photo(`${cacheKey}`),
+    queryKey: queryKeys.photo(`${cacheKey}${ephemeral ? ':secret' : ''}`),
     queryFn: async () => {
+      if (stored!.bucket === STICKER_BUCKET) {
+        const [spaceId, file] = stored!.path.split('/');
+        const opened = await openedSticker(spaceId, file.split('.')[0], ephemeral);
+        if (opened) return opened;
+      }
       const cached = await Image.getCachePathAsync(cacheKey!);
       return cached ? `file://${cached}` : unwrap(await stickerLink(stored!.bucket, stored!.path));
     },
@@ -81,7 +86,7 @@ function useStoredSticker(id: string): Stored | null {
 export function StickerArt({ id, size, animate, ephemeral, onReady }: Props) {
   const theme = useTheme();
   const builtin = builtinSticker(id);
-  const stored = useStoredSource(useStoredSticker(id));
+  const stored = useStoredSource(useStoredSticker(id), !!ephemeral);
   const drawn = statusSticker(id);
   // A drawn one needs no loading.
   const isDrawn = drawn !== undefined;

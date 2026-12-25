@@ -108,6 +108,11 @@ export function createRoomStore(open: () => Promise<SqlDb | null>, files: FileAr
         if (!before && !insert) continue;
         // An older answer arriving late must not bring unsent words back.
         if (before?.deleted_at && !next.deleted_at) continue;
+        // Nor an older sealed version, nor one that cannot be opened over words that are here.
+        if (before && !next.deleted_at) {
+          const [had, has] = [before.rev ?? 1, next.rev ?? 1];
+          if (has < had || (next.unreadable && !before.unreadable && has === had)) continue;
+        }
         if (before && next.deleted_at) await dropAttachments(db, scope, before);
         await db.run(
           'INSERT OR REPLACE INTO messages (user_id, space_id, id, at, row) VALUES (?, ?, ?, ?, ?)',

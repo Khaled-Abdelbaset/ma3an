@@ -13,7 +13,13 @@ export type Keyring = {
 };
 
 /** A published key, as the server lists it. */
-export type ServerKey = { keyId: string; publicKey: string; replaced: boolean };
+export type ServerKey = {
+  keyId: string;
+  publicKey: string;
+  replaced: boolean;
+  /** What the phone before this one had heard of; null or missing when unknown. */
+  deliveredBefore?: string | null;
+};
 
 /** Secure store values are small; older keys than this can only matter for very old items. */
 export const EARLIER_KEYS_KEPT = 8;

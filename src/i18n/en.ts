@@ -671,7 +671,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
     "Your device's push token to send reminders, and your notification choices and quiet hours.",
   'privacy.data.room': 'The private room',
   'privacy.data.roomBody':
-    'In a couple space: messages, status, mood, photos and voice notes. Only the two of you see them.',
+    'In a couple space: messages, status, mood, photos and voice notes. Only the two of you see them. Once you both have this version, new messages, photos and voice notes are end-to-end encrypted.',
   'privacy.data.backup': 'Backup',
   'privacy.data.backupBody':
     'Only if you turn it on: a copy of your Room in your own Google Drive, locked with your password. We never receive it.',
