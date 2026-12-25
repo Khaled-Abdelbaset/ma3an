@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Banner, Dialog } from '@/components/ui';
 import { useSession } from '@/features/auth/session-provider';
+import { resealFor } from '@/features/room/sealed/reseal';
 import { useMyRoom } from '@/features/room/use-my-room';
 import { useTranslation } from '@/i18n';
 
-import { useDeviceKey, useStartFresh } from '../use-keys';
+import { useDeviceKey, usePartnerKey, useStartFresh } from '../use-keys';
 
 /**
  * The start-up check (PRIVACY_DESIGN.md §3.4). It publishes this phone's key without a word; it
@@ -23,6 +24,13 @@ function KeyQuestions() {
   const fresh = useStartFresh();
   // Asked once per run; Room settings keeps the way back.
   const [closed, setClosed] = useState<string | null>(null);
+  // When my partner is on a new phone, what they have not received is encrypted again.
+  const spaceId = room?.id;
+  const theirs = usePartnerKey(room?.partnerId ?? '').data;
+  const ready = state === 'ready';
+  useEffect(() => {
+    if (ready && spaceId && theirs) void resealFor(spaceId, theirs);
+  }, [ready, spaceId, theirs]);
   if (!room || closed === state) return null;
 
   if (state === 'replaced') {
