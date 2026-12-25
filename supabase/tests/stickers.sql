@@ -166,8 +166,9 @@ select pg_temp.check_('grants: anon calls no sticker function',
   and not has_function_privilege('authenticated', 'public.stale_sticker_files(integer)', 'execute'));
 select pg_temp.check_('grants: anon reads no sticker',
   not has_table_privilege('anon', 'public.space_stickers', 'select'));
-select pg_temp.check_('bucket: private, webp, 100 KB',
-  (select not public and file_size_limit = 102400 and allowed_mime_types = array['image/webp']
+select pg_temp.check_('bucket: private, webp or encrypted, 100 KB plus the 33 bytes of encryption',
+  (select not public and file_size_limit = 102433
+      and allowed_mime_types = array['image/webp', 'application/octet-stream']
    from storage.buckets where id = 'space-stickers'));
 
 select name, ok from results order by ok, name;

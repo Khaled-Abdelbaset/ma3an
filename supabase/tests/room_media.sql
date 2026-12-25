@@ -212,9 +212,9 @@ select pg_temp.check_('grants: anon calls no media function',
   and not has_function_privilege('authenticated', 'public.stale_media_files(integer)', 'execute'));
 select pg_temp.check_('grants: anon reads no media',
   not has_table_privilege('anon', 'public.room_media', 'select'));
-select pg_temp.check_('bucket: private, jpeg and m4a, 700 KB',
-  (select not public and file_size_limit = 716800
-      and allowed_mime_types = array['image/jpeg', 'audio/mp4']
+select pg_temp.check_('bucket: private, jpeg, m4a or encrypted, 700 KB plus the 33 bytes of encryption',
+  (select not public and file_size_limit = 716833
+      and allowed_mime_types = array['image/jpeg', 'audio/mp4', 'application/octet-stream']
    from storage.buckets where id = 'room-media'));
 
 select name, ok from results order by ok, name;
