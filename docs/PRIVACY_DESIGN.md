@@ -1,8 +1,8 @@
 # Private Room: phone storage, encryption and backup (PB1)
 
-**Status: design, waiting for the owner's approval.** Nothing here is built. Stories are in
-[PRIVACY_BACKUP_SPRINT.md](PRIVACY_BACKUP_SPRINT.md). Where this text says "recommended", it is a
-default for an open question ([§14](#14-questions-for-the-owner)).
+**Status: approved by the owner on 2026-12-25 ([§15](#15-owners-answers-2026-12-25)).** Only PB2 (storage on the phone) and the Drive connection are built. Stories are in
+[PRIVACY_BACKUP_SPRINT.md](PRIVACY_BACKUP_SPRINT.md). Words such as "recommended" below are now
+decided.
 
 ## 1. What changes
 
@@ -14,8 +14,9 @@ default for an open question ([§14](#14-questions-for-the-owner)).
 - Each person can back up to their own Google Drive, protected by a password they choose.
 - Tasks does not change.
 
-**Not encrypted in this sprint** (say so in the privacy text): reactions, mood and status (also the
-custom mood text), drawing board, nicknames, Room name, special dates, the lock question, pings.
+**Also encrypted (PB12, [§14](#14-everything-else-private-in-the-room-pb12)):** special dates, drawing
+board, mood and status, reactions, Room nicknames, Room name, lock question. §14.5 lists what cannot
+be.
 
 ## 2. Crypto library
 
@@ -85,7 +86,7 @@ At start, after sign-in, the app compares the server's current key for me with t
 | Has the current key | Same | Normal |
 | No key (reinstall, new phone) | Has a key | Ask: **Restore from Google Drive** or **Start fresh**. Nothing is published until the person chooses |
 | Restored key | Same | Old chats are back; the partner notices nothing |
-| Start fresh | Replaced | Old history is gone on this phone. Partner sees the notice |
+| Start fresh | Replaced | Old history is gone on this phone. Partner sees the notice, and shares the Room key again (§14.1) |
 | Old key | Newer key | "This account is now used on another phone". No sending from this one |
 
 No silent failure after "start fresh":
@@ -230,7 +231,8 @@ newer than the last backup.
 
 ## 7. Notifications
 
-**Recommended: keep the text out of the push.** The notification shows the partner's nickname and
+**Keep the text out of the push.** The notification shows the partner's name (the account name once
+nicknames are sealed, §14.4) and
 "New message", "Photo", "Voice note" or "A sound", as `notify-new-message` already does when previews
 are off. It is reliable also when the app is closed, and needs no native code. The "show message text"
 switch goes away for messages (it stays for moods).
@@ -249,7 +251,7 @@ later story on top of this design without changing the format.
 | Pins | Ids as today; the pinned bar and list are read locally |
 | Replies | Only the link travels; the quote comes from the local copy. A quoted item that is gone shows "Message not available" |
 | Edit, delete, unsend | §6.4. Server windows stay |
-| Reactions | Unchanged (not encrypted) |
+| Reactions | The emoji is sealed with the Room key (§14) |
 | Scheduled | Sealed when scheduled; delivered by the same job as a sealed row. A repeat sends the same ciphertext, which is why its AAD uses the schedule id. The sender can read and edit their own |
 | Secrets | §5.3 |
 | Photos screen, storage screen | Read the local files. Storage shows phone use, backup size, and the small server use |
@@ -276,7 +278,7 @@ shows no Room content (only dates and sizes).
 | --- | --- |
 | Google Drive | **Connect**; then the account's email, **Change account**, **Disconnect** (asks: keep or delete the backup in Drive) |
 | Password | Asked when backup is first switched on; **Change password** |
-| Automatic backup | **Off / Daily / Weekly / Monthly**. Off until Drive is connected and a password is set; then *recommended* Daily |
+| Automatic backup | **Off / Daily / Weekly / Monthly**. Off until Drive is connected and a password is set; then Daily |
 | Wi-Fi only | Switch, on by default. Applies to automatic backup; **Back up now** on mobile data asks first |
 | Back up now | Starts at once |
 | Last backup | Date, time and size, or "Never". After two missed periods it turns into a warning |
@@ -326,7 +328,7 @@ Files in the app folder:
 | File | Content |
 | --- | --- |
 | `ma3an-<user>-header.json` | Format version, Argon2id settings and salt, wrapped master key, name of the current snapshot and its hash, date, app version |
-| `ma3an-<user>-db-<id>.bin` | Encrypted snapshot: messages, keyring (current and earlier private keys), file list, settings |
+| `ma3an-<user>-db-<id>.bin` | Encrypted snapshot: messages, keyring (current and earlier private keys and Room keys), file list, settings |
 | `ma3an-<user>-f-<file id>.bin` | One encrypted media file; uploaded once, never changed |
 
 Snapshot and files are encrypted with AES-256-GCM keys derived from the master key (HKDF, a random
@@ -345,7 +347,7 @@ is the same as before, so waiting items still open and the partner sees no chang
 
 ## 10. Existing data and rollout
 
-**Recommended: move it to the phones.**
+**Move it to the phones.**
 
 1. One new APK for both phones. Database changes are additive; old send functions keep working.
 2. PB2 downloads the whole existing history and files into each phone.
@@ -369,25 +371,26 @@ memory on a large native library.
 
 ## 12. Stories
 
-Paths for PB2 and Drive are proposals; what those two branches actually build wins. Migration names
+PB2 and the Drive connection are merged. Migration names
 start at `202701NN...`, one block per story, so parallel branches do not collide.
 
 | Story | Build | Files | DB migrations | Needs |
 | --- | --- | --- | --- | --- |
-| **PB2** (in progress) | Local database, media on the phone, import of history | `src/features/chat-store/`, `room/use-room.ts`, `room/media/` | None, or the `seq` cursor (§6.2) | nothing |
-| **Drive** (in progress) | Connect and disconnect, upload, list, download, delete in the app folder | `src/features/backup/drive.ts` | None | nothing |
-| **PB3** keys | Spike build; `crypto/primitives.ts`, `crypto/keys.ts`; publish and fetch; start-up check (§3.4); safety code; notices | `src/features/crypto/`, `room/components/room-settings.tsx`, `app/_layout.tsx` | `20270101…`: `device_keys`, `publish_device_key`, RLS, SQL test | nothing |
+| **PB2** (built, [ROOM_STORAGE.md](ROOM_STORAGE.md)) | Local database and media on the phone | `src/features/room/local/` | None (the `seq` cursor of §6.2 is not built) | nothing |
+| **Drive** (built, [BACKUP_SETUP.md](BACKUP_SETUP.md)) | Connect and disconnect, upload, list, download, delete in the app folder | `src/features/backup/drive.ts` | None | nothing |
+| **PB3** keys | Spike build; `crypto/primitives.ts`, `crypto/keys.ts`; publish and fetch; start-up check (§3.4); safety code; notices; the per-Room switch (§14.3) | `src/features/crypto/`, `room/components/room-settings.tsx`, `app/_layout.tsx` | `20270101…`: `device_keys`, `publish_device_key`, `spaces.sealed_from`, RLS, SQL test | nothing |
 | **PB4** encrypt | `crypto/envelope.ts`, `crypto/file.ts`; seal on send, open on receive; re-seal; stickers from photos and sounds; secrets and scheduled | `room/api.ts`, `outbox.ts`, `media/`, `sounds/`, `stickers/photo-api.ts`, `scheduled/`, `secret/` | `20270102…`: sealed columns, relaxed content checks, `send_sealed*`, `reseal_item`, `edit_message` with `rev`, scheduled and secret variants, bucket types | PB3 |
 | **PB5** notifications | Push texts per kind; remove the message preview switch and its onboarding step; privacy text (§13) | `functions/notify-new-message/`, privacy and permissions screens, i18n, policy | None (function deploy) | nothing |
-| **PB6** features | Search, stars, pins, replies, edit, delete from the local copy; catch-up by `seq` | `room/search`, `stars`, `reply`, `selection`, `chat-store` | `20270104…`: `seq` if PB2 did not | PB2, PB4 |
+| **PB6** features | Search, stars, pins, replies, edit, delete from the local copy; catch-up by `seq` | `room/search`, `stars`, `reply`, `selection`, `room/local` | `20270104…`: `seq` | PB2, PB4 |
 | **PB7** backup | Backup screen and states (§9.1), password, snapshot, incremental upload, Off/Daily/Weekly/Monthly (§9.2), privacy text | `src/features/backup/`, settings screen | None | PB2, PB3, Drive |
 | **PB8** restore | Restore flow at first start and in settings | `src/features/backup/`, key check screen | None | PB7 |
-| **PB9** server cleanup | `confirm_saved`, `confirm_history_saved`, per-Room switch, 30-day limit, nightly job, "not delivered" | `chat-store`, `room/api.ts`, `functions/cleanup-room-media` | `20270105…` | PB4, PB6; switched on only after PB8 is proven |
-| **PB10** performance | Measure a long chat before and after; paging from the database, image sizes, storage screen | `chat-store`, `media/`, storage screen | Index only if needed | PB6 |
+| **PB9** server cleanup | `confirm_saved`, `confirm_history_saved`, per-Room switch, 30-day limit, nightly job, "not delivered" | `room/local` (`dropRemovedFiles` must not treat a removed server record as "delete", and the delivered mark is sent before saving), `room/api.ts`, `functions/cleanup-room-media` | `20270105…` | PB4, PB6; switched on only after PB8 is proven |
+| **PB10** performance | Measure a long chat before and after; paging from the database, image sizes, storage screen | `room/local`, `media/`, storage screen | Index only if needed | PB6 |
+| **PB12** Room details | Everything else private in the Room (§14.6) | see §14.6 | `20270106…` | PB3, PB4 envelope |
 | **PB11** text | Review of all privacy text (§13), in-app explanations and warnings, Arabic and English; Play data safety | `docs/PRIVACY_POLICY.md`, `docs/PLAY_STORE.md`, `privacy/`, i18n | None | final behaviour |
 
 **Parallel:** PB3 and PB5 now, beside PB2 and Drive. PB4 starts when PB3's `crypto` interface is
-merged. Then PB6 and PB7 together, then PB8. PB9, PB10 and PB11 can run together after that. PB4 and
+merged. Then PB6, PB7 and PB12 together, then PB8. PB9, PB10 and PB11 can run together after that. PB4 and
 PB6 both touch `room/api.ts` and `outbox.ts`, so not at the same time.
 
 **Tests for each:** pure logic with Jest (envelope round trip, tampered AAD, wrong key, wrong
@@ -405,7 +408,7 @@ restore and deletion. A test that reads the database and storage must show no re
 | `src/i18n/en.ts` and `ar.ts` | `privacy.data.roomBody` (and a new backup line), `privacy.delete.dialogMessage` (the Drive backup), `privacy.flag.push_previews` and `setup.push_previews.*` (§7), the new Backup screen and warnings |
 | Onboarding permissions (`src/features/permissions/`) | The message preview step goes (§7) |
 | `docs/PLAY_STORE.md` | Data safety: messages encrypted end to end, optional backup to the user's own Drive |
-| `docs/REQUIREMENTS.md` | Remove "proposed" and "until released" as each part ships |
+| `docs/REQUIREMENTS.md` | Remove "until released" as each part ships |
 | Google sign-in consent screen | Its privacy policy link must lead to the current text |
 
 `policy.test.ts` checks one way only: every line in the app is in the document. A line added only to
@@ -422,8 +425,9 @@ While one phone runs the old app, the old statements still hold for that Room.
 | --- | --- | --- |
 | Now | Servers can read messages (as written today) | Anything below |
 | PB2 | A copy of the chat and media is kept on your phone and removed when you sign out | That the server no longer keeps them, or cannot read them |
-| PB3 + PB4 on both phones | **New** messages, photos, voice notes and sounds are end-to-end encrypted | "All your chats": old ones stay readable until deleted. That reactions, mood, drawing or Tasks are encrypted |
+| PB3 + PB4 on both phones | **New** messages, photos, voice notes and sounds are end-to-end encrypted | "All your chats": old ones stay readable until deleted. That reactions, mood, drawing, dates, names (until PB12) or Tasks are encrypted |
 | PB5 | Message notifications never contain the text | |
+| PB12, switched and old rows converted | Special dates, drawings, moods, reactions, Room nicknames, Room name and lock question are encrypted | "Everything is encrypted": the list in §14.5, including all of Tasks, is not |
 | PB7 | You can back up to your own Google Drive, locked with your password | That it can be restored; that it runs at a fixed time |
 | PB8 | You can restore on a new phone with your password | |
 | PB9, switched on and old data deleted | The server removes items after your partner's phone saves them, or after 30 days | That nothing is kept: who sent what, when and its size stay, and copies may linger in the provider's logs or backups |
@@ -441,24 +445,119 @@ password can be recovered.
 | PB7 | You can back up your Room to a hidden folder in your own Google Drive, locked with a password you choose. We never receive the password. If you forget it, the backup cannot be opened by anyone. | يمكنك حفظ نسخة احتياطية من غرفتكما في مجلد مخفي في حسابك على Google Drive، مقفلة بكلمة مرور تختارها. لا تصلنا كلمة المرور أبدًا، وإذا نسيتها فلن يستطيع أحد فتح النسخة. |
 | PB9 | Our servers delete a message or file after your partner's phone has saved it, or after 30 days. | تحذف خوادمنا الرسالة أو الملف بعد أن يحفظه هاتف شريكك، أو بعد ٣٠ يومًا. |
 
-## 14. Questions for the owner
+## 14. Everything else private in the Room (PB12)
 
-Each has a recommended answer. "Yes to all" is enough.
+The owner's decision (2026-12-25): encrypt all sensitive user data in the Room, in this sprint.
+Tasks stays as it is.
 
-1. **Notifications:** show only "New message" (or "Photo", "Voice note"), not the text?
-   *Recommended: yes.* It always works; showing text can come later.
-2. **Recovery:** a password you choose (already decided). At least 8 characters. Forget it and the
-   backup is lost for good. *Recommended: keep, no second recovery key.*
-3. **Server copy after delivery:** keep nothing, not even a small photo preview?
-   *Recommended: nothing.*
-4. **A phone that stays off:** how long does the server hold things? *Recommended: 30 days*, then
-   the sender sees "not delivered" and can send again.
-5. **Old chat:** move it to both phones, or start empty? *Recommended: move it*, and delete from the
-   server only after you say yes.
-6. **Drawing board, mood text and special dates:** encrypt them too?
-   *Recommended: yes, later, not in this sprint.*
-7. **One phone per person,** like WhatsApp? *Recommended: yes.*
-8. **Signing out removes the chat from that phone** (the app warns and offers a backup first)?
-   *Recommended: yes.*
-9. **Automatic backup:** how often, once it is set up? *Recommended: Daily*, Wi-Fi only. Android
-   decides the exact time.
+### 14.1 A Room key
+
+Messages are delivered once and then removed, so the pair secret is enough for them. Dates,
+drawings, names and the lock question **stay on the server**, must survive a new phone, and the lock
+question is written before there is a partner. They use a second key:
+
+- **Room key:** 32 random bytes, made by the creator's phone, kept in the secure store and in the
+  backup keyring. Each has an `epoch` number.
+- The server holds it only **wrapped for the other person** with the pair secret (§5.1 format):
+  `room_key_wraps (space_id, epoch, user_id, sender_key, recipient_key, wrapped, created_at)`.
+- When a partner joins or gets a new phone, the other phone asks once, "Let <name> see your Room's
+  details?", and then wraps the key. The question matters: a server that handed out a false public
+  key would otherwise be given everything. Until then the new phone shows "Waiting for your partner
+  to open the app", and cannot show the lock question or unlock.
+- A new phone that starts fresh therefore loses no dates or drawings: the partner's phone shares the
+  key again. If **both** phones lose it without a backup, this content cannot be read by anyone, and
+  the Room has to be left and made again.
+- When a member leaves, the one who stays makes a new epoch and re-seals what a newcomer can see
+  (lock question, Room name, their nickname). Older dates and drawings are already hidden from a
+  newcomer by row security and stay under the old key.
+
+Each value is sealed like a message, from the Room key and a random salt, in new columns `sealed`
+and `epoch`, with AAD `ma3an|room|<table>|<space>|<row id>|<epoch>`.
+
+### 14.2 What is sealed
+
+| Data | Inside `sealed` | Notes |
+| --- | --- | --- |
+| Special dates | Title, day, repeat, direction, icon, reminder days, show on home | Reminders are already scheduled on each phone. The 50 limit stays. Sorting moves to the phone |
+| Drawing board | Points, colour, tool, size | New `draw_stroke_sealed`; erasing empties `sealed`. Who drew and when stay readable |
+| Mood and status | Preset, emoji, custom text | New `set_status_sealed`. Day and end time stay readable |
+| Reactions | The emoji | Added to the owner's list because it is Room content. The server's allowed-emoji check goes |
+| Room nicknames | The nickname | Only in Rooms. Tasks nicknames do not change |
+| Room name | The name | |
+| Lock question | The question and a random **lock secret** | Below |
+
+**Date lock.** Today the server receives the date and keeps a bcrypt hash. A date has so few
+possible values that whoever holds the database could guess it. New: the phone sends
+`proof = HMAC-SHA256(lock secret, "lock|<space>|<date>[ <time>]")`; the server hashes and checks
+that, with the same try limits, and never sees the date. The lock secret travels sealed with the
+question, so it survives a new Room key. An existing lock is converted at the next right answer
+(`upgrade_room_lock`); until then the old hash stays. `create_room_sealed` takes a space id chosen by
+the phone, so the question can be sealed before the Room exists.
+
+### 14.3 The installed app (version 4) while migrations run
+
+- Migrations only add: nullable columns, loosened `not null` and checks, new functions beside the old
+  ones. No rename, no drop, no changed arguments or return types (a list of columns that must grow
+  gets a new function name). Version 4 works unchanged after they are applied.
+- New apps write sealed values only after the Room is **switched**: `spaces.sealed_from`, set by a
+  function only when both members have published a device key, which version 4 never does.
+- After the switch the old write functions refuse Room plaintext. A phone put back on version 4
+  would see blank items, so both phones must stay updated.
+- Then one phone converts the existing rows in place (`seal_existing`, safe to repeat): read, seal,
+  empty the old column. This is at the same step, and needs the same owner's yes, as removing old
+  chat (§10). Copies may remain in provider logs or backups.
+- The old functions and columns are dropped in a later migration.
+
+### 14.4 Notifications
+
+The server can no longer read Room nicknames, moods or emojis.
+
+| Push | Becomes |
+| --- | --- |
+| Title of every Room push (message, secret, scheduled, status, reaction, ping) | The partner's **account name**, not the nickname |
+| Status | "New status", without the mood. The function already does this when the fields are empty |
+| Reaction | "Reacted to your message", without the emoji. `notify-reaction` must change and be deployed **before** any Room is switched |
+| Ping | Unchanged: the kind of nudge is not content |
+| Special date reminders | Unchanged: made on the phone, which can read the title |
+
+The "show text in notifications" switch then has nothing left to show for the Room, and is removed.
+Tasks notifications keep using Tasks nicknames.
+
+### 14.5 What still cannot be encrypted
+
+The server needs it to work, so it can see it:
+
+- Accounts: email, account name, profile picture, push token, language.
+- Who is in a Room, the invite code, when each joined.
+- For every item: who, when, what kind (text, photo, voice, ...) and how big; delivered, saved and
+  read marks; reply, pin and star links; which item was reacted to.
+- When strokes were drawn and by whom; when a status was set and when it ends; how many special
+  dates there are.
+- Scheduled messages' send time and repeat; secrets' timer and when they were opened.
+- Pings (kind, when, to whom), presence and typing, notification settings, quiet hours, lock try
+  counts and whether the answer has a time.
+- Everything in Tasks (by the owner's choice for now).
+
+### 14.6 The story
+
+| | |
+| --- | --- |
+| Estimate | About 13 points |
+| Files | `src/features/crypto/room-key.ts`; `features/dates/`; `room/board/`; `features/status/`; `features/reactions/`; `room/name/`, `room/components/nickname-settings.tsx`; `features/room-lock/`, `room/room-api.ts`, `my-room.ts`; `lib/realtime.ts`; `functions/notify-reaction` (and the other notify functions, to drop the nickname lookup); privacy text (§13) |
+| Migrations (`20270106…`) | `room_key_wraps` and its functions; `sealed`/`epoch` columns and loosened checks; `create_room_sealed`, `upgrade_room_lock`, sealed lock set/check/reset, `draw_stroke_sealed`, `set_status_sealed`, `set_reaction_sealed`, `set_room_name_sealed`, `set_room_nickname_sealed`, `seal_existing`; RLS and SQL tests |
+| Needs | PB3 (keys and the switch) and PB4's `crypto/envelope.ts`. PB7 must put Room keys in the backup |
+| Parallel | 12a Room key and date lock first; then 12b dates, name, nicknames and 12c board, mood, reactions side by side. All can run beside PB6 and PB7. After PB5 for the notify functions; PB11 comes after it |
+
+## 15. Owner's answers (2026-12-25)
+
+| # | Question | Answer |
+| --- | --- | --- |
+| 1 | Notification text | Never the message text |
+| 2 | Recovery | A password the person chooses, at least 8 characters, no recovery key |
+| 3 | Server copy after delivery | Nothing |
+| 4 | Phone that stays off | 30 days, then "not delivered" and send again |
+| 5 | Old chat | Move to the phones; delete from the server after the owner says yes |
+| 6 | Other private Room data | **Widened:** encrypt all of it in this sprint: special dates, drawing board, mood and status text, Room nicknames, Room name, lock question (PB12, §14) |
+| 7 | Phones per person | One |
+| 8 | Signing out | Removes the chat from that phone, after a warning and a backup offer |
+| 9 | Automatic backup | Daily, Wi-Fi only; Android decides the exact time |
