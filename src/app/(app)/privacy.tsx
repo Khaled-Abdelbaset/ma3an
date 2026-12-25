@@ -22,7 +22,7 @@ import { useTheme } from '@/hooks/use-theme';
 import type { MessageKey } from '@/i18n/core';
 import { useTranslation } from '@/i18n/use-translation';
 
-const DATA_ITEMS = ['account', 'habits', 'nicknames', 'push', 'room', 'never'] as const;
+const DATA_ITEMS = ['account', 'habits', 'nicknames', 'push', 'room', 'backup', 'never'] as const;
 
 /**
  * X9: what the app keeps about me in plain words, the switches for what others may see (stored on
