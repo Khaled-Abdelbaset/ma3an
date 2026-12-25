@@ -134,7 +134,11 @@ export async function roomWriter(spaceId: string, table: RoomTable): Promise<Roo
   };
 }
 
-/** The value of a sealed row, or null when this phone cannot open it. */
+/**
+ * The value of a sealed row, or null when this phone cannot open it. Throws when the server
+ * cannot be asked: a list with rows missing must not be taken for the whole list (a date left out
+ * would lose its reminder).
+ */
 export async function openRoomRow<T>(
   spaceId: string,
   table: RoomTable,
@@ -143,10 +147,11 @@ export async function openRoomRow<T>(
 ): Promise<T | null> {
   const { sealed, epoch } = row;
   if (!sealed || !epoch || !cryptoSupported()) return null;
+  const state = await roomState(spaceId);
+  const key = epoch === state.epoch ? state.key : await roomKeyOf(state.userId, spaceId, epoch);
+  if (!key) return null;
   try {
-    const state = await roomState(spaceId);
-    const key = epoch === state.epoch ? state.key : await roomKeyOf(state.userId, spaceId, epoch);
-    return key ? openRoomValue<T>(key, { table, spaceId, rowId, epoch }, sealed) : null;
+    return openRoomValue<T>(key, { table, spaceId, rowId, epoch }, sealed);
   } catch {
     return null;
   }

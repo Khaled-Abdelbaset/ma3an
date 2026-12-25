@@ -4,7 +4,7 @@
  * old readable rows once the owner said yes.
  */
 import { loadKeys } from '@/features/crypto/api';
-import { checkDeviceKey, keepRoomKey, pairSecret } from '@/features/crypto/keys';
+import { checkDeviceKey, findRoomKey, keepRoomKey, pairSecret } from '@/features/crypto/keys';
 import { newRoomKey, sealRoomValue, wrapRoomKey, type RoomTable } from '@/features/crypto/room-key';
 import { roomStep, type RoomStep } from '@/features/crypto/room-steps';
 import { supabase } from '@/lib/supabase';
@@ -71,13 +71,12 @@ export async function shareRoomKey(spaceId: string): Promise<void> {
   forgetRoomState(spaceId);
   const state = await roomState(spaceId);
   const epoch = Math.max(state.epoch, 1);
-  let key = state.key;
-  if (!key) {
-    if (state.epoch > 0) throw new Error('no_room_key');
-    key = newRoomKey();
-    // Kept first: a key the other phone has and this one lost would be of no use.
-    await keepRoomKey(userId, spaceId, epoch, key);
-  }
+  if (!state.key && state.epoch > 0) throw new Error('no_room_key');
+  // Kept before it is sent: a key the other phone has and this one lost would be of no use. The
+  // first one kept stays, so a second try after a failed send sends the same key.
+  if (!state.key) await keepRoomKey(userId, spaceId, epoch, newRoomKey());
+  const key = state.key ?? (await findRoomKey(userId, spaceId, epoch));
+  if (!key) throw new Error('no_room_key');
   const secret = await pairSecret(userId, mine.keyId, theirs.publicKey);
   if (!secret) throw new Error('not_ready');
   const context = { spaceId, epoch, senderKey: mine.keyId, recipientKey: theirs.keyId };

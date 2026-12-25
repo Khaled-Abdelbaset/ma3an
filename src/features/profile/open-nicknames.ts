@@ -12,11 +12,12 @@ export type StoredNickname = {
 /** The words of a row, or null when this phone cannot open it. */
 export async function nicknameText(row: StoredNickname): Promise<string | null> {
   if (!row.sealed) return row.nickname;
+  // A nickname is decoration: not being able to read it must not fail the screen around it.
   const value = await openRoomRow<{ nickname: string }>(
     row.space_id,
     'nicknames',
     row.owner_id,
     row,
-  );
+  ).catch(() => null);
   return value?.nickname ?? null;
 }
