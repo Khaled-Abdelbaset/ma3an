@@ -634,9 +634,9 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'privacy.flag.presence_visible.hint': 'Your partner sees that you are here or typing now',
   'privacy.flag.read_receipts': 'Read receipts',
   'privacy.flag.read_receipts.hint': 'The other person sees when you read their message',
-  'privacy.flag.push_previews': 'Message text in notifications',
+  'privacy.flag.push_previews': 'Mood in notifications',
   'privacy.flag.push_previews.hint':
-    'Private messages show their text in the notification instead of a generic line. Habit notifications are not affected.',
+    "A notification about your partner's mood says what it is instead of a generic line. Message notifications never show the message.",
   'privacy.flag.mood_sharing': 'Share your mood',
   'privacy.flag.mood_sharing.hint': 'Your partner sees the mood you choose',
   'privacy.flag.photo_sharing': 'Share photos',
@@ -1271,10 +1271,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'setup.mood_sharing.name': 'Share your mood',
   'setup.mood_sharing.title': 'Tell your partner how you feel',
   'setup.mood_sharing.body': 'Your partner sees the mood you choose, and only when you choose one.',
-  'setup.push_previews.name': 'Message text in notifications',
-  'setup.push_previews.title': 'See the words right away',
-  'setup.push_previews.body':
-    'Notifications show what was written. Anyone who sees your screen can read it too.',
   'secret.title': 'Secret messages',
   'secret.write': 'Write a secret',
   'secret.writeTitle': 'What would you whisper to {name}?',

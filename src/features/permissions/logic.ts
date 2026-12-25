@@ -10,7 +10,6 @@ export const SETUP_ITEMS = [
   'notifications',
   'read_receipts',
   'mood_sharing',
-  'push_previews',
 ] as const satisfies readonly ('notifications' | ConsentFlag)[];
 
 export type SetupItem = (typeof SETUP_ITEMS)[number];
