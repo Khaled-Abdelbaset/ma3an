@@ -16,7 +16,6 @@ import {
   OfflineBanner,
   SkeletonList,
   SpaceRowSkeleton,
-  type IconName,
 } from '@/components/ui';
 import { MinTarget, Radius, Sizes, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
@@ -31,19 +30,12 @@ import {
   isGroupFoldable,
   spaceStatus,
 } from '@/features/spaces/home-groups';
-import type { SpaceType } from '@/features/spaces/types';
 import { useHomeCollapsed } from '@/features/spaces/use-home-collapsed';
 import { useSpaces } from '@/features/spaces/use-spaces';
 import { useKeepPrevious } from '@/hooks/use-keep-previous';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
 import { loadState } from '@/lib/loading';
-
-const GROUP_ICON: Record<SpaceType, IconName> = {
-  couple: 'heart',
-  group: 'account-group-outline',
-  personal: 'account-outline',
-};
 
 /**
  * Home (R11, QA #42): one short header (greeting, one [+] for "new space / join with a code",
@@ -55,7 +47,7 @@ export default function SpacesScreen() {
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { t, formatNumber } = useTranslation();
+  const { t } = useTranslation();
   const { session } = useSession();
   const myId = session?.user.id;
   const profileName = useMyProfileName();
@@ -181,9 +173,8 @@ export default function SpacesScreen() {
           return (
             <View key={group.type} style={styles.group}>
               <View style={styles.groupHeader} accessible accessibilityRole="header">
-                <Icon name={GROUP_ICON[group.type]} size={16} color={group.type} />
                 <AppText variant="label" color="textSecondary" style={styles.groupTitle}>
-                  {`${title} · ${formatNumber(group.spaces.length)}`}
+                  {title}
                 </AppText>
               </View>
               {collapsed
