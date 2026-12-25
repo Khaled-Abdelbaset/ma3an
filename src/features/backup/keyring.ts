@@ -1,6 +1,6 @@
 /** Putting the phone keys of a backup back (PRIVACY_DESIGN.md §9.2, restore). */
 import { checkDeviceKey, exportKeyring, importKeyring, startFresh } from '@/features/crypto/keys';
-import { EARLIER_KEYS_KEPT, type Keyring } from '@/features/crypto/logic';
+import { EARLIER_KEYS_KEPT, mergeRoomKeys, type Keyring } from '@/features/crypto/logic';
 
 /** This phone's own current key stays current; the backup's keys are added to the earlier ones. */
 export function mergeKeyrings(here: Keyring | null, backup: Keyring): Keyring {
@@ -11,7 +11,12 @@ export function mergeKeyrings(here: Keyring | null, backup: Keyring): Keyring {
     seen.add(key.keyId);
     return true;
   });
-  return { ...here, earlier: earlier.slice(0, EARLIER_KEYS_KEPT) };
+  const rooms = mergeRoomKeys(here.rooms, backup.rooms);
+  return {
+    ...here,
+    earlier: earlier.slice(0, EARLIER_KEYS_KEPT),
+    ...(rooms.length > 0 ? { rooms } : {}),
+  };
 }
 
 export async function restoreKeyring(userId: string, backup: Keyring): Promise<void> {

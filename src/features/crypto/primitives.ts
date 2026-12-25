@@ -95,6 +95,10 @@ export function hkdfSha256(
   );
 }
 
+export function hmacSha256(key: Uint8Array, data: Uint8Array): Uint8Array {
+  return own(lib().createHmac('sha256', own(key)).update(own(data)).digest() as Uint8Array);
+}
+
 /** AES-256-GCM. Returns the ciphertext followed by the 16-byte tag. */
 export function aesGcmEncrypt(
   key: Uint8Array,

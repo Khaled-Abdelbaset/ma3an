@@ -10,7 +10,11 @@ export type Keyring = {
   earlier: DeviceKey[];
   /** The server's current key id when `current` was made, so a late publish takes over nothing. */
   replaces: string | null;
+  /** The Room keys this phone holds (§14.1). In the ring, so a backup carries them. */
+  rooms?: RoomKey[];
 };
+
+export type RoomKey = { spaceId: string; epoch: number; /** Base64. */ key: string };
 
 /** A published key, as the server lists it. */
 export type ServerKey = {
@@ -55,6 +59,7 @@ export function withNewKey(ring: Keyring | null, key: DeviceKey, mine: ServerKey
     current: key,
     earlier: before.filter((k) => published.has(k.keyId)).slice(0, EARLIER_KEYS_KEPT),
     replaces: mine.find((k) => !k.replaced)?.keyId ?? null,
+    ...(ring?.rooms ? { rooms: ring.rooms } : {}),
   };
 }
 
@@ -72,6 +77,26 @@ const isKey = (value: unknown): value is DeviceKey => {
   );
 };
 
+const isRoomKey = (value: unknown): value is RoomKey => {
+  const room = value as Partial<RoomKey> | null;
+  return (
+    typeof room?.spaceId === 'string' &&
+    typeof room.epoch === 'number' &&
+    typeof room.key === 'string'
+  );
+};
+
+/** The first of each Room and epoch wins. */
+export function mergeRoomKeys(first: RoomKey[] = [], second: RoomKey[] = []): RoomKey[] {
+  const seen = new Set<string>();
+  return [...first, ...second].filter((room) => {
+    const id = `${room.spaceId}:${room.epoch}`;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
 /** What was stored, or null when there is nothing usable. */
 export function parseKeyring(raw: string | null): Keyring | null {
   if (!raw) return null;
@@ -83,6 +108,7 @@ export function parseKeyring(raw: string | null): Keyring | null {
       current: ring.current,
       earlier: ring.earlier.filter(isKey),
       replaces: typeof ring.replaces === 'string' ? ring.replaces : null,
+      ...(Array.isArray(ring.rooms) ? { rooms: ring.rooms.filter(isRoomKey) } : {}),
     };
   } catch {
     return null;
