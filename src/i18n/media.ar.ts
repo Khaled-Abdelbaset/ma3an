@@ -65,7 +65,8 @@ export const mediaAr = {
   'media.sound.done.send': 'أرسله الآن',
   'media.sound.done.later': 'لاحقاً',
   'media.sound.remove.title': 'حذف «{name}»؟',
-  'media.sound.remove.hint': 'يُحذف عندكما معاً. تبقى الرسائل التي حملته، ويظهر فيها أن الصوت حُذف.',
+  'media.sound.remove.hint':
+    'يُحذف من هذا الهاتف ومن خادمنا. وإن كان هاتف شريكك قد حفظه فسيبقى عليه. تبقى الرسائل التي حملته.',
   'media.sound.remove.confirm': 'حذف الصوت',
   'media.sound.remove.keep': 'إبقاؤه',
   'media.sound.err.tooLong': 'صوت جميل لكنه طويل. اختر صوتاً أقصر، حتى ٣٠ ثانية.',
@@ -105,7 +106,7 @@ export const mediaAr = {
   'media.storage.budget': 'مساحة غرفتكما {size} م.ب.',
   'media.storage.clean': 'حذف الرسائل الصوتية القديمة',
   'media.storage.cleanHint':
-    'تُحذف الرسائل الصوتية الأقدم من ٣٠ يوماً عندكما معاً، ولا يمكن استرجاعها. تبقى كتاباتكما وصوركما.',
+    'تُحذف الرسائل الصوتية الأقدم من ٣٠ يوماً من هذا الهاتف ومن خادمنا، ولا يمكن استرجاعها منه. وما حفظه هاتف شريكك يبقى عليه. تبقى كتاباتكما وصوركما.',
   'media.storage.cleanConfirm': 'احذفها',
   'media.storage.cleaned': {
     zero: 'لا توجد رسائل قديمة.',
