@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 
+import { KeyGate } from '@/features/crypto/components/key-gate';
 import { PermissionsGate } from '@/features/permissions/components/permissions-gate';
 import { PushGate } from '@/features/push/components/push-gate';
 import { roomScreenLayout } from '@/features/room-lock/components/room-lock-gate';
@@ -24,6 +25,7 @@ export default function GroupLayout() {
       <RemindersGate />
       <PushGate />
       <PermissionsGate />
+      <KeyGate />
     </>
   );
 }

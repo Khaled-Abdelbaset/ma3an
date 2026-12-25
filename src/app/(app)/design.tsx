@@ -19,6 +19,7 @@ import {
 } from '@/components/ui';
 import { Colors, Spacing, type ThemeColors } from '@/constants/theme';
 import { useBrandFonts } from '@/hooks/use-brand-fonts';
+import { runSelfTest } from '@/features/crypto/self-test';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -36,6 +37,7 @@ export default function DesignPreview() {
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState('');
   const [banner, setBanner] = useState(true);
+  const [cryptoResult, setCryptoResult] = useState<string | null>(null);
 
   if (!fontsReady) return null;
 
@@ -184,6 +186,11 @@ export default function DesignPreview() {
           />
           <Banner tone="warning" message="سلسلتك ستنقطع اليوم" />
           <Banner tone="error" message="تعذّر الاتصال، حاول مجددًا" />
+        </Section>
+
+        <Section title="Crypto self-test">
+          <Button title="Run" onPress={() => void runSelfTest().then(setCryptoResult)} />
+          {cryptoResult ? <AppText selectable>{cryptoResult}</AppText> : null}
         </Section>
 
         <Section title="التحميل">

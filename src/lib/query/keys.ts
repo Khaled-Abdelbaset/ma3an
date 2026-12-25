@@ -96,6 +96,13 @@ export const queryKeys = {
   roomQuotedOf: (userId: string, spaceId: string) => ['room', userId, spaceId, 'quoted'] as const,
   /** Ids I deleted for me since the app started, so they leave the screen at once. */
   roomHidden: (userId: string, spaceId: string) => ['room', userId, spaceId, 'hidden'] as const,
+  /** Whether this phone's key is ready (PB3). Kind 'room': memory only. */
+  deviceKey: (userId: string) => ['room', userId, 'deviceKey'] as const,
+  /** My partner's current public key, and the safety code of the two. */
+  partnerKey: (userId: string, partnerId: string) =>
+    ['room', userId, 'partnerKey', partnerId] as const,
+  safetyCode: (userId: string, mine: string, theirs: string) =>
+    ['room', userId, 'safetyCode', mine, theirs] as const,
   /** The one Room I am in, or null. Kind 'room': memory only. */
   myRoom: (userId: string) => ['room', userId, 'mine'] as const,
   /** The Room's special dates (CP2). Kind 'room': memory only. */

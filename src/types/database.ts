@@ -651,6 +651,19 @@ export type Database = {
           },
         ];
       };
+      device_keys: {
+        Row: {
+          created_at: string;
+          key_id: string;
+          public_key: string;
+          replaced_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       message_stars: {
         Row: { created_at: string; message_id: string; space_id: string; user_id: string };
         Insert: { created_at?: string; message_id: string; space_id: string; user_id: string };
@@ -1041,6 +1054,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      publish_device_key: {
+        Args: { p_key_id: string; p_public: string };
+        Returns: Database['public']['Tables']['device_keys']['Row'];
+      };
       close_secret: { Args: { p_secret: string }; Returns: undefined };
       take_back_secret: { Args: { p_secret: string }; Returns: undefined };
       create_scheduled_message: {
