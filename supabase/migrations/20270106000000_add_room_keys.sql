@@ -8,6 +8,8 @@ alter table public.spaces
   add column sealed_from timestamptz,
   -- Which Room key is current; 0 means none was ever made.
   add column key_epoch integer not null default 0,
+  -- A member left: the one who stays makes a new key before writing again.
+  add column key_stale boolean not null default false,
   -- The owner's yes to replacing the old readable rows (§14.3). Set by hand, never by the app.
   add column seal_old_ok boolean not null default false,
   add column room_name_sealed text
@@ -25,6 +27,7 @@ begin
   if current_user in ('authenticated', 'anon')
      and (new.sealed_from is distinct from old.sealed_from
           or new.key_epoch is distinct from old.key_epoch
+          or new.key_stale is distinct from old.key_stale
           or new.seal_old_ok is distinct from old.seal_old_ok) then
     raise exception 'not_allowed';
   end if;
@@ -71,6 +74,7 @@ as $$
 begin
   delete from public.room_key_wraps
   where space_id = old.space_id and (user_id = old.user_id or sender_id = old.user_id);
+  update public.spaces set key_stale = true where id = old.space_id and key_epoch > 0;
   return old;
 end;
 $$;
@@ -98,14 +102,16 @@ declare
   me constant uuid := auth.uid();
   partner uuid;
   current_epoch integer;
+  stale boolean;
 begin
   if me is null then raise exception 'not_authenticated'; end if;
   if private.room_since(p_space) is null then raise exception 'not_couple'; end if;
   if p_wrapped is null or p_epoch is null or char_length(p_wrapped) not between 1 and 1000 then
     raise exception 'invalid_input';
   end if;
-  select key_epoch into current_epoch from public.spaces where id = p_space for update;
-  if p_epoch <> greatest(current_epoch, 1) then raise exception 'stale_epoch'; end if;
+  select key_epoch, key_stale into current_epoch, stale
+  from public.spaces where id = p_space for update;
+  if stale or p_epoch <> greatest(current_epoch, 1) then raise exception 'stale_epoch'; end if;
 
   select user_id into partner from public.space_members where space_id = p_space and user_id <> me;
   if partner is null then raise exception 'no_partner'; end if;
@@ -165,7 +171,8 @@ begin
 end;
 $$;
 
--- Whoever stays after the other left makes a new key, so a newcomer never gets the old one.
+-- Whoever stays after the other left makes a new key, so a newcomer never gets the old one. A
+-- newcomer who is already there changes nothing: the old key was never wrapped for them.
 create function public.next_room_epoch(p_space uuid, p_from integer)
 returns integer
 language plpgsql
@@ -174,17 +181,17 @@ set search_path = ''
 as $$
 declare
   current_epoch integer;
+  stale boolean;
 begin
   if (select auth.uid()) is null then raise exception 'not_authenticated'; end if;
   if private.room_since(p_space) is null then raise exception 'not_couple'; end if;
-  select key_epoch into current_epoch from public.spaces where id = p_space for update;
-  if (select count(*) from public.space_members where space_id = p_space) <> 1 then
-    raise exception 'not_alone';
-  end if;
+  select key_epoch, key_stale into current_epoch, stale
+  from public.spaces where id = p_space for update;
   -- A retry of a call that did arrive.
-  if current_epoch = p_from + 1 then return current_epoch; end if;
+  if current_epoch = p_from + 1 and not stale then return current_epoch; end if;
   if current_epoch <> p_from then raise exception 'stale_epoch'; end if;
-  update public.spaces set key_epoch = current_epoch + 1 where id = p_space;
+  if not stale then raise exception 'not_needed'; end if;
+  update public.spaces set key_epoch = current_epoch + 1, key_stale = false where id = p_space;
   return current_epoch + 1;
 end;
 $$;

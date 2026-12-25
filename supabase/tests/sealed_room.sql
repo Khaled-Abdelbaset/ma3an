@@ -208,8 +208,8 @@ begin
     (public.check_room_lock_sealed(k, p1) ->> 'ok')::boolean);
 
   -- Alone again: a new key epoch.
-  perform pg_temp.check_('epoch: not while two', pg_temp.throws(
-    format('select public.next_room_epoch(%L, 1)', k), 'not_alone'));
+  perform pg_temp.check_('epoch: not while both are there', pg_temp.throws(
+    format('select public.next_room_epoch(%L, 1)', k), 'not_needed'));
   perform public.leave_space(k);
   perform pg_temp.check_('epoch: the leaver keeps no wrap',
     (select count(*) from public.room_key_wraps) = 0);
