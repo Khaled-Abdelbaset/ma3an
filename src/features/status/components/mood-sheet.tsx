@@ -150,6 +150,7 @@ export function MoodSheet({
       <View style={styles.wrap}>
         {PRESETS.map((preset) => (
           <Chip
+            quiet
             key={preset.id}
             label={`${preset.emoji} ${t(`mood.preset.${preset.id}`)}`}
             selected={choice === preset.id}
@@ -157,6 +158,7 @@ export function MoodSheet({
           />
         ))}
         <Chip
+          quiet
           label={t('mood.custom')}
           icon="pencil-outline"
           selected={choice === CUSTOM}
@@ -177,10 +179,7 @@ export function MoodSheet({
                   setEmoji(quick);
                   setProblem(null);
                 }}
-                style={[
-                  styles.emoji,
-                  { backgroundColor: emoji === quick ? theme.blush : theme.pill },
-                ]}
+                style={[styles.emoji, emoji === quick && { backgroundColor: theme.blush }]}
               >
                 <AppText variant="heading">{quick}</AppText>
               </Pressable>

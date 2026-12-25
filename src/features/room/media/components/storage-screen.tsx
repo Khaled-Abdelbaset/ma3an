@@ -8,7 +8,6 @@ import {
   AppText,
   Banner,
   Button,
-  Card,
   Dialog,
   Icon,
   ProgressRing,
@@ -24,7 +23,6 @@ import { queryKeys } from '@/lib/query/keys';
 import { PRIVATE_META } from '@/lib/query/policy';
 
 import { roomStore } from '../../local';
-
 import { dropOldVoiceNotes } from '../../local/sync';
 import { cleanOldVoiceNotes } from '../api';
 import { megabytes, storageLevel } from '../logic';
@@ -117,7 +115,7 @@ export function StorageScreen({ spaceId }: { spaceId: string }) {
               })}
             />
           ) : null}
-          <Card style={styles.card}>
+          <View style={styles.lines}>
             <Line icon="image-outline" label={t('media.storage.photos')} bytes={data.photo_bytes} />
             <Line
               icon="microphone-outline"
@@ -134,11 +132,9 @@ export function StorageScreen({ spaceId }: { spaceId: string }) {
               label={t('media.storage.sounds')}
               bytes={data.sound_bytes}
             />
-          </Card>
+          </View>
           {onPhone.data ? (
-            <Card style={styles.card}>
-              <Line icon="cellphone" label={t('media.storage.phone')} bytes={onPhone.data} />
-            </Card>
+            <Line icon="cellphone" label={t('media.storage.phone')} bytes={onPhone.data} />
           ) : null}
           <AppText variant="caption" color="textSecondary">
             {t('media.storage.budget', {
@@ -181,7 +177,7 @@ const styles = StyleSheet.create({
   },
   ring: { alignItems: 'center', gap: Spacing.two },
   center: { textAlign: 'center' },
-  card: { gap: Spacing.three },
+  lines: { gap: Spacing.three },
   line: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   flex: { flex: 1 },
 });

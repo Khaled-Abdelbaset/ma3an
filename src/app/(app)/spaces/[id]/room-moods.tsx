@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Card, EmptyState, IconButton, ScreenHeader } from '@/components/ui';
+import { AppText, EmptyState, IconButton, ScreenHeader } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { dayLabel } from '@/features/room/day-label';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
@@ -93,7 +93,7 @@ export default function RoomMoodsScreen() {
             onSelect={setSelected}
           />
           {selected ? (
-            <Card>
+            <View style={styles.day}>
               <AppText variant="heading">{dayLabel(selected)}</AppText>
               {entries.length === 0 ? (
                 <AppText color="textSecondary">{t('moods.dayEmpty')}</AppText>
@@ -114,7 +114,7 @@ export default function RoomMoodsScreen() {
                   );
                 })
               )}
-            </Card>
+            </View>
           ) : null}
         </>
       )}
@@ -134,5 +134,6 @@ const styles = StyleSheet.create({
   months: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   month: { flex: 1, textAlign: 'center' },
   legend: { textAlign: 'center' },
+  day: { gap: Spacing.two, paddingTop: Spacing.two },
   entry: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
 });
