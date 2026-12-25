@@ -9,15 +9,14 @@
 // is never trusted: the message is read from the database, must be under two minutes old, and is
 // pushed only once (public.message_push_log).
 //
-// Privacy (MA3-168, MA3-172): no push when the receiver switched the "message" category off or is
-// in quiet hours. The text of the message is in the push only when the RECEIVER turned message
-// previews on (consent `push_previews`, off by default); otherwise the push says only that there
-// is something new. The routing data carries the space id, never the text.
+// Privacy (MA3-168, MA3-322): no push when the receiver switched the "message" category off or is
+// in quiet hours. The push never carries what was written: it says who sent it and what kind of
+// thing arrived, and this function does not even read the text. The routing data carries ids only.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { channelFor } from '../_shared/channels.ts';
 import { decidePush, type PrefRow, type QuietHours } from '../_shared/prefs.ts';
-import { buildExpoPush, pushLang, shouldHideContent, type ExpoPush } from '../_shared/push.ts';
+import { buildExpoPush, pushLang, type ExpoPush } from '../_shared/push.ts';
 import {
   buildMessageData,
   buildMessagePush,
@@ -61,7 +60,6 @@ Deno.serve(async (request) => {
     space_id: string;
     sender_id: string;
     kind: string;
-    body: string | null;
   };
   if (scheduledId) {
     const { data: claimed, error } = await admin
@@ -69,7 +67,7 @@ Deno.serve(async (request) => {
       .update({ pushed_at: new Date().toISOString() })
       .eq('id', scheduledId)
       .is('pushed_at', null)
-      .select('space_id, sender_id, body, delivered_at')
+      .select('space_id, sender_id, delivered_at')
       .maybeSingle();
     if (error) return json({ error: 'message_lookup_failed' }, 500);
     if (!claimed) return json({ skipped: 'not_found_or_already_sent' });
@@ -93,12 +91,11 @@ Deno.serve(async (request) => {
       space_id: claimed.space_id,
       sender_id: claimed.sender_id,
       kind: 'secret',
-      body: null,
     };
   } else {
     const { data: found, error: messageError } = await admin
       .from('messages')
-      .select('id, space_id, sender_id, kind, body, created_at, deleted_at')
+      .select('id, space_id, sender_id, kind, created_at, deleted_at')
       .eq('id', messageId)
       .maybeSingle();
     if (messageError) return json({ error: 'message_lookup_failed' }, 500);
@@ -121,7 +118,7 @@ Deno.serve(async (request) => {
   const receiver = members?.[0]?.user_id as string | undefined;
   if (!receiver) return json({ sent: 0 });
 
-  const [tokens, sender, nickname, prefs, quiet, consent] = await Promise.all([
+  const [tokens, sender, nickname, prefs, quiet] = await Promise.all([
     admin.from('push_tokens').select('token, language').eq('user_id', receiver),
     admin.from('profiles').select('name').eq('id', message.sender_id).maybeSingle(),
     admin
@@ -141,7 +138,6 @@ Deno.serve(async (request) => {
       .select('enabled, start_minute, end_minute, timezone')
       .eq('user_id', receiver)
       .maybeSingle(),
-    admin.from('profile_consents').select('push_previews').eq('user_id', receiver).maybeSingle(),
   ]);
   // A failed read must not turn into "everyone is on": better a missing push than ignoring a mute.
   if (prefs.error || quiet.error) return json({ error: 'preferences_lookup_failed' }, 500);
@@ -156,15 +152,12 @@ Deno.serve(async (request) => {
   if (decision !== 'send') return json({ skipped: decision });
 
   const channel = channelFor('message');
-  // A failed consent read hides the text: the private choice is the default.
-  const hideContent = shouldHideContent(channel.sensitive, consent.data?.push_previews);
   const pushes: ExpoPush[] = (tokens.data ?? []).map((row) => {
     const lang = pushLang(row.language);
     const { title, body } = buildMessagePush({
       lang,
       nickname: nickname.data?.nickname,
       profileName: sender.data?.name,
-      body: message.body,
       kind: message.kind,
     });
     return buildExpoPush({
@@ -174,7 +167,6 @@ Deno.serve(async (request) => {
       title,
       body,
       data: buildMessageData(message.space_id, { scheduledId, secretId }),
-      hideContent,
     });
   });
   if (pushes.length === 0) return json({ sent: 0 });

@@ -16,7 +16,6 @@ const ICONS: Record<SetupItem, IconName> = {
   notifications: 'bell-ring-outline',
   read_receipts: 'check-all',
   mood_sharing: 'emoticon-happy-outline',
-  push_previews: 'message-text-outline',
 };
 
 const askedKey = (userId: string) => `ma3an.permissions.asked.${userId}`;

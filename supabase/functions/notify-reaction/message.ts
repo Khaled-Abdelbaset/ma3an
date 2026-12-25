@@ -21,15 +21,17 @@ export function isFresh(createdAt: string, now: number, windowMs = 120_000): boo
 
 // No verb, so that neither person's gender matters.
 const TEXT: Record<Lang, Record<TargetType, string>> = {
-  ar: { message: 'على رسالتك', status: 'على حالتك' },
-  en: { message: 'to your message', status: 'to your mood' },
+  ar: { message: 'تفاعل جديد على رسالتك', status: 'تفاعل جديد على حالتك' },
+  en: { message: 'Reacted to your message', status: 'Reacted to your mood' },
 };
 
-/** The title is the sender as the receiver knows them: their own nickname, else the name. */
+/**
+ * The title is the sender as the receiver knows them: their own nickname, else the name. The emoji
+ * is left out on purpose: a push carries no content.
+ */
 export function buildReactionPush(input: {
   lang: Lang;
   target: TargetType;
-  emoji: string;
   nickname: string | null | undefined;
   profileName: string | null | undefined;
 }): { title: string; body: string } {
@@ -37,5 +39,5 @@ export function buildReactionPush(input: {
     input.nickname?.trim() ||
     input.profileName?.trim() ||
     (input.lang === 'ar' ? 'شريكك' : 'Your partner');
-  return { title, body: `${input.emoji} ${TEXT[input.lang][input.target]}` };
+  return { title, body: TEXT[input.lang][input.target] };
 }

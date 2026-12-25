@@ -6,7 +6,6 @@ const allOn = {
   ...DEFAULT_CONSENTS,
   read_receipts: true,
   mood_sharing: true,
-  push_previews: true,
 };
 
 describe('offItems', () => {
@@ -30,6 +29,10 @@ describe('offItems', () => {
   it('never asks for a consent with no working feature behind it', () => {
     expect(SETUP_ITEMS).not.toContain('presence_visible');
     expect(SETUP_ITEMS).not.toContain('photo_sharing');
+  });
+
+  it('does not offer text in notifications: a message push never carries it', () => {
+    expect(SETUP_ITEMS).not.toContain('push_previews');
   });
 });
 

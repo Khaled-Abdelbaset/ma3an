@@ -5,7 +5,6 @@ import {
   parseMessageId,
   parseScheduledId,
   parseSecretId,
-  preview,
 } from './message';
 
 const ID = 'a0000000-0000-4000-8000-000000000001';
@@ -29,33 +28,46 @@ describe('notify-new-message helpers', () => {
     expect(isFresh('2026-12-23T09:00:00Z', now)).toBe(false);
   });
 
-  it('cuts a long message between characters', () => {
-    const long = '😀'.repeat(200);
-    expect([...preview(long)]).toHaveLength(141);
-    expect(preview('  hi ')).toBe('hi');
+  it('names the sender as the receiver does', () => {
+    const base = { lang: 'en' as const, profileName: 'Sara', kind: 'text' };
+    expect(buildMessagePush({ ...base, nickname: 'Love' })).toEqual({
+      title: 'Love',
+      body: 'New message',
+    });
+    expect(buildMessagePush({ ...base, nickname: null }).title).toBe('Sara');
+    expect(buildMessagePush({ ...base, nickname: null, profileName: null, lang: 'ar' })).toEqual({
+      title: 'شريكك',
+      body: 'رسالة جديدة',
+    });
   });
 
-  it('names the sender as the receiver does', () => {
-    const base = { lang: 'en' as const, profileName: 'Sara', body: 'hello' };
-    expect(buildMessagePush({ ...base, nickname: 'Love' })).toEqual({ title: 'Love', body: 'hello' });
-    expect(buildMessagePush({ ...base, nickname: null }).title).toBe('Sara');
-    expect(buildMessagePush({ ...base, nickname: null, profileName: null, lang: 'ar' }).title).toBe(
-      'شريكك',
-    );
-    expect(buildMessagePush({ ...base, nickname: null, body: null }).body).toBe(
-      'Sent you a message',
-    );
+  it('never carries the message text, even if a body were passed', () => {
+    for (const kind of ['text', 'sticker', 'photo', 'voice', 'sound', 'secret', 'newer']) {
+      const input = {
+        lang: 'en' as const,
+        nickname: null,
+        profileName: 'Sara',
+        kind,
+        body: 'private words',
+      };
+      expect(JSON.stringify(buildMessagePush(input))).not.toContain('private words');
+    }
+  });
+
+  it('calls a kind it does not know a new message', () => {
+    const base = { nickname: null, profileName: 'Sara', lang: 'en' as const };
+    expect(buildMessagePush({ ...base, kind: 'newer' }).body).toBe('New message');
   });
 
   it('names a photo, a voice note and a sound, never their ids', () => {
-    const base = { nickname: null, profileName: 'Sara', body: null, lang: 'en' as const };
+    const base = { nickname: null, profileName: 'Sara', lang: 'en' as const };
     expect(['photo', 'voice', 'sound'].map((kind) => buildMessagePush({ ...base, kind }).body)).toEqual(
       ['Photo', 'Voice note', 'A sound'],
     );
   });
 
   it('says a sticker is a sticker', () => {
-    const base = { nickname: null, profileName: 'Sara', body: null, kind: 'sticker' };
+    const base = { nickname: null, profileName: 'Sara', kind: 'sticker' };
     expect(buildMessagePush({ ...base, lang: 'ar' }).body).toBe('ملصق');
     expect(buildMessagePush({ ...base, lang: 'en' }).body).toBe('Sticker');
   });
@@ -80,8 +92,8 @@ describe('secret messages', () => {
     expect(buildMessageData('s', {})).toEqual({ spaceId: 's', room: '1' });
   });
 
-  it('never carries the words, even if a body were passed', () => {
-    const base = { nickname: null, profileName: 'Sara', body: 'private words', kind: 'secret' };
+  it('are announced only as secret messages', () => {
+    const base = { nickname: null, profileName: 'Sara', kind: 'secret' };
     expect(buildMessagePush({ ...base, lang: 'en' }).body).toBe('Secret message');
     expect(buildMessagePush({ ...base, lang: 'ar' }).body).toBe('رسالة سرية');
   });

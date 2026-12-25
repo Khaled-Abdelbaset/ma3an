@@ -8,6 +8,8 @@ import type { Tables } from '@/types/database';
 export const CONSENT_FLAGS = [
   'presence_visible',
   'read_receipts',
+  // Shown as "mood in notifications": since MA3-322 it no longer applies to messages, whose
+  // pushes never carry text. The column keeps its name for installed apps.
   'push_previews',
   'mood_sharing',
   'photo_sharing',

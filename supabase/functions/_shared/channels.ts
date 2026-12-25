@@ -36,8 +36,9 @@ export type ChannelDef = {
   status: 'live' | 'planned';
   importance: ChannelImportance;
   /**
-   * The push text could be private (a message, a mood). Such a push shows its text only when the
-   * receiver switched "push previews" on (MA3-172); otherwise it is the generic text.
+   * The push text could be private (a mood). Such a push shows its text only when the receiver
+   * switched "mood in notifications" on (consent `push_previews`); otherwise it is the generic
+   * text. Message pushes are not listed: they never carry the message (MA3-322).
    */
   sensitive: boolean;
   /** Milliseconds: pause, vibrate, pause, vibrate... */
@@ -60,7 +61,7 @@ export const CHANNELS: readonly ChannelDef[] = [
   { category: 'habit_added', androidId: 'habit_added_v1', status: 'live', importance: 'high', sensitive: false, vibration: NORMAL },
   { category: 'habit_finished', androidId: 'habit_finished_v1', status: 'live', importance: 'default', sensitive: false, vibration: SOFT },
   { category: 'reminders', androidId: 'reminders_v1', status: 'live', importance: 'high', sensitive: false, vibration: NORMAL },
-  { category: 'message', androidId: 'message_v1', status: 'live', importance: 'high', sensitive: true, vibration: NORMAL },
+  { category: 'message', androidId: 'message_v1', status: 'live', importance: 'high', sensitive: false, vibration: NORMAL },
   { category: 'ping', androidId: 'ping_thinking_v2', nameKey: 'ping_thinking', status: 'live', importance: 'high', sensitive: false, vibration: RING_7S },
   { category: 'ping', androidId: 'ping_nudge_soft_v2', nameKey: 'ping_nudge_soft', status: 'live', importance: 'high', sensitive: false, vibration: RING_3S },
   { category: 'ping', androidId: 'ping_nudge_long_v2', nameKey: 'ping_nudge_long', status: 'live', importance: 'high', sensitive: false, vibration: RING_5S },
