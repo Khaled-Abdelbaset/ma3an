@@ -1,4 +1,5 @@
 import { partnerAr } from './partner.ar';
+import { keysAr } from './keys.ar';
 import { replyAr } from './reply.ar';
 import type { MessageValue } from './types';
 import { mediaAr } from './media.ar';
@@ -10,6 +11,7 @@ import { mediaAr } from './media.ar';
  */
 export const ar = {
   ...mediaAr,
+  ...keysAr,
   ...partnerAr,
   ...replyAr,
   // Common

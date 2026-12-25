@@ -24,6 +24,7 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { KeyNotices } from '@/features/crypto/components/key-notices';
 import { MoreReactionsSheet } from '@/features/reactions/components/more-reactions-sheet';
 import { ReactionChips } from '@/features/reactions/components/reaction-chips';
 import { useReactions } from '@/features/reactions/use-reactions';
@@ -323,6 +324,7 @@ function RoomChat({ id }: { id: string }) {
 
         <View style={styles.body}>
           <OfflineBanner />
+          {partnerId ? <KeyNotices partnerId={partnerId} partnerName={partnerName} /> : null}
           {alone ? null : <StorageWarning spaceId={id} />}
           <PinnedBar
             spaceId={id}
