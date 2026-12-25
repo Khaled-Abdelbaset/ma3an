@@ -195,18 +195,51 @@ describe('a locked recording', () => {
     expect(t.sent).toHaveBeenCalledWith(expect.objectContaining({ durationMs: 3000 }));
   });
 
-  it('can be heard before sending', async () => {
+  it('can be heard while paused, and then go on as the same recording', async () => {
+    const t = setup();
+    void t.note.startLocked();
+    await t.settle();
+    t.wait(2000);
+    await t.note.tick();
+    t.note.pause();
+    expect(t.note.getState()).toMatchObject({
+      phase: 'paused',
+      voice: { uri: 'file:1', durationMs: 2000 },
+    });
+    // Listening does not touch the recorder: the file stays open.
+    expect(t.calls).not.toContain('stop');
+    t.note.resume();
+    expect(t.note.getState()).toMatchObject({ phase: 'locked', voice: null });
+    t.wait(1000);
+    await t.note.tick();
+    await t.note.send();
+    expect(t.sent).toHaveBeenCalledTimes(1);
+    expect(t.sent).toHaveBeenCalledWith(
+      expect.objectContaining({ uri: 'file:1', durationMs: 3000 }),
+    );
+    expect(t.calls.filter((call) => call === 'prepare')).toHaveLength(1);
+    expect(t.discarded).not.toHaveBeenCalled();
+  });
+
+  it('keeps every reading, for the waveform', async () => {
+    const t = setup();
+    void t.note.startLocked();
+    await t.settle();
+    for (let i = 0; i < 100; i++) await t.note.tick();
+    expect(t.note.getState().levels).toHaveLength(100);
+  });
+
+  it('deletes a paused recording and its file', async () => {
     const t = setup();
     void t.note.startLocked();
     await t.settle();
     t.wait(2000);
     t.note.pause();
-    await t.note.listen();
-    expect(t.note.getState()).toMatchObject({ phase: 'review', voice: { uri: 'file:1' } });
-    expect(t.sent).not.toHaveBeenCalled();
-    await t.note.send();
-    expect(t.sent).toHaveBeenCalledTimes(1);
-    expect(t.discarded).not.toHaveBeenCalled();
+    await t.note.remove();
+    await t.settle();
+    expect(t.note.getState()).toMatchObject({ phase: 'idle', voice: null });
+    expect(t.calls).toContain('stop');
+    expect(t.discarded).toHaveBeenCalledWith('file:1');
   });
 
   it('can be deleted', async () => {
