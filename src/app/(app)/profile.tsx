@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -67,6 +67,7 @@ export default function ProfileScreen() {
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const canPickPhoto = isPhotoPickerAvailable();
+  const [photoMenu, setPhotoMenu] = useState(false);
 
   function writeProfile(change: Partial<{ name: string; avatarUrl: string | null }>) {
     if (!myId) return;
@@ -138,6 +139,10 @@ export default function ProfileScreen() {
   }
 
   const shownName = savedName || name;
+  const photoTappable = canPickPhoto || !!avatarValue;
+  const nameChanged = isTextChanged(name, savedName);
+  // With a photo, a tap asks what to do with it; without one it goes straight to picking.
+  const tapPhoto = () => (avatarValue ? setPhotoMenu(true) : void changePhoto());
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
@@ -145,7 +150,24 @@ export default function ProfileScreen() {
         <ScreenHeader title={t('profile.title')} onBack={() => router.back()} />
 
         <View style={styles.hero}>
-          <Avatar name={shownName || email || t('common.member')} uri={avatarUri} size={88} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={avatarValue ? t('profile.photo.change') : t('profile.photo.add')}
+            accessibilityState={{ disabled: !photoTappable || photoBusy, busy: photoBusy }}
+            disabled={!photoTappable || photoBusy}
+            onPress={tapPhoto}
+          >
+            <Avatar name={shownName || email || t('common.member')} uri={avatarUri} size={88} />
+            {photoTappable ? (
+              <View style={[styles.badge, { backgroundColor: theme.surfaceSoft }]}>
+                {photoBusy ? (
+                  <ActivityIndicator size="small" color={theme.primary} />
+                ) : (
+                  <Icon name="camera-outline" size={18} color="primaryText" />
+                )}
+              </View>
+            ) : null}
+          </Pressable>
           {shownName ? (
             <AppText variant="title" style={styles.center}>
               {shownName}
@@ -158,26 +180,6 @@ export default function ProfileScreen() {
               {email}
             </AppText>
           ) : null}
-          <View style={styles.photoActions}>
-            {canPickPhoto ? (
-              <Button
-                title={avatarValue ? t('profile.photo.change') : t('profile.photo.add')}
-                icon="camera-outline"
-                variant="secondary"
-                loading={photoBusy}
-                onPress={changePhoto}
-              />
-            ) : null}
-            {avatarValue ? (
-              <Button
-                title={t('profile.photo.remove')}
-                icon="delete-outline"
-                variant="ghost"
-                disabled={photoBusy}
-                onPress={removePhoto}
-              />
-            ) : null}
-          </View>
         </View>
 
         {loadError ? (
@@ -196,7 +198,7 @@ export default function ProfileScreen() {
 
         <SetupCard />
 
-        <FormSection title={t('forms.profile.account')}>
+        <View style={styles.group}>
           <TextField
             label={t('profile.yourName')}
             value={name}
@@ -210,14 +212,10 @@ export default function ProfileScreen() {
           />
           {formError ? <Banner tone="error" message={formError} /> : null}
           {message ? <Banner tone="success" message={message} /> : null}
-          <Button
-            title={t('profile.saveName')}
-            icon="check"
-            loading={saving}
-            disabled={!isTextChanged(name, savedName)}
-            onPress={saveName}
-          />
-        </FormSection>
+          {nameChanged || saving ? (
+            <Button title={t('profile.saveName')} loading={saving} onPress={saveName} />
+          ) : null}
+        </View>
 
         <FormSection title={t('forms.profile.appearance')}>
           <ThemeSwitch />
@@ -232,7 +230,6 @@ export default function ProfileScreen() {
           title={t('notif.profileRow')}
           subtitle={t('notif.profileRowHint')}
           height={64}
-          leading={<Icon name="bell-outline" color="primary" />}
           trailing={<Icon name="chevron-right" color="textSecondary" />}
           onPress={() => router.push('/notifications' as Href)}
         />
@@ -241,7 +238,6 @@ export default function ProfileScreen() {
           title={t('backup.title')}
           subtitle={t('backup.profileRowHint')}
           height={64}
-          leading={<Icon name="cloud-upload-outline" color="primary" />}
           trailing={<Icon name="chevron-right" color="textSecondary" />}
           onPress={() => router.push('/backup' as Href)}
         />
@@ -250,7 +246,6 @@ export default function ProfileScreen() {
           title={t('privacy.profileRow')}
           subtitle={t('privacy.profileRowHint')}
           height={64}
-          leading={<Icon name="shield-lock-outline" color="primary" />}
           trailing={<Icon name="chevron-right" color="textSecondary" />}
           onPress={() => router.push('/privacy' as Href)}
         />
@@ -259,7 +254,6 @@ export default function ProfileScreen() {
           title={t('licences.profileRow')}
           subtitle={t('licences.profileRowHint')}
           height={64}
-          leading={<Icon name="file-document-outline" color="primary" />}
           trailing={<Icon name="chevron-right" color="textSecondary" />}
           onPress={() => router.push('/licences' as Href)}
         />
@@ -269,12 +263,38 @@ export default function ProfileScreen() {
         ) : null}
         <Button
           title={t('home.signOut')}
-          icon="logout"
-          variant="danger"
+          variant="dangerText"
           onPress={() => {
             setSignOutError(null);
             setSignOutOpen(true);
           }}
+        />
+        <Dialog
+          visible={photoMenu}
+          title={shownName || t('profile.title')}
+          onDismiss={() => setPhotoMenu(false)}
+          actions={[
+            ...(canPickPhoto
+              ? [
+                  {
+                    label: t('profile.photo.change'),
+                    onPress: () => {
+                      setPhotoMenu(false);
+                      void changePhoto();
+                    },
+                  },
+                ]
+              : []),
+            {
+              label: t('profile.photo.remove'),
+              variant: 'secondary',
+              onPress: () => {
+                setPhotoMenu(false);
+                void removePhoto();
+              },
+            },
+            { label: t('common.cancel'), variant: 'ghost', onPress: () => setPhotoMenu(false) },
+          ]}
         />
         <Dialog
           visible={signOutOpen}
@@ -314,10 +334,14 @@ const styles = StyleSheet.create({
   content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
   hero: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.two },
   group: { gap: Spacing.two },
-  photoActions: {
-    flexDirection: 'row',
-    gap: Spacing.two,
-    flexWrap: 'wrap',
+  badge: {
+    position: 'absolute',
+    bottom: 0,
+    end: 0,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
     justifyContent: 'center',
   },
   center: { textAlign: 'center' },
