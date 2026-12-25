@@ -18,16 +18,17 @@ Read `CLAUDE.md`, `docs/GIT_WORKFLOW.md` and `docs/ROOM_PLAN.md` too.
 
 ## Where things stand
 
-- Current build: **APK version 4** (`ma3an-v4-2026-12-24.apk` in the project folder), with both
-  QA rounds. All merged and pushed to `main`; live database and functions are up to date.
-  1936 app tests and 820 live database checks passed. **Nothing has been tried on a phone.**
-- Both phones need version 4: older apps cannot use secret messages.
-- Waiting to be merged: branch `MA3-322-soft-highlight` (flat flash on a marked message). Goes
-  into the next build.
-- Not merged on purpose: `MA3-177-free-tier-health`; `MA3-322-chat-actions` is a duplicate.
-- Next sprint: **Room 3: Plans** (PL1-PL7, 39 points). Not started; wait for Khaled.
-- Open: X12 account deletion and data export (MA3-175); home-screen widgets would show Room
-  things outside the date lock (undecided); the new home card says total days together.
+- Current build: **APK version 5** (`ma3an-v5-2026-12-25.apk`): the privacy and backup sprint
+  (PB1-PB12), the version 4 QA fixes and the calmer design. Database and functions are up to date.
+  2113 app tests passed. **Nothing has been tried on a phone.**
+- Live SQL tests: two account-deletion checks in `reactions.sql` fail only because the live table
+  now holds real reactions.
+- Waiting on the owner: Google console steps (`docs/BACKUP_SETUP.md`); two-phone tests; a restore
+  proof before server cleanup is switched on (`docs/ROOM_STORAGE.md`); a yes before converting old
+  Room details to encrypted (`spaces.seal_old_ok`).
+- Then: **Room 4: Memories** (memory tree ideas in `docs/PRIVACY_BACKUP_SPRINT.md`). Room 3: Plans
+  waits. None of the privacy sprint is in Jira yet.
+- Open: X12 account deletion and data export (MA3-175); home-screen widgets (undecided).
 
 ## Sessions
 
