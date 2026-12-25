@@ -3,6 +3,7 @@ import { keysAr } from './keys.ar';
 import { replyAr } from './reply.ar';
 import type { MessageValue } from './types';
 import { mediaAr } from './media.ar';
+import { treeAr } from './tree.ar';
 
 /**
  * Arabic is the source language: `en.ts` must have exactly the same keys (the compiler and
@@ -11,6 +12,7 @@ import { mediaAr } from './media.ar';
  */
 export const ar = {
   ...mediaAr,
+  ...treeAr,
   ...keysAr,
   ...partnerAr,
   ...replyAr,
