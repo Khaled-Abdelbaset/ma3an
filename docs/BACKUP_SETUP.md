@@ -72,21 +72,33 @@ it. Google sign-in already works, so this should need no change.
 A build signed with a different key (a local debug build, or a later Play Store release) needs its
 own Android client with its own SHA-1.
 
-## 5. Try it on a phone
+## 5. Build a new APK
 
-1. Open the app, then **Profile → Backup → Connect Google Drive**.
-2. Pick an account and allow the Drive permission.
-3. The screen shows the account and "No backup yet". That line also proves the Drive API answers.
-4. Close the app and open it again: the account is still connected.
-5. Press **Disconnect**: the screen returns to the Connect button.
+Backup needs native pieces that an older APK does not have: encryption, the background task and
+the network check.
+
+## 6. Prove it on real phones
+
+1. **Profile → Backup → Connect Google Drive**, then choose a password.
+2. Press **Back up now** on Wi-Fi. A date and size appear.
+3. Close the app, open it: still connected, same date. Sign out and in again: still connected.
+4. On mobile data, **Back up now** asks first.
+5. On a clean install (or a second phone), sign in, connect the same Google account, type the
+   password under **Restore**. Old messages, photos and voice notes show, and the partner sees no
+   "new phone" notice. A wrong password says so.
+6. Cancel a long backup, and switch off the internet during one: the old date stays.
+7. Note how long saving the password takes (Argon2id, 64 MiB).
+8. Set **Daily**, leave the app closed for two days, and check whether the date moved. If it does
+   not, automatic backup only runs when the app is opened, and the screen and the privacy text
+   must say so.
 
 If Connect fails at once on a build that signs in with Google normally, check step 2. If Google
 sign-in also fails, check step 4.
 
 ## Good to know
 
-- "Back up now" stays off until the app has real contents to back up.
-- Disconnecting, or signing out of the app, keeps the files in Drive.
+- Signing out of the app keeps the Drive account connected and the backup in Drive.
+- A forgotten password cannot be recovered: delete the backup and start a new one.
 - The person can delete the hidden data themselves in Drive: **Settings → Manage apps**. It cannot
   be restored after that.
 - The backup counts towards the person's own Google storage.
@@ -97,3 +109,8 @@ sign-in also fails, check step 4.
 Sign-In library the app already has (`@react-native-google-signin/google-signin`). Google calls the
 Android SDK behind it outdated and recommends `AuthorizationClient`; moving to it needs native code
 and a new build, and should happen before the library stops working.
+
+The format is in `format.ts`; the order of a backup and a restore in `engine.ts`. A restore adds
+to what is on the phone rather than replacing it, so newer messages are not lost. Not in a backup:
+secret messages, photo stickers, and anything that lives only on the server (stars, reactions,
+dates, the drawing board).
