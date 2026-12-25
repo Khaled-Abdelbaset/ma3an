@@ -1,4 +1,4 @@
-# The Room on the phone (PB2, PB6, PB10)
+# The Room on the phone (PB2, PB6, PB9, PB10)
 
 Room messages, photos, voice notes and the couple's own sounds are saved on the phone, and the
 chat reads from that copy: it opens at once and can be read offline. This replaces the earlier
@@ -101,9 +101,52 @@ is locked, and is read by the Room's screens only.
 - `expo-sqlite` is native: **a new app build is needed**. A build without it runs as before
   (messages from the server, nothing saved).
 - A sync downloads more than before (full photos without opening them).
-- **For PB9:** the "delivered" mark is sent before the phone has finished saving, the backfill
-  does not download old files, and a realtime row without its content would still be drawn empty
-  until the chat is read again.
+## Removal from the server (PB9)
+
+Built and **off**. Applying the migrations deletes nothing, and the nightly job does nothing
+until the owner switches a Room on. No Edge Function changed.
+
+**What the app does, switched on or not.** After a sync it downloads what it lacks (messages,
+their files, our own sounds, photo stickers, arrived scheduled messages) and calls
+`confirm_saved` for what the partner sent, only once it is written and every file is here. When
+the whole history is here it calls `confirm_history_saved`, with the number of items it cannot
+open. **This downloads all old photos and voice notes once.**
+
+**What the server removes in a switched-on Room**, nightly at 03:40 UTC:
+
+| Item | When | What stays |
+| --- | --- | --- |
+| Message, arrived scheduled message | The other phone saved this version | The row without words; a photo or voice note loses its record and files |
+| The same, never saved | 30 days after it was sent or changed, and not before the switch | The same, marked "not delivered" |
+| Own sound, photo sticker file | Saved. Never by age: nothing could send it again | The row |
+| Secrets, anything from before the two were together | Never by this job | Unchanged |
+
+The sender's chat shows "Not delivered" with retry, which sends it again from the phone's copy. A
+phone that never had a removed message shows "No longer on the server".
+
+**To switch a Room on**, in this order:
+
+1. Apply `20270107000000_add_saved_marks.sql`, then `20270107000100_add_delivered_cleanup.sql`,
+   **before** installing a build with this code (it reads the new columns). Version 4 keeps working.
+2. Install the build on both phones, open the Room on each on Wi-Fi and leave it a while.
+3. Make a backup, restore it on a phone, and check the old chat, photos and voice notes are there.
+4. Tell the owner what will be deleted (above), and that it cannot be brought back from the
+   server. A phone without a backup that is lost then loses the chat.
+5. Only after their yes, in the SQL editor:
+
+```sql
+select space_id, user_id, missing, saved_at from private.saved_history;  -- two rows, missing 0
+select private.enable_room_cleanup('<room id>');
+```
+
+It refuses unless both have a key and have reported their history. `items_missing` means a phone
+could not open some items; `enable_room_cleanup('<room id>', true)` goes on without them. To stop:
+`select private.disable_room_cleanup('<room id>');` (what is removed stays removed).
+
+Both phones must stay updated: version 4 shows removed messages as empty.
+
+**Not covered:** a scheduled message that expired shows no "not delivered" line in the Received
+tab; a secret never opened stays; reactions and the Room's details (PB12) are never removed.
 
 ## Speed and size (PB10)
 
