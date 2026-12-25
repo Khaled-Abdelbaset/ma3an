@@ -11,7 +11,6 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { formatClockTime } from '@/lib/date';
 import { formatNumber } from '@/lib/format';
-import { useMotion } from '@/lib/motion';
 import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { unwrap } from '@/lib/query/unwrap';
@@ -68,7 +67,6 @@ export const MediaMessage = memo(function MediaMessage({
 }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { policy } = useMotion();
   const spaceId = useContext(StickerSpace) ?? '';
   const { media } = item;
   const failed = item.tick === 'failed';
@@ -116,12 +114,6 @@ export const MediaMessage = memo(function MediaMessage({
         accessibilityHint={hold ? t('room.holdForOptions') : undefined}
         onPress={failed ? () => onRetry(item.clientId) : () => setViewing(true)}
         onLongPress={hold}
-        // A little snapshot, resting at a slight angle.
-        style={[
-          styles.snapshot,
-          { backgroundColor: theme.pill, borderColor: theme.border },
-          policy.transforms && { transform: [{ rotate: item.mine ? '1.5deg' : '-1.5deg' }] },
-        ]}
       >
         <Image
           source={local ? { uri: local.thumbUri } : thumb}
@@ -211,13 +203,8 @@ const styles = StyleSheet.create({
   row: { paddingVertical: 3, gap: Spacing.half },
   mine: { alignItems: 'flex-end' },
   theirs: { alignItems: 'flex-start' },
-  photo: { width: PHOTO_WIDTH, borderRadius: SOFT_RADIUS },
-  snapshot: {
-    padding: Spacing.snug / 2,
-    paddingBottom: Spacing.three,
-    borderRadius: SOFT_RADIUS,
-    marginHorizontal: Spacing.one,
-  },
+  // The picture alone: no frame around it, only soft corners.
+  photo: { width: PHOTO_WIDTH, borderRadius: Radius.lg },
   voice: {
     maxWidth: '86%',
     paddingHorizontal: Spacing.two,
