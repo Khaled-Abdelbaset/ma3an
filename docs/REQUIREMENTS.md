@@ -241,13 +241,14 @@ Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text ab
 - Room chat, photos, voice notes, photo stickers and the couple's own sounds are stored on the two phones and are end-to-end encrypted on the server. The server still sees who sent what kind of thing, when and how big.
 - The server removes an item only after the other phone has confirmed it saved it, or after 30 days (*proposed*), when the sender sees "not delivered" and can send again. No preview stays (*proposed*). Secret messages are removed after opening, as today, and are never backed up.
 - One phone per person (*proposed*). A new phone or reinstall either restores from backup or starts fresh; the partner is told when a key changes, and a safety code can be compared.
-- **Backup:** one setting for the whole app, to a hidden app folder in the person's own Google Drive; back up now, automatic, Wi-Fi only, size shown. Protected by a password the person chooses (at least 8 characters, *proposed*). A forgotten password, or no backup, means old chats and media cannot be recovered by anyone.
+- **Backup:** one setting for the whole app, to a hidden app folder in the person's own Google Drive; back up now; automatic Off, Daily, Weekly or Monthly (Daily *proposed*), run when Android allows, never at a promised time; Wi-Fi only; progress, success and failure shown with the last good backup date; restore; delete backup. Protected by a password the person chooses (at least 8 characters, *proposed*). A forgotten password, or no backup, means old chats and media cannot be recovered by anyone.
 - Search, stars, pins, replies, edit, delete, reactions, scheduled and secret messages keep working; search and the lists run on the phone.
 - Notifications show the partner's nickname and the kind ("New message", "Photo"), never the text (*proposed*).
 - Signing out (*proposed*) or leaving the Room removes the Room's content from that phone, after a warning.
 - Not encrypted yet (*proposed*: later): reactions, mood and status text, drawing board, nicknames, Room name, special dates, the lock question, pings.
 - Old history moves to the phones and is deleted from the server only after the owner's yes (*proposed*).
 - Tasks data stays on the server, unencrypted.
+- The privacy policy (`docs/PRIVACY_POLICY.md` and `src/features/privacy/policy.ts`, Arabic and English) and in-app texts change in the same release as each behaviour and claim nothing earlier ([PRIVACY_DESIGN.md](PRIVACY_DESIGN.md) §13).
 
 ## Special dates in the Room (CP2, CP3)
 
