@@ -11,6 +11,7 @@ import { formatClockTime } from '@/lib/date';
 import type { ThreadItem } from '../logic';
 import { MediaMessage } from '../media/components/media-message';
 import type { Tick } from '../types';
+import { StarMark } from './star-mark';
 import { StickerMessage } from './sticker-message';
 import { WaitingNote } from './waiting-note';
 
@@ -26,6 +27,8 @@ const TICK_ICONS: Record<Tick, IconName> = {
 type Props = {
   item: Extract<ThreadItem, { type: 'message' }>;
   partnerName: string;
+  /** I starred it: a star beside the time. */
+  starred?: boolean;
   onRetry: (clientId: string) => void;
   onDiscard: (clientId: string) => void;
   /** A long press on a message the server has: the delete and unsend choices. */
@@ -40,6 +43,7 @@ type Props = {
 export const MessageBubble = memo(function MessageBubble({
   item,
   partnerName,
+  starred = false,
   onRetry,
   onDiscard,
   onLongPress,
@@ -51,6 +55,7 @@ export const MessageBubble = memo(function MessageBubble({
       <MediaMessage
         item={{ ...item, media: item.media }}
         partnerName={partnerName}
+        starred={starred}
         tickIcons={TICK_ICONS}
         onRetry={onRetry}
         onDiscard={onDiscard}
@@ -63,6 +68,7 @@ export const MessageBubble = memo(function MessageBubble({
       <StickerMessage
         item={{ ...item, stickerId: item.stickerId }}
         partnerName={partnerName}
+        starred={starred}
         tickIcons={TICK_ICONS}
         onRetry={onRetry}
         onDiscard={onDiscard}
@@ -76,9 +82,11 @@ export const MessageBubble = memo(function MessageBubble({
   const note = item.text === null;
   const text = item.text ?? t(item.deleted ? 'room.deleted' : 'room.unsupported');
   const state = item.tick ? t(`room.tick.${item.tick}` as MessageKey) : '';
-  const label = item.mine
+  const spoken = item.mine
     ? t('room.a11yMine', { text, time: stamp, state })
     : t('room.a11yTheirs', { name: partnerName, text, time: stamp });
+  // The bubble is read as one, so the star has to be in its words.
+  const label = starred ? `${spoken}. ${t('stars.marked')}` : spoken;
 
   return (
     <View style={[styles.row, item.mine ? styles.mine : styles.theirs]}>
@@ -101,6 +109,7 @@ export const MessageBubble = memo(function MessageBubble({
           {text}
         </AppText>
         <View style={styles.meta}>
+          {starred ? <StarMark /> : null}
           <AppText variant="caption" color="textSecondary">
             {stamp}
           </AppText>

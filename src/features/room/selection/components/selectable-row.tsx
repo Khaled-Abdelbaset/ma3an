@@ -1,9 +1,9 @@
-import type { ReactNode, Ref } from 'react';
+import { useEffect, useState, type ReactNode, type Ref } from 'react';
 import { Animated, Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useFadeIn } from '@/lib/motion';
+import { useFadeIn, useMotion } from '@/lib/motion';
 
 function Highlight() {
   const theme = useTheme();
@@ -15,6 +15,40 @@ function Highlight() {
       style={[styles.highlight, { backgroundColor: `${theme.couple}24` }, fade]}
     />
   );
+}
+
+/** How long the mark of a jump takes to come, and then to go. */
+const APPEAR_MS = 150;
+const FADE_MS = 600;
+
+/** The mark of a jump: the same wash, which fades away when it is over. Nothing until then. */
+function Flash({ on }: { on: boolean }) {
+  const theme = useTheme();
+  const { duration } = useMotion();
+  const [opacity] = useState(() => new Animated.Value(0));
+  const [present, setPresent] = useState(on);
+  if (on && !present) setPresent(true);
+  const ms = duration(on ? APPEAR_MS : FADE_MS);
+
+  useEffect(() => {
+    if (!present) return;
+    const animation = Animated.timing(opacity, {
+      toValue: on ? 1 : 0,
+      duration: ms,
+      useNativeDriver: true,
+    });
+    animation.start(({ finished }) => {
+      if (finished && !on) setPresent(false);
+    });
+    return () => animation.stop();
+  }, [present, on, ms, opacity]);
+
+  return present ? (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.highlight, { backgroundColor: `${theme.couple}24`, opacity }]}
+    />
+  ) : null;
 }
 
 /**
@@ -44,7 +78,7 @@ export function SelectableRow({
   const selected = messageId !== null && messageId === selectedId;
   return (
     <View ref={selected ? rowRef : undefined} collapsable={false}>
-      {selected || flashed ? <Highlight /> : null}
+      {selected ? <Highlight /> : <Flash on={flashed} />}
       {children}
       {selectedId !== null && messageId !== null ? (
         <Pressable

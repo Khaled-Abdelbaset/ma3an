@@ -11,11 +11,11 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { formatClockTime } from '@/lib/date';
 import { formatNumber } from '@/lib/format';
-import { useMotion } from '@/lib/motion';
 import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { unwrap } from '@/lib/query/unwrap';
 
+import { StarMark } from '../../components/star-mark';
 import type { ThreadItem } from '../../logic';
 import { OwnSoundMessage } from '../../sounds/components/own-sound-message';
 import { ownSoundId } from '../../sounds/logic';
@@ -33,6 +33,7 @@ const PHOTO_WIDTH = 220;
 type Props = {
   item: Extract<ThreadItem, { type: 'message' }> & { media: MessageMedia };
   partnerName: string;
+  starred: boolean;
   tickIcons: Record<Tick, IconName>;
   onRetry: (clientId: string) => void;
   onDiscard: (clientId: string) => void;
@@ -58,6 +59,7 @@ function useMediaRow(spaceId: string, media: MessageMedia, pending: boolean) {
 export const MediaMessage = memo(function MediaMessage({
   item,
   partnerName,
+  starred,
   tickIcons,
   onRetry,
   onDiscard,
@@ -65,7 +67,6 @@ export const MediaMessage = memo(function MediaMessage({
 }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { policy } = useMotion();
   const spaceId = useContext(StickerSpace) ?? '';
   const { media } = item;
   const failed = item.tick === 'failed';
@@ -113,12 +114,6 @@ export const MediaMessage = memo(function MediaMessage({
         accessibilityHint={hold ? t('room.holdForOptions') : undefined}
         onPress={failed ? () => onRetry(item.clientId) : () => setViewing(true)}
         onLongPress={hold}
-        // A little snapshot, resting at a slight angle.
-        style={[
-          styles.snapshot,
-          { backgroundColor: theme.pill, borderColor: theme.border },
-          policy.transforms && { transform: [{ rotate: item.mine ? '1.5deg' : '-1.5deg' }] },
-        ]}
       >
         <Image
           source={local ? { uri: local.thumbUri } : thumb}
@@ -163,6 +158,7 @@ export const MediaMessage = memo(function MediaMessage({
             {t('media.uploading', { percent: formatNumber(Math.round(media.progress! * 100)) })}
           </AppText>
         ) : null}
+        {starred ? <StarMark /> : null}
         <AppText variant="caption" color="textSecondary">
           {time}
         </AppText>
@@ -207,13 +203,8 @@ const styles = StyleSheet.create({
   row: { paddingVertical: 3, gap: Spacing.half },
   mine: { alignItems: 'flex-end' },
   theirs: { alignItems: 'flex-start' },
-  photo: { width: PHOTO_WIDTH, borderRadius: SOFT_RADIUS },
-  snapshot: {
-    padding: Spacing.snug / 2,
-    paddingBottom: Spacing.three,
-    borderRadius: SOFT_RADIUS,
-    marginHorizontal: Spacing.one,
-  },
+  // The picture alone: no frame around it, only soft corners.
+  photo: { width: PHOTO_WIDTH, borderRadius: Radius.lg },
   voice: {
     maxWidth: '86%',
     paddingHorizontal: Spacing.two,

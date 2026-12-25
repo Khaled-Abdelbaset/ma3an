@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, IconButton } from '@/components/ui';
+import { AppText, Icon } from '@/components/ui';
 import { SOFT_RADIUS } from '@/components/ui/soft';
-import { Radius, Spacing } from '@/constants/theme';
+import { Radius, Sizes, Spacing, hitSlopFor } from '@/constants/theme';
 import { describeStatusMessage } from '@/features/status/describe';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
@@ -50,7 +50,7 @@ type Props = {
   onCancel?: () => void;
 };
 
-/** A quoted message: who, and the first line of what. */
+/** A quoted message: who, and the first line of what, beside a thin line of colour. */
 export function QuotePreview({ message, author, onPress, onCancel }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -64,6 +64,7 @@ export function QuotePreview({ message, author, onPress, onCancel }: Props) {
           : { backgroundColor: theme.surface },
       ]}
     >
+      <View style={[styles.line, { backgroundColor: theme.couple }]} />
       <Pressable
         accessible
         accessibilityRole={onPress ? 'button' : undefined}
@@ -71,7 +72,7 @@ export function QuotePreview({ message, author, onPress, onCancel }: Props) {
         onPress={onPress}
         hitSlop={onPress ? Spacing.two : undefined}
         accessibilityLabel={t('reply.a11yQuote', { name: author, text })}
-        style={[styles.words, onCancel && [styles.inner, { backgroundColor: theme.blush }]]}
+        style={[styles.words, onCancel && styles.wide]}
       >
         {message ? (
           <AppText variant="label" color="onBlush" numberOfLines={1}>
@@ -83,12 +84,16 @@ export function QuotePreview({ message, author, onPress, onCancel }: Props) {
         </AppText>
       </Pressable>
       {onCancel ? (
-        <IconButton
-          icon="close"
-          size={20}
+        // A bare cross: nothing behind it, not even while pressed.
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel={t('reply.cancel')}
+          hitSlop={hitSlopFor(Sizes.iconButton)}
           onPress={onCancel}
-        />
+          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+        >
+          <Icon name="close" size={20} color="textSecondary" />
+        </Pressable>
       ) : null}
     </View>
   );
@@ -97,27 +102,31 @@ export function QuotePreview({ message, author, onPress, onCancel }: Props) {
 const styles = StyleSheet.create({
   box: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
     maxWidth: '82%',
     borderRadius: Radius.lg,
     paddingHorizontal: Spacing.snug,
     paddingVertical: Spacing.one,
     gap: Spacing.two,
   },
-  words: { flexShrink: 1 },
+  line: { width: 3, borderRadius: Radius.pill },
+  words: { flexShrink: 1, justifyContent: 'center' },
   // Above the message bar: full width, so the close button sits at the far edge (the row mirrors
   // itself in Arabic).
   bar: {
     alignSelf: 'stretch',
     maxWidth: '100%',
     marginTop: Spacing.two,
-    padding: Spacing.two,
+    paddingVertical: Spacing.two,
     borderRadius: SOFT_RADIUS,
   },
-  inner: {
-    flex: 1,
-    borderRadius: Radius.lg,
-    paddingHorizontal: Spacing.snug,
-    paddingVertical: Spacing.two,
+  wide: { flex: 1 },
+  close: {
+    width: Sizes.iconButton,
+    height: Sizes.iconButton,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  pressed: { opacity: 0.5 },
 });
