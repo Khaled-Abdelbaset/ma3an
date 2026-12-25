@@ -101,6 +101,7 @@ export const mediaEn: Record<keyof typeof mediaAr, MessageValue> = {
   'media.storage.voice': 'Voice notes',
   'media.storage.stickers': 'Your stickers',
   'media.storage.sounds': 'Your sounds',
+  'media.storage.phone': 'Files kept on this phone',
   'media.storage.mb': '{size} MB',
   'media.storage.budget': 'Your Room has {size} MB.',
   'media.storage.clean': 'Remove old voice notes',

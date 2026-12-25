@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
@@ -21,7 +21,9 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 import { queryKeys } from '@/lib/query/keys';
+import { PRIVATE_META } from '@/lib/query/policy';
 
+import { roomStore } from '../../local';
 
 import { dropOldVoiceNotes } from '../../local/sync';
 import { cleanOldVoiceNotes } from '../api';
@@ -49,6 +51,14 @@ export function StorageScreen({ spaceId }: { spaceId: string }) {
   const client = useQueryClient();
   const userId = useSession().session?.user.id ?? '';
   const usage = useStorageUsage(spaceId);
+  // What the files kept on this phone take. Asked each time the screen opens.
+  const onPhone = useQuery({
+    queryKey: [...queryKeys.roomStorage(userId, spaceId), 'phone'],
+    queryFn: () => roomStore.fileBytes({ userId, spaceId }),
+    enabled: !!userId,
+    staleTime: 0,
+    meta: PRIVATE_META,
+  });
   const data = usage.data;
   const level = storageLevel(data?.percent ?? 0);
   const [asking, setAsking] = useState(false);
@@ -125,6 +135,11 @@ export function StorageScreen({ spaceId }: { spaceId: string }) {
               bytes={data.sound_bytes}
             />
           </Card>
+          {onPhone.data ? (
+            <Card style={styles.card}>
+              <Line icon="cellphone" label={t('media.storage.phone')} bytes={onPhone.data} />
+            </Card>
+          ) : null}
           <AppText variant="caption" color="textSecondary">
             {t('media.storage.budget', {
               size: formatNumber(megabytes(data.budget_bytes)),
