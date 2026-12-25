@@ -18,24 +18,21 @@ Read `CLAUDE.md`, `docs/GIT_WORKFLOW.md` and `docs/ROOM_PLAN.md` too.
 
 ## Where things stand
 
-- Current build: **APK version 5** (`ma3an-v5-2026-12-25.apk`): the privacy and backup sprint
-  (PB1-PB12), the version 4 QA fixes and the calmer design. Database and functions are up to date.
-  2113 app tests passed. **Nothing has been tried on a phone.**
+- Current build: **APK version 6** (`ma3an-v6-2026-12-26.apk`): version 5 (privacy and backup sprint,
+  QA fixes, calmer design) plus the first Memory Tree (`docs/MEMORIES.md`). Database and functions
+  are up to date. 2144 app tests passed. **Nothing has been tried on a phone.**
 - Live SQL tests: two account-deletion checks in `reactions.sql` fail only because the live table
   now holds real reactions.
 - Waiting on the owner: Google console steps (`docs/BACKUP_SETUP.md`); two-phone tests; a restore
   proof before server cleanup is switched on (`docs/ROOM_STORAGE.md`); a yes before converting old
   Room details to encrypted (`spaces.seal_old_ok`).
-- Then: **Room 4: Memories** (memory tree ideas in `docs/PRIVACY_BACKUP_SPRINT.md`). Room 3: Plans
-  waits. None of the privacy sprint is in Jira yet.
+- Later for Memories: places and wish list, yearly recap, surprise leaves, seasons, better tree art.
+  Room 3: Plans waits. Neither the privacy sprint nor Memories is in Jira yet.
 - Open: X12 account deletion and data export (MA3-175); home-screen widgets (undecided).
 
 ## Sessions
 
-- **QA: test version 4** `local_dd9636d0-cbba-46f5-80ab-b49ebad86483`: collects phone feedback
-  and fixes bugs on branches. It does not merge, release or build.
-- **QA: device test and bug fixes** `local_5ed98fb9-7fd3-4c94-afbe-58379b13e012`: old QA chat,
-  kept for reference.
+- All sub-sessions up to version 5 are archived. Phone feedback comes to the controller chat.
 
 ## Jira (project MA3)
 
