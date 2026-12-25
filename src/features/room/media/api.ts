@@ -1,7 +1,10 @@
+import type { SealedFile } from '@/features/crypto/envelope';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
 import type { Result } from '../api';
+import { openOne } from '../sealed/messages';
+import { retryStale, sealing, type Sealer } from '../sealed/sealing';
 import type { Message } from '../types';
 import { mediaErrorMessage } from './errors';
 import { MEDIA_BUCKET } from './logic';
@@ -20,7 +23,7 @@ function fail(e: unknown): { data: null; error: string } {
 export async function uploadMedia(
   path: string,
   bytes: ArrayBuffer,
-  contentType: 'image/jpeg' | `audio/${string}`,
+  contentType: 'image/jpeg' | `audio/${string}` | 'application/octet-stream',
   onProgress: (share: number) => void,
   bucket = MEDIA_BUCKET,
 ): Promise<string | null> {
@@ -75,18 +78,59 @@ export async function sendMediaMessage(args: {
   }
 }
 
+/** A photo or voice note whose encrypted files are up, with what opens them inside. */
+export async function sendSealedMedia(
+  sealer: Sealer,
+  args: { spaceId: string; id: string; kind: 'photo' | 'voice'; file: SealedFile },
+): Promise<Result<Message>> {
+  const { spaceId, id, kind, file } = args;
+  try {
+    const { data, error } = await supabase.rpc('send_sealed_media', {
+      p_space: spaceId,
+      p_id: id,
+      p_kind: kind,
+      p_sealed: sealer.seal({ table: 'messages', spaceId, itemId: id }, 1, { file }),
+      p_sender_key: sealer.senderKey,
+      p_recipient_key: sealer.recipientKey,
+    });
+    return error ? fail(error) : { data: await openOne(data), error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
 export async function sendSoundMessage(
   spaceId: string,
   clientId: string,
   sound: string,
 ): Promise<Result<Message>> {
   try {
-    const { data, error } = await supabase.rpc('send_sound', {
-      p_space: spaceId,
-      p_client_id: clientId,
-      p_sound: sound,
+    let refused: string | null = null;
+    const { data, error } = await retryStale(async () => {
+      const how = await sealing(spaceId);
+      if (how.mode === 'refused') {
+        refused = how.error;
+        return { data: null, error: null };
+      }
+      if (how.mode === 'plain') {
+        return supabase.rpc('send_sound', {
+          p_space: spaceId,
+          p_client_id: clientId,
+          p_sound: sound,
+        });
+      }
+      const { sealer } = how;
+      return supabase.rpc('send_sealed', {
+        p_space: spaceId,
+        p_client_id: clientId,
+        p_kind: 'sound',
+        p_sealed: sealer.seal({ table: 'messages', spaceId, itemId: clientId }, 1, { sound }),
+        p_sender_key: sealer.senderKey,
+        p_recipient_key: sealer.recipientKey,
+      });
     });
-    return error ? fail(error) : { data, error: null };
+    if (refused) return { data: null, error: refused };
+    return error || !data ? fail(error) : { data: await openOne(data), error: null };
   } catch (e) {
     return fail(e);
   }

@@ -8,6 +8,7 @@ import { errorText, unwrap } from '@/lib/query/unwrap';
 import { roomStore } from '../local';
 import { soundRecord } from '../local/media';
 import { soundFile, soundKey } from '../local/row';
+import { fileMeta, keepSealedFile } from '../sealed/files';
 import { loadRoomSounds, removeRoomSound, soundLink, type RoomSound } from './api';
 import { soundPath } from './logic';
 
@@ -79,6 +80,8 @@ export function useSoundLink(sound: RoomSound, wanted: boolean) {
       const kept = await roomStore.fileUri(scope, name);
       if (kept) return kept;
       const link = unwrap(await soundLink(sound));
+      const file = await fileMeta(scope, sound.id);
+      if (file) return keepSealedFile(scope, name, link, file);
       void roomStore.saveFile(scope, name, link, epoch);
       return link;
     },
