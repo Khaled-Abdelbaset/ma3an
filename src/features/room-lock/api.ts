@@ -1,10 +1,5 @@
 import { lockProof, newRoomKey } from '@/features/crypto/room-key';
-import {
-  forgetRoomState,
-  openRoomRow,
-  roomState,
-  roomWriter,
-} from '@/features/room/sealed/room-seal';
+import { forgetRoomState, openRoomRow, roomWriter } from '@/features/room/sealed/room-seal';
 import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
