@@ -11,7 +11,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, EmptyState, ScreenHeader, TextField } from '@/components/ui';
-import { MaxContentWidth, MinTarget, Radius, Spacing } from '@/constants/theme';
+import { MaxContentWidth, MinTarget, Spacing } from '@/constants/theme';
 import { dayLabel } from '@/features/room/day-label';
 import { ContextView } from '@/features/room/search/components/context-view';
 import { SEARCH_MAX } from '@/features/room/search/logic';
@@ -56,7 +56,7 @@ export default function RoomSearchScreen() {
         accessibilityLabel={`${who}, ${when}: ${item.body}`}
         accessibilityHint={t('search.openHint')}
         onPress={() => setOpen(item)}
-        style={[styles.result, { backgroundColor: theme.pill }]}
+        style={({ pressed }) => [styles.result, pressed && styles.pressed]}
       >
         <AppText variant="caption" color="textSecondary">{`${who} · ${when}`}</AppText>
         <AppText numberOfLines={3}>{item.body}</AppText>
@@ -154,8 +154,8 @@ const styles = StyleSheet.create({
   list: { padding: Spacing.three, gap: Spacing.two },
   result: {
     minHeight: MinTarget,
-    padding: Spacing.snug,
-    borderRadius: Radius.xl,
+    paddingVertical: Spacing.two,
     gap: Spacing.half,
   },
+  pressed: { opacity: 0.6 },
 });
