@@ -166,10 +166,7 @@ export default function SecretsScreen() {
                 const mine = secret.sender_id === userId;
                 const sealed = isSealed(secret);
                 return (
-                  <View
-                    key={secret.id}
-                    style={[styles.past, { backgroundColor: theme.surfaceSoft }]}
-                  >
+                  <View key={secret.id} style={styles.past}>
                     <View style={styles.row}>
                       <Envelope width={44} open={!!secret.opened_at} />
                       <View style={styles.flex}>
@@ -256,7 +253,7 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     borderRadius: Radius.xl + Spacing.two,
   },
-  past: { padding: Spacing.three, borderRadius: Radius.xl + Spacing.two },
+  past: { paddingVertical: Spacing.one },
   pressed: { opacity: 0.7 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
   empty: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.four },
