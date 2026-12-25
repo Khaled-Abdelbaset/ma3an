@@ -10,14 +10,20 @@ import { currentUserId, retryStale, sealing } from '../sealed/sealing';
 import { scheduleError, type Draft } from './logic';
 
 export type Scheduled = Database['public']['Tables']['scheduled_messages']['Row'];
-export type Arrival = Database['public']['Tables']['scheduled_arrivals']['Row'];
+export type Arrival = Omit<Database['public']['Tables']['scheduled_arrivals']['Row'], 'body'> & {
+  /** Null once the server has removed it and this phone has no copy. */
+  body: string | null;
+  unreadable?: boolean;
+};
 
 function fail(e: unknown): { data: null; error: string } {
   return { data: null, error: scheduleError((e as { message?: string }).message) };
 }
 
 /** Sealed words are opened here; a repeat was sealed once, for its schedule's id. */
-async function openRows<T extends Scheduled | Arrival>(rows: T[]): Promise<T[]> {
+export async function openRows<
+  T extends Scheduled | Database['public']['Tables']['scheduled_arrivals']['Row'],
+>(rows: T[]): Promise<(T & { unreadable?: boolean })[]> {
   if (!rows.some((row) => row.sealed)) return rows;
   const userId = await currentUserId();
   return Promise.all(
@@ -29,7 +35,8 @@ async function openRows<T extends Scheduled | Arrival>(rows: T[]): Promise<T[]> 
         senderId: row.sender_id,
         itemId: ('schedule_id' in row ? row.schedule_id : row.id) ?? row.id,
       });
-      return { ...row, sealed: null, body: payload?.text ?? t('keys.unreadable') };
+      if (!payload) return { ...row, sealed: null, body: t('keys.unreadable'), unreadable: true };
+      return { ...row, sealed: null, body: (payload.text ?? null) as string };
     }),
   );
 }

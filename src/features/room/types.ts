@@ -13,11 +13,15 @@ type Later =
   | 'sender_key'
   | 'recipient_key'
   | 'rev'
-  | 'resealed_at';
+  | 'resealed_at'
+  | 'removed_at'
+  | 'expired_at';
 export type Message = Omit<Row, Later> &
   Partial<Pick<Row, Later>> & {
     /** Sealed for keys this phone does not have, or changed on the way. */
     unreadable?: boolean;
+    /** Only in the phone's copy: the version the server was told this phone has saved. */
+    saved_rev?: number;
   };
 export type Receipt = Database['public']['Tables']['room_receipts']['Row'];
 

@@ -43,6 +43,29 @@ export function allMessages(history: History | undefined): Message[] {
   return [...byId.values()].sort(byNewest);
 }
 
+/** Whether the words (or the sticker or sound) are there to be shown. */
+export function hasContent(message: Message): boolean {
+  if (message.unreadable) return false;
+  if (message.kind === 'text') return message.body !== null;
+  return (message.kind !== 'sticker' && message.kind !== 'sound') || message.item_id !== null;
+}
+
+/**
+ * A row the server has emptied after delivering it (PB9) is not an edit: what the phone already
+ * holds of the message stays.
+ */
+export function keepContent(before: Message | null | undefined, next: Message): Message {
+  if (!before || next.deleted_at || next.unreadable) return next;
+  if (!next.removed_at && hasContent(next)) return next;
+  return {
+    ...next,
+    body: before.body,
+    item_id: before.item_id ?? next.item_id,
+    link_preview: before.link_preview,
+    unreadable: before.unreadable,
+  };
+}
+
 /**
  * The history with one message written into it: replaced when it is already loaded, else added
  * to the newest page when `insert` is true. A change to an old message that is not loaded is
@@ -53,7 +76,9 @@ export function withMessage(history: History, message: Message, insert: boolean)
   if (loaded) {
     return {
       ...history,
-      pages: history.pages.map((page) => page.map((m) => (m.id === message.id ? message : m))),
+      pages: history.pages.map((page) =>
+        page.map((m) => (m.id === message.id ? keepContent(m, message) : m)),
+      ),
     };
   }
   if (!insert) return history;
@@ -101,6 +126,10 @@ export type ThreadItem =
       linkPreview?: unknown;
       /** Encrypted for keys this phone does not have. */
       unreadable?: boolean;
+      /** The server removed it and this phone never had it (PB9). */
+      gone?: boolean;
+      /** Mine, removed by the server before my partner's phone saved it: it can be sent again. */
+      expired?: boolean;
     };
 
 /**
@@ -146,8 +175,16 @@ export function buildThread(
       stickerId: m.deleted_at || m.kind !== 'sticker' ? null : m.item_id,
       deleted: m.deleted_at !== null,
       createdAt: m.created_at,
-      // Ticks are about content, and a deleted message has none.
-      tick: mine && !m.deleted_at ? tickOf(m.created_at, partner) : null,
+      // Ticks are about content, and a deleted message has none. One that never arrived shows
+      // as failed, with the same retry as a message that could not be sent.
+      tick:
+        mine && !m.deleted_at
+          ? m.expired_at && hasContent(m)
+            ? 'failed'
+            : tickOf(m.created_at, partner)
+          : null,
+      ...(mine && m.expired_at && !m.deleted_at && hasContent(m) ? { expired: true } : {}),
+      ...(m.removed_at && !m.deleted_at && !hasContent(m) ? { gone: true } : {}),
       error: null,
       clientId: m.client_id,
       id: m.id,

@@ -46,7 +46,7 @@ export async function loadChanges(
       .select('*')
       .eq('space_id', spaceId)
       .or(
-        `edited_at.gte."${since}",deleted_at.gte."${since}",link_preview_at.gte."${since}",resealed_at.gte."${since}"`,
+        `edited_at.gte."${since}",deleted_at.gte."${since}",link_preview_at.gte."${since}",resealed_at.gte."${since}",removed_at.gte."${since}"`,
       )
       .order('created_at', { ascending: true })
       .order('id', { ascending: true })

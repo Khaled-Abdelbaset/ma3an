@@ -239,6 +239,8 @@ export type Database = {
       };
       messages: {
         Row: {
+          removed_at: string | null;
+          expired_at: string | null;
           sealed: string | null;
           sender_key: string | null;
           recipient_key: string | null;
@@ -631,6 +633,7 @@ export type Database = {
       };
       room_sounds: {
         Row: {
+          file_removed_at: string | null;
           sealed: string | null;
           sender_key: string | null;
           recipient_key: string | null;
@@ -766,6 +769,8 @@ export type Database = {
       };
       scheduled_arrivals: {
         Row: {
+          removed_at: string | null;
+          expired_at: string | null;
           sealed: string | null;
           sender_key: string | null;
           recipient_key: string | null;
@@ -880,6 +885,7 @@ export type Database = {
       };
       space_stickers: {
         Row: {
+          file_removed_at: string | null;
           sealed: string | null;
           sender_key: string | null;
           recipient_key: string | null;
@@ -1755,6 +1761,14 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      confirm_saved: {
+        Args: { p_kind: string; p_ids: string[]; p_revs: number[] };
+        Returns: number;
+      };
+      confirm_history_saved: {
+        Args: { p_space: string; p_missing: number };
+        Returns: undefined;
       };
       clean_old_voice_notes: {
         Args: { p_space: string };

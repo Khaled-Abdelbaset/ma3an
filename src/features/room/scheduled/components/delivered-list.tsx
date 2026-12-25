@@ -71,7 +71,7 @@ export function DeliveredList({
       ) : null}
       {rows.map((m) => (
         <StatusCard key={m.id} status={tab === 'sent' ? arrivalStatus(m) : undefined}>
-          <AppText numberOfLines={3}>{m.body}</AppText>
+          <AppText numberOfLines={3}>{m.body ?? t('room.gone')}</AppText>
           <AppText variant="caption" color="textSecondary">
             {t('later.arrived', { moment: describeMoment(new Date(m.delivered_at)) })}
           </AppText>

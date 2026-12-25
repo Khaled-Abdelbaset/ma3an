@@ -27,6 +27,7 @@ function latest(current: string | null, message: Message): string {
     message.edited_at,
     message.deleted_at,
     message.resealed_at,
+    message.removed_at,
   ].reduce<string>(
     (top, time) => (time && (!top || Date.parse(time) > Date.parse(top)) ? time : top),
     current ?? '',
