@@ -1,5 +1,6 @@
 import type { Cursor, Message } from '../types';
-import { attachments, hasContent, localName, searchable, sortKey, storable } from './row';
+import { keepContent } from '../logic';
+import { attachments, localName, searchable, sortKey, storable } from './row';
 import type { FileArea, RoomStore, Scope, SqlDb } from './types';
 
 /**
@@ -38,12 +39,34 @@ async function upgrade(db: SqlDb) {
         WHERE kind = 'photo';
       CREATE INDEX messages_pinned ON messages (user_id, space_id) WHERE pinned_at IS NOT NULL;
     `);
-    const rows = await db.all<RowText & { user_id: string }>('SELECT user_id, row FROM messages');
-    for (const { user_id, row } of rows) {
+    const rows = await db.all<RowText>('SELECT row FROM messages');
+    for (const { row } of rows) {
       const message = JSON.parse(row) as Message;
-      await put(db, { userId: user_id, spaceId: message.space_id }, message);
+      await db.run('UPDATE messages SET kind = ?, folded = ?, pinned_at = ? WHERE id = ?', [
+        message.kind,
+        searchable(message),
+        message.pinned_at,
+        message.id,
+      ]);
     }
     await db.exec('PRAGMA user_version = 1');
+  });
+}
+
+/** PB9: which of my partner's messages the server has not been told are saved here. */
+async function upgradeSaved(db: SqlDb) {
+  const [{ user_version: version }] = await db.all<{ user_version: number }>('PRAGMA user_version');
+  if (version >= 2) return;
+  await transaction(db, async () => {
+    await db.exec(`
+      ALTER TABLE messages ADD COLUMN confirmed INTEGER NOT NULL DEFAULT 0;
+      UPDATE messages SET confirmed = 1
+        WHERE json_extract(row, '$.sender_id') = user_id
+        OR json_extract(row, '$.deleted_at') IS NOT NULL;
+      CREATE INDEX messages_unconfirmed ON messages (user_id, space_id, at DESC)
+        WHERE confirmed = 0;
+      PRAGMA user_version = 2;
+    `);
   });
 }
 
@@ -61,8 +84,9 @@ async function transaction(db: SqlDb, work: () => Promise<void>) {
 
 function put(db: SqlDb, scope: Scope, message: Message) {
   return db.run(
-    `INSERT OR REPLACE INTO messages (user_id, space_id, id, at, row, kind, folded, pinned_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT OR REPLACE INTO messages
+       (user_id, space_id, id, at, row, kind, folded, pinned_at, confirmed)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       scope.userId,
       scope.spaceId,
@@ -72,6 +96,12 @@ function put(db: SqlDb, scope: Scope, message: Message) {
       message.kind,
       searchable(message),
       message.pinned_at,
+      // Nothing to confirm for what I sent or what was unsent.
+      message.sender_id === scope.userId ||
+      message.deleted_at ||
+      message.saved_rev === (message.rev ?? 1)
+        ? 1
+        : 0,
     ],
   );
 }
@@ -102,6 +132,7 @@ export function createRoomStore(open: () => Promise<SqlDb | null>, files: FileAr
       if (db) {
         await db.exec(SCHEMA);
         await upgrade(db);
+        await upgradeSaved(db);
       }
       return db;
     })().catch((error) => {
@@ -178,12 +209,7 @@ export function createRoomStore(open: () => Promise<SqlDb | null>, files: FileAr
         if (has < had || (next.unreadable && !before.unreadable && has === had)) continue;
       }
       if (before && next.deleted_at) await dropAttachments(db, scope, before);
-      // A row that no longer carries what it said (the server removes delivered items, PB9) is
-      // not an edit: what this phone holds stays.
-      if (before && !next.deleted_at && !next.unreadable && !hasContent(next)) {
-        const { body, item_id, link_preview, unreadable } = before;
-        next = { ...next, body, item_id, link_preview, unreadable };
-      }
+      if (before) next = { ...keepContent(before, next), saved_rev: before.saved_rev };
       await put(db, scope, next);
     }
   }
@@ -328,6 +354,29 @@ export function createRoomStore(open: () => Promise<SqlDb | null>, files: FileAr
           if (message.pinned_at === pinned_at) continue;
           await put(db, scope, { ...message, pinned_at, pinned_by: pin?.pinned_by ?? null });
         }
+      }, undefined);
+    },
+
+    unconfirmed(scope) {
+      return inTurn(async (db) => {
+        const rows = await db.all<RowText>(
+          `SELECT row FROM messages WHERE user_id = ? AND space_id = ? AND confirmed = 0
+           ORDER BY at DESC`,
+          at(scope),
+        );
+        return parse(rows);
+      }, [] as Message[]);
+    },
+
+    markConfirmed(scope, saved, epoch) {
+      return inTurn(async (db) => {
+        if (!mayWrite(scope, epoch)) return;
+        await transaction(db, async () => {
+          for (const { id, rev } of saved) {
+            const message = await stored(db, scope, id);
+            if (message) await put(db, scope, { ...message, saved_rev: rev });
+          }
+        });
       }, undefined);
     },
 

@@ -61,6 +61,9 @@ export interface RoomStore {
   removeMessages(scope: Scope, ids: string[], epoch: number): Promise<void>;
   /** Makes the pins here the same as these. */
   setPins(scope: Scope, pinned: Message[], epoch: number): Promise<void>;
+  /** My partner's messages the server has not yet been told are saved here, newest first. */
+  unconfirmed(scope: Scope): Promise<Message[]>;
+  markConfirmed(scope: Scope, saved: { id: string; rev: number }[], epoch: number): Promise<void>;
   /** Newest first, older than `before`. */
   page(scope: Scope, before: Cursor | null, limit: number): Promise<Message[]>;
   byIds(scope: Scope, ids: string[]): Promise<Message[]>;

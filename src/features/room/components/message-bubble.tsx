@@ -85,7 +85,15 @@ export const MessageBubble = memo(function MessageBubble({
   const note = item.text === null;
   const text =
     item.text ??
-    t(item.deleted ? 'room.deleted' : item.unreadable ? 'keys.unreadable' : 'room.unsupported');
+    t(
+      item.deleted
+        ? 'room.deleted'
+        : item.gone
+          ? 'room.gone'
+          : item.unreadable
+            ? 'keys.unreadable'
+            : 'room.unsupported',
+    );
   const state = item.tick ? t(`room.tick.${item.tick}` as MessageKey) : '';
   const spoken = item.mine
     ? t('room.a11yMine', { text, time: stamp, state })

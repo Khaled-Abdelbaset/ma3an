@@ -2,11 +2,13 @@ import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { useSession } from '@/features/auth/session-provider';
+import { useTranslation } from '@/i18n';
 import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { errorText, unwrap } from '@/lib/query/unwrap';
 
 import { loadReceipts, markRoomRead, subscribeToRoom } from './api';
+import { deleteForMe } from './delete-message';
 import { roomStore } from './local';
 import { chatPage, keepMessage } from './local/room';
 import { useMediaOutbox } from './media/use-media-outbox';
@@ -21,6 +23,7 @@ import {
   withMessage,
 } from './logic';
 import * as outbox from './outbox';
+import { sendAgain } from './send-again';
 import { refreshDerived } from './refresh-derived';
 import type { Cursor, History, Message, Outgoing } from './types';
 import { useHiddenIds } from './use-delete-message';
@@ -37,6 +40,7 @@ const NO_OUTGOING: Outgoing[] = [];
  */
 export function useRoom(spaceId: string, partnerId: string | undefined, active: boolean) {
   const { session } = useSession();
+  const { t } = useTranslation();
   const userId = session?.user.id ?? '';
   const client = useQueryClient();
 
@@ -125,8 +129,10 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     const waiting = [...(outgoing.data ?? NO_OUTGOING), ...media.pending].sort((a, b) =>
       a.createdAt.localeCompare(b.createdAt),
     );
-    return buildThread(messages, waiting, userId, partnerReceipt);
-  }, [messages, outgoing.data, media.pending, userId, partnerReceipt]);
+    return buildThread(messages, waiting, userId, partnerReceipt).map((item) =>
+      item.type === 'message' && item.expired ? { ...item, error: t('room.notDelivered') } : item,
+    );
+  }, [messages, outgoing.data, media.pending, userId, partnerReceipt, t]);
 
   const lastRead = useRef<string | null>(null);
   const unreadId = newestFromPartner(messages, userId)?.id;
@@ -152,21 +158,31 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     (itemId: string, replyTo?: string) => void outbox.sendSticker(room, itemId, replyTo),
     [room],
   );
+  /** A message of mine that never arrived: retry sends it again from this phone's copy. */
+  const expired = useCallback(
+    (clientId: string) =>
+      messages.find((m) => m.client_id === clientId && m.expired_at && m.sender_id === userId),
+    [messages, userId],
+  );
   // Each outbox ignores an id that is not its own.
   const { retry: retryMedia, discard: discardMedia } = media;
   const retry = useCallback(
     (clientId: string) => {
+      const lost = expired(clientId);
+      if (lost) return void sendAgain(room, lost);
       void outbox.retry(room, clientId);
       retryMedia(clientId);
     },
-    [room, retryMedia],
+    [room, retryMedia, expired],
   );
   const discard = useCallback(
     (clientId: string) => {
+      const lost = expired(clientId);
+      if (lost) return void deleteForMe(room, lost.id);
       outbox.discard(room, clientId);
       discardMedia(clientId);
     },
-    [room, discardMedia],
+    [room, discardMedia, expired],
   );
 
   const { refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isFetching } = history;

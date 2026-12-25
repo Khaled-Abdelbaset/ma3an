@@ -168,7 +168,8 @@ async function deliverSealed(
   return sent.error ?? sent.data!;
 }
 
-async function dispatch(room: Room, clientId: string, media: MessageMedia): Promise<void> {
+/** True once the message is sent and this phone's copy of its files is made. */
+async function dispatch(room: Room, clientId: string, media: MessageMedia): Promise<boolean> {
   let result: Message | string;
   try {
     result = await deliver(room, clientId, media);
@@ -177,7 +178,7 @@ async function dispatch(room: Room, clientId: string, media: MessageMedia): Prom
   }
   if (typeof result === 'string') {
     patch(room, clientId, { status: 'failed', error: result });
-    return;
+    return false;
   }
   const message = result;
   // The confirmed row goes into the history before the pending one leaves: no flicker.
@@ -185,13 +186,15 @@ async function dispatch(room: Room, clientId: string, media: MessageMedia): Prom
     history ? withMessage(history, message, true) : history,
   );
   update(room, (items) => items.filter((item) => item.clientId !== clientId));
-  void keepSent(room, message, media);
+  const kept = keepSent(room, message, media).catch(() => undefined);
   // The Room holds one file more: the 80 % warning may be due.
   if (media.kind !== 'sound') {
     void room.client.invalidateQueries({
       queryKey: queryKeys.roomStorage(room.userId, room.spaceId),
     });
   }
+  await kept;
+  return true;
 }
 
 /** My own photo or voice note is already on this phone: copied, not downloaded again. */
@@ -208,7 +211,7 @@ async function keepSent(room: Room, message: Message, media: MessageMedia) {
   keepMessage(room, message, true);
 }
 
-function start(room: Room, media: (clientId: string) => MessageMedia): Promise<void> {
+function start(room: Room, media: (clientId: string) => MessageMedia): Promise<boolean> {
   const clientId = newClientId();
   const item: Outgoing = {
     clientId,
@@ -222,20 +225,20 @@ function start(room: Room, media: (clientId: string) => MessageMedia): Promise<v
   return dispatch(room, clientId, item.media!);
 }
 
-export function sendPhoto(room: Room, photo: LocalPhoto): Promise<void> {
+export function sendPhoto(room: Room, photo: LocalPhoto): Promise<boolean> {
   return start(room, (id) => ({ kind: 'photo', id, photo, progress: 0 }));
 }
 
-export function sendVoice(room: Room, voice: LocalVoice): Promise<void> {
+export function sendVoice(room: Room, voice: LocalVoice): Promise<boolean> {
   return start(room, (id) => ({ kind: 'voice', id, voice, progress: 0 }));
 }
 
-export function sendSound(room: Room, sound: SoundItem): Promise<void> {
+export function sendSound(room: Room, sound: SoundItem): Promise<boolean> {
   return start(room, () => ({ kind: 'sound', id: sound }));
 }
 
 /** Does nothing for a message that is not mine here or has not failed. */
-export function retryMedia(room: Room, clientId: string): Promise<void> {
+export function retryMedia(room: Room, clientId: string): Promise<unknown> {
   const item = room.client
     .getQueryData<Outgoing[]>(key(room))
     ?.find((o) => o.clientId === clientId);

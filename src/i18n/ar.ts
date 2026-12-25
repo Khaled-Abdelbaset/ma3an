@@ -845,6 +845,8 @@ export const ar = {
   'room.yesterday': 'أمس',
   'room.loading': 'جارٍ تحميل الرسائل',
   'room.loadFailed': 'تعذر تحميل الرسائل',
+  'room.gone': 'لم تعد على الخادم',
+  'room.notDelivered': 'لم تصل.',
   'room.deleted': 'تم حذف هذه الرسالة',
   'room.unsupported': 'حدّث التطبيق لترى هذه الرسالة',
   'room.tick.sending': 'جارٍ الإرسال',

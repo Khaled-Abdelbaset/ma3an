@@ -813,6 +813,8 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'room.yesterday': 'Yesterday',
   'room.loading': 'Loading messages',
   'room.loadFailed': "Couldn't load the messages",
+  'room.gone': 'No longer on the server',
+  'room.notDelivered': 'Not delivered.',
   'room.deleted': 'This message was deleted',
   'room.unsupported': 'Update the app to see this message',
   'room.tick.sending': 'Sending',

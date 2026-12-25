@@ -1,7 +1,8 @@
 /** PB2: the pure rules of what a message looks like in the phone's copy. */
-import { isChatKind } from '../logic';
+import { hasContent, isChatKind } from '../logic';
 import { isMediaKind, photoPath, voicePath, MEDIA_BUCKET } from '../media/logic';
 import { ownSoundId, soundPath, SOUNDS_BUCKET } from '../sounds/logic';
+import { STICKER_BUCKET, stickerPath } from '../stickers/photo';
 import type { Message } from '../types';
 
 /**
@@ -38,12 +39,7 @@ export function searchable(message: Message): string | null {
   return found ? foldSearch(message.body as string) : null;
 }
 
-/** Whether the words (or the sticker) are there to be shown. */
-export function hasContent(message: Message): boolean {
-  if (message.unreadable) return false;
-  if (message.kind === 'text') return message.body !== null;
-  return message.kind !== 'sticker' || message.item_id !== null;
-}
+export { hasContent };
 
 /**
  * The time in microseconds, to order and page by. The strings cannot be compared: the database
@@ -74,6 +70,10 @@ export function photoFile(spaceId: string, id: string, thumb = false): string {
 
 export function voiceFile(spaceId: string, id: string): string {
   return `${MEDIA_BUCKET}/${voicePath(spaceId, id)}`;
+}
+
+export function stickerFile(spaceId: string, id: string): string {
+  return `${STICKER_BUCKET}/${stickerPath(spaceId, id)}`;
 }
 
 export function soundFile(spaceId: string, id: string, format: string): string {
