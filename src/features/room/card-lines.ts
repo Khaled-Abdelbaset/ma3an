@@ -15,10 +15,13 @@ export type CardDates = {
   celebrations: Celebration[];
   /** "734 days of us"; null when a celebration already says the count. */
   days: string | null;
-  /** The name of the date `days` counts from. */
+  /** The name of the date `days` counts from, and the icon chosen for it. */
   daysTitle: string | null;
+  daysIcon: IconName | null;
   /** "12 days to go · Our trip". The time comes first, so a long name never hides it. */
   next: string | null;
+  /** The icon chosen for the date `next` names. */
+  nextIcon: IconName | null;
 };
 
 /**
@@ -45,7 +48,9 @@ export function cardDates(dates: readonly SpecialDate[], today: string): CardDat
         : t('roomCard.daysOfUs', { count })
       : null,
     daysTitle: counted?.title ?? null,
+    daysIcon: counted ? ICON_NAME[counted.icon] : null,
     next: next ? t('roomCard.next', { left: headline(next), title: next.date.title }) : null,
+    nextIcon: next ? ICON_NAME[next.date.icon] : null,
   };
 }
 

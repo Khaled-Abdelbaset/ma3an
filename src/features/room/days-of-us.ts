@@ -9,6 +9,11 @@ export function timeTogether(dates: readonly SpecialDate[], today: string): Time
   return first ? yearsAndDays(first, today) : null;
 }
 
+/** What the couple called the date `timeTogether` counts from; null when there is none. */
+export function togetherName(dates: readonly SpecialDate[]): string | null {
+  return firstTogether(dates)?.title.trim() || null;
+}
+
 /** "2 years and 40 days of us"; null when there is no "days together" date yet. */
 export function daysOfUs(dates: readonly SpecialDate[], today: string): string | null {
   const time = timeTogether(dates, today);

@@ -17,7 +17,14 @@ const date = (over: Partial<SpecialDate> & { id: string }): SpecialDate => ({
 const today = '2027-06-01';
 const us = date({ id: 'us', kind: 'together', date: '2025-05-28' });
 const trip = date({ id: 'trip', date: '2027-06-13', icon: 'plane' });
-const nothing = { celebrations: [], days: null, daysTitle: null, next: null };
+const nothing = {
+  celebrations: [],
+  days: null,
+  daysTitle: null,
+  daysIcon: null,
+  next: null,
+  nextIcon: null,
+};
 
 describe('cardDates', () => {
   it('says nothing without dates', () => {
@@ -48,6 +55,12 @@ describe('cardDates', () => {
       t('roomCard.next', { left: t('dates.daysLeft', { count: 12 }), title: 'trip' }),
     );
     expect(next?.startsWith(t('dates.daysLeft', { count: 12 }))).toBe(true);
+  });
+
+  it('gives each named date the icon chosen for it', () => {
+    const card = cardDates([{ ...us, icon: 'ring' }, trip], today);
+    expect(card.daysIcon).toBe('ring');
+    expect(card.nextIcon).toBe('airplane');
   });
 
   it('celebrates today, keeps the days and still counts to the next one', () => {
