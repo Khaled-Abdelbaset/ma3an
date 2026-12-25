@@ -18,7 +18,6 @@ import {
   Dialog,
   DropdownMenu,
   EmptyState,
-  Icon,
   IconButton,
   OfflineBanner,
   Skeleton,
@@ -253,19 +252,11 @@ function RoomChat({ id }: { id: string }) {
             <MessageBubble
               item={item}
               partnerName={partnerName}
+              starred={item.id !== null && acts.starredIds.has(item.id)}
               onRetry={room.retry}
               onDiscard={room.discard}
               onLongPress={selection.select}
             />
-            {item.id && acts.starredIds.has(item.id) ? (
-              <View
-                accessible
-                accessibilityLabel={t('stars.marked')}
-                style={item.mine ? styles.end : styles.start}
-              >
-                <Icon name="star" size={14} color="textSecondary" />
-              </View>
-            ) : null}
             {item.id ? (
               <View style={item.mine ? styles.end : styles.start}>
                 <ReactionChips

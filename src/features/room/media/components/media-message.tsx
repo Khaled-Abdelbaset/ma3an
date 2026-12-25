@@ -16,6 +16,7 @@ import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { unwrap } from '@/lib/query/unwrap';
 
+import { StarMark } from '../../components/star-mark';
 import type { ThreadItem } from '../../logic';
 import { OwnSoundMessage } from '../../sounds/components/own-sound-message';
 import { ownSoundId } from '../../sounds/logic';
@@ -33,6 +34,7 @@ const PHOTO_WIDTH = 220;
 type Props = {
   item: Extract<ThreadItem, { type: 'message' }> & { media: MessageMedia };
   partnerName: string;
+  starred: boolean;
   tickIcons: Record<Tick, IconName>;
   onRetry: (clientId: string) => void;
   onDiscard: (clientId: string) => void;
@@ -58,6 +60,7 @@ function useMediaRow(spaceId: string, media: MessageMedia, pending: boolean) {
 export const MediaMessage = memo(function MediaMessage({
   item,
   partnerName,
+  starred,
   tickIcons,
   onRetry,
   onDiscard,
@@ -163,6 +166,7 @@ export const MediaMessage = memo(function MediaMessage({
             {t('media.uploading', { percent: formatNumber(Math.round(media.progress! * 100)) })}
           </AppText>
         ) : null}
+        {starred ? <StarMark /> : null}
         <AppText variant="caption" color="textSecondary">
           {time}
         </AppText>

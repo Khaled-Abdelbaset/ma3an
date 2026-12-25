@@ -8,6 +8,7 @@ import { formatClockTime } from '@/lib/date';
 
 import type { ThreadItem } from '../logic';
 import { useStickerName } from '../stickers/use-sticker-name';
+import { StarMark } from './star-mark';
 import { StickerArt } from './sticker-art';
 import { WaitingNote } from './waiting-note';
 import type { Tick } from '../types';
@@ -18,6 +19,7 @@ const SIZE = 148;
 type Props = {
   item: Extract<ThreadItem, { type: 'message' }> & { stickerId: string };
   partnerName: string;
+  starred: boolean;
   tickIcons: Record<Tick, IconName>;
   onRetry: (clientId: string) => void;
   onDiscard: (clientId: string) => void;
@@ -29,6 +31,7 @@ type Props = {
 export const StickerMessage = memo(function StickerMessage({
   item,
   partnerName,
+  starred,
   tickIcons,
   onRetry,
   onDiscard,
@@ -57,6 +60,7 @@ export const StickerMessage = memo(function StickerMessage({
         <StickerArt id={item.stickerId} size={SIZE} animate />
       </Pressable>
       <View style={styles.meta}>
+        {starred ? <StarMark /> : null}
         <AppText variant="caption" color="textSecondary">
           {time}
         </AppText>
