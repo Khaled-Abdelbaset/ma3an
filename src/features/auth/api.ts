@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 
 import { unregisterPushToken } from '@/features/push/register';
 import { clearReminders } from '@/features/reminders/sync';
+import { clearRoomCopy } from '@/features/room/local/clear';
 import { clearOfflineQueues } from '@/lib/offline-queue';
 import { unlocks } from '@/features/room-lock/unlock';
 import { clearQueryCache } from '@/lib/query/client';
@@ -94,6 +95,8 @@ export async function signOut(): Promise<AuthResult> {
     await clearQueryCache();
     // Messages still waiting to be sent are this person's too.
     await clearOfflineQueues();
+    // PB2: the Room's messages, photos and voice notes kept on this phone.
+    await clearRoomCopy();
     // Reminders of this account must not keep firing on a phone nobody is signed in on.
     await clearReminders().catch(() => null);
     await unregisterPushToken();
@@ -111,6 +114,14 @@ export async function signOut(): Promise<AuthResult> {
 export async function getSession(): Promise<Session | null> {
   const { data } = await supabase.auth.getSession();
   return data.session;
+}
+
+/** Calls `onSignedOut` when the session is removed, also when the server ends it. */
+export function onSignedOut(onSignedOut: () => void): () => void {
+  const { data } = supabase.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') onSignedOut();
+  });
+  return () => data.subscription.unsubscribe();
 }
 
 /** Calls `onChange` on sign-in, sign-out and token refresh. Returns an unsubscribe function. */

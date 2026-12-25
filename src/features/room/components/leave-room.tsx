@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { Banner, Button, Dialog, Icon, ListRow } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
+import { roomStore } from '@/features/room/local';
 import { unlocks } from '@/features/room-lock/unlock';
 import { leaveSpace } from '@/features/spaces/api';
 import { useTranslation } from '@/i18n';
@@ -38,6 +39,7 @@ export function LeaveRoom({
     setAsking(false);
     if (result.error !== null) return setError(result.error);
     unlocks.forget(userId, spaceId);
+    await roomStore.forgetRoom({ userId, spaceId });
     client.setQueryData(queryKeys.myRoom(userId), null);
     router.dismissTo('/' as Href);
   }
