@@ -35,6 +35,7 @@ export const CACHE_POLICY: Record<QueryKind, CachePolicy> = {
   habit: { staleTime: 0, maxAge: null },
   settings: { staleTime: MINUTE, maxAge: null },
   consents: { staleTime: MINUTE, maxAge: null },
+  backup: { staleTime: MINUTE, maxAge: null },
   // Private Room messages never go to disk (owner decision 5).
   room: { staleTime: 0, maxAge: null },
   // Moods are as private as messages.

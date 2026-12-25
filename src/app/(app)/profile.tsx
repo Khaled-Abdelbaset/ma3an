@@ -238,6 +238,15 @@ export default function ProfileScreen() {
         />
 
         <ListRow
+          title={t('backup.title')}
+          subtitle={t('backup.profileRowHint')}
+          height={64}
+          leading={<Icon name="cloud-upload-outline" color="primary" />}
+          trailing={<Icon name="chevron-right" color="textSecondary" />}
+          onPress={() => router.push('/backup' as Href)}
+        />
+
+        <ListRow
           title={t('privacy.profileRow')}
           subtitle={t('privacy.profileRowHint')}
           height={64}

@@ -20,7 +20,8 @@ export type QueryKind =
   | 'consents'
   | 'room'
   | 'status'
-  | 'stickerPacks';
+  | 'stickerPacks'
+  | 'backup';
 
 export const queryKeys = {
   /** My spaces with member faces and today's progress. */
@@ -51,6 +52,8 @@ export const queryKeys = {
   habit: (habitId: string) => ['habit', habitId] as const,
   settings: (userId: string) => ['settings', userId] as const,
   consents: (userId: string) => ['consents', userId] as const,
+  /** My Drive connection and what is in it. Memory only: holds an email address. */
+  backup: (userId: string) => ['backup', userId] as const,
   /** Everything of one couple room. Memory only: never on disk. */
   roomMessages: (userId: string, spaceId: string) => ['room', userId, spaceId, 'messages'] as const,
   roomReceipts: (userId: string, spaceId: string) => ['room', userId, spaceId, 'receipts'] as const,
