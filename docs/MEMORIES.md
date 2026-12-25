@@ -71,3 +71,22 @@ export type MemoriesData = {
 };
 // use-memories.ts: export function useMemories(spaceId: string): MemoriesData
 ```
+
+## How the data works
+
+- `memories` holds what the server may see (kind, day, opening time, photo size, maker).
+  `memory_bodies` holds the sealed title, note and the photo's key. Two tables because row level
+  security hides rows, not columns. Written only by `add_memory`, `update_memory`,
+  `delete_memory`.
+- Sealed with the Room key only, so adding needs a Room that has switched to it (both phones, key
+  shared). Before that the tree is empty and adding says why.
+- A letter opens at midnight of its day on the writer's phone (`opens_at`), checked against the
+  server's clock. Its photo is closed with it.
+- Photos: bucket `room-memories`, one encrypted file per photo at most 400 KB, in the Room's
+  budget. Files no memory keeps are removed nightly by `cleanup-room-media`.
+- The phone keeps what it has opened (`memory:<id>` records and photos), for offline use and in
+  the backup.
+- As with dates and drawings, a later partner sees nothing made before they joined.
+- Screens: `update` keeps the photo unless given a new one or `removePhoto`. Limits are
+  `MEMORY_TITLE_MAX` (80) and `MEMORY_NOTE_MAX` (3000) in `logic.ts`.
+- No push notification yet.

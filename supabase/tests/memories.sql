@@ -181,7 +181,6 @@ begin
     (select count(*) from public.memories where space_id = k) = 0);
   perform pg_temp.act(c);
   perform public.leave_space(old_room);
-  select null into code;
   perform pg_temp.act(a);
   perform pg_temp.check_('stayer: still sees them',
     (select count(*) from public.memories where space_id = k) = 2);
