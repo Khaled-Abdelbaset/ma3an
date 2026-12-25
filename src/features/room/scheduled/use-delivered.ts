@@ -8,14 +8,14 @@ import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { errorText, unwrap } from '@/lib/query/unwrap';
 
 import { subscribeToIncoming } from '../api';
-import { loadDelivered } from './api';
+import { deliveredMessages } from '../local/saved';
 
 /** Arrived scheduled messages, mine and my partner's, read again when one arrives. */
 export function useDelivered(spaceId: string) {
   const userId = useSession().session?.user.id ?? '';
   const query = useQuery({
     queryKey: queryKeys.roomDelivered(userId, spaceId),
-    queryFn: async () => unwrap(await loadDelivered(spaceId)),
+    queryFn: async () => unwrap(await deliveredMessages({ userId, spaceId })),
     enabled: !!userId,
     ...cacheOptions('room'),
     meta: PRIVATE_META,

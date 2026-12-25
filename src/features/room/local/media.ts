@@ -4,9 +4,12 @@ import { MEDIA_BUCKET, photoPath, voicePath } from '../media/logic';
 import { loadRoomSound, soundLink, type RoomSound } from '../sounds/api';
 import { ownSoundId } from '../sounds/logic';
 import { fileMeta, keepSealedFile } from '../sealed/files';
+import { openStickers, stickerLink } from '../stickers/photo-api';
+import { supabase } from '@/lib/supabase';
+import { photoStickerId, STICKER_BUCKET, stickerPath } from '../stickers/photo';
 import type { Message } from '../types';
 import { roomStore, type Scope } from './index';
-import { mediaKey, photoFile, soundFile, soundKey, voiceFile } from './row';
+import { mediaKey, photoFile, soundFile, soundKey, stickerFile, voiceFile } from './row';
 
 /** The details of a photo or voice note: kept ones first (they never change). */
 export async function mediaRecord(scope: Scope, id: string) {
@@ -67,11 +70,67 @@ async function ensureFile(
   return true;
 }
 
+/**
+ * The picture of a photo sticker of ours. An encrypted one is never kept without its key: the
+ * bytes would look like the picture and be reported as saved.
+ */
+export async function keepSticker(scope: Scope, id: string, epoch: number): Promise<boolean> {
+  const { spaceId } = scope;
+  if (await roomStore.fileUri(scope, stickerFile(spaceId, id))) return true;
+  if (!(await fileMeta(scope, id))) {
+    const { data, error } = await supabase
+      .from('space_stickers')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+    if (error || !data) return false;
+    if (data.sealed) {
+      await openStickers([data]);
+      if (!(await fileMeta(scope, id))) return false;
+    }
+  }
+  const link = () => stickerLink(STICKER_BUCKET, stickerPath(spaceId, id));
+  return ensureFile(scope, stickerFile(spaceId, id), link, epoch, { id, variant: 'main' });
+}
+
+/** The file of a sound of ours. */
+export async function keepSound(scope: Scope, sound: RoomSound, epoch: number): Promise<boolean> {
+  if (sound.unreadable) return false;
+  const name = soundFile(scope.spaceId, sound.id, sound.format);
+  return ensureFile(scope, name, () => soundLink(sound), epoch, { id: sound.id, variant: 'main' });
+}
+
+/**
+ * Whether everything this message shows is on the phone now. Only then may the server be told it
+ * is saved: it removes what it is told about.
+ */
+export async function hasFiles(scope: Scope, message: Message): Promise<boolean> {
+  const { kind, item_id: id } = message;
+  const { spaceId } = scope;
+  if (!id) return kind === 'text';
+  const names: string[] = [];
+  if (kind === 'photo') names.push(photoFile(spaceId, id, true), photoFile(spaceId, id));
+  if (kind === 'voice') names.push(voiceFile(spaceId, id));
+  const sound = kind === 'sound' ? ownSoundId(id) : null;
+  if (sound) {
+    const record = await roomStore.getValue<RoomSound>(scope, soundKey(sound));
+    if (!record) return false;
+    names.push(soundFile(spaceId, sound, record.format));
+  }
+  const sticker = kind === 'sticker' ? photoStickerId(id) : null;
+  if (sticker) names.push(stickerFile(spaceId, sticker));
+  for (const name of names) {
+    if (!(await roomStore.fileUri(scope, name))) return false;
+  }
+  return true;
+}
+
 /** Fetches what one message needs to be seen or heard without a network. */
 async function keep(scope: Scope, message: Message, epoch: number): Promise<boolean> {
   const { kind, item_id: id, deleted_at: deleted } = message;
   const { spaceId } = scope;
-  if (!id || deleted) return true;
+  // What cannot be opened is not downloaded: its files are encrypted for a key not held.
+  if (!id || deleted || message.unreadable) return true;
   if (kind === 'photo' || kind === 'voice') {
     const record = await mediaRecord(scope, id);
     if (record.error !== null) return false;
@@ -89,16 +148,15 @@ async function keep(scope: Scope, message: Message, epoch: number): Promise<bool
     }
     return true;
   }
+  const sticker = kind === 'sticker' ? photoStickerId(id) : null;
+  if (sticker) return keepSticker(scope, sticker, epoch);
   const sound = kind === 'sound' ? ownSoundId(id) : null;
   if (!sound) return true;
   const record = await soundRecord(scope, sound);
   if (record.error !== null) return false;
   if (!record.data) return true;
-  const kept = record.data;
-  return ensureFile(scope, soundFile(spaceId, kept.id, kept.format), () => soundLink(kept), epoch, {
-    id: kept.id,
-    variant: 'main',
-  });
+  // One that cannot be opened is passed over, not a reason to stop.
+  return record.data.unreadable ? true : keepSound(scope, record.data, epoch);
 }
 
 let queue: Promise<unknown> = Promise.resolve();

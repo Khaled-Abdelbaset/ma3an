@@ -10,7 +10,10 @@ import { currentUserId, retryStale, sealing } from '../sealed/sealing';
 import { soundErrorMessage } from './errors';
 import { SOUNDS_BUCKET, SOUND_TYPES, soundPath, type SoundTake } from './logic';
 
-export type RoomSound = Database['public']['Tables']['room_sounds']['Row'];
+export type RoomSound = Database['public']['Tables']['room_sounds']['Row'] & {
+  /** Sealed for a key this phone does not have: its file cannot be opened. */
+  unreadable?: boolean;
+};
 
 function fail(e: unknown): { data: null; error: string } {
   return { data: null, error: soundErrorMessage(e as { message?: string }) };
@@ -18,7 +21,7 @@ function fail(e: unknown): { data: null; error: string } {
 
 /** The sounds both of us can hear, newest first. */
 /** A sealed sound's name and file key come with it. */
-async function openSounds(rows: RoomSound[]): Promise<RoomSound[]> {
+export async function openSounds(rows: RoomSound[]): Promise<RoomSound[]> {
   if (!rows.some((row) => row.sealed)) return rows;
   const userId = await currentUserId();
   return Promise.all(
@@ -31,7 +34,8 @@ async function openSounds(rows: RoomSound[]): Promise<RoomSound[]> {
         itemId: row.id,
       });
       if (payload?.file) await rememberFile({ userId, spaceId: row.space_id }, payload.file);
-      return { ...row, sealed: null, name: payload?.name ?? t('keys.unreadable') };
+      const name = payload?.name ?? t('keys.unreadable');
+      return { ...row, sealed: null, name, ...(payload?.file ? {} : { unreadable: true }) };
     }),
   );
 }

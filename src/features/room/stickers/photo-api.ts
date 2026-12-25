@@ -18,7 +18,7 @@ function fail(e: unknown): { data: null; error: string } {
 }
 
 /** The key of a sealed sticker's file comes with it. */
-async function openStickers(rows: PhotoSticker[]): Promise<PhotoSticker[]> {
+export async function openStickers(rows: PhotoSticker[]): Promise<PhotoSticker[]> {
   if (!rows.some((row) => row.sealed)) return rows;
   const userId = await currentUserId();
   for (const row of rows) {

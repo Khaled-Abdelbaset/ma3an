@@ -14,6 +14,7 @@ import { loadMyRoom, type Result } from '../room-api';
 import { roomStore, type Scope } from './index';
 import { keepFiles } from './media';
 import { foldSearch, hasContent } from './row';
+import { settle } from './saved';
 import { fillHistory, readPage, syncRoom } from './sync';
 
 /** What is about the account and not one Room lives under the empty space. */
@@ -51,7 +52,7 @@ export async function chatPage(
   if (!rows) return { data: null, error: roomErrorMessage({ message: 'network' }) };
   // Not waited for: the words are shown while the pictures and the older history come.
   void keepFiles(scope, rows);
-  if (cursor === null) void fillHistory(scope);
+  if (cursor === null) void settle(scope);
   return { data: rows, error: null };
 }
 
@@ -176,7 +177,7 @@ export async function syncMyRoom(userId: string): Promise<void> {
   const scope = { userId, spaceId: room.id };
   if (!(await syncRoom(scope))) return;
   void keepFiles(scope, await roomStore.page(scope, null, PAGE_SIZE));
-  void fillHistory(scope);
+  void settle(scope);
 }
 
 /** Rows this phone just received or changed: a live event, or the answer to my own action. */
