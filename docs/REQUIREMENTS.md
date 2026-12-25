@@ -1,8 +1,10 @@
 # Ma3an (معًا) app requirements and features
 
-Last updated: 2026-12-16 · Owner: Khaled
+Last updated: 2026-12-25 · Owner: Khaled
 
 ## Changelog
+
+**2026-12-25 · MA3-322 (PB1): the Room becomes private.** New section [Private chat, phone storage and backup](#private-chat-phone-storage-and-backup-designed-2026-12-25): Room chat, photos, voice notes and sounds move to the phones, are end-to-end encrypted, and can be backed up to the user's Google Drive with a password. It replaces decision Q15 (the server can read messages) **once built and released**; until then the old behaviour and policy text stand. The Sync and Privacy rows, search, retention and notification rules are marked. Tasks is unchanged.
 
 **2026-12-23 · MA3-24 (QA #45): nicknames in a couple space.** In a couple space the partner a nickname is for can now see it, and when it was last changed; only the person who set it can change or clear it. Group and personal spaces are unchanged: a nickname stays private to the person who set it. F21, the `nicknames` row of the data model and "Who sees what" are updated.
 
@@ -99,14 +101,14 @@ The server, not the app, guarantees data correctness and privacy. A modified cli
 | --- | --- |
 | Security | Row Level Security on every table: a user reads only spaces they are a member of |
 | Data integrity | Check-ins are written only through a server function that checks membership and clamps the count to 0..target |
-| Sync | The server is the source of truth; the phone keeps only the session. Reinstalling loses nothing |
+| Sync | The server is the source of truth; the phone keeps only the session. Reinstalling loses nothing. Once the private Room is built this holds for Tasks only: Room content lives on the phones and comes back only from a backup |
 | Accounts | Google and email sign-in for the same verified email resolve to one user |
 | Realtime | Other members' changes appear within a few seconds while the app is open |
 | Responsiveness | Taps update the screen instantly (optimistic UI); a failed save reloads the true state |
 | Day boundary | A day = the phone's local calendar day; the app rolls over to the new day when it returns to the foreground |
 | Language | Arabic UI with right-to-left layout; Arabic numerals for counts |
 | Offline | MVP needs a connection to save; no crash when offline. A queued offline mode is phase 2 |
-| Privacy | No analytics or crash-reporting SDK. Stored: name, email, spaces, habits, counts and nicknames (MVP), plus, once built, messages, status and mood, photos and voice notes of couple spaces. No location (backlog). The server can read message text; the app and policy say so plainly. Details: [Privacy and policy rules](#privacy-and-policy-rules) |
+| Privacy | No analytics or crash-reporting SDK. Stored: name, email, spaces, habits, counts and nicknames (MVP), plus, once built, messages, status and mood, photos and voice notes of couple spaces. No location (backlog). The server can read message text; the app and policy say so plainly (until the private Room is released, see [Private chat](#private-chat-phone-storage-and-backup-designed-2026-12-25)). Details: [Privacy and policy rules](#privacy-and-policy-rules) |
 | Secrets | Supabase keys and the Google client ID come from environment variables, never committed to git |
 | Distribution | Installable APK (EAS Build or a local build) is the release channel for now. The Play Store release (P10) stays in the backlog until there are testers; Play compliance work (X15) is done before it, not before. Details: [Distribution and cost rule](#distribution-and-cost-rule) |
 | Retention and deletion | Every new table and storage path is covered by account deletion and data export. Details: [Retention and account deletion](#retention-and-account-deletion) |
@@ -232,6 +234,21 @@ Details and rules: `docs/ROOM_PLAN.md`. It takes precedence over earlier text ab
 - Pings: 3 to the partner in 5 minutes, 200 a day. They are notifications only and never appear
   in the chat.
 
+## Private chat, phone storage and backup (designed 2026-12-25)
+
+**Not built.** Design: [PRIVACY_DESIGN.md](PRIVACY_DESIGN.md); stories PB1-PB11: [PRIVACY_BACKUP_SPRINT.md](PRIVACY_BACKUP_SPRINT.md). Points marked *proposed* wait for the owner.
+
+- Room chat, photos, voice notes, photo stickers and the couple's own sounds are stored on the two phones and are end-to-end encrypted on the server. The server still sees who sent what kind of thing, when and how big.
+- The server removes an item only after the other phone has confirmed it saved it, or after 30 days (*proposed*), when the sender sees "not delivered" and can send again. No preview stays (*proposed*). Secret messages are removed after opening, as today, and are never backed up.
+- One phone per person (*proposed*). A new phone or reinstall either restores from backup or starts fresh; the partner is told when a key changes, and a safety code can be compared.
+- **Backup:** one setting for the whole app, to a hidden app folder in the person's own Google Drive; back up now, automatic, Wi-Fi only, size shown. Protected by a password the person chooses (at least 8 characters, *proposed*). A forgotten password, or no backup, means old chats and media cannot be recovered by anyone.
+- Search, stars, pins, replies, edit, delete, reactions, scheduled and secret messages keep working; search and the lists run on the phone.
+- Notifications show the partner's nickname and the kind ("New message", "Photo"), never the text (*proposed*).
+- Signing out (*proposed*) or leaving the Room removes the Room's content from that phone, after a warning.
+- Not encrypted yet (*proposed*: later): reactions, mood and status text, drawing board, nicknames, Room name, special dates, the lock question, pings.
+- Old history moves to the phones and is deleted from the server only after the owner's yes (*proposed*).
+- Tasks data stays on the server, unencrypted.
+
 ## Special dates in the Room (CP2, CP3)
 
 - A date has a name, a day, an icon, one of three kinds (countdown, yearly anniversary, days together with milestones at 100, 365, 500 and 1000 days), reminder days (on the day, 1, 3, 7 or 30 days before) and "show on home". A Room keeps at most 50.
@@ -318,25 +335,27 @@ After phone testing of the MVP the owner changed the order: **redesign first, ex
 
 ### Privacy and policy rules
 
-These apply to every story in the expansion. The server can read what is stored (there is no end-to-end encryption, decision Q15), and the privacy centre and [PRIVACY_POLICY.md](PRIVACY_POLICY.md) say so plainly.
+These apply to every story in the expansion. Until the private Room is released, the server can read what is stored (there is no end-to-end encryption, decision Q15), and the privacy centre and [PRIVACY_POLICY.md](PRIVACY_POLICY.md) say so plainly.
 
 | Area | Rule |
 | --- | --- |
 | Who sees what | Only members of a space see its data. The Room, mood, status, album, letters and plans of a couple space are visible to its two members and nobody else. A nickname stays private to the person who set it, except in a couple space, where the partner it is for also sees it |
-| Messages | Text is kept (decision Q5). Delete for me always; "delete for everyone" (unsend) on my own within **15 minutes** (Q9), and they then show "message deleted" to both. My own **text** message can be edited within the same 15 minutes (MA3-322): both see the new text with a small "edited" label, no old text is kept, an edit sends no push, and one made offline is refused rather than queued. Search covers the room's text, never secret messages |
+| Messages | Text is kept (decision Q5). Delete for me always; "delete for everyone" (unsend) on my own within **15 minutes** (Q9), and they then show "message deleted" to both. My own **text** message can be edited within the same 15 minutes (MA3-322): both see the new text with a small "edited" label, no old text is kept, an edit sends no push, and one made offline is refused rather than queued. Search covers the room's text, never secret messages. In the private Room it runs on the phone, and history is kept on the phones, not the server |
 | Scheduled messages | Hidden from the recipient by row security until delivered. One time by default, with an optional repeat (daily or weekly, capped). A maximum number pending per sender, a minimum gap between repeats. Delivered by a server job, not by the sender's phone |
 | Secret messages | Their own feature, apart from the chat: their own Secret icon in the Room, screen and "new" mark. Words or a voice note of at most 10 seconds. Words are view once or a 3-10 second timer, which starts when they are fully visible; a voice note plays once, after the opening sound, and is then gone. It is kept, opened once and wiped exactly like the words (no storage file, never cached, no file left on a phone), and it is heard even on a silent phone because it cannot be replayed. The words or audio live in a private table no client can read and that is **not** in the Realtime publication; they are read once through a function that records the open; the client never caches them. After opening only who sent it and when it was opened stay. A secret never opened does not expire, and its sender can take it back any time before it is opened. The push says only that it is a secret message; tapping it asks the date lock if needed, then opens that secret over the Room home, or says "This message is gone". A partner already in the Room home only gets the mark. Screenshots are blocked on the open message (Android `FLAG_SECURE`), but another phone can still photograph the screen, and the app says so rather than promising secrecy. If the app dies before showing it, the message is lost by design |
 | Photos | Compressed on the phone to about 200-400 KB plus a small thumbnail before upload. Private bucket, path `{space_id}/{kind}/{uuid}`, storage policy checks membership. No public URLs; signed URLs are cached by storage path. Hard size limits live in the storage policy, not only in the app |
 | Voice notes and sounds | Voice notes up to 2 minutes, the couple's own little sounds up to 30 seconds, 500 KB each and 20 for a Room (owner, 2026-12-24; recorded or chosen from the phone, named, deleted only by their maker), compressed. Voice notes may expire when storage is near full (default of Q5). A voice clip plays when opened, not as a notification sound |
 | Status and mood | Visible to the other member of the couple space. A status can expire after a chosen time. Mood history is private to the couple |
 | Presence, typing, read receipts | Each user can switch them off; the default is the most private option. Consent flags are stored on the server and checked in functions, never only in the app, and every change is written to `consent_log` (who, what, when) |
-| Push content | No secret content in any payload. A setting hides message text in every push. Details under Notification rules |
+| Push content | No secret content in any payload. A setting hides message text in every push. In the private Room a message push never carries text. Details under Notification rules |
 | Location | **Not collected.** Live location (LC1) is backlog. If it is ever built: opt-in, off by default, foreground only with a visible indicator, one-tap stop, only the latest point stored and expiring on the server, the policy updated first. Until then the privacy policy states that no location is collected |
 | Analytics | None. No analytics or crash-reporting SDK. Usage counters used for rate limits are not analytics and are described in the policy. Native diagnostics stay on the device |
 | Abuse | A private two-person room needs no moderation queue. It needs server-side rate limits (pings, nudges, uploads, scheduled messages), no public discovery, and "leave the space" as the way to block. Whether that satisfies Play's user-generated-content rules is checked in X15 |
 | Policy files | [PRIVACY_POLICY.md](PRIVACY_POLICY.md) lists messages, photos, voice notes and moods, and says no location. [PLAY_STORE.md](PLAY_STORE.md) data safety and content rating describe user-generated content and chat between two people |
 
 ### Retention and account deletion
+
+In the private Room, "kept" below means on the phones; the server removes content after delivery.
 
 | Data | Kept | Removed when |
 | --- | --- | --- |
@@ -485,7 +504,7 @@ The biggest risk is the routine itself, not the tech: if the habit list is too l
 
 **Decisions (2026-12-16)**, recorded in [DECISIONS.md](DECISIONS.md):
 
-- The Room is its own space for two people (Q1, changed 2026-12-24). Text is kept (Q5). Unsend window is 15 minutes (Q9). The server can read messages (Q15).
+- The Room is its own space for two people (Q1, changed 2026-12-24). Text is kept (Q5). Unsend window is 15 minutes (Q9). The server can read messages (Q15; replaced on 2026-12-25 by the private Room, from its release).
 - APK first; the Play release waits for testers (Q2, revised). Assets are open-licence or drawn in code (Q3, Q4).
 - The alarm module is removed. The daily question is dropped. Live location stays in the backlog (Q14).
 - Redesign comes before the expansion: Sprints 6-8 are the redesign, the Room starts in Sprint 9.
