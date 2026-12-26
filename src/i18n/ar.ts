@@ -1454,7 +1454,7 @@ export const ar = {
   'secret.voice.ready': 'جاهزة للختم',
   'secret.voice.listen': 'استمع',
   'secret.voice.from': '{name} يهمس لك',
-  'secret.voice.honest': 'تُسمع مرة واحدة. لا يمكننا منع تسجيلها بهاتف آخر.',
+  'secret.voice.honest': 'لا يمكننا منع تسجيلها بهاتف آخر.',
   'secret.rule.voice': 'تُسمع مرة واحدة ثم تختفي. ارفع الصوت. وسيظهر لـ{name} أنك فتحتها.',
   'secret.sentTitle': 'خُتم بقلب',
   'secret.sentMessage': 'هو في الطريق الآن. لن يفتحه إلا {name}، ومرة واحدة فقط.',

@@ -15,7 +15,7 @@ import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
-import { isSealed, type Secret } from './logic';
+import { isSealed, opensLeft, type Secret } from './logic';
 
 export type OpenResult =
   Database['public']['Functions']['open_secret']['Returns'] extends (infer Row)[] ? Row : never;
@@ -23,7 +23,8 @@ export type OpenResult =
 type Result<T> = { data: T; error: null } | { data: null; error: string };
 
 /** The envelope only: the words are in no table the phone can read. */
-const ENVELOPE = 'id, sender_id, kind, seconds, sent_at, opened_at, wiped_at, taken_back_at';
+const ENVELOPE =
+  'id, sender_id, kind, seconds, sent_at, opened_at, wiped_at, taken_back_at, max_opens, opens_used';
 /** The most rows one request returns; a longer history takes more requests. */
 const PAGE_SIZE = 1000;
 /** The key columns exist once the migration is applied, which a build with crypto needs. */
@@ -36,7 +37,8 @@ const spaceIdOf = (secret: Secret) => (secret as Secret & { space_id?: string })
  * changed, both see that it can no longer be opened.
  */
 async function markLost(spaceId: string, list: Secret[]): Promise<Secret[]> {
-  if (!list.some((secret) => secret.recipient_key && isSealed(secret))) return list;
+  const held = (secret: Secret) => isSealed(secret) || opensLeft(secret) > 0;
+  if (!list.some((secret) => secret.recipient_key && held(secret))) return list;
   try {
     const userId = await currentUserId();
     const ring = await exportKeyring(userId);
@@ -46,7 +48,7 @@ async function markLost(spaceId: string, list: Secret[]): Promise<Secret[]> {
       : undefined;
     return list.map((secret) => {
       const key = secret.recipient_key;
-      if (!key || !isSealed(secret)) return secret;
+      if (!key || !held(secret)) return secret;
       const lost = secret.sender_id === userId ? key !== theirs : !findKey(ring, key);
       return lost ? { ...secret, lost } : secret;
     });
@@ -73,8 +75,19 @@ async function send(
   kind: 'text' | 'voice' | 'sticker',
   payload: Parameters<Sealer['seal']>[2],
   seconds: number | null,
+  opens: number,
   plain: () => Plain,
 ): Promise<Result<true>> {
+  // Several openings go through one function for every kind.
+  const several = (content: string, more: { p_duration_ms?: number; p_sender_key?: string }) =>
+    supabase.rpc('send_secret_opens', {
+      p_space: spaceId,
+      p_id: id,
+      p_opens: opens,
+      p_kind: kind,
+      p_content: content,
+      ...more,
+    });
   try {
     let refused: string | null = null;
     const { error } = await retryStale(async () => {
@@ -83,13 +96,24 @@ async function send(
         refused = how.error;
         return { error: null };
       }
-      if (how.mode === 'plain') return plain();
+      if (how.mode === 'plain') {
+        if (opens <= 1) return plain();
+        const content = payload.audio ?? payload.sticker ?? payload.text ?? '';
+        return several(content, payload.ms ? { p_duration_ms: payload.ms } : {});
+      }
       const { sealer } = how;
+      const sealed = sealer.seal({ table: 'room_secrets', spaceId, itemId: id }, 1, payload);
+      if (opens > 1) {
+        return several(sealed, {
+          p_sender_key: sealer.senderKey,
+          p_recipient_key: sealer.recipientKey,
+        } as { p_sender_key: string });
+      }
       return supabase.rpc('send_sealed_secret', {
         p_space: spaceId,
         p_id: id,
         p_kind: kind,
-        p_sealed: sealer.seal({ table: 'room_secrets', spaceId, itemId: id }, 1, payload),
+        p_sealed: sealed,
         p_sender_key: sealer.senderKey,
         p_recipient_key: sealer.recipientKey,
         ...(seconds === null ? {} : { p_seconds: seconds }),
@@ -102,14 +126,15 @@ async function send(
   }
 }
 
-/** Seals words for my partner. `seconds` null = view once. A repeated `id` sends once. */
+/** Seals words for my partner. `seconds` null = no timer, `opens` over 1 = that many openings. */
 export async function sendSecret(
   spaceId: string,
   id: string,
   body: string,
   seconds: number | null,
+  opens = 1,
 ): Promise<Result<true>> {
-  return send(spaceId, id, 'text', { text: body.trim() }, seconds, () =>
+  return send(spaceId, id, 'text', { text: body.trim() }, seconds, opens, () =>
     supabase.rpc('send_secret', {
       p_space: spaceId,
       p_id: id,
@@ -125,8 +150,9 @@ export async function sendVoiceSecret(
   id: string,
   audio: string,
   durationMs: number,
+  opens = 1,
 ): Promise<Result<true>> {
-  return send(spaceId, id, 'voice', { audio, ms: durationMs }, null, () =>
+  return send(spaceId, id, 'voice', { audio, ms: durationMs }, null, opens, () =>
     supabase.rpc('send_voice_secret', {
       p_space: spaceId,
       p_id: id,
@@ -136,14 +162,15 @@ export async function sendVoiceSecret(
   );
 }
 
-/** Seals a sticker (its id only) for my partner. `seconds` null = view once. */
+/** Seals a sticker (its id only) for my partner, to vanish as words do. */
 export async function sendStickerSecret(
   spaceId: string,
   id: string,
   stickerId: string,
   seconds: number | null,
+  opens = 1,
 ): Promise<Result<true>> {
-  return send(spaceId, id, 'sticker', { sticker: stickerId }, seconds, () =>
+  return send(spaceId, id, 'sticker', { sticker: stickerId }, seconds, opens, () =>
     supabase.rpc('send_sticker_secret', {
       p_space: spaceId,
       p_id: id,
@@ -166,11 +193,12 @@ async function envelopeKeys(id: string): Promise<Keyed | null> {
   return data?.sender_key && data.recipient_key ? (data as Keyed) : null;
 }
 
-/** The words, the voice or the sticker's id, once. The same `openId` may ask again after a lost answer. Never cache the result. */
+/** The words, the voice or the sticker's id, for one viewing. The same `openId` may ask again after a lost answer. Never cache the result. */
 export async function openSecret(
   id: string,
   openId: string,
   sticker: boolean,
+  several = false,
 ): Promise<Result<OpenResult>> {
   try {
     const supported = cryptoSupported();
@@ -187,6 +215,8 @@ export async function openSecret(
       // otherwise, so words and voice still open before the migration.
       ...(sticker ? { p_stickers: true } : {}),
       ...(supported ? { p_sealed: true } : {}),
+      // Says this app keeps it for the next viewing; the server refuses one without.
+      ...(several ? { p_opens: true } : {}),
     });
     if (error) return fail(error);
     const row = data[0];
@@ -213,7 +243,7 @@ export async function openSecret(
   }
 }
 
-/** Removes the words now. A failure is covered by the server's own deadline. */
+/** Ends the viewing, and removes the words unless opens are left. A failure is covered by the server's own deadline. */
 export async function closeSecret(id: string): Promise<void> {
   try {
     await supabase.rpc('close_secret', { p_secret: id });

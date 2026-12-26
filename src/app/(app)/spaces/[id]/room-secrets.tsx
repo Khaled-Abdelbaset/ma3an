@@ -22,11 +22,12 @@ import { Envelope } from '@/features/secret/components/envelope';
 import { HistoryCard, MonthHeader } from '@/features/secret/components/history-rows';
 import { SecretPopup } from '@/features/secret/components/secret-popup';
 import { historyRows, type HistoryRow, type HistoryTab } from '@/features/secret/history';
-import { isSealed, splitSecrets, type Secret } from '@/features/secret/logic';
+import { canOpen, isSealed, opensLeft, splitSecrets, type Secret } from '@/features/secret/logic';
 import { isUnshown } from '@/features/secret/open-requests';
 import { useSecrets } from '@/features/secret/use-secrets';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import { formatNumber } from '@/lib/format';
 
 /**
  * MA3-11 (SM1): the secrets waiting for me, opened one by one, and the history of who sent one and
@@ -90,6 +91,12 @@ export default function SecretsScreen() {
     const { secret } = item;
     const mine = secret.sender_id === userId;
     const sealed = isSealed(secret);
+    const left = opensLeft(secret);
+    const status = secret.lost
+      ? t('keys.secretLost')
+      : secret.opened_at
+        ? t('secret.openedAt', { time: moment(secret.opened_at) })
+        : t(sealed ? 'secret.waiting' : 'secret.removedUnopened');
     return (
       <HistoryCard
         mine={mine}
@@ -100,15 +107,18 @@ export default function SecretsScreen() {
         }
         kind={kindName(secret)}
         status={
-          secret.opened_at
-            ? t('secret.openedAt', { time: moment(secret.opened_at) })
-            : t(
-                secret.lost
-                  ? 'keys.secretLost'
-                  : sealed
-                    ? 'secret.waiting'
-                    : 'secret.removedUnopened',
-              )
+          // Mine shows how many openings my partner still has.
+          mine && left > 0 && !sealed && !secret.lost
+            ? `${status} · ${t('secret.opensLeft', { n: formatNumber(left) })}`
+            : status
+        }
+        openAgain={
+          left > 0 && canOpen(secret, userId, false, now)
+            ? {
+                label: t('secret.openAgain', { n: formatNumber(left) }),
+                onPress: () => setOpening(secret.id),
+              }
+            : undefined
         }
         waiting={sealed}
         opened={!!secret.opened_at}

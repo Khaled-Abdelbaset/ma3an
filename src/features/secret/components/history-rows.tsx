@@ -60,6 +60,7 @@ export function HistoryCard({
   waiting,
   opened,
   takeBack,
+  openAgain,
 }: {
   mine: boolean;
   title: string;
@@ -69,15 +70,25 @@ export function HistoryCard({
   waiting: boolean;
   opened: boolean;
   takeBack?: { label: string; busy: boolean; onPress: () => void };
+  /** It has opens left: the whole card opens it. */
+  openAgain?: { label: string; onPress: () => void };
 }) {
   const theme = useTheme();
   return (
-    <View
-      style={[
+    <Pressable
+      disabled={!openAgain}
+      accessible={!!openAgain}
+      accessibilityRole={openAgain ? 'button' : undefined}
+      accessibilityLabel={
+        openAgain ? `${title}. ${kind ? `${kind}. ` : ''}${status}. ${openAgain.label}` : undefined
+      }
+      onPress={openAgain?.onPress}
+      style={({ pressed }) => [
         styles.card,
         mine
           ? [styles.mine, { backgroundColor: theme.primarySoft }]
           : [styles.theirs, { backgroundColor: theme.coupleSoft }],
+        pressed && styles.pressed,
       ]}
     >
       <View style={styles.row}>
@@ -91,6 +102,11 @@ export function HistoryCard({
           >
             {status}
           </AppText>
+          {openAgain ? (
+            <AppText variant="label" color="coupleText">
+              {openAgain.label}
+            </AppText>
+          ) : null}
         </View>
       </View>
       {takeBack ? (
@@ -103,7 +119,7 @@ export function HistoryCard({
           />
         </View>
       ) : null}
-    </View>
+    </Pressable>
   );
 }
 

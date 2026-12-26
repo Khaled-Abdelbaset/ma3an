@@ -54,3 +54,23 @@ describe('loadSecrets', () => {
     expect(range.mock.calls.map(([from]) => from)).toEqual([0, 1000]);
   });
 });
+
+describe('a secret with several opens', () => {
+  beforeEach(() => {
+    rpc.mockReset();
+    rpc.mockResolvedValue({ data: [{ status: 'open' }], error: null });
+  });
+
+  it('is sent through the counting function', async () => {
+    await sendStickerSecret('room', 'id', 'st/love-hug', null, 3);
+    expect(rpc.mock.calls[0]).toEqual([
+      'send_secret_opens',
+      { p_space: 'room', p_id: 'id', p_opens: 3, p_kind: 'sticker', p_content: 'st/love-hug' },
+    ]);
+  });
+
+  it('tells the server this app keeps it for the next viewing', async () => {
+    await openSecret('s', 'o', false, true);
+    expect(rpc.mock.calls[0][1]).toEqual({ p_secret: 's', p_open_id: 'o', p_opens: true });
+  });
+});

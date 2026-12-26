@@ -1374,8 +1374,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'secret.voice.ready': 'Ready to be sealed',
   'secret.voice.listen': 'Listen back',
   'secret.voice.from': '{name} is whispering to you',
-  'secret.voice.honest':
-    'It plays for them once. We cannot stop someone recording it with another phone.',
+  'secret.voice.honest': 'We cannot stop someone recording it with another phone.',
   'secret.rule.voice':
     'It plays once, then it is gone. Turn your volume up. {name} will see that you opened it.',
   'secret.sentTitle': 'Sealed with a heart',
