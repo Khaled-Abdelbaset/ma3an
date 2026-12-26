@@ -478,7 +478,7 @@ and `epoch`, with AAD `ma3an|room|<table>|<space>|<row id>|<epoch>`.
 
 | Data | Inside `sealed` | Notes |
 | --- | --- | --- |
-| Special dates | Title, day, repeat, direction, icon, reminder days, show on home | Reminders are already scheduled on each phone. The 50 limit stays. Sorting moves to the phone |
+| Special dates | Title, day, optional time (its column stays empty in a sealed row), repeat, direction, icon, reminder days, show on home | Reminders are already scheduled on each phone. The 50 limit stays. Sorting moves to the phone |
 | Drawing board | Points, colour, tool, size | New `draw_stroke_sealed`; erasing empties `sealed`. Who drew and when stay readable |
 | Mood and status | Preset, emoji, custom text | New `set_status_sealed`. Day and end time stay readable |
 | Reactions | The emoji | Added to the owner's list because it is Room content. The server's allowed-emoji check goes |
