@@ -7,6 +7,7 @@ import { PushGate } from '@/features/push/components/push-gate';
 import { roomScreenLayout } from '@/features/room-lock/components/room-lock-gate';
 import { useMessageOutbox } from '@/features/room/use-message-outbox';
 import { useRoomDelivery } from '@/features/room/use-room-delivery';
+import { useRoomFreshness } from '@/features/room/use-room-freshness';
 import { useRealtimeBridge } from '@/features/sync/use-realtime-bridge';
 import { RemindersGate } from '@/features/reminders/components/reminders-gate';
 
@@ -17,6 +18,8 @@ export default function GroupLayout() {
   useRealtimeBridge();
   // Delivered ticks for the couple rooms, whichever screen is open.
   useRoomDelivery();
+  // Back from the background or from a notification, the open Room screens fetch again.
+  useRoomFreshness();
   // Messages written without internet go out when it is back.
   useMessageOutbox();
   return (

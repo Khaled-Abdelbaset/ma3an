@@ -6,7 +6,7 @@ import { loadNotifications } from '@/features/reminders/notifications';
 import { onSyncOutcome } from '@/features/reminders/sync';
 
 import { registerPushToken } from '../register';
-import { openNotification } from '../open';
+import { noticeNotification, openNotification } from '../open';
 
 /**
  * F20 on the phone: registers the push token once notifications are allowed, and opens the space's
@@ -41,9 +41,16 @@ export function PushGate() {
 
     try {
       const subscription = N.addNotificationResponseReceivedListener(open);
+      // With the app in front, a push is news even if Realtime missed it (V6-13).
+      const received = N.addNotificationReceivedListener((notification) =>
+        noticeNotification(notification.request.content.data),
+      );
       // A tap that launched the app from closed.
       Promise.resolve(N.getLastNotificationResponse()).then(open);
-      return () => subscription.remove();
+      return () => {
+        subscription.remove();
+        received.remove();
+      };
     } catch {
       return undefined;
     }
