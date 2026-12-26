@@ -16,5 +16,7 @@ export const treeEn: Record<keyof typeof treeAr, MessageValue> = {
   'memories.forest.hint.forest': 'Drag to walk and turn. Tap a tree.',
   'memories.forest.hint.tree': 'Drag to go round the tree. Tap a month.',
   'memories.forest.hint.month': 'Drag to turn and climb. Tap a leaf.',
+  'memories.forest.soundOn': 'Turn forest sounds on',
+  'memories.forest.soundOff': 'Turn forest sounds off',
   'memories.forest.emptyMonth': 'No memories in this month yet',
 };

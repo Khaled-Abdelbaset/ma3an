@@ -1,7 +1,16 @@
 import type { Memory } from '../types';
+import { arrivals } from './arrivals';
 import { nearestAngle, orbitRig, project, viewOf, walkRig, type Rig } from './camera';
-import { frame } from './frame';
-import { buildBough, buildForest, buildTree, cellOf, forestYears, stageOf } from './model';
+import { frame, grown } from './frame';
+import {
+  buildBough,
+  buildForest,
+  buildTree,
+  cellOf,
+  forestYears,
+  seasonOf,
+  stageOf,
+} from './model';
 import { boughScene, MAX_CARDS, sceneOf, treeRig } from './scene';
 import { SPRITE } from './sheet';
 
@@ -85,6 +94,54 @@ describe('the trees', () => {
   it('hang only a few photos on a bough', () => {
     const photos = Array.from({ length: 20 }, (_, i) => memory(i, { photoUri: `file:///${i}` }));
     expect(boughScene(buildBough(2026, 3, photos, TODAY), TODAY).cards).toHaveLength(MAX_CARDS);
+  });
+});
+
+describe('seasons', () => {
+  it('goes by the month, north of the equator', () => {
+    expect([1, 3, 6, 9, 12].map(seasonOf)).toEqual([
+      'winter',
+      'spring',
+      'summer',
+      'autumn',
+      'winter',
+    ]);
+  });
+
+  it('dresses each branch for its own month', () => {
+    const tree = buildTree(2026, [], TODAY);
+    const cells = new Set(tree.sprites.map((s) => s.cell));
+    expect(cells.has(SPRITE.autumn)).toBe(true);
+    expect(cells.has(SPRITE.snow)).toBe(true);
+    const autumn = buildBough(2026, 10, [], TODAY).sprites;
+    expect(autumn.some((s) => s.cell >= SPRITE.autumn && s.cell < SPRITE.snow)).toBe(true);
+    const spring = buildBough(2026, 4, [], TODAY).sprites;
+    expect(spring.some((s) => s.cell >= SPRITE.autumn && s.cell <= SPRITE.snow)).toBe(false);
+  });
+});
+
+describe('a new memory', () => {
+  const list = [memory(1), memory(2)];
+
+  it('is what was not there before, never everything at once', () => {
+    expect(arrivals(null, list)).toEqual([]);
+    expect(arrivals(new Set(['1']), list).map((m) => m.id)).toEqual(['2']);
+    expect(arrivals(new Set(['1', '2']), list)).toEqual([]);
+    expect(
+      arrivals(
+        new Set(),
+        [1, 2, 3, 4].map((i) => memory(i)),
+      ),
+    ).toEqual([]);
+  });
+
+  it('grows from nothing to its size', () => {
+    expect(grown(0)).toBeCloseTo(0);
+    expect(grown(1)).toBeCloseTo(1);
+    const scene = sceneOf([buildTree(2026, list, TODAY)], TODAY, new Set(['2']));
+    expect(scene.sprites.filter((s) => s.fresh === 1)).toHaveLength(1);
+    const view = viewOf(treeRig(buildTree(2026, list, TODAY), 0), SIZE);
+    expect(frame(view, scene, 0).length).toBeLessThan(frame(view, scene, 1).length + 1);
   });
 });
 

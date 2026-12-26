@@ -15,6 +15,7 @@ import {
 
 import { horizonY, type View } from './camera';
 import { frame, type Scene } from './frame';
+import type { Season } from './model';
 import { CELL, COLUMNS, SPRITE } from './sheet';
 
 export type Look = { dark: boolean; stars: { x: number; y: number; r: number }[] };
@@ -78,6 +79,7 @@ export function paintWorld(
   sheet: SkImage,
   photos: readonly (SkImage | null)[],
   look: Look,
+  grow: number,
 ) {
   'worklet';
   sky(canvas, view, angle, look);
@@ -100,7 +102,7 @@ export function paintWorld(
     places = [];
   };
 
-  const list = frame(view, scene);
+  const list = frame(view, scene, grow);
   let fog = 1;
   for (let i = 0; i < list.length; i++) {
     const item = list[i];
@@ -165,7 +167,10 @@ export function paintWorld(
   flush();
 }
 
-/** Petals that fall, and at night fireflies. `time` is in milliseconds. */
+/**
+ * What falls in this season (petals, leaves or snow), and at night fireflies. `time` is in
+ * milliseconds.
+ */
 export function paintAir(
   canvas: SkCanvas,
   width: number,
@@ -173,18 +178,23 @@ export function paintAir(
   time: number,
   sheet: SkImage,
   look: Look,
+  season: Season,
 ) {
   'worklet';
   const paint = Skia.Paint();
   paint.setAntiAlias(true);
+  const falls =
+    season === 'winter' ? SPRITE.snow : season === 'autumn' ? SPRITE.autumn : SPRITE.petal;
   const source = Skia.XYWHRect(
-    (SPRITE.petal % COLUMNS) * CELL,
-    Math.floor(SPRITE.petal / COLUMNS) * CELL,
+    (falls % COLUMNS) * CELL,
+    Math.floor(falls / COLUMNS) * CELL,
     CELL,
     CELL,
   );
-  for (let i = 0; i < 18; i++) {
-    const fall = (time / (38 + (i % 5) * 9) + i * 97) % (height + 40);
+  // Snow is slow and there is more of it.
+  const slow = season === 'winter' ? 1.6 : 1;
+  for (let i = 0; i < (season === 'winter' ? 34 : 18); i++) {
+    const fall = (time / ((38 + (i % 5) * 9) * slow) + i * 97) % (height + 40);
     const x = ((i * 137) % width) + Math.sin(time / 900 + i) * 22;
     const size = 12 + (i % 4) * 2;
     canvas.save();
@@ -193,7 +203,8 @@ export function paintAir(
     canvas.drawImageRect(sheet, source, Skia.XYWHRect(-size / 2, -size / 2, size, size), paint);
     canvas.restore();
   }
-  if (!look.dark) return;
+  // No fireflies in the cold.
+  if (!look.dark || season === 'winter') return;
   paint.setColor(Skia.Color('#ffe9a8'));
   for (let i = 0; i < 16; i++) {
     paint.setAlphaf(0.35 + 0.5 * Math.abs(Math.sin(time / 700 + i)));

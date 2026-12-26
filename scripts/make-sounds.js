@@ -48,6 +48,49 @@ const noise = () => {
   return (seed / 2147483647) * 2 - 1;
 };
 
+// V6-14: the memory forest's quiet air, made to loop: what runs past the end is folded back over
+// the beginning. Every other sound starts and stops within them.
+const AIR_SECONDS = 12;
+
+/** Wind: smoothed noise that swells and sinks twice over the loop. */
+function wind(strength) {
+  const fold = RATE;
+  let low = 0;
+  const raw = render(AIR_SECONDS + 1, (t) => {
+    low += 0.04 * (noise() - low);
+    return strength * low * (0.65 + 0.35 * Math.sin((4 * Math.PI * t) / AIR_SECONDS));
+  });
+  const out = raw.slice(0, AIR_SECONDS * RATE);
+  for (let i = 0; i < fold; i++) {
+    out[i] = out[i] * (i / fold) + raw[out.length + i] * (1 - i / fold);
+  }
+  return out;
+}
+
+/** Crickets, in threes. */
+const crickets = (t) =>
+  [0.4, 1.9, 3.4, 4.9, 6.4, 7.9, 9.4, 10.9].reduce(
+    (sum, start, i) =>
+      sum +
+      [0, 0.07, 0.14].reduce(
+        (part, at) => part + hit(t, start + at, 0.018, (s) => sine(s, i % 2 ? 4300 : 4650)),
+        0,
+      ),
+    0,
+  );
+
+/** A bird now and then. */
+const birds = (t) =>
+  [1.2, 1.42, 1.6, 5.8, 6.05, 9.1, 9.28, 9.5].reduce(
+    (sum, start, i) => sum + hit(t, start, 0.05, (s) => sine(s, (i % 3 ? 3100 : 2400) + 5000 * s)),
+    0,
+  );
+
+const air = (strength, voices, loud) => {
+  const out = wind(strength);
+  return out.map((v, i) => v + loud * voices(i / RATE));
+};
+
 const SOUNDS = {
   heartbeat: render(1.4, (t) =>
     [0, 0.22, 0.75, 0.97].reduce(
@@ -93,8 +136,17 @@ const SOUNDS = {
     }, 0);
     return (0.1 * swell * chord + 0.5 * bells) * Math.min(1, (3.4 - t) / 0.4);
   }),
+  'forest-night': air(1, crickets, 0.05),
+  'forest-day': air(1, birds, 0.09),
+  // A new leaf: three small bells going up.
+  'new-leaf': render(1.6, (t) =>
+    [880, 1108.73, 1318.51].reduce(
+      (sum, hz, i) => sum + hit(t, i * 0.11, 0.35, (s) => sine(s, hz) + 0.2 * sine(s, hz * 2)),
+      0,
+    ),
+  ),
 };
-const QUIETER = { 'secret-open': 0.4 };
+const QUIETER = { 'secret-open': 0.4, 'forest-night': 0.35, 'forest-day': 0.35, 'new-leaf': 0.4 };
 
 fs.mkdirSync(OUT, { recursive: true });
 for (const [name, samples] of Object.entries(SOUNDS)) {

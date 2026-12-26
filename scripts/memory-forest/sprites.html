@@ -34,7 +34,7 @@
 
   const sheet = document.createElement('canvas');
   sheet.width = CELL * COLUMNS;
-  sheet.height = CELL * 4;
+  sheet.height = CELL * 5;
   const g = sheet.getContext('2d');
   let cell = 0;
   /** Draws the next cell about its centre, in a 64 unit square. */
@@ -252,6 +252,24 @@
     gr.addColorStop(1, 'rgba(255,208,135,0)');
     g.fillStyle = gr;
     g.fillRect(-32, -32, 64, 64);
+  }, false);
+
+  for (const [deep, pale] of [
+    ['#c07a1c', '#ffd76a'],
+    ['#a84a1e', '#f59a45'],
+    ['#7e2430', '#d65a4c'],
+  ]) {
+    paint(() => leaf(deep, pale, 'rgba(255,236,190,.6)'));
+  }
+  paint(() => {
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, 16);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.55, 'rgba(240,246,255,.9)');
+    gr.addColorStop(1, 'rgba(220,235,255,0)');
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(0, 0, 16, 0, TAU);
+    g.fill();
   }, false);
 
   document.getElementById('out').textContent =

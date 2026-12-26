@@ -12,6 +12,7 @@ import {
   GestureDetector,
   useCompetingGestures,
   usePanGesture,
+  usePinchGesture,
   useTapGesture,
 } from 'react-native-gesture-handler';
 import {
@@ -24,6 +25,7 @@ import {
 import { climbRig, orbitRig, viewOf, walkRig, type Rig, type Size, type Walk } from '../camera';
 import type { Scene } from '../frame';
 import { paintAir, paintWorld, type Look } from '../paint';
+import type { Season } from '../model';
 import type { Place } from '../scene';
 
 const SHEET = require('../../../../../assets/memories/forest-sprites.png');
@@ -55,6 +57,8 @@ export function ForestCanvas({
   photos,
   dark,
   still,
+  grow,
+  season,
   onTap,
   label,
 }: {
@@ -67,6 +71,9 @@ export function ForestCanvas({
   dark: boolean;
   /** Reduced motion, or the screen is not the one in front. */
   still: boolean;
+  /** 0..1 while a new memory comes into leaf, otherwise 1. */
+  grow: SharedValue<number>;
+  season: Season;
   onTap: (x: number, y: number) => void;
   label: string;
 }) {
@@ -85,19 +92,21 @@ export function ForestCanvas({
       'worklet';
       if (!sheet) return;
       const now = rig.get();
-      paintWorld(canvas, viewOf(now, size), now[3], scene, sheet, photos, look);
+      paintWorld(canvas, viewOf(now, size), now[3], scene, sheet, photos, look, grow.get());
     }),
   );
   const air = useDerivedValue(() => {
     const at = time.get();
     return record(size, (canvas) => {
       'worklet';
-      if (sheet && !still) paintAir(canvas, size.width, size.height, at, sheet, look);
+      if (sheet && !still) paintAir(canvas, size.width, size.height, at, sheet, look, season);
     });
   });
 
   const pan = usePanGesture({
     minDistance: 6,
+    // Two fingers are for coming nearer.
+    maxPointers: 1,
     onUpdate: (e) => {
       'worklet';
       const now = rig.get();
@@ -115,7 +124,20 @@ export function ForestCanvas({
     maxDistance: 8,
     onActivate: (e) => onTap(e.x, e.y),
   });
-  const gesture = useCompetingGestures(pan, tap);
+  const pinch = usePinchGesture({
+    onUpdate: (e) => {
+      'worklet';
+      const now = rig.get();
+      // Fingers apart bring the eye nearer: by walking in the forest, by closing in elsewhere.
+      if (place === 'forest') {
+        rig.set(walkRig(now, 0, (e.scaleChange - 1) * 14, limits.walk));
+      } else {
+        const [from, to] = place === 'tree' ? limits.orbit : [5, 18];
+        rig.set(orbitRig(now, 0, now[4] - now[4] / e.scaleChange, from, to));
+      }
+    },
+  });
+  const gesture = useCompetingGestures(pinch, pan, tap);
 
   return (
     <GestureDetector gesture={gesture}>

@@ -7,26 +7,36 @@ import { SPRITE } from './sheet';
 /** How many photos hang in a month; the rest are in the strip below. */
 export const MAX_CARDS = 8;
 
+const NONE: ReadonlySet<string> = new Set();
+
 export type Place = 'forest' | 'tree' | 'month';
 
-function memorySprites(leaves: readonly Leaf[], today: string, size: number): Scene['sprites'] {
+function memorySprites(
+  leaves: readonly Leaf[],
+  today: string,
+  size: number,
+  fresh: ReadonlySet<string>,
+): Scene['sprites'] {
   const sprites: Scene['sprites'] = [];
   for (const { x, y, z, memory } of leaves) {
     const cell = cellOf(memory, today);
     if (cell === SPRITE.today)
       sprites.push({ x, y, z, cell: SPRITE.glow, size: size * 2.6, turn: 0 });
-    sprites.push({ x, y, z, cell, size, turn: 0 });
+    if (fresh.has(memory.id)) {
+      sprites.push({ x, y, z, cell: SPRITE.glow, size, turn: 0, fresh: 2 });
+      sprites.push({ x, y, z, cell, size: size * 1.35, turn: 0, fresh: 1 });
+    } else sprites.push({ x, y, z, cell, size, turn: 0 });
   }
   return sprites;
 }
 
 /** The wood, blossom and memories of the trees shown. */
-export function sceneOf(trees: readonly Tree[], today: string): Scene {
+export function sceneOf(trees: readonly Tree[], today: string, fresh = NONE): Scene {
   const scene: Scene = { limbs: [], sprites: [], cards: [] };
   for (const tree of trees) {
     for (const limb of tree.limbs) scene.limbs.push(limb);
     for (const sprite of tree.sprites) scene.sprites.push(sprite);
-    for (const sprite of memorySprites(tree.leaves, today, 0.3)) scene.sprites.push(sprite);
+    for (const sprite of memorySprites(tree.leaves, today, 0.3, fresh)) scene.sprites.push(sprite);
   }
   return scene;
 }
@@ -39,10 +49,10 @@ export function photoLeaves(bough: Bough): Leaf[] {
     .slice(0, MAX_CARDS);
 }
 
-export function boughScene(bough: Bough, today: string): Scene {
+export function boughScene(bough: Bough, today: string, fresh = NONE): Scene {
   return {
     limbs: bough.limbs,
-    sprites: bough.sprites.concat(memorySprites(bough.leaves, today, 0.48)),
+    sprites: bough.sprites.concat(memorySprites(bough.leaves, today, 0.48, fresh)),
     cards: photoLeaves(bough).map((leaf, image) => ({
       x: leaf.x,
       y: leaf.y - 0.75,

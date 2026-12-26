@@ -14,7 +14,15 @@ export type Draw =
   | { kind: 1; depth: number; x: number; y: number; x2: number; y2: number; width: number }
   | { kind: 2; depth: number; image: number; x: number; y: number; half: number; top: number };
 
-export function frame(view: View, scene: Scene): Draw[] {
+/** Out a little past full size, then settling. */
+export function grown(t: number): number {
+  'worklet';
+  const u = t - 1;
+  return 1 + u * u * (2.7 * u + 1.7);
+}
+
+/** `grow` runs 0..1 while what has just arrived comes into leaf. */
+export function frame(view: View, scene: Scene, grow = 1): Draw[] {
   'worklet';
   const list: Draw[] = [];
   const width = view.cx * 2;
@@ -23,7 +31,9 @@ export function frame(view: View, scene: Scene): Draw[] {
     const s = scene.sprites[i];
     const p = project(view, s);
     if (!p) continue;
-    const half = s.size * p.k;
+    let half = s.size * p.k;
+    if (s.fresh === 1) half *= grown(grow);
+    else if (s.fresh === 2) half *= Math.sin(Math.PI * grow) * 4;
     if (half < 0.7 || p.x < -half || p.x > width + half || p.y < -half || p.y > height + half) {
       continue;
     }

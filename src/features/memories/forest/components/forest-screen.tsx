@@ -1,8 +1,8 @@
 import { useIsFocused, useRouter, type Href } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Easing, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Banner, Button, Chip, IconButton, OfflineBanner } from '@/components/ui';
@@ -18,8 +18,9 @@ import { OnThisDayCard } from '../../flows/components/on-this-day-card';
 import { monthName, yearText } from '../../flows/format';
 import type { Memory } from '../../types';
 import { useMemories } from '../../use-memories';
+import { arrivals } from '../arrivals';
 import { nearestAngle, project, viewOf, type Rig, type Size } from '../camera';
-import { buildBough, buildForest, buildTree, type Vec } from '../model';
+import { buildBough, buildForest, buildTree, seasonOf, type Vec } from '../model';
 import {
   boughClimb,
   boughRig,
@@ -31,6 +32,7 @@ import {
   treeRig,
   type Place,
 } from '../scene';
+import { useForestSound } from '../use-forest-sound';
 import { usePhotos } from '../use-photos';
 import { Anchor } from './anchor';
 import { ForestCanvas } from './forest-canvas';
@@ -39,6 +41,8 @@ import { MemoryStrip } from './memory-strip';
 type Where = { place: Place; year: number; month: number };
 
 const MOVE_MS = 900;
+const GROW_MS = 1600;
+const NONE: ReadonlySet<string> = new Set();
 
 /** The nearest thing to a touch, within reach of a finger. */
 function nearest<T>(
@@ -79,6 +83,11 @@ export function ForestScreen({ spaceId }: { spaceId: string }) {
     month: Number(today.slice(5, 7)),
   }));
   const rig = useSharedValue<Rig>([0, 4, 0, 0, 18, 2]);
+  // 1 but for the moment a new memory comes into leaf.
+  const grow = useSharedValue(1);
+  const [fresh, setFresh] = useState(NONE);
+  const known = useRef<ReadonlySet<string> | null>(null);
+  const sound = useForestSound({ dark, active: focused });
 
   const forest = useMemo(() => buildForest(memories, today), [memories, today]);
   // A removed memory can take its year's tree with it.
@@ -96,11 +105,11 @@ export function ForestScreen({ spaceId }: { spaceId: string }) {
     [year, where.month, memories, today],
   );
   const scene = useMemo(() => {
-    if (where.place === 'month') return boughScene(bough, today);
+    if (where.place === 'month') return boughScene(bough, today, fresh);
     // The tree being looked at has all its blossom; the others stay light.
     const trees = where.place === 'tree' ? forest.map((f) => (f.year === year ? tree : f)) : forest;
-    return sceneOf(trees, today);
-  }, [where.place, bough, forest, tree, year, today]);
+    return sceneOf(trees, today, fresh);
+  }, [where.place, bough, forest, tree, year, today, fresh]);
   const photos = usePhotos(
     where.place === 'month' ? photoLeaves(bough).map((l) => l.memory.photoUri!) : [],
   );
@@ -143,6 +152,24 @@ export function ForestScreen({ spaceId }: { spaceId: string }) {
     // Once, and again when the memories arrive; after that the finger and the buttons move the eye.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, loading]);
+
+  // A memory that was not here before: walk to its branch and let it grow there. It waits until
+  // this screen is in front, so it is not missed behind the screen that added it.
+  const { rustle } = sound;
+  useEffect(() => {
+    if (loading || !focused || !ready) return;
+    const added = arrivals(known.current, memories);
+    known.current = new Set(memories.map((m) => m.id));
+    if (added.length === 0 || reduced) return;
+    const [y, month] = added[0].day.split('-').map(Number);
+    setFresh(new Set(added.map((m) => m.id)));
+    grow.set(0);
+    grow.set(withDelay(MOVE_MS, withTiming(1, { duration: GROW_MS })));
+    go({ place: 'tree', year: y, month }, ((month - 1) / 12) * Math.PI * 2);
+    setTimeout(rustle, MOVE_MS);
+    // Only a change in the memories, or coming back to the screen, can bring a new one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [memories, loading, focused, ready]);
 
   const home = where.place !== 'tree';
   useEffect(() => {
@@ -238,6 +265,8 @@ export function ForestScreen({ spaceId }: { spaceId: string }) {
             photos={photos}
             dark={dark}
             still={reduced || !focused}
+            grow={grow}
+            season={seasonOf(where.place === 'month' ? where.month : Number(today.slice(5, 7)))}
             onTap={tapped}
             label={`${title}. ${subtitle}. ${hint}`}
           />
@@ -303,7 +332,14 @@ export function ForestScreen({ spaceId }: { spaceId: string }) {
             {hint}
           </AppText>
         </View>
-        <View style={styles.spacer} />
+        <IconButton
+          icon={sound.muted ? 'volume-off' : 'volume-high'}
+          size={24}
+          accessibilityLabel={t(
+            sound.muted ? 'memories.forest.soundOn' : 'memories.forest.soundOff',
+          )}
+          onPress={sound.toggle}
+        />
       </View>
 
       <View
@@ -408,7 +444,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
   },
   titles: { flex: 1, alignItems: 'center' },
-  spacer: { width: 40 },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: Spacing.two },
   pad: { paddingHorizontal: Spacing.three, gap: Spacing.two },
   chips: { gap: Spacing.two, paddingHorizontal: Spacing.three },
