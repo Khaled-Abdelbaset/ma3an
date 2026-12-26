@@ -5,8 +5,10 @@ import {
   daysBetween,
   homeDates,
   kindColumns,
+  listDates,
   nextAnniversary,
   sortDates,
+  startsIn,
   toggleOffset,
   viewDate,
   type SpecialDate,
@@ -17,6 +19,7 @@ const date = (over: Partial<SpecialDate>): SpecialDate => ({
   spaceId: 's',
   title: 'T',
   date: '2027-03-01',
+  time: null,
   kind: 'countdown',
   icon: 'heart',
   offsets: [0, 1],
@@ -122,5 +125,53 @@ describe('rows and input', () => {
   it('switches a reminder on and off in order', () => {
     expect(toggleOffset([0, 7], 1)).toEqual([0, 1, 7]);
     expect(toggleOffset([0, 1], 0)).toEqual([1]);
+  });
+});
+
+describe('the "Our dates" list (V6-11)', () => {
+  const today = '2027-03-01';
+
+  it('keeps today apart, then goes by day and time, and leaves passed ones last', () => {
+    const list = listDates(
+      [
+        date({ id: 'later', date: '2027-04-01' }),
+        date({ id: 'evening', date: '2027-03-05', time: '20:00' }),
+        date({ id: 'allDay', date: '2027-03-05' }),
+        date({ id: 'passed', date: '2027-02-01' }),
+        date({ id: 'today', date: today }),
+        // Its 100th day is 2027-03-11: between the others, not on top.
+        date({ id: 'us', kind: 'together', date: '2026-12-01' }),
+      ],
+      today,
+    );
+    expect(list.today.map((v) => v.date.id)).toEqual(['today']);
+    expect(list.coming.map((v) => v.date.id)).toEqual(['allDay', 'evening', 'us', 'later']);
+    expect(list.rest.map((v) => v.date.id)).toEqual(['passed']);
+  });
+
+  it('says how far off a time later today is', () => {
+    const at = (hour: number, minute: number) => new Date(2027, 2, 1, hour, minute);
+    expect(startsIn('19:00', at(15, 0))).toEqual({ unit: 'hours', count: 4 });
+    expect(startsIn('19:00', at(15, 1))).toEqual({ unit: 'hours', count: 3 });
+    expect(startsIn('19:00', at(18, 15))).toEqual({ unit: 'minutes', count: 45 });
+    expect(startsIn('19:00', at(19, 0))).toEqual({ unit: 'now' });
+    expect(startsIn('19:00', at(23, 0))).toEqual({ unit: 'now' });
+  });
+
+  it('reads the stored time, and none from a row without one', () => {
+    const row = {
+      id: 'a',
+      space_id: 's',
+      title: 'T',
+      date: today,
+      repeat: 'none',
+      direction: 'until',
+      icon: 'heart',
+      reminder_offsets: [],
+      show_on_home: false,
+    };
+    expect(dateFromRow({ ...row, at_time: '19:30:00' }).time).toBe('19:30');
+    expect(dateFromRow({ ...row, at_time: null }).time).toBeNull();
+    expect(dateFromRow(row).time).toBeNull();
   });
 });

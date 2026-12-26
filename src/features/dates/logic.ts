@@ -19,6 +19,8 @@ export type SpecialDate = {
   title: string;
   /** For an anniversary, the first one. */
   date: string;
+  /** `HH:MM` on a 24-hour clock, on the phone's local day; null means all day. */
+  time: string | null;
   kind: DateKind;
   icon: DateIcon;
   offsets: number[];
@@ -31,6 +33,8 @@ export type SpecialDateRow = {
   space_id: string;
   title: string;
   date: string;
+  /** `HH:MM:SS` as Postgres returns it; absent in a row version 6 sealed. */
+  at_time?: string | null;
   repeat: string;
   direction: string;
   icon: string;
@@ -44,6 +48,7 @@ export function dateFromRow(row: SpecialDateRow): SpecialDate {
     spaceId: row.space_id,
     title: row.title,
     date: row.date,
+    time: row.at_time?.slice(0, 5) ?? null,
     kind:
       row.repeat === 'yearly'
         ? 'anniversary'
@@ -167,8 +172,40 @@ export function sortDates(dates: readonly SpecialDate[], today: string): DateVie
       (a, b) =>
         rank(a) - rank(b) ||
         (a.daysToNext ?? Infinity) - (b.daysToNext ?? Infinity) ||
+        // Within a day, all day comes first, then by the clock.
+        (a.date.time ?? '').localeCompare(b.date.time ?? '') ||
         a.date.title.localeCompare(b.date.title),
     );
+}
+
+/**
+ * The dates as the "Our dates" list shows them: today's, then what has a day ahead (soonest
+ * first, a "days together" date at its next milestone), then what has none left.
+ */
+export function listDates(dates: readonly SpecialDate[], today: string) {
+  const views = sortDates(dates, today);
+  const coming = views
+    .filter((v) => !v.isToday && v.daysToNext !== null)
+    // `sortDates` keeps "days together" on top; here it takes its place by its day.
+    .sort((a, b) => (a.daysToNext ?? 0) - (b.daysToNext ?? 0));
+  return {
+    today: views.filter((v) => v.isToday),
+    coming,
+    rest: views.filter((v) => !v.isToday && v.daysToNext === null),
+  };
+}
+
+/** How far off a time later today is; `now` once it has come. */
+export function startsIn(
+  time: string,
+  now: Date,
+): { unit: 'hours' | 'minutes'; count: number } | { unit: 'now' } {
+  const [hour, minute] = time.split(':').map(Number);
+  const left = hour * 60 + minute - (now.getHours() * 60 + now.getMinutes());
+  if (left <= 0) return { unit: 'now' };
+  return left < 60
+    ? { unit: 'minutes', count: left }
+    : { unit: 'hours', count: Math.floor(left / 60) };
 }
 
 /** The "days together" date a couple counts from: the earliest one. */

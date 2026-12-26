@@ -166,7 +166,7 @@ async function readable(spaceId: string): Promise<Old[]> {
   const [dates, strokes, statuses, reactions, nicknames, space] = await Promise.all([
     supabase
       .from('special_dates')
-      .select('id, title, date, repeat, direction, icon, reminder_offsets, show_on_home')
+      .select('id, title, date, at_time, repeat, direction, icon, reminder_offsets, show_on_home')
       .eq('space_id', spaceId)
       .is('sealed', null),
     supabase
