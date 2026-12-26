@@ -1,6 +1,7 @@
-// Renders the Memory Tree pictures (scripts/memory-tree/tree.html) with a headless Edge or
-// Chrome and saves them as palette PNGs in assets/memories. Run by hand after changing the art:
-//   node scripts/render-memory-tree.js
+// Renders the painted pieces of the memory forest (scripts/memory-forest/sprites.html) with a
+// headless Edge or Chrome and saves them as a palette PNG in assets/memories. Run by hand after
+// changing the art:
+//   node scripts/render-memory-forest.js
 // Another browser: set the BROWSER environment variable to its path.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -174,7 +175,7 @@ const page = execFileSync(
     `--user-data-dir=${profile}`,
     '--virtual-time-budget=600000',
     '--dump-dom',
-    pathToFileURL(path.join(__dirname, 'memory-tree', 'tree.html')).href,
+    pathToFileURL(path.join(__dirname, 'memory-forest', 'sprites.html')).href,
   ],
   { maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], timeout: 600000 },
 ).toString('utf8');
@@ -185,11 +186,12 @@ try {
 }
 
 const found = page.match(/@@(\{.*?\})@@/s);
-if (!found) throw new Error('The page drew nothing; open scripts/memory-tree/tree.html to see why');
+if (!found)
+  throw new Error('The page drew nothing; open scripts/memory-forest/sprites.html to see why');
 const out = path.join(__dirname, '..', 'assets', 'memories');
 fs.mkdirSync(out, { recursive: true });
-for (const [stage, url] of Object.entries(JSON.parse(found[1]))) {
+for (const [name, url] of Object.entries(JSON.parse(found[1]))) {
   const png = quantise(decode(Buffer.from(url.split(',')[1], 'base64')));
-  fs.writeFileSync(path.join(out, `tree-${stage}.png`), png);
-  console.log(`tree-${stage}.png ${Math.round(png.length / 1024)} KB`);
+  fs.writeFileSync(path.join(out, `${name}.png`), png);
+  console.log(`${name}.png ${Math.round(png.length / 1024)} KB`);
 }

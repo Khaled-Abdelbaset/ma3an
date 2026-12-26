@@ -1,0 +1,259 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Ma3an memory forest sprites</title>
+<!--
+  The painted pieces of the memory forest, from our own code only, in the order of
+  src/features/memories/forest/sheet.ts. `node scripts/render-memory-forest.js` saves them.
+-->
+<pre id="out"></pre>
+<script>
+  const CELL = 96;
+  const COLUMNS = 8;
+  const TAU = Math.PI * 2;
+  let seed = 33;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const R = (a, b) => a + rnd() * (b - a);
+
+  const SHADES = [
+    ['#3c1836', '#5c2647'],
+    ['#5a2144', '#83335a'],
+    ['#7c2e52', '#ab4a6e'],
+    ['#a2426a', '#cf6585'],
+    ['#c45c7e', '#e9849b'],
+    ['#de7b96', '#f7a9b6'],
+    ['#ee9cad', '#ffc9ce'],
+    ['#f8bcc2', '#ffe2dd'],
+    ['#ffd8d4', '#fff5ee'],
+  ];
+  const LEAVES = [
+    ['#1f3330', '#35503b'],
+    ['#2f4a35', '#567448'],
+    ['#47663c', '#83a056'],
+    ['#66863f', '#b0c46c'],
+  ];
+
+  const sheet = document.createElement('canvas');
+  sheet.width = CELL * COLUMNS;
+  sheet.height = CELL * 4;
+  const g = sheet.getContext('2d');
+  let cell = 0;
+  /** Draws the next cell about its centre, in a 64 unit square. */
+  function paint(draw, shadow = true) {
+    g.save();
+    g.translate((cell % COLUMNS) * CELL + CELL / 2, Math.floor(cell / COLUMNS) * CELL + CELL / 2);
+    g.beginPath();
+    g.rect(-CELL / 2, -CELL / 2, CELL, CELL);
+    g.clip();
+    g.scale(CELL / 64, CELL / 64);
+    if (shadow) {
+      g.shadowColor = 'rgba(40,6,30,.42)';
+      g.shadowBlur = 5;
+      g.shadowOffsetX = -2;
+      g.shadowOffsetY = 4;
+    }
+    draw();
+    g.restore();
+    cell++;
+  }
+
+  function blossom([deep, pale], squash) {
+    g.rotate(R(0, TAU));
+    g.scale(1, squash);
+    const gr = g.createRadialGradient(0, 0, 2, 0, 0, 22);
+    gr.addColorStop(0, deep);
+    gr.addColorStop(0.55, pale);
+    gr.addColorStop(1, pale);
+    for (let i = 0; i < 5; i++) {
+      g.save();
+      g.rotate((i * TAU) / 5);
+      const len = R(20, 23);
+      const wide = R(12, 14);
+      g.fillStyle = gr;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.bezierCurveTo(wide, -len * 0.15, wide, -len * 0.92, wide * 0.3, -len);
+      g.lineTo(0, -len * 0.84);
+      g.lineTo(-wide * 0.3, -len);
+      g.bezierCurveTo(-wide, -len * 0.92, -wide, -len * 0.15, 0, 0);
+      g.fill();
+      g.shadowColor = 'transparent';
+      g.strokeStyle = 'rgba(255,240,236,.35)';
+      g.lineWidth = 1;
+      g.stroke();
+      g.restore();
+    }
+    g.shadowColor = 'transparent';
+    g.fillStyle = deep;
+    g.beginPath();
+    g.arc(0, 0, 4, 0, TAU);
+    g.fill();
+    g.strokeStyle = 'rgba(255,224,170,.9)';
+    g.fillStyle = '#ffe3a0';
+    for (let i = 0; i < 7; i++) {
+      const a = R(0, TAU);
+      const d = R(5, 9);
+      g.lineWidth = 0.8;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+      g.stroke();
+      g.beginPath();
+      g.arc(Math.cos(a) * d, Math.sin(a) * d, 1.4, 0, TAU);
+      g.fill();
+    }
+  }
+
+  function leaf(deep, pale, vein) {
+    const gr = g.createLinearGradient(-12, -10, 14, 10);
+    gr.addColorStop(0, deep);
+    gr.addColorStop(1, pale);
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(-26, 0);
+    g.quadraticCurveTo(-4, -20, 27, 0);
+    g.quadraticCurveTo(-4, 20, -26, 0);
+    g.fill();
+    g.shadowColor = 'transparent';
+    g.strokeStyle = vein;
+    g.lineWidth = 1.3;
+    g.beginPath();
+    g.moveTo(-26, 0);
+    g.quadraticCurveTo(0, -2, 25, 0);
+    for (let x = -12; x < 16; x += 9) {
+      g.moveTo(x, -1);
+      g.lineTo(x + 8, -8);
+      g.moveTo(x, -1);
+      g.lineTo(x + 8, 7);
+    }
+    g.stroke();
+  }
+
+  function heartPath(s) {
+    g.beginPath();
+    g.moveTo(0, s * 0.9);
+    g.bezierCurveTo(-s * 1.5, -s * 0.1, -s * 0.8, -s * 1.2, 0, -s * 0.45);
+    g.bezierCurveTo(s * 0.8, -s * 1.2, s * 1.5, -s * 0.1, 0, s * 0.9);
+  }
+
+  function envelope(open) {
+    g.fillStyle = '#f8efe4';
+    g.beginPath();
+    g.roundRect(-26, -17, 52, 36, 3);
+    g.fill();
+    g.shadowColor = 'transparent';
+    if (open) {
+      g.fillStyle = '#fffaf4';
+      g.fillRect(-19, -27, 38, 28);
+      g.strokeStyle = '#c9a98e';
+      g.lineWidth = 1.4;
+      for (let y = -21; y < -4; y += 6) {
+        g.beginPath();
+        g.moveTo(-13, y);
+        g.lineTo(13, y);
+        g.stroke();
+      }
+    }
+    g.strokeStyle = '#c9a98e';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(-26, -16);
+    g.lineTo(0, 4);
+    g.lineTo(26, -16);
+    g.stroke();
+    if (!open) {
+      g.fillStyle = '#c8456b';
+      g.beginPath();
+      g.arc(0, 4, 8, 0, TAU);
+      g.fill();
+      g.fillStyle = '#fff';
+      g.translate(0, 4);
+      heartPath(4);
+      g.fill();
+    }
+  }
+
+  for (const shade of SHADES) paint(() => blossom(shade, 1));
+  for (const shade of SHADES) paint(() => blossom(shade, 0.62));
+  for (const [deep, pale] of LEAVES) paint(() => leaf(deep, pale, 'rgba(214,236,170,.4)'));
+  paint(() => leaf('#5d9440', '#dcf08a', 'rgba(255,255,225,.8)'));
+  paint(() => leaf('#e0992a', '#fff2ae', 'rgba(255,255,255,.85)'));
+  paint(() => {
+    const gr = g.createRadialGradient(4, -4, 2, 0, 2, 20);
+    gr.addColorStop(0, '#ffd8de');
+    gr.addColorStop(1, '#c4527a');
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(0, -20);
+    g.bezierCurveTo(20, -2, 14, 18, 0, 18);
+    g.bezierCurveTo(-14, 18, -20, -2, 0, -20);
+    g.fill();
+    g.fillStyle = '#5d8244';
+    g.beginPath();
+    g.moveTo(0, 22);
+    g.quadraticCurveTo(-18, 14, -13, 0);
+    g.quadraticCurveTo(-2, 14, 0, 14);
+    g.quadraticCurveTo(2, 14, 13, 0);
+    g.quadraticCurveTo(18, 14, 0, 22);
+    g.fill();
+  });
+  paint(() => {
+    const gr = g.createRadialGradient(-7, -8, 2, 0, 0, 28);
+    gr.addColorStop(0, '#ffd3dc');
+    gr.addColorStop(0.45, '#f0678c');
+    gr.addColorStop(1, '#a32757');
+    g.fillStyle = gr;
+    heartPath(22);
+    g.fill();
+  });
+  paint(() => envelope(false));
+  paint(() => envelope(true));
+  paint(() => {
+    for (let i = 0; i < 11; i++) {
+      const x = R(-20, 20);
+      const lean = R(-9, 9);
+      const tall = R(18, 34);
+      g.fillStyle = ['#93a865', '#5f7a45', '#b4c27e', '#48603a', '#77934f'][i % 5];
+      g.beginPath();
+      g.moveTo(x - 3, 16);
+      g.quadraticCurveTo(x + lean * 0.2, 16 - tall * 0.7, x + lean, 16 - tall);
+      g.quadraticCurveTo(x + lean * 0.5, 16 - tall * 0.5, x + 3, 16);
+      g.fill();
+    }
+  }, false);
+  paint(() => {
+    for (const [x, y, s] of [
+      [-9, 6, 8],
+      [11, -2, 7],
+      [2, 14, 6],
+    ]) {
+      g.fillStyle = '#fbe9e4';
+      for (let i = 0; i < 6; i++) {
+        const a = (i * TAU) / 6;
+        g.beginPath();
+        g.ellipse(x + Math.cos(a) * s, y + Math.sin(a) * s * 0.6, s * 0.8, s * 0.42, a, 0, TAU);
+        g.fill();
+      }
+      g.fillStyle = '#ffcf6e';
+      g.beginPath();
+      g.arc(x, y, s * 0.6, 0, TAU);
+      g.fill();
+    }
+  });
+  paint(() => {
+    g.fillStyle = '#f7b4c3';
+    g.beginPath();
+    g.ellipse(0, 0, 18, 10, 0.5, 0, TAU);
+    g.fill();
+  }, false);
+  paint(() => {
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, 32);
+    gr.addColorStop(0, 'rgba(255,240,190,.95)');
+    gr.addColorStop(0.35, 'rgba(255,208,135,.45)');
+    gr.addColorStop(1, 'rgba(255,208,135,0)');
+    g.fillStyle = gr;
+    g.fillRect(-32, -32, 64, 64);
+  }, false);
+
+  document.getElementById('out').textContent =
+    '@@' + JSON.stringify({ 'forest-sprites': sheet.toDataURL('image/png') }) + '@@';
+</script>
