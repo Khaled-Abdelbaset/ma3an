@@ -24,7 +24,8 @@ type Result<T> = { data: T; error: null } | { data: null; error: string };
 
 /** The envelope only: the words are in no table the phone can read. */
 const ENVELOPE = 'id, sender_id, kind, seconds, sent_at, opened_at, wiped_at, taken_back_at';
-const LIST_SIZE = 100;
+/** The most rows one request returns; a longer history takes more requests. */
+const PAGE_SIZE = 1000;
 /** The key columns exist once the migration is applied, which a build with crypto needs. */
 const envelope = () =>
   cryptoSupported() ? `${ENVELOPE}, space_id, sender_key, recipient_key` : ENVELOPE;
@@ -231,19 +232,26 @@ export async function takeBackSecret(id: string): Promise<Result<true>> {
   }
 }
 
-/** The Room's envelopes: the sealed ones first, however old, then the latest opened. */
+/** All the Room's envelopes (never the words): the sealed ones first, then the latest opened. */
 export async function loadSecrets(spaceId: string): Promise<Result<Secret[]>> {
   try {
-    const { data, error } = await supabase
-      .from('room_secrets')
-      .select(envelope())
-      .eq('space_id', spaceId)
-      .is('taken_back_at', null)
-      .order('opened_at', { ascending: false, nullsFirst: true })
-      .order('sent_at', { ascending: false })
-      .limit(LIST_SIZE);
-    if (error) return fail(error);
-    return { data: await markLost(spaceId, data as unknown as Secret[]), error: null };
+    const all: Secret[] = [];
+    for (let from = 0; ; from += PAGE_SIZE) {
+      const { data, error } = await supabase
+        .from('room_secrets')
+        .select(envelope())
+        .eq('space_id', spaceId)
+        .is('taken_back_at', null)
+        .order('opened_at', { ascending: false, nullsFirst: true })
+        .order('sent_at', { ascending: false })
+        .order('id')
+        .range(from, from + PAGE_SIZE - 1);
+      if (error) return fail(error);
+      const page = data as unknown as Secret[];
+      all.push(...page);
+      if (page.length < PAGE_SIZE) break;
+    }
+    return { data: await markLost(spaceId, all), error: null };
   } catch (e) {
     return fail(e);
   }
