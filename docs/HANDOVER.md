@@ -18,7 +18,7 @@ Read `CLAUDE.md`, `docs/GIT_WORKFLOW.md` and `docs/ROOM_PLAN.md` too.
 
 ## Where things stand
 
-- Current build: **APK version 8** (`ma3an-v8-2026-12-26.apk`): version 6 plus the version 6 test
+- Current build: **APK version 9** (`ma3an-v9-2026-12-27.apk`, version 8 plus the voice secret send fix): version 6 plus the version 6 test
   findings (memory forest and extras, own pickers, chat themes, secrets changes, scheduled pop-up,
   dates sheet, chat updating, notification sounds). Database and functions are up to date. 2230 app
   tests passed. **Nothing has been tried on a phone.** Jira was updated on 2026-12-26 (sprints 22-25).
