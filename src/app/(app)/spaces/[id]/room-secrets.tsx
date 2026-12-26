@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -10,6 +10,7 @@ import {
   Dialog,
   EmptyState,
   ScreenHeader,
+  SegmentedControl,
   Skeleton,
 } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
@@ -18,7 +19,9 @@ import { describeMoment } from '@/features/room/scheduled/logic';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { takeBackSecret } from '@/features/secret/api';
 import { Envelope } from '@/features/secret/components/envelope';
+import { HistoryCard, MonthHeader } from '@/features/secret/components/history-rows';
 import { SecretPopup } from '@/features/secret/components/secret-popup';
+import { historyRows, type HistoryRow, type HistoryTab } from '@/features/secret/history';
 import { isSealed, splitSecrets, type Secret } from '@/features/secret/logic';
 import { isUnshown } from '@/features/secret/open-requests';
 import { useSecrets } from '@/features/secret/use-secrets';
@@ -26,8 +29,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
 /**
- * MA3-11 (SM1): the secrets waiting for me, opened one by one, and a small history of who sent
- * one and when it was opened. The words are never here.
+ * MA3-11 (SM1): the secrets waiting for me, opened one by one, and the history of who sent one and
+ * when it was opened, by sender and by month. The words are never here.
  */
 export default function SecretsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,12 +44,16 @@ export default function SecretsScreen() {
   const [takingBack, setTakingBack] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  const [tab, setTab] = useState<HistoryTab>('all');
+  // The months tapped open or closed; the rest follow `historyRows`.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
   // Read when the list changes: one whose time just ran out only refuses once it is tapped.
   const [now] = useState(() => Date.now());
   const close = useCallback(() => setOpening(null), []);
   useFocusEffect(useCallback(() => showSecretsOf(id), [id]));
 
   const { forMe, history } = splitSecrets(list ?? [], userId, isUnshown, now);
+  const rows = historyRows(history, userId, tab, toggled);
   // Someone who left the Room since keeps no name here.
   const nameOf = (secret: Secret) =>
     secret.sender_id === partnerId ? partnerName : t('common.member');
@@ -69,6 +76,158 @@ export default function SecretsScreen() {
     reload();
   }
 
+  function renderRow({ item }: { item: HistoryRow }) {
+    if (item.type === 'month') {
+      return (
+        <MonthHeader
+          month={item.month}
+          count={item.count}
+          open={item.open}
+          onPress={() => setToggled((now) => ({ ...now, [item.month]: !item.open }))}
+        />
+      );
+    }
+    const { secret } = item;
+    const mine = secret.sender_id === userId;
+    const sealed = isSealed(secret);
+    return (
+      <HistoryCard
+        mine={mine}
+        title={
+          mine
+            ? t('secret.fromMe', { name: partnerName })
+            : t('secret.fromName', { name: nameOf(secret) })
+        }
+        kind={kindName(secret)}
+        status={
+          secret.opened_at
+            ? t('secret.openedAt', { time: moment(secret.opened_at) })
+            : t(
+                secret.lost
+                  ? 'keys.secretLost'
+                  : sealed
+                    ? 'secret.waiting'
+                    : 'secret.removedUnopened',
+              )
+        }
+        waiting={sealed}
+        opened={!!secret.opened_at}
+        takeBack={
+          mine && sealed
+            ? {
+                label: t('secret.takeBack'),
+                busy: busy === secret.id,
+                onPress: () => setTakingBack(secret.id),
+              }
+            : undefined
+        }
+      />
+    );
+  }
+
+  // Everything above the history's rows.
+  const top = (
+    <View style={styles.top}>
+      <ScreenHeader title={t('secret.title')} onBack={() => router.back()} />
+      {failed ? <Banner tone="error" message={failed} /> : null}
+      {alone ? <Banner tone="warning" message={t('room.err.noPartner')} /> : null}
+
+      {loading ? (
+        <>
+          <Skeleton height={96} radius={Radius.xl} />
+          <Skeleton height={96} radius={Radius.xl} />
+        </>
+      ) : !list ? (
+        <EmptyState
+          icon="cloud-off-outline"
+          title={t('room.loadFailed')}
+          message={error ?? undefined}
+          actionLabel={t('common.retry')}
+          onAction={reload}
+        />
+      ) : (
+        <>
+          {forMe.length > 0 ? (
+            <AppText variant="heading" accessibilityRole="header">
+              {t('secret.forYou')}
+            </AppText>
+          ) : null}
+          {forMe.map((secret) => (
+            <Pressable
+              key={secret.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('secret.fromName', { name: nameOf(secret) })}. ${kindName(secret) ? `${kindName(secret)}. ` : ''}${moment(secret.sent_at)}. ${t('secret.tapToOpen')}`}
+              onPress={() => setOpening(secret.id)}
+              style={({ pressed }) => [
+                styles.sealed,
+                { backgroundColor: theme.coupleSoft },
+                pressed && styles.pressed,
+              ]}
+            >
+              <Envelope width={72} />
+              <View style={styles.flex}>
+                <AppText variant="bodyStrong">
+                  {t('secret.fromName', { name: nameOf(secret) })}
+                </AppText>
+                {kindName(secret) ? <AppText variant="caption">{kindName(secret)}</AppText> : null}
+                <AppText variant="caption" color="textSecondary">
+                  {moment(secret.sent_at)}
+                </AppText>
+                <AppText variant="label" color="coupleText">
+                  {t('secret.tapToOpen')}
+                </AppText>
+              </View>
+            </Pressable>
+          ))}
+
+          {forMe.length === 0 && history.length === 0 ? (
+            <View style={styles.empty}>
+              <Envelope width={140} />
+              <AppText variant="heading" style={styles.text}>
+                {t('secret.emptyTitle')}
+              </AppText>
+              <AppText color="textSecondary" style={styles.text}>
+                {t('secret.emptyMessage', { name: partnerName })}
+              </AppText>
+            </View>
+          ) : null}
+          {alone ? null : (
+            <Button
+              title={t('secret.write')}
+              icon="email-seal-outline"
+              size="lg"
+              fullWidth
+              onPress={write}
+            />
+          )}
+
+          {history.length > 0 ? (
+            <>
+              <AppText variant="heading" accessibilityRole="header">
+                {t('secret.history')}
+              </AppText>
+              <SegmentedControl<HistoryTab>
+                accessibilityLabel={t('secret.tabsLabel')}
+                value={tab}
+                onChange={setTab}
+                options={[
+                  { value: 'all', label: t('secret.tab.all') },
+                  { value: 'mine', label: t('secret.tab.mine') },
+                  { value: 'theirs', label: t('secret.tab.theirs', { name: partnerName }) },
+                ]}
+              />
+              {rows.length === 0 ? (
+                <AppText color="textSecondary" style={styles.text}>
+                  {t('secret.tabEmpty')}
+                </AppText>
+              ) : null}
+            </>
+          ) : null}
+        </>
+      )}
+    </View>
+  );
+
   return (
     <View style={[styles.flex, { backgroundColor: theme.background }]}>
       <View
@@ -76,135 +235,18 @@ export default function SecretsScreen() {
         // Hidden from screen readers while a secret covers it.
         importantForAccessibility={opening ? 'no-hide-descendants' : 'auto'}
       >
-        <ScrollView
+        {/* A list, so a long history only draws the rows on screen. */}
+        <FlatList
+          data={rows}
+          keyExtractor={(row) => row.key}
+          renderItem={renderRow}
+          // An element, not a component: the header keeps its state between renders.
+          ListHeaderComponent={top}
           contentContainerStyle={[
             styles.content,
             { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
           ]}
-        >
-          <ScreenHeader title={t('secret.title')} onBack={() => router.back()} />
-          {failed ? <Banner tone="error" message={failed} /> : null}
-          {alone ? <Banner tone="warning" message={t('room.err.noPartner')} /> : null}
-
-          {loading ? (
-            <>
-              <Skeleton height={96} radius={Radius.xl} />
-              <Skeleton height={96} radius={Radius.xl} />
-            </>
-          ) : !list ? (
-            <EmptyState
-              icon="cloud-off-outline"
-              title={t('room.loadFailed')}
-              message={error ?? undefined}
-              actionLabel={t('common.retry')}
-              onAction={reload}
-            />
-          ) : (
-            <>
-              {forMe.length > 0 ? (
-                <AppText variant="heading" accessibilityRole="header">
-                  {t('secret.forYou')}
-                </AppText>
-              ) : null}
-              {forMe.map((secret) => (
-                <Pressable
-                  key={secret.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${t('secret.fromName', { name: nameOf(secret) })}. ${kindName(secret) ? `${kindName(secret)}. ` : ''}${moment(secret.sent_at)}. ${t('secret.tapToOpen')}`}
-                  onPress={() => setOpening(secret.id)}
-                  style={({ pressed }) => [
-                    styles.sealed,
-                    { backgroundColor: theme.coupleSoft },
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <Envelope width={72} />
-                  <View style={styles.flex}>
-                    <AppText variant="bodyStrong">
-                      {t('secret.fromName', { name: nameOf(secret) })}
-                    </AppText>
-                    {kindName(secret) ? (
-                      <AppText variant="caption">{kindName(secret)}</AppText>
-                    ) : null}
-                    <AppText variant="caption" color="textSecondary">
-                      {moment(secret.sent_at)}
-                    </AppText>
-                    <AppText variant="label" color="coupleText">
-                      {t('secret.tapToOpen')}
-                    </AppText>
-                  </View>
-                </Pressable>
-              ))}
-
-              {forMe.length === 0 && history.length === 0 ? (
-                <View style={styles.empty}>
-                  <Envelope width={140} />
-                  <AppText variant="heading" style={styles.text}>
-                    {t('secret.emptyTitle')}
-                  </AppText>
-                  <AppText color="textSecondary" style={styles.text}>
-                    {t('secret.emptyMessage', { name: partnerName })}
-                  </AppText>
-                </View>
-              ) : null}
-              {alone ? null : (
-                <Button
-                  title={t('secret.write')}
-                  icon="email-seal-outline"
-                  size="lg"
-                  fullWidth
-                  onPress={write}
-                />
-              )}
-
-              {history.length > 0 ? (
-                <AppText variant="heading" accessibilityRole="header">
-                  {t('secret.history')}
-                </AppText>
-              ) : null}
-              {history.map((secret) => {
-                const mine = secret.sender_id === userId;
-                const sealed = isSealed(secret);
-                return (
-                  <View key={secret.id} style={styles.past}>
-                    <View style={styles.row}>
-                      <Envelope width={44} open={!!secret.opened_at} />
-                      <View style={styles.flex}>
-                        <AppText variant="bodyStrong">
-                          {mine
-                            ? t('secret.fromMe', { name: partnerName })
-                            : t('secret.fromName', { name: nameOf(secret) })}
-                        </AppText>
-                        {kindName(secret) ? (
-                          <AppText variant="caption">{kindName(secret)}</AppText>
-                        ) : null}
-                        <AppText variant="caption" color={sealed ? 'coupleText' : 'textSecondary'}>
-                          {secret.opened_at
-                            ? t('secret.openedAt', { time: moment(secret.opened_at) })
-                            : t(
-                                secret.lost
-                                  ? 'keys.secretLost'
-                                  : sealed
-                                    ? 'secret.waiting'
-                                    : 'secret.removedUnopened',
-                              )}
-                        </AppText>
-                      </View>
-                      {mine && sealed ? (
-                        <Button
-                          title={t('secret.takeBack')}
-                          variant="ghost"
-                          loading={busy === secret.id}
-                          onPress={() => setTakingBack(secret.id)}
-                        />
-                      ) : null}
-                    </View>
-                  </View>
-                );
-              })}
-            </>
-          )}
-        </ScrollView>
+        />
       </View>
 
       {opening ? (
@@ -244,8 +286,9 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
     paddingHorizontal: Spacing.three,
-    gap: Spacing.three,
+    gap: Spacing.two,
   },
+  top: { gap: Spacing.three },
   sealed: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -253,9 +296,7 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     borderRadius: Radius.xl + Spacing.two,
   },
-  past: { paddingVertical: Spacing.one },
   pressed: { opacity: 0.7 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
   empty: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.four },
   text: { textAlign: 'center' },
 });
