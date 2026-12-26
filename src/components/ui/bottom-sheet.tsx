@@ -37,6 +37,8 @@ export type BottomSheetProps = {
    * back. Back and a tap outside are deliberate and still close.
    */
   keepOnSwipe?: boolean;
+  /** The content takes drags of its own (wheels, a swiped month): only the handle pulls down. */
+  dragFromHandle?: boolean;
 };
 
 const HANDLE_AREA = 28;
@@ -60,6 +62,7 @@ export function BottomSheet({
   accessibilityLabel,
   children,
   keepOnSwipe = false,
+  dragFromHandle = false,
 }: BottomSheetProps) {
   const theme = useTheme();
   const reduced = useReducedMotion();
@@ -129,6 +132,7 @@ export function BottomSheet({
   const scrolling = useNativeGesture({});
   const pan = usePanGesture({
     enabled: visible,
+    hitSlop: dragFromHandle ? { top: 0, height: HANDLE_AREA } : undefined,
     // The callbacks drive an Animated value and call React state, so they stay on the JS thread.
     runOnJS: true,
     disableReanimated: true,
