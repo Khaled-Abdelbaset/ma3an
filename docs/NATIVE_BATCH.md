@@ -57,6 +57,25 @@ Test after the build: open the design screen (`/design`), press **Run** under "C
 note the Argon2id time. Then two phones: the safety codes match; reinstall one and choose "Start
 fresh"; the other shows that the partner is on a new phone.
 
+## Added for notification sounds (MA3-322, V6-12, 2026-12-26): needs a new build
+
+Local Expo module `modules/notification-sound` (Kotlin, own code, no new package, permission or
+config plugin). It opens Android's notification sound picker and creates channels that play the
+chosen sound; `expo-notifications` can only give a channel a sound bundled in the app. In an older
+build the two rows in the profile are hidden.
+
+Android fixes a channel's sound when it is created, so each sound has its own channel
+(`message_v1__<tag>`). The tag is saved on the phone's push token (migration
+`20270110000000_add_push_token_sounds.sql`), and the five push functions name that channel, so
+pushes use the sound while the app is closed. Apply the migration and deploy the functions before
+people choose a sound: without the migration the app keeps the old sound and says so; without the
+functions a push shows on Android's fallback channel with the default sound.
+
+Compiled with `kotlinc` outside Gradle only; no APK built, not run on a phone. Test on two phones:
+choose an app sound and a different Room sound; message, ping, mood and habit pushes with the app
+closed and open; a habit reminder and a special date reminder; "Same as the app"; Silent; a muted
+channel stays muted after changing the sound; language change renames the channels.
+
 ## Left out (and why)
 
 | Package | Why not |
