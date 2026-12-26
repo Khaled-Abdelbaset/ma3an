@@ -1,7 +1,7 @@
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A well-formed id under `key`, so a malformed payload can never navigate anywhere else. */
-function idFrom(data: unknown, key: 'spaceId' | 'secret'): string | null {
+function idFrom(data: unknown, key: 'spaceId' | 'secret' | 'arrival'): string | null {
   if (typeof data !== 'object' || data === null) return null;
   const id = (data as Record<string, unknown>)[key];
   return typeof id === 'string' && UUID.test(id) ? id : null;
@@ -35,10 +35,14 @@ export function notificationPath(data: unknown) {
     : ('/spaces/[id]/room-chat' as const);
 }
 
-/** The route params of that screen. A secret's id makes the Room home open it as a pop-up. */
+/**
+ * The route params of that screen. A secret's id makes the Room home open it as a pop-up, and
+ * `open` does the same for a scheduled message: its id, or 'new' for a push that carries none.
+ */
 export function notificationParams(data: unknown, spaceId: string) {
   const path = notificationPath(data);
-  if (path === '/spaces/[id]/room-scheduled') return { id: spaceId, tab: 'received' };
+  if (path === '/spaces/[id]/room-scheduled')
+    return { id: spaceId, tab: 'received', open: idFrom(data, 'arrival') ?? 'new' };
   const secret = path === '/spaces/[id]/room' ? idFrom(data, 'secret') : null;
   return secret ? { id: spaceId, secret } : { id: spaceId };
 }

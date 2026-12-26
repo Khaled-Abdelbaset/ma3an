@@ -88,6 +88,7 @@ describe('secret messages', () => {
       spaceId: 's',
       room: '1',
       scheduled: '1',
+      arrival: ID,
     });
     expect(buildMessageData('s', {})).toEqual({ spaceId: 's', room: '1' });
   });

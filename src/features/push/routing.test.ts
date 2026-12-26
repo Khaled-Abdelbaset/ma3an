@@ -24,7 +24,14 @@ describe('notificationPath', () => {
   it('opens the Received tab for a scheduled message, not the chat', () => {
     const data = { spaceId: ID, room: '1', scheduled: '1' };
     expect(notificationPath(data)).toBe('/spaces/[id]/room-scheduled');
-    expect(notificationParams(data, ID)).toEqual({ id: ID, tab: 'received' });
+    // A push that names no arrival (or a malformed one) opens the newest.
+    const opened = { id: ID, tab: 'received', open: 'new' };
+    expect(notificationParams(data, ID)).toEqual(opened);
+    expect(notificationParams({ ...data, arrival: '../x' }, ID)).toEqual(opened);
+    expect(notificationParams({ ...data, arrival: SECRET }, ID)).toEqual({
+      ...opened,
+      open: SECRET,
+    });
     expect(notificationParams({ spaceId: ID, room: '1' }, ID)).toEqual({ id: ID });
   });
   it('opens the Room home with that secret over it', () => {
