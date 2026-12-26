@@ -10,6 +10,7 @@ import {
   VOICE_SECRET_MAX_BYTES,
   VOICE_SECRET_MAX_MS,
   voiceUri,
+  hasContent,
 } from './logic';
 
 const AT = '2026-12-24T10:00:00.000Z';
@@ -148,5 +149,17 @@ describe('a secret with several opens', () => {
     const { forMe, history } = splitSecrets([base], 'me', () => false, T0);
     expect(forMe).toEqual([]);
     expect(history).toEqual([base]);
+  });
+});
+
+describe('hasContent', () => {
+  it('lets a recorded voice be sealed on the last step', () => {
+    expect(hasContent('vanish', true, false, '')).toBe(true);
+  });
+  it('needs a recording, a sticker or words', () => {
+    expect(hasContent('record', false, false, '')).toBe(false);
+    expect(hasContent('vanish', false, false, '  ')).toBe(false);
+    expect(hasContent('vanish', false, true, '')).toBe(true);
+    expect(hasContent('write', false, false, 'hi')).toBe(true);
   });
 });

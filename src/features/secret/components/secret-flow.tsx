@@ -25,7 +25,15 @@ import { formatNumber } from '@/lib/format';
 import { haptic, spring, useMotion } from '@/lib/motion';
 
 import { sendSecret, sendStickerSecret, sendVoiceSecret } from '../api';
-import { OPENS_MAX, OPENS_MIN, SECRET_MAX, TIMER_DEFAULT, TIMER_MAX, TIMER_MIN } from '../logic';
+import {
+  hasContent,
+  OPENS_MAX,
+  OPENS_MIN,
+  SECRET_MAX,
+  TIMER_DEFAULT,
+  TIMER_MAX,
+  TIMER_MIN,
+} from '../logic';
 import { Envelope } from './envelope';
 import { VoiceRecord, type SecretVoice } from './voice-record';
 
@@ -134,7 +142,7 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
         size="lg"
         fullWidth
         loading={sending}
-        disabled={step === 'record' ? voice === null : !sticker && text.trim() === ''}
+        disabled={!hasContent(step, voice !== null, sticker !== null, text)}
         onPress={() => void next()}
       />
     );
