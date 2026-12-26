@@ -1,12 +1,12 @@
-import type { QueryClient } from '@tanstack/react-query';
+import type { Query, QueryClient } from '@tanstack/react-query';
 import { AppState } from 'react-native';
 
 import { queryKeys } from '@/lib/query/keys';
 
-import { onChatAsked } from './chat-asked';
-import { roomStore, type Scope } from './local';
+import { roomStore } from './local';
 import { syncRoom } from './local/sync';
-import { refreshDerived } from './refresh-derived';
+import type { MyRoom } from './my-room';
+import { onRoomAsked } from './room-asked';
 
 /** Right after a phone wakes, the network can take some seconds to answer again. */
 export const CATCH_UP_WAITS_MS = [0, 2000, 5000, 10_000];
@@ -14,21 +14,19 @@ export const CATCH_UP_WAITS_MS = [0, 2000, 5000, 10_000];
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
- * Fetches what the open chat may have missed. One try is not enough: a sync that cannot reach the
- * server still answers with the phone's copy, which looks like success, and the reactions and
- * ticks are fetched apart from the messages (V6-5, V6-13). This asks until all of them have been
- * answered. `refresh` re-reads the chat and rejects when one of its requests fails.
+ * One try is not enough: a sync that cannot reach the server still answers with the phone's copy,
+ * which looks like success (V6-5). This asks until the sync and every refetch have been answered.
+ * `sync` says whether the server was reached; `refresh` rejects when one of its requests fails.
  */
 export async function catchUpRoom(
-  scope: Scope,
+  sync: () => Promise<boolean>,
   refresh: () => Promise<unknown>,
   stopped: () => boolean,
 ): Promise<void> {
   for (const wait of CATCH_UP_WAITS_MS) {
     if (wait > 0) await sleep(wait);
     if (stopped()) return;
-    // A build that keeps no copy asks the server from the refresh itself.
-    const synced = !(await roomStore.isAvailable()) || (await syncRoom(scope));
+    const synced = await sync();
     if (stopped()) return;
     const refreshed = await refresh().then(
       () => true,
@@ -38,35 +36,41 @@ export async function catchUpRoom(
   }
 }
 
+/** A sent photo or sound never changes, and a chat can have many on screen. */
+const changes = (query: Query) => query.queryKey[2] !== 'media' && query.queryKey[2] !== 'sound';
+
 /**
- * Catches one chat up when the app comes back to the front, and when a notification of its space
- * is tapped. Returns what stops it.
+ * Catches every open Room screen up when the app comes back to the front, and when a notification
+ * of the Room asks for it: chat, reactions, ticks, pins, stars, photos, unread marks, secrets,
+ * scheduled messages, board, dates, memories and moods. Screens that are closed are only marked,
+ * and fetch when opened. Returns what stops it.
  */
-export function watchForReturns(client: QueryClient, scope: Scope): () => void {
-  const { userId, spaceId } = scope;
-  // Each return starts over, and leaving the screen or the app ends the one in progress.
+export function watchForReturns(client: QueryClient, userId: string): () => void {
+  // Each return starts over, and leaving the app ends the one in progress.
   let turn = 0;
-  const refresh = () => {
-    refreshDerived(client, userId, spaceId);
-    return Promise.all(
-      [
-        queryKeys.roomMessages(userId, spaceId),
-        queryKeys.roomReceipts(userId, spaceId),
-        queryKeys.roomReactions(userId, spaceId),
-      ].map((queryKey) => client.invalidateQueries({ queryKey }, { throwOnError: true })),
-    );
+  // The messages first, into the phone's copy: the chat and its lists are read from there.
+  const sync = async () => {
+    const room = client.getQueryData<MyRoom | null>(queryKeys.myRoom(userId));
+    if (!room || !(await roomStore.isAvailable())) return true;
+    return syncRoom({ userId, spaceId: room.id });
   };
+  const refresh = () =>
+    Promise.all([
+      client.invalidateQueries(
+        { queryKey: ['room', userId], predicate: changes },
+        { throwOnError: true },
+      ),
+      client.invalidateQueries({ queryKey: ['status', userId] }, { throwOnError: true }),
+    ]);
   const start = () => {
     const mine = ++turn;
-    void catchUpRoom(scope, refresh, () => mine !== turn);
+    void catchUpRoom(sync, refresh, () => mine !== turn);
   };
   const app = AppState.addEventListener('change', (next) => {
     if (next === 'active') start();
     else turn += 1;
   });
-  const stopAsked = onChatAsked((asked) => {
-    if (asked === spaceId) start();
-  });
+  const stopAsked = onRoomAsked(start);
   return () => {
     turn += 1;
     app.remove();

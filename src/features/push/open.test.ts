@@ -1,6 +1,6 @@
-import { onChatAsked } from '@/features/room/chat-asked';
+import { onRoomAsked } from '@/features/room/room-asked';
 
-import { openNotification } from './open';
+import { noticeNotification, openNotification } from './open';
 
 const SPACE = '0b9b3d0e-5a54-4e5b-9d1c-3f2b8a1c4d5e';
 const OTHER = '2b9b3d0e-5a54-4e5b-9d1c-3f2b8a1c4d5e';
@@ -80,13 +80,16 @@ describe('openNotification', () => {
     expect(seen(tap(open, { spaceId: SPACE }))).toEqual(['index', 'spaces/[id]', 'spaces/[id]']);
   });
 
-  it('asks an already open chat to fetch again, and only for the chat', () => {
+  it('asks the Room screens to fetch again, on a tap or a push in front', () => {
     const asked = jest.fn();
-    const stop = onChatAsked(asked);
+    const stop = onRoomAsked(asked);
     tap(push(home, CHAT, { id: SPACE }), message);
+    noticeNotification(message);
+    // A habit notification is not about the Room.
     tap(home, { spaceId: SPACE });
+    noticeNotification({ spaceId: SPACE });
     stop();
-    expect(asked.mock.calls).toEqual([[SPACE]]);
+    expect(asked).toHaveBeenCalledTimes(2);
   });
 
   it('does nothing for a payload without a space', () => {
