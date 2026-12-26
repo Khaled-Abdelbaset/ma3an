@@ -64,6 +64,7 @@ function Steps({ spaceId, existing }: { spaceId: string; existing?: SpecialDate 
   const [title, setTitle] = useState(existing?.title ?? '');
   const [icon, setIcon] = useState(existing?.icon ?? 'heart');
   const [day, setDay] = useState<string | null>(existing?.date ?? null);
+  const [time, setTime] = useState(existing?.time ?? null);
   const [offsets, setOffsets] = useState(existing?.offsets ?? DEFAULT_OFFSETS);
   const [showOnHome, setShowOnHome] = useState(existing?.showOnHome ?? false);
   const [busy, setBusy] = useState(false);
@@ -123,7 +124,16 @@ function Steps({ spaceId, existing }: { spaceId: string; existing?: SpecialDate 
     if (!day) return;
     setBusy(true);
     setError(null);
-    const draft: DateDraft = { title, date: day, kind, icon, offsets, showOnHome };
+    const draft: DateDraft = {
+      title,
+      date: day,
+      // Days are what "days together" counts.
+      time: kind === 'together' ? null : time,
+      kind,
+      icon,
+      offsets,
+      showOnHome,
+    };
     const result = await saveSpecialDate(spaceId, draft, existing?.id);
     if (result.error !== null) {
       setBusy(false);
@@ -205,7 +215,16 @@ function Steps({ spaceId, existing }: { spaceId: string; existing?: SpecialDate 
       ) : null}
 
       {current === 'day' ? (
-        <DayPicker kind={kind} value={day} today={today} onChange={setDay} />
+        <DayPicker
+          kind={kind}
+          value={day}
+          time={time}
+          today={today}
+          onChange={(nextDay, nextTime) => {
+            setDay(nextDay);
+            setTime(nextTime);
+          }}
+        />
       ) : null}
 
       {current === 'remind' ? (
