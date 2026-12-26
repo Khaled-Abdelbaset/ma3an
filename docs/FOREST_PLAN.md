@@ -1,0 +1,29 @@
+# The memory forest (V6-2)
+
+Owner, 2026-12-26 (voice): a forest, a tree for every year, month branches, memories as leaves or
+papers; walk and turn around it like a game; no characters for now; as good looking as the old tree
+art. Then: stop sketching and build it. The first idea picture is
+[mockups/memory-forest.png](mockups/memory-forest.png).
+
+## What was built
+
+1. **A year tree** (what opens): two twined trunks, twelve branches like the hours of a clock.
+   Drag sideways to go all the way round it, up or down to come nearer. Tap a month.
+2. **A month bough:** a twig for every day with memories, the first day lowest. Drag to turn and
+   climb. Tap a leaf to open the memory; the row of cards below holds all of the month too.
+3. **The forest:** every year with a memory, along a path. Drag to walk and turn. Tap a tree.
+
+## The choice made
+
+Neither of the two first proposed. The trees are **real places in three dimensions**, so the eye
+can walk all round them, but each blossom is a flat painted piece that faces the eye. That keeps
+the painted look, needs no 3D engine and no bought models, and costs one native package
+(`@shopify/react-native-skia`). It is not a textured 3D model: close up, blossom is visibly
+painted pieces and the bark is simple.
+
+## Not yet known
+
+- Speed on a real phone: a grown tree is a few thousand pieces, redrawn while a finger moves.
+  Nothing has been tried on a phone. If it is slow, draw fewer and larger pieces (`detail`).
+- How much larger the APK is.
+- Not built: seasons, sounds, a growing animation for a new leaf, pinch to zoom.

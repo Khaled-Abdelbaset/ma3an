@@ -1,0 +1,66 @@
+/**
+ * MA3-322 (V6-2): one picture of the forest as a list of things to draw, farthest first. The
+ * phone paints it with Skia; scripts/memory-forest/preview.js paints the same list in a browser.
+ */
+import { project, type View } from './camera';
+import type { Limb, Sprite, Vec } from './model';
+
+export type Card = Vec & { image: number; size: number; hangsFrom: number };
+
+export type Scene = { limbs: Limb[]; sprites: Sprite[]; cards: Card[] };
+
+export type Draw =
+  | { kind: 0; depth: number; cell: number; x: number; y: number; half: number; turn: number }
+  | { kind: 1; depth: number; x: number; y: number; x2: number; y2: number; width: number }
+  | { kind: 2; depth: number; image: number; x: number; y: number; half: number; top: number };
+
+export function frame(view: View, scene: Scene): Draw[] {
+  'worklet';
+  const list: Draw[] = [];
+  const width = view.cx * 2;
+  const height = view.cy * 2;
+  for (let i = 0; i < scene.sprites.length; i++) {
+    const s = scene.sprites[i];
+    const p = project(view, s);
+    if (!p) continue;
+    const half = s.size * p.k;
+    if (half < 0.7 || p.x < -half || p.x > width + half || p.y < -half || p.y > height + half) {
+      continue;
+    }
+    list.push({ kind: 0, depth: p.depth, cell: s.cell, x: p.x, y: p.y, half, turn: s.turn });
+  }
+  for (let i = 0; i < scene.limbs.length; i++) {
+    const limb = scene.limbs[i];
+    const a = project(view, limb.a);
+    const b = project(view, limb.b);
+    if (!a || !b) continue;
+    const thick = limb.r * (a.k + b.k);
+    list.push({
+      kind: 1,
+      depth: (a.depth + b.depth) / 2,
+      x: a.x,
+      y: a.y,
+      x2: b.x,
+      y2: b.y,
+      width: thick,
+    });
+  }
+  for (let i = 0; i < scene.cards.length; i++) {
+    const card = scene.cards[i];
+    const p = project(view, card);
+    const from = project(view, { x: card.x, y: card.hangsFrom, z: card.z });
+    if (!p || !from) continue;
+    list.push({
+      kind: 2,
+      // A little towards the eye, so blossom beside it does not hide it.
+      depth: p.depth - 0.8,
+      image: card.image,
+      x: p.x,
+      y: p.y,
+      half: card.size * p.k,
+      top: from.y,
+    });
+  }
+  list.sort((a, b) => b.depth - a.depth);
+  return list;
+}

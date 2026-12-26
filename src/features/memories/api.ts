@@ -86,7 +86,9 @@ async function photoUri(scope: Scope, name: string, file: SealedFile): Promise<s
 }
 
 async function fromKept(scope: Scope, { photo, ...memory }: KeptMemory): Promise<Memory> {
-  return { ...memory, photoUri: photo ? await roomStore.fileUri(scope, photo) : null };
+  // A copy kept by version 6 has no time.
+  const time = memory.time ?? null;
+  return { ...memory, time, photoUri: photo ? await roomStore.fileUri(scope, photo) : null };
 }
 
 /** Null for a memory this phone cannot open yet and holds no copy of: left out, not shown blank. */
@@ -108,6 +110,7 @@ async function opened(
     id: row.id,
     kind: row.kind as MemoryKind,
     day: row.day,
+    time: value?.time ?? null,
     title: value?.title ?? null,
     note: value?.note ?? null,
     authorId: row.author_id,
@@ -246,6 +249,7 @@ export async function saveMemory(
       title: input.title.trim(),
       note: input.note?.trim() || null,
       photo,
+      ...(input.time && input.kind !== 'letter' ? { time: input.time } : null),
     };
     const send = async () => {
       const writer = await roomWriter(spaceId, 'memory_bodies');

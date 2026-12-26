@@ -10,7 +10,13 @@ export const MEMORY_NOTE_MAX = 3000;
 export const MEMORY_LETTER_MAX = 4000;
 
 /** What a memory's sealed value holds. */
-export type MemoryValue = { title: string; note: string | null; photo: SealedFile | null };
+export type MemoryValue = {
+  title: string;
+  note: string | null;
+  photo: SealedFile | null;
+  /** Sealed with the words, so the server never sees it. Version 6 did not write it. */
+  time?: string;
+};
 
 /** A memory in the phone's copy: its photo by the file's name there, not by where it is. */
 export type KeptMemory = Omit<Memory, 'photoUri'> & { photo: string | null };
@@ -24,6 +30,8 @@ export const serverPhoto = (spaceId: string, photoId: string) => `${spaceId}/${p
 export const localPhoto = (spaceId: string, photoId: string) =>
   `${MEMORY_BUCKET}/${spaceId}/${photoId}.jpg`;
 
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 /** What the server would refuse, or keep as something else, is refused here. */
 export function validInput(input: NewMemory): boolean {
   const title = input.title.trim();
@@ -32,7 +40,8 @@ export function validInput(input: NewMemory): boolean {
     title.length <= MEMORY_TITLE_MAX &&
     (input.note?.trim().length ?? 0) <=
       (input.kind === 'letter' ? MEMORY_LETTER_MAX : MEMORY_NOTE_MAX) &&
-    /^(19|20)\d{2}-\d{2}-\d{2}$/.test(input.day)
+    /^(19|20)\d{2}-\d{2}-\d{2}$/.test(input.day) &&
+    (input.time === undefined || TIME.test(input.time))
   );
 }
 
@@ -43,9 +52,20 @@ export function opensAt(input: Pick<NewMemory, 'kind' | 'day'>): string | undefi
   return new Date(year, month - 1, day).toISOString();
 }
 
-/** Newest day first, then the newest made. */
-export function sortMemories<T extends Pick<Memory, 'day' | 'createdAt'>>(memories: T[]): T[] {
-  return [...memories].sort(
-    (a, b) => b.day.localeCompare(a.day) || b.createdAt.localeCompare(a.createdAt),
+/** Newest first: by day, then time of day (those without one last), then when it was made. */
+export function newestFirst(
+  a: Pick<Memory, 'day' | 'time' | 'createdAt'>,
+  b: Pick<Memory, 'day' | 'time' | 'createdAt'>,
+): number {
+  return (
+    b.day.localeCompare(a.day) ||
+    (b.time ?? '').localeCompare(a.time ?? '') ||
+    b.createdAt.localeCompare(a.createdAt)
   );
+}
+
+export function sortMemories<T extends Pick<Memory, 'day' | 'time' | 'createdAt'>>(
+  memories: T[],
+): T[] {
+  return [...memories].sort(newestFirst);
 }

@@ -13,7 +13,7 @@ import { formatNumber } from '@/lib/format';
 
 import type { Memory } from '../../types';
 import { useMemories } from '../../use-memories';
-import { KIND_ICON, monthName, yearText } from '../format';
+import { KIND_ICON, clockText, monthName, yearText } from '../format';
 import { timelineRows, type TimelineRow } from '../logic';
 import { OnThisDayCard } from './on-this-day-card';
 import { INK, Paper } from './paper';
@@ -61,6 +61,7 @@ function Hanging({ memory, tilt, onPress }: { memory: Memory; tilt: 1 | -1; onPr
             </AppText>
             <AppText variant="caption" style={{ color: INK.soft }}>
               {date} {monthName(Number(memory.day.slice(5, 7)))}
+              {memory.time ? ` · ${clockText(memory.time)}` : ''}
               {plan && !letter ? ` · ${t('memories.flow.timeline.planned')}` : ''}
             </AppText>
           </View>

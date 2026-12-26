@@ -14,7 +14,7 @@ import { easingFor, useMotion } from '@/lib/motion';
 
 import type { Memory } from '../../types';
 import { useMemories } from '../../use-memories';
-import { KIND_ICON, longDay } from '../format';
+import { KIND_ICON, clockText, longDay } from '../format';
 import { daysUntil, letterState, type LetterState } from '../logic';
 import { Missing } from './missing';
 import { INK, Paper, Photo, Rope } from './paper';
@@ -37,6 +37,7 @@ function Keepsake({ memory }: { memory: Memory }) {
           </AppText>
           <AppText variant="caption" style={{ color: INK.soft }}>
             {longDay(memory.day)}
+            {memory.time ? ` · ${clockText(memory.time)}` : ''}
           </AppText>
           {memory.day > today ? (
             <AppText variant="label" style={{ color: INK.rose }}>

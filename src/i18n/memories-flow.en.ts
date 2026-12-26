@@ -48,6 +48,7 @@ export const memoriesFlowEn: Record<keyof typeof memoriesFlowAr, MessageValue> =
   'memories.flow.title.letter': 'Open when you miss me',
   'memories.flow.day.pick': 'Choose the day',
   'memories.flow.day.tapHint': 'Tap the page for another day',
+  'memories.flow.day.addTime': 'Add a time (optional)',
   'memories.flow.day.today': 'Today',
   'memories.flow.day.yesterday': 'Yesterday',
   'memories.flow.day.tomorrow': 'Tomorrow',

@@ -54,6 +54,7 @@ export const memoriesFlowAr = {
   'memories.flow.title.letter': 'افتحها حين تشتاق إليّ',
   'memories.flow.day.pick': 'اختر اليوم',
   'memories.flow.day.tapHint': 'اضغط على الورقة لاختيار يوم آخر',
+  'memories.flow.day.addTime': 'أضف وقتًا (اختياري)',
   'memories.flow.day.today': 'اليوم',
   'memories.flow.day.yesterday': 'أمس',
   'memories.flow.day.tomorrow': 'غدًا',

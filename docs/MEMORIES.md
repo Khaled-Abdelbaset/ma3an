@@ -8,11 +8,13 @@ Owner, 2026-12-25 (voice): build the Memory Tree in the style of `docs/mockups/m
 - A **Memory Tree** screen inside the Room, behind the date lock, reached from the Room home.
 - **Memories:** a date, a title, an optional note and an optional photo. Kind: moment, date, trip,
   visit or anniversary. A future date is a plan and shows as a bud until its day.
+- **Time (optional):** a memory, not a letter, may have a time of day. It is sealed with the words,
+  so the server never sees it and no migration was needed. Version 6 ignores it, and drops it only
+  if the maker edits that memory on version 6.
 - **Letters:** words to open on a chosen day. A sealed envelope hangs on the tree until then.
-- **The tree grows** in stages (seed, sprout, young, blooming, grand) from how many memories and
-  letters exist. It never dries out or dies; a quiet couple just sees it resting.
-- **Hanging keepsakes:** the newest memories hang as photo or note cards on ropes, letters as sealed
-  envelopes, anniversaries as hearts. They sway gently (still when motion is reduced). Tap to open.
+- **The forest** ([FOREST_PLAN.md](FOREST_PLAN.md)): a tree for every year and a branch for every
+  month. Something hangs for every memory: a leaf, a heart for an anniversary, an envelope for a
+  letter, a bud for a plan. A year's tree grows with what is on it and never dries out.
 - **Timeline** by month and year, and **On this day** (same day and month, an earlier year).
 - Both partners add and see everything; only the maker edits or deletes.
 
@@ -29,11 +31,11 @@ Later: places and a wish list, yearly recap, surprise leaf, both writing on the 
 - Backups include what a restore needs.
 - Arabic and English, right to left, light and dark. The installed version 5 keeps working.
 
-## The tree picture
+## The forest picture
 
-`docs/mockups/memory-tree.html` draws it on a canvas. The app ships rendered pictures (transparent
-background) per stage and draws ropes, cards and petals live on top, so no new native module is
-needed and better art can replace the pictures later. Licence rows: our own work.
+The trees are built from the memories on the phone, in three dimensions, and painted with
+`@shopify/react-native-skia` from our own sprites (`scripts/memory-forest/sprites.html`,
+rendered by `scripts/render-memory-forest.js`). Code: `src/features/memories/forest`.
 
 ## Contract between the two builders
 

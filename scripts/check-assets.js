@@ -12,7 +12,7 @@ const STICKER_BUDGET_BYTES = 100 * 1024;
 // All bundled sticker art together (docs/STICKERS.md, performance rules). Server pack files are
 // kept in the repo too but never ship in the app, so they do not count.
 const STICKERS_TOTAL_BYTES = 3 * 1024 * 1024;
-// Each rendered tree picture of the Memory Tree.
+// Each rendered picture of the memory forest.
 const PICTURE_BUDGET_BYTES = 450 * 1024;
 
 function listFiles(folder) {

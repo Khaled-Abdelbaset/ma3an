@@ -1,5 +1,6 @@
 import type { IconName } from '@/components/ui';
 import { t, type MessageKey } from '@/i18n';
+import { formatClockTime } from '@/lib/date';
 import { formatNumber } from '@/lib/format';
 
 import type { MemoryKind } from '../types';
@@ -26,4 +27,10 @@ export function monthName(month: number): string {
 export function longDay(day: string): string {
   const [year, month, date] = day.split('-').map(Number);
   return `${formatNumber(date)} ${monthName(month)} ${yearText(year)}`;
+}
+
+/** A memory's `HH:MM` on the clock the person uses. */
+export function clockText(time: string): string {
+  const [hours, minutes] = time.split(':').map(Number);
+  return formatClockTime(new Date(2000, 0, 1, hours, minutes));
 }
