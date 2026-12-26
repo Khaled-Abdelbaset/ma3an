@@ -11,7 +11,13 @@ import { SPRITE } from './sheet';
 export type Vec = { x: number; y: number; z: number };
 
 /** A painted piece that always faces the camera. `size` is its half width. */
-export type Sprite = Vec & { cell: number; size: number; turn: number };
+export type Sprite = Vec & {
+  cell: number;
+  size: number;
+  turn: number;
+  /** A memory that has just arrived: 1 grows into place, 2 is the light that goes with it. */
+  fresh?: 1 | 2;
+};
 
 /** A length of wood, from one point to the next, `r` thick. */
 export type Limb = { a: Vec; b: Vec; r: number };
@@ -38,6 +44,38 @@ export type Tree = {
   branches: Branch[];
   leaves: Leaf[];
 };
+
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+
+/** The season of a month (1..12) where we live, north of the equator. */
+export function seasonOf(month: number): Season {
+  if (month >= 3 && month <= 5) return 'spring';
+  if (month >= 6 && month <= 8) return 'summer';
+  return month >= 9 && month <= 11 ? 'autumn' : 'winter';
+}
+
+/**
+ * One piece of a crown in its month's season: blossom in spring, mostly leaves in summer, gold in
+ * autumn, pale blossom under snow in winter. `light` is 0 (deep) to 8 (pale).
+ */
+function piece(month: number, light: number, rnd: (from?: number, to?: number) => number): number {
+  const season = seasonOf(month);
+  const roll = rnd();
+  const blossom = rnd() < 0.5 ? SPRITE.blossom : SPRITE.blossomTurned;
+  const leaf = SPRITE.leaf + Math.max(0, Math.min(3, Math.round(light / 2.6)));
+  if (season === 'winter') {
+    if (roll < 0.08) return SPRITE.snow;
+    return blossom + Math.max(5, light);
+  }
+  if (season === 'summer' && roll < 0.7) return leaf;
+  if (season === 'autumn' && roll < 0.8) {
+    return SPRITE.autumn + Math.max(0, Math.min(2, Math.floor((8 - light) / 3 + rnd(-0.3, 0.6))));
+  }
+  return season === 'spring' && roll < 0.09 ? leaf : blossom + light;
+}
+
+/** Snow lies in small flecks. */
+const sizeOf = (cell: number) => (cell === SPRITE.snow ? 0.5 : 1);
 
 export type Stage = 'seed' | 'sprout' | 'young' | 'blooming' | 'grand';
 
@@ -147,7 +185,8 @@ export function buildTree(
     }
   }
 
-  const clump = (centre: Vec, radius: number, count: number, lift: number) => {
+  // `month` dresses the clump for its season.
+  const clump = (centre: Vec, radius: number, count: number, lift: number, month: number) => {
     for (let i = 0; i < Math.round(count * detail); i++) {
       const round = rnd(0, Math.PI * 2);
       const height = rnd(-1, 1);
@@ -155,18 +194,16 @@ export function buildTree(
       const deep = Math.cbrt(rnd(0.15, 1));
       // Lit from above: the underside is deep, the top pale.
       const shade = Math.max(0, Math.min(8, Math.round(lift + height * 3 + rnd(-0.8, 0.8))));
-      const green = rnd() < 0.09;
+      const cell = piece(month, shade, rnd);
       sprites.push({
         ...add(centre, {
           x: Math.cos(round) * flat * radius * deep,
           y: height * radius * 0.7 * deep,
           z: Math.sin(round) * flat * radius * deep,
         }),
-        cell: green
-          ? SPRITE.leaf + Math.max(0, Math.min(3, Math.round(1.5 + height * 1.5)))
-          : (rnd() < 0.5 ? SPRITE.blossom : SPRITE.blossomTurned) + shade,
+        cell,
         // Fewer, larger pieces keep a distant tree full.
-        size: (rnd(0.2, 0.34) * scale) / Math.sqrt(detail),
+        size: ((rnd(0.2, 0.34) * scale) / Math.sqrt(detail)) * sizeOf(cell),
         turn: rnd(0, Math.PI * 2),
       });
     }
@@ -190,9 +227,9 @@ export function buildTree(
     const ahead = `${year}-${String(month).padStart(2, '0')}` > thisMonth;
     // A month still to come is in bud; a month with memories is fuller.
     const full = ahead ? 0.3 : 0.75 + Math.min(inMonth.length, 12) * 0.035;
-    clump(tip, 1.35 * scale, 46 * full, 4.6);
-    clump(bezier(from, bend, tip, 0.68), 1.25 * scale, 34 * full, 4);
-    clump(place(out.x * 1.2, 7 + rise * 0.6, out.z * 1.2), 1.5 * scale, 30 * full, 5.2);
+    clump(tip, 1.35 * scale, 46 * full, 4.6, month);
+    clump(bezier(from, bend, tip, 0.68), 1.25 * scale, 34 * full, 4, month);
+    clump(place(out.x * 1.2, 7 + rise * 0.6, out.z * 1.2), 1.5 * scale, 30 * full, 5.2, month);
     if (ahead) {
       for (let i = 0; i < 4; i++) {
         sprites.push({
@@ -229,7 +266,7 @@ export function buildTree(
   }
 
   // The heart of the crown.
-  clump(place(0, 7.4, 0), 2.5 * scale, 150, 5);
+  clump(place(0, 7.4, 0), 2.5 * scale, 150, 5, Number(today.slice(5, 7)));
 
   // Grass and flowers about the foot.
   for (let i = 0; i < 130 * detail; i++) {
@@ -290,12 +327,13 @@ export function buildBough(
       const deep = Math.cbrt(rnd(0.15, 1)) * radius;
       const flat = Math.sqrt(1 - height * height) * deep;
       const shade = Math.max(0, Math.min(8, Math.round(4.4 + height * 3 + rnd(-0.8, 0.8))));
+      const cell = piece(month, shade, rnd);
       sprites.push({
         x: centre.x + Math.cos(round) * flat,
         y: centre.y + height * deep * 0.7,
         z: centre.z + Math.sin(round) * flat,
-        cell: (rnd() < 0.5 ? SPRITE.blossom : SPRITE.blossomTurned) + shade,
-        size: rnd(0.18, 0.32),
+        cell,
+        size: rnd(0.18, 0.32) * sizeOf(cell),
         turn: rnd(0, Math.PI * 2),
       });
     }

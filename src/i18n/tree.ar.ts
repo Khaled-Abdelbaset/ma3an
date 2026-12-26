@@ -20,5 +20,7 @@ export const treeAr = {
   'memories.forest.hint.forest': 'اسحب لتمشي وتلتفت، والمس شجرة',
   'memories.forest.hint.tree': 'اسحب لتدور حول الشجرة، والمس شهرًا',
   'memories.forest.hint.month': 'اسحب لتلتف وتصعد، والمس ورقة',
+  'memories.forest.soundOn': 'شغّل أصوات الغابة',
+  'memories.forest.soundOff': 'أوقف أصوات الغابة',
   'memories.forest.emptyMonth': 'لا ذكريات في هذا الشهر بعد',
 };

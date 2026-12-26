@@ -23,4 +23,7 @@ export const SPRITE = {
   daisy: 29,
   petal: 30,
   glow: 31,
+  /** 32..34: amber, orange, red. */
+  autumn: 32,
+  snow: 35,
 } as const;

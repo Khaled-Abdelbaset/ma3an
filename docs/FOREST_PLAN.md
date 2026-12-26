@@ -26,4 +26,13 @@ painted pieces and the bark is simple.
 - Speed on a real phone: a grown tree is a few thousand pieces, redrawn while a finger moves.
   Nothing has been tried on a phone. If it is slow, draw fewer and larger pieces (`detail`).
 - How much larger the APK is.
-- Not built: seasons, sounds, a growing animation for a new leaf, pinch to zoom.
+
+## Added after (V6-14)
+
+- **Seasons:** each branch and bough wears its month's season, so going round the year tree walks
+  through the seasons. What falls through the air follows today's month.
+- **A new memory** grows on its branch with a small light and a sound, once, when you come back.
+- **Pinch** to come nearer or go back.
+- **Sounds:** our own (`scripts/make-sounds.js`): night or day air and a chime. Quiet, with a mute
+  button that is remembered, silent when the ringer is off, and mixed with music already playing.
+- With reduced motion nothing moves or grows.
