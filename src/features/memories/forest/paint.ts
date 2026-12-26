@@ -3,6 +3,7 @@
  * thread, so the trees keep turning under the finger however busy the app is.
  */
 import {
+  ClipOp,
   PaintStyle,
   Skia,
   StrokeCap,
@@ -90,6 +91,12 @@ export function paintWorld(
   line.setAntiAlias(true);
   line.setStyle(PaintStyle.Stroke);
   line.setStrokeCap(StrokeCap.Round);
+  // The edge of a photo leaf.
+  const rim = Skia.Paint();
+  rim.setAntiAlias(true);
+  rim.setStyle(PaintStyle.Stroke);
+  rim.setColor(Skia.Color('#8fbb63'));
+  rim.setStrokeWidth(3);
   const bark = BARK.map(([color]) => Skia.Color(color));
 
   const cells: SkRect[] = [];
@@ -144,24 +151,38 @@ export function paintWorld(
       }
     } else {
       flush();
-      // A photo on its string.
+      // A photo in the shape of a leaf: pointed at both ends, with its stalk and middle vein.
       const { x, y, half } = item;
-      line.setColor(Skia.Color('#e8cba0'));
-      line.setStrokeWidth(Math.max(1, half * 0.04));
-      canvas.drawLine(x, item.top, x, y - half, line);
-      smooth.setColor(Skia.Color('#f8efe4'));
+      const tall = half * 1.25;
+      const wide = half * 1.7;
+      const leaf = Skia.PathBuilder.Make()
+        .moveTo(x, y - tall)
+        .quadTo(x + wide, y - half * 0.15, x, y + tall)
+        .quadTo(x - wide, y - half * 0.15, x, y - tall)
+        .close()
+        .detach();
+      smooth.setColor(Skia.Color('#6f9a4c'));
       smooth.setAlphaf(fog);
-      canvas.drawRect(Skia.XYWHRect(x - half, y - half, half * 2, half * 2.3), smooth);
+      canvas.drawPath(leaf, smooth);
       const photo = photos[item.image];
       if (photo) {
         const side = Math.min(photo.width(), photo.height());
+        canvas.save();
+        canvas.clipPath(leaf, ClipOp.Intersect, true);
         canvas.drawImageRect(
           photo,
           Skia.XYWHRect((photo.width() - side) / 2, (photo.height() - side) / 2, side, side),
-          Skia.XYWHRect(x - half * 0.86, y - half * 0.86, half * 1.72, half * 1.72),
+          Skia.XYWHRect(x - tall, y - tall, tall * 2, tall * 2),
           smooth,
         );
+        canvas.restore();
       }
+      line.setColor(Skia.Color('#8fbb63'));
+      line.setAlphaf(fog);
+      line.setStrokeWidth(Math.max(1.5, half * 0.09));
+      rim.setAlphaf(fog);
+      canvas.drawPath(leaf, rim);
+      canvas.drawLine(x, y - tall - half * 0.25, x, y - tall * 0.55, line);
     }
   }
   flush();

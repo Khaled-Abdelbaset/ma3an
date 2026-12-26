@@ -5,14 +5,14 @@
 import { project, type View } from './camera';
 import type { Limb, Sprite, Vec } from './model';
 
-export type Card = Vec & { image: number; size: number; hangsFrom: number };
+export type Card = Vec & { image: number; size: number };
 
 export type Scene = { limbs: Limb[]; sprites: Sprite[]; cards: Card[] };
 
 export type Draw =
   | { kind: 0; depth: number; cell: number; x: number; y: number; half: number; turn: number }
   | { kind: 1; depth: number; x: number; y: number; x2: number; y2: number; width: number }
-  | { kind: 2; depth: number; image: number; x: number; y: number; half: number; top: number };
+  | { kind: 2; depth: number; image: number; x: number; y: number; half: number };
 
 /** Out a little past full size, then settling. */
 export function grown(t: number): number {
@@ -58,8 +58,7 @@ export function frame(view: View, scene: Scene, grow = 1): Draw[] {
   for (let i = 0; i < scene.cards.length; i++) {
     const card = scene.cards[i];
     const p = project(view, card);
-    const from = project(view, { x: card.x, y: card.hangsFrom, z: card.z });
-    if (!p || !from) continue;
+    if (!p) continue;
     list.push({
       kind: 2,
       // A little towards the eye, so blossom beside it does not hide it.
@@ -68,7 +67,6 @@ export function frame(view: View, scene: Scene, grow = 1): Draw[] {
       x: p.x,
       y: p.y,
       half: card.size * p.k,
-      top: from.y,
     });
   }
   list.sort((a, b) => b.depth - a.depth);
