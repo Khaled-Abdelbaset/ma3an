@@ -1,6 +1,7 @@
 import { partnerAr } from './partner.ar';
 import { keysAr } from './keys.ar';
 import { replyAr } from './reply.ar';
+import { laterLetterAr } from './later-letter.ar';
 import type { MessageValue } from './types';
 import { mediaAr } from './media.ar';
 import { treeAr } from './tree.ar';
@@ -17,6 +18,7 @@ export const ar = {
   ...keysAr,
   ...partnerAr,
   ...replyAr,
+  ...laterLetterAr,
   ...memoriesFlowAr,
   // Common
   'common.appName': 'معًا',

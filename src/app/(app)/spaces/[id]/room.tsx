@@ -64,7 +64,13 @@ export default function RoomScreen() {
       void refetchRoom();
     }, [refetchRoom]),
   );
-  const go = (place: string) => router.push(`/spaces/${id}/${place}` as Href);
+  const go = (place: string) =>
+    router.push(
+      // With something new there, the pill leads to it: Received, the newest one opened.
+      place === 'room-scheduled' && unread.scheduled
+        ? ({ pathname: `/spaces/${id}/${place}`, params: { tab: 'received', open: 'new' } } as Href)
+        : (`/spaces/${id}/${place}` as Href),
+    );
 
   const [erasing, setErasing] = useState(false);
   const [panel, setPanel] = useState<'pen' | 'eraser' | null>(null);

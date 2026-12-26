@@ -2,6 +2,7 @@ import type { ar } from './ar';
 import { partnerEn } from './partner.en';
 import { keysEn } from './keys.en';
 import { replyEn } from './reply.en';
+import { laterLetterEn } from './later-letter.en';
 import type { MessageValue } from './types';
 import { mediaEn } from './media.en';
 import { treeEn } from './tree.en';
@@ -14,6 +15,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   ...keysEn,
   ...partnerEn,
   ...replyEn,
+  ...laterLetterEn,
   ...memoriesFlowEn,
   // Common
   'common.appName': 'Ma3an',

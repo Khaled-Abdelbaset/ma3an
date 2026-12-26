@@ -1,5 +1,5 @@
-import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useNavigation, useRouter, type Href } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,9 +16,19 @@ import {
 import { MaxContentWidth, Radius, Sizes, Spacing, elevation } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { deleteScheduled, setScheduledPaused, type Scheduled } from '@/features/room/scheduled/api';
-import { DeliveredList } from '@/features/room/scheduled/components/delivered-list';
-import { CardAction, StatusCard } from '@/features/room/scheduled/components/status-card';
-import { countLabel, describeMoment, describeRepeat } from '@/features/room/scheduled/logic';
+import {
+  DeliveredList,
+  useArrivalLetter,
+} from '@/features/room/scheduled/components/delivered-list';
+import { CardAction, LetterCard } from '@/features/room/scheduled/components/letter-card';
+import { LetterPopup, type Letter } from '@/features/room/scheduled/components/letter-popup';
+import {
+  countLabel,
+  describeMoment,
+  describeRepeat,
+  pickArrival,
+} from '@/features/room/scheduled/logic';
+import { useDelivered } from '@/features/room/scheduled/use-delivered';
 import { useScheduled } from '@/features/room/scheduled/use-scheduled';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useTheme } from '@/hooks/use-theme';
@@ -29,9 +39,11 @@ import { useTranslation } from '@/i18n';
  * so a partner's waiting message stays a surprise.
  */
 export default function ScheduledMessagesScreen() {
-  // `tab` comes with the push of an arrived message, which opens Received.
-  const params = useLocalSearchParams<{ id: string; tab?: string }>();
-  const { id } = params;
+  // `tab` and `open` come with the push of an arrived message (and the dot on the Room home):
+  // Received, with that one opened. Both are cleared once it is closed.
+  const params = useLocalSearchParams<{ id: string; tab?: string; open?: string }>();
+  const { id, open } = params;
+  const navigation = useNavigation();
   const router = useRouter();
   const theme = useTheme();
   const dark = useColorScheme() === 'dark';
@@ -45,6 +57,43 @@ export default function ScheduledMessagesScreen() {
   const [tab, setTab] = useState<'pending' | 'sent' | 'received'>(
     params.tab === 'received' ? 'received' : 'pending',
   );
+  const delivered = useDelivered(id);
+  const toLetter = useArrivalLetter(delivered.userId, partnerName);
+  const [tapped, setTapped] = useState<Letter | null>(null);
+  // The `open` whose message has been read from the server again: a copy from before the push
+  // would show the one before.
+  const [readFor, setReadFor] = useState<string | null>(null);
+
+  // A push can reach this screen while it is already on the stack.
+  const [asked, setAsked] = useState(open);
+  if (open !== asked) {
+    setAsked(open);
+    setReadFor(null);
+    if (open) {
+      setTab('received');
+      setTapped(null);
+    }
+  }
+
+  const { refresh } = delivered;
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    void refresh().then(() => active && setReadFor(open));
+    return () => {
+      active = false;
+    };
+  }, [open, refresh]);
+
+  const pushed =
+    open && readFor === open && delivered.list
+      ? pickArrival(delivered.list, delivered.userId, open)
+      : null;
+  const letter = tapped ?? (pushed ? toLetter(pushed) : null);
+  const closeLetter = useCallback(() => {
+    setTapped(null);
+    navigation.setParams({ tab: undefined, open: undefined } as never);
+  }, [navigation]);
 
   async function run(rowId: string, action: () => Promise<{ error: string | null }>) {
     setBusy(rowId);
@@ -70,9 +119,21 @@ export default function ScheduledMessagesScreen() {
     return row.pause_reason === 'failed' ? t('later.pausedFailed') : null;
   };
 
+  const scheduledLetter = (row: Scheduled): Letter => ({
+    id: row.id,
+    title: t('later.letter.to', { name: partnerName }),
+    body: row.body,
+    lines: [when(row), describeRepeat(row.repeat, row.weekdays, row.until_date)].filter(
+      (line): line is string => !!line,
+    ),
+    status: row.status === 'active' ? 'waiting' : 'paused',
+  });
+
   return (
     <View style={[styles.flex, { backgroundColor: theme.background }]}>
       <ScrollView
+        // Hidden from screen readers while a message covers it.
+        importantForAccessibility={letter ? 'no-hide-descendants' : 'auto'}
         contentContainerStyle={[
           styles.content,
           {
@@ -98,11 +159,17 @@ export default function ScheduledMessagesScreen() {
         {failed ? <Banner tone="error" message={failed} /> : null}
 
         {tab !== 'pending' ? (
-          <DeliveredList spaceId={id} tab={tab} partnerName={partnerName} />
+          <DeliveredList
+            spaceId={id}
+            tab={tab}
+            partnerName={partnerName}
+            delivered={delivered}
+            onOpen={setTapped}
+          />
         ) : loading ? (
           <>
-            <Skeleton height={96} radius={Radius.lg} />
-            <Skeleton height={96} radius={Radius.lg} />
+            <Skeleton height={96} radius={Radius.xl} />
+            <Skeleton height={96} radius={Radius.xl} />
           </>
         ) : !list ? (
           <EmptyState
@@ -124,24 +191,31 @@ export default function ScheduledMessagesScreen() {
               {countLabel(list.length)}
             </AppText>
             {list.map((row) => (
-              <StatusCard key={row.id} status={row.status === 'active' ? 'waiting' : 'paused'}>
-                <AppText numberOfLines={3}>{row.body}</AppText>
+              <LetterCard
+                key={row.id}
+                body={row.body}
+                status={row.status === 'active' ? 'waiting' : 'paused'}
+                read={false}
+                onOpen={() => setTapped(scheduledLetter(row))}
+                actions={
+                  <>
+                    <CardAction label={t('common.edit')} onPress={() => edit(row)} />
+                    <CardAction
+                      label={t(row.status === 'active' ? 'later.pause' : 'later.resume')}
+                      busy={busy === row.id}
+                      onPress={() =>
+                        void run(row.id, () => setScheduledPaused(row.id, row.status === 'active'))
+                      }
+                    />
+                    <CardAction label={t('common.delete')} onPress={() => setCancelling(row.id)} />
+                  </>
+                }
+              >
                 {when(row) ? <AppText variant="label">{when(row)}</AppText> : null}
                 <AppText variant="caption" color="textSecondary">
                   {describeRepeat(row.repeat, row.weekdays, row.until_date)}
                 </AppText>
-                <View style={styles.actions}>
-                  <CardAction label={t('common.edit')} onPress={() => edit(row)} />
-                  <CardAction
-                    label={t(row.status === 'active' ? 'later.pause' : 'later.resume')}
-                    busy={busy === row.id}
-                    onPress={() =>
-                      void run(row.id, () => setScheduledPaused(row.id, row.status === 'active'))
-                    }
-                  />
-                  <CardAction label={t('common.delete')} onPress={() => setCancelling(row.id)} />
-                </View>
-              </StatusCard>
+              </LetterCard>
             ))}
           </>
         )}
@@ -169,6 +243,7 @@ export default function ScheduledMessagesScreen() {
           </Pressable>
         </View>
       ) : null}
+      {letter ? <LetterPopup key={letter.id} letter={letter} onClose={closeLetter} /> : null}
       <Dialog
         visible={cancelling !== null}
         title={t('later.cancelTitle')}
@@ -200,7 +275,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     gap: Spacing.three,
   },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.four },
   floating: { position: 'absolute', start: 0, end: 0, alignItems: 'center' },
   write: {
     flexDirection: 'row',
