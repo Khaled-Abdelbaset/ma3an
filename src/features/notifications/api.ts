@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 
-import type { CategoryId, PrefRow, QuietHours } from './channels';
+import type { CategoryId, PrefRow, QuietHours, SoundTags } from './channels';
 
 /** Calls return an `error` text key's message instead of throwing; screens show it in a banner. */
 export type Result<T> = { data: T; error: null } | { data: null; error: string };
@@ -74,5 +74,18 @@ export async function saveQuietHours(myId: string, quiet: QuietHours): Promise<R
     return error ? fail(error) : { data: quiet, error: null };
   } catch (e) {
     return fail(e);
+  }
+}
+
+/** V6-12: the sound tags of this phone's push token (RLS: only my own rows). */
+export async function savePushSounds(token: string, tags: SoundTags): Promise<boolean> {
+  try {
+    const { error } = await supabase
+      .from('push_tokens')
+      .update(tags as { app_sound: string; room_sound: string })
+      .eq('token', token);
+    return !error;
+  } catch {
+    return false;
   }
 }
