@@ -72,9 +72,4 @@ Packs downloaded from the `sticker-packs` bucket (docs/STICKERS.md, "Server pack
 | sounds/bird.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |
 | sounds/secret-open.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |
 | sounds/knock.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |
-| memories/tree-seed.png | scripts/memory-tree/tree.html | Our own work | yes | yes | Ma3an, added 2026-12-25; rendered by scripts/render-memory-tree.js |
-| memories/tree-sprout.png | scripts/memory-tree/tree.html | Our own work | yes | yes | Ma3an, added 2026-12-25; rendered by scripts/render-memory-tree.js |
-| memories/tree-young.png | scripts/memory-tree/tree.html | Our own work | yes | yes | Ma3an, added 2026-12-25; rendered by scripts/render-memory-tree.js |
-| memories/tree-blooming.png | scripts/memory-tree/tree.html | Our own work | yes | yes | Ma3an, added 2026-12-25; rendered by scripts/render-memory-tree.js |
-| memories/tree-grand.png | scripts/memory-tree/tree.html | Our own work | yes | yes | Ma3an, added 2026-12-25; rendered by scripts/render-memory-tree.js |
 | memories/forest-sprites.png | scripts/memory-forest/sprites.html | Our own work | yes | yes | Ma3an, added 2026-12-26; rendered by scripts/render-memory-forest.js |

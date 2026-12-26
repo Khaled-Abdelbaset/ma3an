@@ -1,0 +1,207 @@
+/**
+ * MA3-322 (V6-2): paints the forest with Skia. Marked as worklets: it runs on the screen's own
+ * thread, so the trees keep turning under the finger however busy the app is.
+ */
+import {
+  PaintStyle,
+  Skia,
+  StrokeCap,
+  TileMode,
+  type SkCanvas,
+  type SkImage,
+  type SkRect,
+  type SkRSXform,
+} from '@shopify/react-native-skia';
+
+import { horizonY, type View } from './camera';
+import { frame, type Scene } from './frame';
+import { CELL, COLUMNS, SPRITE } from './sheet';
+
+export type Look = { dark: boolean; stars: { x: number; y: number; r: number }[] };
+
+/** Bark: the base, then a shadow and two lights running along it (colour, width, offset). */
+const BARK: readonly (readonly [string, number, number])[] = [
+  ['#5f3a2d', 1, 0],
+  ['#452a24', 0.34, -0.27],
+  ['#855843', 0.3, 0.17],
+  ['#a87654', 0.08, 0.24],
+];
+
+function fill(canvas: SkCanvas, width: number, top: number, bottom: number, colors: string[]) {
+  'worklet';
+  const paint = Skia.Paint();
+  paint.setShader(
+    Skia.Shader.MakeLinearGradient(
+      { x: 0, y: top },
+      { x: 0, y: Math.max(bottom, top + 1) },
+      colors.map((c) => Skia.Color(c)),
+      null,
+      TileMode.Clamp,
+    ),
+  );
+  canvas.drawRect(Skia.XYWHRect(0, top, width, Math.max(bottom - top, 0)), paint);
+}
+
+function sky(canvas: SkCanvas, view: View, angle: number, look: Look) {
+  'worklet';
+  const width = view.cx * 2;
+  const height = view.cy / 0.46;
+  const horizon = Math.max(0, Math.min(height, horizonY(view)));
+  fill(canvas, width, 0, horizon, look.dark ? ['#140c1f', '#4a2246'] : ['#cfe0f5', '#fbe3e0']);
+  const paint = Skia.Paint();
+  paint.setAntiAlias(true);
+  // Stars and the moon slide as the eye turns, which is what says it is turning.
+  const wrap = (x: number) => (((x - angle * 220) % (width * 2)) + width * 2) % (width * 2);
+  if (look.dark) {
+    paint.setColor(Skia.Color('rgba(255,240,225,0.75)'));
+    for (let i = 0; i < look.stars.length; i++) {
+      const star = look.stars[i];
+      canvas.drawCircle(wrap(star.x * width * 2), star.y * horizon, star.r, paint);
+    }
+  }
+  paint.setColor(Skia.Color(look.dark ? '#fdeecb' : '#fff6d8'));
+  canvas.drawCircle(wrap(width * 0.8), horizon * 0.3, 22, paint);
+  fill(
+    canvas,
+    width,
+    horizon,
+    height,
+    look.dark ? ['#35223c', '#263322', '#111a10'] : ['#e9cdd0', '#a9c089', '#7d9a63'],
+  );
+}
+
+export function paintWorld(
+  canvas: SkCanvas,
+  view: View,
+  angle: number,
+  scene: Scene,
+  sheet: SkImage,
+  photos: readonly (SkImage | null)[],
+  look: Look,
+) {
+  'worklet';
+  sky(canvas, view, angle, look);
+
+  const smooth = Skia.Paint();
+  smooth.setAntiAlias(true);
+  const line = Skia.Paint();
+  line.setAntiAlias(true);
+  line.setStyle(PaintStyle.Stroke);
+  line.setStrokeCap(StrokeCap.Round);
+  const bark = BARK.map(([color]) => Skia.Color(color));
+
+  const cells: SkRect[] = [];
+  let sources: SkRect[] = [];
+  let places: SkRSXform[] = [];
+  const flush = () => {
+    if (sources.length === 0) return;
+    canvas.drawAtlas(sheet, sources, places, smooth);
+    sources = [];
+    places = [];
+  };
+
+  const list = frame(view, scene);
+  let fog = 1;
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    // Farther things are fainter, in steps so that they can still be drawn together.
+    const next = Math.round(Math.max(0.35, Math.min(1, 1.25 - (item.depth - 20) / 90)) * 8) / 8;
+    if (next !== fog) {
+      flush();
+      fog = next;
+      smooth.setAlphaf(fog);
+    }
+    if (item.kind === 0) {
+      let cell = cells[item.cell];
+      if (!cell) {
+        cell = Skia.XYWHRect(
+          (item.cell % COLUMNS) * CELL,
+          Math.floor(item.cell / COLUMNS) * CELL,
+          CELL,
+          CELL,
+        );
+        cells[item.cell] = cell;
+      }
+      const scale = (item.half * 2) / CELL;
+      const cos = scale * Math.cos(item.turn);
+      const sin = scale * Math.sin(item.turn);
+      const mid = CELL / 2;
+      sources.push(cell);
+      places.push(
+        Skia.RSXform(cos, sin, item.x - cos * mid + sin * mid, item.y - sin * mid - cos * mid),
+      );
+    } else if (item.kind === 1) {
+      flush();
+      for (let pass = 0; pass < BARK.length; pass++) {
+        const [, part, offset] = BARK[pass];
+        line.setColor(bark[pass]);
+        line.setAlphaf(fog);
+        line.setStrokeWidth(item.width * part);
+        const dx = item.width * offset;
+        canvas.drawLine(item.x + dx, item.y, item.x2 + dx, item.y2, line);
+      }
+    } else {
+      flush();
+      // A photo on its string.
+      const { x, y, half } = item;
+      line.setColor(Skia.Color('#e8cba0'));
+      line.setStrokeWidth(Math.max(1, half * 0.04));
+      canvas.drawLine(x, item.top, x, y - half, line);
+      smooth.setColor(Skia.Color('#f8efe4'));
+      smooth.setAlphaf(fog);
+      canvas.drawRect(Skia.XYWHRect(x - half, y - half, half * 2, half * 2.3), smooth);
+      const photo = photos[item.image];
+      if (photo) {
+        const side = Math.min(photo.width(), photo.height());
+        canvas.drawImageRect(
+          photo,
+          Skia.XYWHRect((photo.width() - side) / 2, (photo.height() - side) / 2, side, side),
+          Skia.XYWHRect(x - half * 0.86, y - half * 0.86, half * 1.72, half * 1.72),
+          smooth,
+        );
+      }
+    }
+  }
+  flush();
+}
+
+/** Petals that fall, and at night fireflies. `time` is in milliseconds. */
+export function paintAir(
+  canvas: SkCanvas,
+  width: number,
+  height: number,
+  time: number,
+  sheet: SkImage,
+  look: Look,
+) {
+  'worklet';
+  const paint = Skia.Paint();
+  paint.setAntiAlias(true);
+  const source = Skia.XYWHRect(
+    (SPRITE.petal % COLUMNS) * CELL,
+    Math.floor(SPRITE.petal / COLUMNS) * CELL,
+    CELL,
+    CELL,
+  );
+  for (let i = 0; i < 18; i++) {
+    const fall = (time / (38 + (i % 5) * 9) + i * 97) % (height + 40);
+    const x = ((i * 137) % width) + Math.sin(time / 900 + i) * 22;
+    const size = 12 + (i % 4) * 2;
+    canvas.save();
+    canvas.translate(x, fall - 20);
+    canvas.rotate((time / 14 + i * 40) % 360, 0, 0);
+    canvas.drawImageRect(sheet, source, Skia.XYWHRect(-size / 2, -size / 2, size, size), paint);
+    canvas.restore();
+  }
+  if (!look.dark) return;
+  paint.setColor(Skia.Color('#ffe9a8'));
+  for (let i = 0; i < 16; i++) {
+    paint.setAlphaf(0.35 + 0.5 * Math.abs(Math.sin(time / 700 + i)));
+    canvas.drawCircle(
+      ((i * 211) % width) + Math.sin(time / 1500 + i) * 18,
+      height * 0.45 + ((i * 89) % (height * 0.4)) + Math.cos(time / 1100 + i) * 14,
+      1.8,
+      paint,
+    );
+  }
+}

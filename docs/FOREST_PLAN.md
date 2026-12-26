@@ -1,56 +1,29 @@
-# The memory forest (V6-2): proposal
+# The memory forest (V6-2)
 
-**Status: waiting for the owner's OK. Nothing is built.** Picture:
-[mockups/memory-forest.png](mockups/memory-forest.png); the first screen can be dragged in
-[mockups/memory-forest.html](mockups/memory-forest.html). Memories and years in it are made up.
+Owner, 2026-12-26 (voice): a forest, a tree for every year, month branches, memories as leaves or
+papers; walk and turn around it like a game; no characters for now; as good looking as the old tree
+art. Then: stop sketching and build it. The first idea picture is
+[mockups/memory-forest.png](mockups/memory-forest.png).
 
-## What you see
+## What was built
 
-1. **The forest.** A tree for every year, standing at different distances. Drag sideways to turn,
-   up or down to walk. Tap a tree to go to it.
-2. **A year tree.** A branch for every month, with how many memories it holds. Today glows.
-3. **A month branch.** A leaf for each day that has memories; photos and letters hang from it. A day
-   with several opens them one after another. Tap to open the memory screen we have now.
+1. **A year tree** (what opens): two twined trunks, twelve branches like the hours of a clock.
+   Drag sideways to go all the way round it, up or down to come nearer. Tap a month.
+2. **A month bough:** a twig for every day with memories, the first day lowest. Drag to turn and
+   climb. Tap a leaf to open the memory; the row of cards below holds all of the month too.
+3. **The forest:** every year with a memory, along a path. Drag to walk and turn. Tap a tree.
 
-Opening Memories lands on this year's tree with today's leaf; one step back is the forest.
-No characters.
+## The choice made
 
-## How to build it
+Neither of the two first proposed. The trees are **real places in three dimensions**, so the eye
+can walk all round them, but each blossom is a flat painted piece that faces the eye. That keeps
+the painted look, needs no 3D engine and no bought models, and costs one native package
+(`@shopify/react-native-skia`). It is not a textured 3D model: close up, blossom is visibly
+painted pieces and the bark is simple.
 
-| Way | Look | Phone | Cost |
-| --- | --- | --- | --- |
-| **2.5D (recommended)** | Our current painted trees, in layers at different depths | Light | One new drawing package at most |
-| Real 3D | Plainer: live 3D trees do not reach today's painted quality without an artist's models | Heavier on battery and older phones | New 3D engine, models, much more work and risk |
+## Not yet known
 
-2.5D means: you walk into the forest and look left and right, and near things move faster than far
-ones. It does **not** let you circle behind a tree. That is the price of keeping the look.
-
-- **Art:** our own renderer (`scripts/memory-tree/tree.html`) draws new pictures with twelve month
-  branches, in a few layers (back blossom, wood, front blossom). No outside art, no licences.
-- **Movement:** `react-native-gesture-handler` and Reanimated, already in the app.
-- **Leaves and petals:** hundreds of moving pieces are too many for ordinary views. Proposed:
-  `@shopify/react-native-skia` (Expo 58 pins 2.14.0). It is a native package, so it needs a new
-  APK, and it makes the APK bigger (size not checked yet). The first step below proves it is needed
-  before it stays.
-- **Alive:** petals, fireflies, swaying leaves, day and night sky, a new leaf that grows when added.
-  All stop when "reduce motion" is on. Sounds can come later.
-
-## What happens to today's screens
-
-- **Tree:** the year tree replaces it. A year with few memories is still a small young tree, so it
-  keeps growing. Its arrows for older memories are no longer needed.
-- **Timeline:** stays, as the fast list and the way for screen readers.
-- **Add, memory and letter screens:** unchanged.
-- **Data and server:** unchanged. The day of each memory is already enough; no migration.
-
-## Steps
-
-1. Test piece on a phone: one year tree with 365 made-up memories, to check speed and look.
-2. Year tree and month branches, replacing today's tree.
-3. The forest: walk and turn.
-4. More life: new-leaf growing, sounds, seasons if wanted.
-
-## Questions for the owner
-
-1. 2.5D as above, or is circling around a tree important enough to pay for real 3D?
-2. Does the picture look like your forest? What would you change?
+- Speed on a real phone: a grown tree is a few thousand pieces, redrawn while a finger moves.
+  Nothing has been tried on a phone. If it is slow, draw fewer and larger pieces (`detail`).
+- How much larger the APK is.
+- Not built: seasons, sounds, a growing animation for a new leaf, pinch to zoom.
