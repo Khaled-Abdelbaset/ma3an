@@ -1,6 +1,6 @@
 import type { Memory } from '../types';
 import { KEEPSAKE_SIZE, SCENE, SLOTS } from './layout';
-import { growth, hanging, isResting, keepsakeOf } from './logic';
+import { growth, hangingPages, isResting, keepsakeOf } from './logic';
 
 const TODAY = '2026-12-25';
 
@@ -59,8 +59,22 @@ describe('keepsakes', () => {
       memory({ id: 'later', kind: 'letter', day: '2028-01-01' }),
       memory({ id: 'soon', kind: 'letter', day: '2027-01-01' }),
     ];
-    expect(hanging(list, 3, TODAY).map((m) => m.id)).toEqual(['soon', 'later', 'new']);
-    expect(hanging(list, 0, TODAY)).toEqual([]);
+    expect(hangingPages(list, 3, TODAY).map((page) => page.map((m) => m.id))).toEqual([
+      ['soon', 'later', 'new'],
+      ['old'],
+    ]);
+    expect(hangingPages(list, 0, TODAY)).toEqual([]);
+  });
+
+  it('leaves no memory out of reach, however many there are', () => {
+    const list = Array.from({ length: 400 }, (_, i) =>
+      memory({ id: String(i), kind: i % 40 === 0 ? 'letter' : 'moment', locked: i % 40 === 0 }),
+    );
+    for (const stage of ['sprout', 'young', 'blooming', 'grand'] as const) {
+      const pages = hangingPages(list, SLOTS[stage].length, TODAY);
+      expect(new Set(pages.flat().map((m) => m.id)).size).toBe(400);
+      expect(pages.every((page) => page.length <= SLOTS[stage].length)).toBe(true);
+    }
   });
 });
 
