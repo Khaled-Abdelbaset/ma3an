@@ -10,6 +10,7 @@ import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import {
   GestureDetector,
+  GestureHandlerRootView,
   useCompetingGestures,
   usePanGesture,
   usePinchGesture,
@@ -140,19 +141,22 @@ export function ForestCanvas({
   const gesture = useCompetingGestures(pinch, pan, tap);
 
   return (
-    <GestureDetector gesture={gesture}>
-      <View
-        style={StyleSheet.absoluteFill}
-        collapsable={false}
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={label}
-      >
-        <Canvas style={StyleSheet.absoluteFill}>
-          <Picture picture={world} />
-          <Picture picture={air} />
-        </Canvas>
-      </View>
-    </GestureDetector>
+    // Android hands touches to gestures only inside this root, and the app has none above.
+    <GestureHandlerRootView style={StyleSheet.absoluteFill}>
+      <GestureDetector gesture={gesture}>
+        <View
+          style={StyleSheet.absoluteFill}
+          collapsable={false}
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={label}
+        >
+          <Canvas style={StyleSheet.absoluteFill}>
+            <Picture picture={world} />
+            <Picture picture={air} />
+          </Canvas>
+        </View>
+      </GestureDetector>
+    </GestureHandlerRootView>
   );
 }
