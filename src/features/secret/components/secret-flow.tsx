@@ -25,7 +25,7 @@ import { formatNumber } from '@/lib/format';
 import { haptic, spring, useMotion } from '@/lib/motion';
 
 import { sendSecret, sendStickerSecret, sendVoiceSecret } from '../api';
-import { SECRET_MAX, TIMER_DEFAULT, TIMER_MAX, TIMER_MIN } from '../logic';
+import { OPENS_MAX, OPENS_MIN, SECRET_MAX, TIMER_DEFAULT, TIMER_MAX, TIMER_MIN } from '../logic';
 import { Envelope } from './envelope';
 import { VoiceRecord, type SecretVoice } from './voice-record';
 
@@ -50,8 +50,8 @@ function Stamped() {
 }
 
 /**
- * MA3-11 (SM1): words, a sticker or voice; then the words or the sticker and how they vanish, or
- * the recording; then sealed. What is being sent lives only in this screen.
+ * MA3-11 (SM1): words, a sticker or voice; then what it says; then how it vanishes; then sealed.
+ * A voice has no timer, which would cut it off. What is being sent lives only in this screen.
  */
 export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
   const insets = useSafeAreaInsets();
@@ -62,7 +62,8 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
   const [sticker, setSticker] = useState<string | null>(null);
   const theme = useTheme();
   const userId = useSession().session?.user.id ?? '';
-  const [timed, setTimed] = useState(false);
+  const [mode, setMode] = useState<'once' | 'timer' | 'opens'>('once');
+  const [opens, setOpens] = useState(OPENS_MIN);
   const [seconds, setSeconds] = useState(TIMER_DEFAULT);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,10 +80,10 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
   const back = useCallback(() => {
     if (sending) return;
     setError(null);
-    if (step === 'vanish') setStep(sticker ? 'sticker' : 'write');
+    if (step === 'vanish') setStep(voice ? 'record' : sticker ? 'sticker' : 'write');
     else if (step === 'write' || step === 'sticker' || step === 'record') setStep('kind');
     else onClose();
-  }, [sending, step, sticker, onClose]);
+  }, [sending, step, sticker, voice, onClose]);
   // The phone's back button goes one question back, not out of the whole thing.
   useFocusEffect(
     useCallback(() => {
@@ -96,19 +97,22 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
 
   async function next() {
     if (sending) return;
-    if (step === 'write') {
+    if (step === 'write' || step === 'record') {
+      // A timer chosen for words before is not kept for a voice.
+      if (step === 'record' && mode === 'timer') setMode('once');
       setStep('vanish');
       return;
     }
     setSending(true);
     setError(null);
     id.current ??= newClientId();
-    const result =
-      step === 'record' && voice
-        ? await sendVoiceSecret(spaceId, id.current, voice.audio, voice.durationMs)
-        : sticker
-          ? await sendStickerSecret(spaceId, id.current, sticker, timed ? seconds : null)
-          : await sendSecret(spaceId, id.current, text, timed ? seconds : null);
+    const timer = mode === 'timer' ? seconds : null;
+    const times = mode === 'opens' ? opens : 1;
+    const result = voice
+      ? await sendVoiceSecret(spaceId, id.current, voice.audio, voice.durationMs, times)
+      : sticker
+        ? await sendStickerSecret(spaceId, id.current, sticker, timer, times)
+        : await sendSecret(spaceId, id.current, text, timer, times);
     setSending(false);
     if (result.error !== null) {
       setError(result.error);
@@ -125,8 +129,8 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
       <Button title={t('secret.done')} size="lg" fullWidth onPress={onClose} />
     ) : step === 'kind' ? null : (
       <Button
-        title={t(step === 'write' ? 'later.continue' : 'secret.send')}
-        icon={step === 'write' ? undefined : 'email-seal-outline'}
+        title={t(step === 'vanish' ? 'secret.send' : 'later.continue')}
+        icon={step === 'vanish' ? 'email-seal-outline' : undefined}
         size="lg"
         fullWidth
         loading={sending}
@@ -139,7 +143,7 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
     <ScreenHeader
       title={t('secret.title')}
       subtitle={
-        step === 'write' || step === 'sticker' || step === 'vanish'
+        step === 'write' || step === 'sticker' || step === 'record' || step === 'vanish'
           ? t('later.stepOf', { step: step === 'vanish' ? 2 : 1, total: 2 })
           : undefined
       }
@@ -196,7 +200,9 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
             {t('secret.sentTitle')}
           </AppText>
           <AppText color="textSecondary" style={styles.text}>
-            {t('secret.sentMessage', { name: partnerName })}
+            {mode === 'opens'
+              ? t('secret.sentOpens', { name: partnerName, n: formatNumber(opens) })
+              : t('secret.sentMessage', { name: partnerName })}
           </AppText>
         </View>
       ) : (
@@ -214,6 +220,7 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
             selected={false}
             onPress={() => {
               setSticker(null);
+              setVoice(null);
               change(setStep, 'write');
             }}
           />
@@ -225,6 +232,7 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
             selected={false}
             onPress={() => {
               setText('');
+              setVoice(null);
               change(setStep, 'sticker');
             }}
           />
@@ -288,18 +296,40 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
             icon="eye-outline"
             title={t('secret.mode.once')}
             detail={t('secret.mode.onceHint')}
-            selected={!timed}
-            onPress={() => change(setTimed, false)}
+            selected={mode === 'once'}
+            onPress={() => change(setMode, 'once')}
           />
+          {voice ? null : (
+            <Choice
+              soft
+              icon="timer-sand"
+              title={t('secret.mode.timer')}
+              detail={t('secret.mode.timerHint')}
+              selected={mode === 'timer'}
+              onPress={() => change(setMode, 'timer')}
+            />
+          )}
           <Choice
             soft
-            icon="timer-sand"
-            title={t('secret.mode.timer')}
-            detail={t('secret.mode.timerHint')}
-            selected={timed}
-            onPress={() => change(setTimed, true)}
+            icon="repeat"
+            title={t('secret.mode.opens')}
+            detail={t('secret.mode.opensHint')}
+            selected={mode === 'opens'}
+            onPress={() => change(setMode, 'opens')}
           />
-          {timed ? (
+          {mode === 'opens' ? (
+            <Stepper
+              decrementLabel={t('secret.opensLess')}
+              incrementLabel={t('secret.opensMore')}
+              canDecrement={opens > OPENS_MIN}
+              canIncrement={opens < OPENS_MAX}
+              onDecrement={() => change(setOpens, opens - 1)}
+              onIncrement={() => change(setOpens, opens + 1)}
+            >
+              <AppText variant="heading">{t('secret.opens', { count: opens })}</AppText>
+            </Stepper>
+          ) : null}
+          {mode === 'timer' ? (
             <Stepper
               decrementLabel={t('secret.less')}
               incrementLabel={t('secret.more')}

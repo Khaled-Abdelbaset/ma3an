@@ -168,6 +168,7 @@ Built from the pieces above and used by one feature only. Listed so nothing in t
 | `SoftContext`, `SOFT_RADIUS` | ui | The soft look: inside it `Button`, `Card`, `TextField`, `SegmentedControl`, `Chip`, `ListRow`, `Dialog` and menus lose their borders and turn very round. Two tones: `'rose'` on the Room screens (`isSoftRoute`), `'teal'` everywhere else, `null` on the secret screens |
 | `StatusCard`, `CardAction` | room | A scheduled message as open lines with a thin state mark: amber while waiting, blue sent, purple delivered, green seen, always with the word and icon; small text actions under it |
 | `RoomCard` | room | The Room on the home screen: none yet, waiting, or paired (two pictures on a curved string with a beating heart, the Room's name in the love font, days of us, next date, status, pills for what is new). Soft: no border, very round corners |
+| `HistoryCard`, `MonthHeader` | secret | The secrets history: mine at the end in teal, my partner's at the start in rose, folded by month (only the newest open) |
 | `HomeSpaceRow`, `SpaceCard` | spaces | A space on the home screen (row and couple tile) |
 | `SpaceBackground`, `AppearanceEditor` | spaces | The space's colour or photo background, and the editor for it |
 

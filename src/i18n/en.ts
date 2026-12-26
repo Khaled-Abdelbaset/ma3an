@@ -3,6 +3,7 @@ import { chatThemeEn } from './chat-theme.en';
 import { partnerEn } from './partner.en';
 import { keysEn } from './keys.en';
 import { replyEn } from './reply.en';
+import { secretsEn } from './secrets.en';
 import type { MessageValue } from './types';
 import { mediaEn } from './media.en';
 import { treeEn } from './tree.en';
@@ -13,6 +14,7 @@ import { pickerEn } from './picker.en';
 export const en: Record<keyof typeof ar, MessageValue> = {
   ...mediaEn,
   ...treeEn,
+  ...secretsEn,
   ...keysEn,
   ...chatThemeEn,
   ...partnerEn,
@@ -1372,8 +1374,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'secret.voice.ready': 'Ready to be sealed',
   'secret.voice.listen': 'Listen back',
   'secret.voice.from': '{name} is whispering to you',
-  'secret.voice.honest':
-    'It plays for them once. We cannot stop someone recording it with another phone.',
+  'secret.voice.honest': 'We cannot stop someone recording it with another phone.',
   'secret.rule.voice':
     'It plays once, then it is gone. Turn your volume up. {name} will see that you opened it.',
   'secret.sentTitle': 'Sealed with a heart',

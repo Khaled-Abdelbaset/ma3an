@@ -1,6 +1,7 @@
 import {
   canOpen,
   isSealed,
+  opensLeft,
   OPENING,
   showForMs,
   splitSecrets,
@@ -114,5 +115,38 @@ describe('voice secrets', () => {
   it('keeps the limits the database checks', () => {
     expect(VOICE_SECRET_MAX_MS).toBe(10_000);
     expect(VOICE_SECRET_MAX_BYTES).toBe(102400);
+  });
+});
+
+describe('a secret with several opens', () => {
+  const T0 = Date.parse('2026-12-26T12:00:00Z');
+  const base = {
+    id: 's',
+    sender_id: 'them',
+    kind: 'voice',
+    seconds: null,
+    sent_at: new Date(T0).toISOString(),
+    opened_at: new Date(T0).toISOString(),
+    wiped_at: null,
+    taken_back_at: null,
+    max_opens: 3,
+    opens_used: 1,
+  };
+
+  it('can be opened while opens are left', () => {
+    expect(opensLeft(base)).toBe(2);
+    expect(canOpen(base, 'me', false, T0 + 86_400_000)).toBe(true);
+    expect(canOpen(base, 'them', false, T0)).toBe(false);
+  });
+
+  it('cannot once they are used up or it was removed', () => {
+    expect(canOpen({ ...base, opens_used: 3 }, 'me', false, T0 + 86_400_000)).toBe(false);
+    expect(opensLeft({ ...base, wiped_at: base.sent_at })).toBe(0);
+  });
+
+  it('is in the history, not waiting, after its first open', () => {
+    const { forMe, history } = splitSecrets([base], 'me', () => false, T0);
+    expect(forMe).toEqual([]);
+    expect(history).toEqual([base]);
   });
 });

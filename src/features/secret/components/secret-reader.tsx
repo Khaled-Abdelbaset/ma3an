@@ -15,7 +15,7 @@ import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 
 import { closeSecret, openSecret } from '../api';
-import { showForMs, type Secret } from '../logic';
+import { opensLeft, showForMs, type Secret } from '../logic';
 import { forgetOpening, openIdOf } from '../open-requests';
 import { allowCapture, blockCapture } from '../protection';
 import { useChime } from '../use-chime';
@@ -25,13 +25,10 @@ import { HoldSeal } from './hold-seal';
 import { OpeningEnvelope } from './opening-envelope';
 import { StickerReveal } from './sticker-reveal';
 import { TimerRing } from './timer-ring';
-import { VoiceSound } from './voice-sound';
+import { VoiceKeepsake } from './voice-keepsake';
 
 /** A timed sticker whose picture has not arrived by now starts its countdown anyway. */
 const PICTURE_WAIT_MS = 4000;
-
-/** The length of `secret-open.wav`: the voice waits for it. */
-const CHIME_MS = 1300;
 
 type Props = {
   secret: Secret;
@@ -44,6 +41,7 @@ type Props = {
 /**
  * `sealed` until the server hands the words over, `opening` while the envelope plays, `reading`
  * from when the words are fully visible (the timer starts here), `ending` while they dissolve.
+ * A voice has no envelope: it goes straight to `reading` when its play button is tapped.
  */
 type Phase = 'sealed' | 'opening' | 'reading' | 'ending';
 
@@ -64,11 +62,11 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
   const [phase, setPhase] = useState<Phase>('sealed');
   const [body, setBody] = useState<string | null>(null);
   const [voice, setVoice] = useState<{ audio: string; durationMs: number } | null>(null);
-  /** How much of the chime was left when the words were fully visible. */
-  const [chimeLeft, setChimeLeft] = useState(0);
-  const chimedAt = useRef(0);
   const isVoice = secret.kind === 'voice';
   const isSticker = secret.kind === 'sticker';
+  const several = (secret.max_opens ?? 1) > 1;
+  /** Opens left after this one, fixed when the reader came up. */
+  const [after] = useState(() => Math.max(0, opensLeft(secret) - 1));
   /** A sticker's picture may still be downloading: the countdown waits for it. */
   const [pictured, setPictured] = useState(false);
   const picture = useCallback(() => setPictured(true), []);
@@ -133,7 +131,7 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
     busy.current = true;
     setAsking(true);
     setProblem(null);
-    const result = await openSecret(id, openIdOf(id), isSticker);
+    const result = await openSecret(id, openIdOf(id), isSticker, several);
     busy.current = false;
     // Closed meanwhile: the words were never shown, so the same request may ask again.
     if (!alive.current) return;
@@ -151,14 +149,17 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
     unclosed.current = true;
     allowed.current = { ms: result.data.remaining_ms ?? 0, at: Date.now() };
     setBody(text);
-    if (audio !== null) setVoice({ audio, durationMs: length ?? 0 });
+    if (audio !== null) {
+      // The tap was on play: nothing comes between it and the voice.
+      setVoice({ audio, durationMs: length ?? 0 });
+      setPhase('reading');
+      return;
+    }
     setPhase('opening');
-    chimedAt.current = Date.now();
     chime();
   }
 
   const opened = useCallback(() => {
-    setChimeLeft(Math.max(0, CHIME_MS - (Date.now() - chimedAt.current)));
     setMs(showForMs(seconds, allowed.current.ms, Date.now() - allowed.current.at));
     // Closed with the back button before the words were there: stay closed.
     setPhase((now) => (now === 'opening' ? 'reading' : now));
@@ -166,6 +167,58 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
 
   // The notes around the envelope go as soon as it opens.
   const notes = open ? styles.unseen : null;
+
+  const rule = several
+    ? t('secret.rule.opens', { n: formatNumber(after), name: senderName })
+    : isVoice
+      ? t('secret.rule.voice', { name: senderName })
+      : seconds === null
+        ? t('secret.rule.once', { name: senderName })
+        : t('secret.rule.timer', { n: formatNumber(seconds), name: senderName });
+  const blockNote = t(blocked === false ? 'secret.notBlocked' : 'secret.blocked');
+
+  if (isVoice) {
+    return (
+      <View style={styles.flex}>
+        <View style={styles.flex}>
+          {open ? <Hearts /> : null}
+          <Dissolve gone={phase === 'ending'} onGone={onClose}>
+            <ScrollView contentContainerStyle={styles.middle}>
+              <VoiceKeepsake
+                senderName={senderName}
+                voice={voice}
+                loading={asking}
+                disabled={blocked === null}
+                onOpen={() => void ask()}
+                onEnd={finish}
+              />
+              <View style={styles.notes}>
+                <AppText variant="caption" color="textSecondary" style={styles.text}>
+                  {rule}
+                </AppText>
+                <AppText variant="caption" color="textSecondary" style={styles.text}>
+                  {blockNote}
+                </AppText>
+                {problem ? <Banner tone="error" message={problem} /> : null}
+              </View>
+            </ScrollView>
+          </Dissolve>
+        </View>
+        {open ? (
+          <Button
+            title={t('secret.close')}
+            variant="secondary"
+            size="lg"
+            fullWidth
+            disabled={phase === 'ending'}
+            onPress={finish}
+          />
+        ) : (
+          <Button title={t('secret.notNow')} variant="ghost" fullWidth onPress={onClose} />
+        )}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.flex}>
@@ -195,14 +248,10 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
               {t(asking ? 'secret.opening' : 'secret.hold')}
             </AppText>
             <AppText variant="caption" color="textSecondary" style={styles.text}>
-              {isVoice
-                ? t('secret.rule.voice', { name: senderName })
-                : seconds === null
-                  ? t('secret.rule.once', { name: senderName })
-                  : t('secret.rule.timer', { n: formatNumber(seconds), name: senderName })}
+              {rule}
             </AppText>
             <AppText variant="caption" color="textSecondary" style={styles.text}>
-              {t(blocked === false ? 'secret.notBlocked' : 'secret.blocked')}
+              {blockNote}
             </AppText>
             {problem ? <Banner tone="error" message={problem} /> : null}
           </View>
@@ -210,7 +259,7 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
 
         {/* Under the words, so a heart never covers one. */}
         {open ? <Hearts /> : null}
-        {body !== null || voice !== null ? (
+        {body !== null ? (
           <Animated.View style={[StyleSheet.absoluteFill, { opacity: words }]}>
             <View style={styles.clock}>
               {/* View once has a limit too, but it is only a backstop: no countdown for it. */}
@@ -220,7 +269,7 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
             </View>
             <Dissolve gone={phase === 'ending'} onGone={onClose}>
               <ScrollView contentContainerStyle={styles.body}>
-                {body !== null && isSticker ? (
+                {isSticker ? (
                   <View style={styles.listen}>
                     <AppText variant="title" style={styles.text}>
                       {t('secret.sticker.from', { name: senderName })}
@@ -232,7 +281,7 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
                       onReady={picture}
                     />
                   </View>
-                ) : body !== null ? (
+                ) : (
                   <AppText
                     variant={body.length > 160 ? 'heading' : 'title'}
                     maxFontSizeMultiplier={1.6}
@@ -240,21 +289,6 @@ export function SecretReader({ secret, senderName, onGone, onClose }: Props) {
                   >
                     {body}
                   </AppText>
-                ) : (
-                  <View style={styles.listen}>
-                    <AppText variant="title" style={styles.text}>
-                      {t('secret.voice.from', { name: senderName })}
-                    </AppText>
-                    {/* Only now, after the chime; gone again, and silent, as soon as it ends. */}
-                    {voice !== null && phase === 'reading' ? (
-                      <VoiceSound
-                        audio={voice.audio}
-                        durationMs={voice.durationMs}
-                        delayMs={chimeLeft}
-                        onEnd={finish}
-                      />
-                    ) : null}
-                  </View>
                 )}
               </ScrollView>
             </Dissolve>

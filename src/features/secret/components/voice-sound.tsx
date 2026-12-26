@@ -16,16 +16,14 @@ const BARS = [14, 26, 40, 22, 34, 48, 30, 20, 38, 24, 12];
 type Props = {
   audio: string;
   durationMs: number;
-  /** Waits this long first, so it does not talk over the chime. */
-  delayMs?: number;
   onEnd: () => void;
 };
 
 /**
- * Plays a voice note once, from memory, as soon as it is mounted, and stops when it is unmounted.
- * It is heard also on a silent phone: the person asked for it, and it cannot be played twice.
+ * Plays my own recording back before it is sealed, from memory, as soon as it is mounted, and stops
+ * when it is unmounted. Heard also on a silent phone: the person asked for it.
  */
-export function VoiceSound({ audio, durationMs, delayMs = 0, onEnd }: Props) {
+export function VoiceSound({ audio, durationMs, onEnd }: Props) {
   const theme = useTheme();
   const { policy } = useMotion();
   const source = useMemo(() => ({ uri: voiceUri(audio) }), [audio]);
@@ -41,20 +39,17 @@ export function VoiceSound({ audio, durationMs, delayMs = 0, onEnd }: Props) {
 
   useEffect(() => {
     let active = true;
-    const start = setTimeout(() => {
-      setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false })
-        .catch(() => undefined)
-        .then(() => {
-          if (active) player.play();
-        });
-    }, delayMs);
-    const giveUp = setTimeout(() => end.current(), delayMs + durationMs + SPARE_MS);
+    void setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false })
+      .catch(() => undefined)
+      .then(() => {
+        if (active) player.play();
+      });
+    const giveUp = setTimeout(() => end.current(), durationMs + SPARE_MS);
     return () => {
       active = false;
-      clearTimeout(start);
       clearTimeout(giveUp);
     };
-  }, [player, delayMs, durationMs]);
+  }, [player, durationMs]);
 
   useEffect(() => {
     if (!didJustFinish || ended.current) return;

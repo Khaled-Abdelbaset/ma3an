@@ -43,9 +43,23 @@ export type Secret = {
   taken_back_at: string | null;
   /** The key that can open it, when encrypted. */
   recipient_key?: string | null;
-  /** Never opened, and the phone it was encrypted for is gone. */
+  /** How many times it may be opened (1 to 5), and how many of them were used. */
+  max_opens?: number;
+  opens_used?: number;
+  /** Still to be opened, and the phone it was encrypted for is gone. */
   lost?: boolean;
 };
+
+/** The most openings a sender may give, and the fewest worth choosing. */
+export const OPENS_MIN = 2;
+export const OPENS_MAX = 5;
+
+/** How many times it can still be opened, for one with several. 0 for a view-once or a timer. */
+export function opensLeft(secret: Secret): number {
+  const max = secret.max_opens ?? 1;
+  if (max <= 1 || secret.wiped_at || secret.taken_back_at) return 0;
+  return Math.max(0, max - (secret.opens_used ?? 0));
+}
 
 /** Sealed: nobody has read it and it can still be opened. */
 export function isSealed(secret: Secret): boolean {
@@ -58,7 +72,7 @@ export function isSealed(secret: Secret): boolean {
  */
 export function canOpen(secret: Secret, myId: string, unshown: boolean, now: number): boolean {
   if (secret.sender_id === myId || secret.lost) return false;
-  if (isSealed(secret)) return true;
+  if (isSealed(secret) || opensLeft(secret) > 0) return true;
   if (!unshown || !secret.opened_at || secret.wiped_at) return false;
   const kept = secret.seconds === null ? ONCE_KEPT_SECONDS : secret.seconds + TIMER_SPARE_SECONDS;
   return now < Date.parse(secret.opened_at) + kept * 1000;
@@ -66,7 +80,7 @@ export function canOpen(secret: Secret, myId: string, unshown: boolean, now: num
 
 /**
  * The two lists of the screen: `forMe` in the order they were sent, to open one by one, and the
- * history: my sealed ones first, then the latest opened. A secret taken back is in neither, and
+ * history, where one with opens left is opened again: my sealed ones first, then the latest opened. A secret taken back is in neither, and
  * one that vanished unread is only its sender's to know.
  */
 export function splitSecrets(
@@ -79,7 +93,9 @@ export function splitSecrets(
   const history: Secret[] = [];
   for (const secret of list) {
     if (secret.taken_back_at) continue;
-    if (canOpen(secret, myId, isUnshown(secret.id), now)) forMe.push(secret);
+    const unshown = isUnshown(secret.id);
+    const waiting = !secret.opened_at || unshown;
+    if (waiting && canOpen(secret, myId, unshown, now)) forMe.push(secret);
     else if (secret.opened_at || secret.sender_id === myId || secret.lost) history.push(secret);
   }
   const at = (secret: Secret) => Date.parse(secret.opened_at ?? secret.sent_at);

@@ -790,6 +790,8 @@ export type Database = {
           hidden_by: string[];
           id: string;
           kind: string;
+          max_opens: number;
+          opens_used: number;
           opened_at: string | null;
           pushed_at: string | null;
           seconds: number | null;
@@ -1504,12 +1506,32 @@ export type Database = {
         };
         Returns: Database['public']['Tables']['scheduled_messages']['Row'];
       };
+      send_secret_opens: {
+        Args: {
+          p_space: string;
+          p_id: string;
+          p_opens: number;
+          p_kind: string;
+          p_content: string;
+          p_duration_ms?: number;
+          p_sender_key?: string;
+          p_recipient_key?: string;
+        };
+        Returns: Database['public']['Tables']['room_secrets']['Row'];
+      };
       open_secret: {
-        Args: { p_open_id: string; p_secret: string; p_stickers?: boolean; p_sealed?: boolean };
+        Args: {
+          p_open_id: string;
+          p_secret: string;
+          p_stickers?: boolean;
+          p_sealed?: boolean;
+          p_opens?: boolean;
+        };
         Returns: {
           audio: string | null;
           body: string | null;
           duration_ms: number | null;
+          opens_left?: number;
           remaining_ms: number | null;
           sealed?: string | null;
           sender_key?: string | null;
