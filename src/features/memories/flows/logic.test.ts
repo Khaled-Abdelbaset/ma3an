@@ -19,6 +19,7 @@ const memory = (over: Partial<Memory> = {}): Memory => ({
   id: 'a',
   kind: 'moment',
   day: TODAY,
+  time: null,
   title: 'A walk',
   note: null,
   photoUri: null,
@@ -73,6 +74,8 @@ describe('steps', () => {
     expect(newMemoryOf({ ...draft, photo, kind: 'letter' }).photo).toBeUndefined();
     expect(newMemoryOf({ ...draft, removePhoto: true }).removePhoto).toBe(true);
     expect(newMemoryOf({ ...draft, photo, removePhoto: true }).removePhoto).toBeUndefined();
+    expect(newMemoryOf({ ...draft, time: '21:30' }).time).toBe('21:30');
+    expect(newMemoryOf({ ...draft, time: '21:30', kind: 'letter' }).time).toBeUndefined();
   });
 });
 

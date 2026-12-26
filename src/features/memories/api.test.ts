@@ -48,8 +48,12 @@ jest.mock('@/features/room/sealed/room-seal', () => ({
   forgetRoomState: jest.fn(),
   roomWriter: async () => ({ mode: mockWriter }),
   // The sealed text stands for the value; "?" for one this phone cannot open.
-  openRoomRow: async (_s: string, _t: string, _id: string, { sealed }: { sealed: string }) =>
-    sealed === '?' ? null : { title: sealed, note: null, photo: null },
+  openRoomRow: async (_s: string, _t: string, _id: string, { sealed }: { sealed: string }) => {
+    if (sealed === '?') return null;
+    // "title@HH:MM" stands for a memory that was given a time.
+    const [title, time] = sealed.split('@');
+    return { title, note: null, photo: null, ...(time ? { time } : null) };
+  },
 }));
 
 const row = (id: string, over: object = {}) => ({
@@ -85,6 +89,21 @@ describe('loadMemories', () => {
     mockRows = [row('a'), row('b', { memory_bodies: { sealed: '?', epoch: 1 } })];
     const { memories } = await loadMemories('s');
     expect(memories.map((m) => m.id)).toEqual(['a']);
+  });
+
+  it('reads the sealed time, and none from a memory or a copy made without one', async () => {
+    mockRows = [row('a', { memory_bodies: { sealed: 'walk@21:30', epoch: 1 } }), row('b')];
+    const { memories } = await loadMemories('s');
+    expect(memories.map((m) => [m.id, m.time])).toEqual([
+      ['a', '21:30'],
+      ['b', null],
+    ]);
+
+    const { time: _, ...old } = mockValues.get('memory:b') as { time: string | null };
+    mockValues.set('memory:b', old);
+    mockRows = null;
+    const offline = await loadMemories('s');
+    expect(offline.memories.map((m) => m.time)).toEqual(['21:30', null]);
   });
 
   it('keeps a copy, shows it offline, and drops what its maker deleted', async () => {

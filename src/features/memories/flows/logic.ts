@@ -1,4 +1,5 @@
 /** Pure rules of adding, showing and listing memories (docs/MEMORIES.md). */
+import { newestFirst } from '../logic';
 import type { Memory, MemoryKind, NewMemory } from '../types';
 
 export const TITLE_MAX = 80;
@@ -25,6 +26,8 @@ export type Draft = {
   title: string;
   note: string;
   day: string | null;
+  /** `HH:MM`, or null when none is wanted. */
+  time: string | null;
   /** A photo picked now; an edit without one keeps the saved photo. */
   photo: NonNullable<NewMemory['photo']> | null;
   /** The saved photo is to be taken off. */
@@ -38,6 +41,7 @@ export function draftOf(memory: Memory | undefined, kind: MemoryKind, today: str
     note: memory?.note ?? '',
     // A new keepsake is most often about today; a letter's opening day is chosen on purpose.
     day: memory?.day ?? (kind === 'letter' ? null : today),
+    time: memory?.time ?? null,
     photo: null,
     removePhoto: false,
   };
@@ -102,6 +106,7 @@ export function newMemoryOf(draft: Draft & { day: string }): NewMemory & { remov
     day: draft.day,
     title: draft.title.trim(),
     note: draft.note.trim(),
+    ...(keepsake && draft.time ? { time: draft.time } : null),
     ...(keepsake && draft.photo ? { photo: draft.photo } : null),
     ...(keepsake && !draft.photo && draft.removePhoto ? { removePhoto: true } : null),
   };
@@ -145,9 +150,7 @@ export type TimelineRow =
 
 /** Newest day first, with a heading wherever the month changes. */
 export function timelineRows(memories: readonly Memory[]): TimelineRow[] {
-  const sorted = [...memories].sort(
-    (a, b) => b.day.localeCompare(a.day) || b.createdAt.localeCompare(a.createdAt),
-  );
+  const sorted = [...memories].sort(newestFirst);
   const rows: TimelineRow[] = [];
   let lastMonth = '';
   sorted.forEach((memory, index) => {

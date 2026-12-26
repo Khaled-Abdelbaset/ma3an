@@ -32,11 +32,27 @@ describe('opensAt', () => {
 
 it('sorts by day, then by when it was made, newest first', () => {
   const sorted = sortMemories([
-    { day: '2025-01-01', createdAt: '2026-01-02' },
-    { day: '2026-01-01', createdAt: '2026-01-01' },
-    { day: '2026-01-01', createdAt: '2026-01-03' },
+    { day: '2025-01-01', time: null, createdAt: '2026-01-02' },
+    { day: '2026-01-01', time: null, createdAt: '2026-01-01' },
+    { day: '2026-01-01', time: null, createdAt: '2026-01-03' },
   ]);
   expect(sorted.map((m) => m.createdAt)).toEqual(['2026-01-03', '2026-01-01', '2026-01-02']);
+});
+
+it('orders one day by time, the ones without it last', () => {
+  const sorted = sortMemories([
+    { day: '2026-01-01', time: null, createdAt: '3' },
+    { day: '2026-01-01', time: '09:00', createdAt: '2' },
+    { day: '2026-01-01', time: '21:30', createdAt: '1' },
+  ]);
+  expect(sorted.map((m) => m.time)).toEqual(['21:30', '09:00', null]);
+});
+
+it('takes no time, or a real one on a 24-hour clock', () => {
+  expect(validInput({ ...input, time: '00:00' })).toBe(true);
+  expect(validInput({ ...input, time: '23:59' })).toBe(true);
+  expect(validInput({ ...input, time: '24:00' })).toBe(false);
+  expect(validInput({ ...input, time: '9:30' })).toBe(false);
 });
 
 it('keeps the server file and the phone copy apart', () => {

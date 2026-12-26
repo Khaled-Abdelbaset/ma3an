@@ -8,6 +8,9 @@ Owner, 2026-12-25 (voice): build the Memory Tree in the style of `docs/mockups/m
 - A **Memory Tree** screen inside the Room, behind the date lock, reached from the Room home.
 - **Memories:** a date, a title, an optional note and an optional photo. Kind: moment, date, trip,
   visit or anniversary. A future date is a plan and shows as a bud until its day.
+- **Time (optional):** a memory, not a letter, may have a time of day. It is sealed with the words,
+  so the server never sees it and no migration was needed. Version 6 ignores it, and drops it only
+  if the maker edits that memory on version 6.
 - **Letters:** words to open on a chosen day. A sealed envelope hangs on the tree until then.
 - **The tree grows** in stages (seed, sprout, young, blooming, grand) from how many memories and
   letters exist. It never dries out or dies; a quiet couple just sees it resting.

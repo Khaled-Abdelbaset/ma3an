@@ -9,6 +9,7 @@ function memory(over: Partial<Memory> = {}): Memory {
     id: '1',
     kind: 'moment',
     day: '2026-01-10',
+    time: null,
     title: 'Walk',
     note: null,
     photoUri: null,

@@ -6,6 +6,8 @@ export type Memory = {
   kind: MemoryKind;
   /** `YYYY-MM-DD`; for a letter, the day it opens. */
   day: string;
+  /** `HH:MM` on a 24-hour clock, when its maker gave one. A letter has none. */
+  time: string | null;
   /** Null while a letter is locked for this person. */
   title: string | null;
   note: string | null;
@@ -21,6 +23,8 @@ export type Memory = {
 export type NewMemory = {
   kind: MemoryKind;
   day: string;
+  /** `HH:MM`; in `update`, leaving it out takes the time off. */
+  time?: string;
   title: string;
   note?: string;
   /** In `update`, leaving it out keeps the photo the memory has. */
