@@ -3,6 +3,7 @@ import { partnerAr } from './partner.ar';
 import { keysAr } from './keys.ar';
 import { replyAr } from './reply.ar';
 import { secretsAr } from './secrets.ar';
+import { laterLetterAr } from './later-letter.ar';
 import type { MessageValue } from './types';
 import { mediaAr } from './media.ar';
 import { treeAr } from './tree.ar';
@@ -22,6 +23,7 @@ export const ar = {
   ...chatThemeAr,
   ...partnerAr,
   ...replyAr,
+  ...laterLetterAr,
   ...memoriesFlowAr,
   ...pickerAr,
   // Common

@@ -11,6 +11,7 @@ import {
   type Draft,
   arrivalStatus,
   seenUpTo,
+  pickArrival,
 } from './logic';
 
 const noon = new Date(2026, 11, 24, 12, 0);
@@ -110,5 +111,27 @@ describe('arrived messages', () => {
     ];
     expect(seenUpTo(list, 'me')).toBe('2');
     expect(seenUpTo(list.slice(0, 1), 'me')).toBeNull();
+  });
+});
+
+describe('which arrival pops up', () => {
+  const list = [
+    { id: 'mine', sender_id: 'me' },
+    { id: 'newer', sender_id: 'them' },
+    { id: 'older', sender_id: 'them' },
+  ];
+
+  it('takes the one the push names, also an older one', () => {
+    expect(pickArrival(list, 'me', 'older')?.id).toBe('older');
+  });
+
+  it("takes the partner's newest when nothing is named", () => {
+    expect(pickArrival(list, 'me', 'new')?.id).toBe('newer');
+  });
+
+  it('shows nothing for my own, a missing one or an empty list', () => {
+    expect(pickArrival(list, 'me', 'mine')).toBeNull();
+    expect(pickArrival(list, 'me', 'gone')).toBeNull();
+    expect(pickArrival([], 'me', 'new')).toBeNull();
   });
 });

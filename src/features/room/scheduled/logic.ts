@@ -190,3 +190,16 @@ export function seenUpTo(
   // The list is newest first.
   return list.find((row) => row.sender_id !== myId)?.delivered_at ?? null;
 }
+
+/**
+ * The arrival to pop up for an `open` route param: that one, or for 'new' my partner's newest
+ * (the list is newest first). Only theirs: my own never "arrives" for me.
+ */
+export function pickArrival<T extends { id: string; sender_id: string }>(
+  list: T[],
+  myId: string,
+  open: string,
+): T | null {
+  const theirs = list.filter((row) => row.sender_id !== myId);
+  return (open === 'new' ? theirs[0] : theirs.find((row) => row.id === open)) ?? null;
+}

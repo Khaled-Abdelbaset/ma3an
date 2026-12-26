@@ -166,7 +166,7 @@ Built from the pieces above and used by one feature only. Listed so nothing in t
 | `ReminderField`, `TimePickerSheet`, `RemindersGate` | reminders | Reminder time field, `DateTimeSheet` in time mode, and the gate that syncs local reminders |
 | `PushGate` | push | Registers the push token and opens the right space from a tapped notification |
 | `SoftContext`, `SOFT_RADIUS` | ui | The soft look: inside it `Button`, `Card`, `TextField`, `SegmentedControl`, `Chip`, `ListRow`, `Dialog` and menus lose their borders and turn very round. Two tones: `'rose'` on the Room screens (`isSoftRoute`), `'teal'` everywhere else, `null` on the secret screens |
-| `StatusCard`, `CardAction` | room | A scheduled message as open lines with a thin state mark: amber while waiting, blue sent, purple delivered, green seen, always with the word and icon; small text actions under it |
+| `LetterCard`, `CardAction`, `LetterPopup` | room | A scheduled message as a little letter on every tab: soft rose, an envelope (open once read), its state as a coloured pill with word and icon, small text actions under it. A tap (or its notification) opens the pop-up: the envelope drops in, the seal breaks, the letter rises with a few hearts; still with reduced motion |
 | `RoomCard` | room | The Room on the home screen: none yet, waiting, or paired (two pictures on a curved string with a beating heart, the Room's name in the love font, days of us, next date, status, pills for what is new). Soft: no border, very round corners |
 | `HistoryCard`, `MonthHeader` | secret | The secrets history: mine at the end in teal, my partner's at the start in rose, folded by month (only the newest open) |
 | `HomeSpaceRow`, `SpaceCard` | spaces | A space on the home screen (row and couple tile) |

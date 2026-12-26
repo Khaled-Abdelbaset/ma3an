@@ -24,6 +24,8 @@ export function useDelivered(spaceId: string) {
   const { refetch } = query;
   const reload = useCallback(() => void refetch(), [refetch]);
   useFocusEffect(reload);
+  // Joins a read already on its way, so whoever waits for it gets its answer.
+  const refresh = useCallback(() => refetch({ cancelRefetch: false }), [refetch]);
   useEffect(() => (userId ? subscribeToIncoming(userId, reload) : undefined), [userId, reload]);
   return {
     userId,
@@ -31,5 +33,6 @@ export function useDelivered(spaceId: string) {
     loading: query.isPending,
     error: errorText(query.error),
     reload,
+    refresh,
   };
 }

@@ -32,7 +32,7 @@ export function buildMessageData(
   return {
     spaceId,
     room: '1',
-    ...(about.scheduledId ? { scheduled: '1' } : {}),
+    ...(about.scheduledId ? { scheduled: '1', arrival: about.scheduledId } : {}),
     ...(about.secretId ? { secret: about.secretId } : {}),
   };
 }

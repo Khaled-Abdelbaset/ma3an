@@ -4,6 +4,7 @@ import { partnerEn } from './partner.en';
 import { keysEn } from './keys.en';
 import { replyEn } from './reply.en';
 import { secretsEn } from './secrets.en';
+import { laterLetterEn } from './later-letter.en';
 import type { MessageValue } from './types';
 import { mediaEn } from './media.en';
 import { treeEn } from './tree.en';
@@ -19,6 +20,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   ...chatThemeEn,
   ...partnerEn,
   ...replyEn,
+  ...laterLetterEn,
   ...memoriesFlowEn,
   ...pickerEn,
   // Common
