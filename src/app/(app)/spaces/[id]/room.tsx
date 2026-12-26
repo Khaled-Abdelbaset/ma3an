@@ -160,7 +160,7 @@ export default function RoomScreen() {
             </View>
             {/* Between the two pills and out of the header, so nothing moves for it. */}
             <View pointerEvents="box-none" style={[styles.datePill, { top: topHeight }]}>
-              <TodayDatePill spaceId={id} canAdd={!!partnerId} />
+              <TodayDatePill spaceId={id} canAdd={!!partnerId} held={!!secret} />
             </View>
           </>
         )}

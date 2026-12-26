@@ -38,5 +38,14 @@ export const ourDatesAr = {
     many: 'و{count} تاريخًا آخر',
     other: 'و{count} تاريخ آخر',
   },
+  'ourDates.popupDone': 'حلو ❤️',
+  'ourDates.moreToday': {
+    zero: 'لا يوجد غيره النهارده',
+    one: 'وتاريخ كمان النهارده',
+    two: 'وتاريخين كمان النهارده',
+    few: 'و{count} تواريخ كمان النهارده',
+    many: 'و{count} تاريخ كمان النهارده',
+    other: 'و{count} تاريخ كمان النهارده',
+  },
   'ourDates.timeHint': 'ممكن تضيفوا ساعة كمان.',
 };

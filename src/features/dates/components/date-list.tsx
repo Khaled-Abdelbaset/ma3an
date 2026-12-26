@@ -40,7 +40,7 @@ function useTimeText(): (time: string | null) => string {
   };
 }
 
-function IconCircle({ icon, size }: { icon: DateIcon; size: number }) {
+export function IconCircle({ icon, size }: { icon: DateIcon; size: number }) {
   const theme = useTheme();
   const [fill, ink] = TINT[icon];
   return (
