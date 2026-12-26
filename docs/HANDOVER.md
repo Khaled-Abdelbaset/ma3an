@@ -18,16 +18,17 @@ Read `CLAUDE.md`, `docs/GIT_WORKFLOW.md` and `docs/ROOM_PLAN.md` too.
 
 ## Where things stand
 
-- Current build: **APK version 6** (`ma3an-v6-2026-12-26.apk`): version 5 (privacy and backup sprint,
-  QA fixes, calmer design) plus the first Memory Tree (`docs/MEMORIES.md`). Database and functions
-  are up to date. 2144 app tests passed. **Nothing has been tried on a phone.**
+- Current build: **APK version 8** (`ma3an-v8-2026-12-26.apk`): version 6 plus the version 6 test
+  findings (memory forest and extras, own pickers, chat themes, secrets changes, scheduled pop-up,
+  dates sheet, chat updating, notification sounds). Database and functions are up to date. 2230 app
+  tests passed. **Nothing has been tried on a phone.** Jira was updated on 2026-12-26 (sprints 22-25).
 - Live SQL tests: two account-deletion checks in `reactions.sql` fail only because the live table
   now holds real reactions.
 - Waiting on the owner: Google console steps (`docs/BACKUP_SETUP.md`); two-phone tests; a restore
   proof before server cleanup is switched on (`docs/ROOM_STORAGE.md`); a yes before converting old
   Room details to encrypted (`spaces.seal_old_ok`).
 - Later for Memories: places and wish list, yearly recap, surprise leaves, seasons, better tree art.
-  Room 3: Plans waits. Neither the privacy sprint nor Memories is in Jira yet.
+  Room 3: Plans waits. Jira holds the privacy sprint and Memories.
 - Open: X12 account deletion and data export (MA3-175); home-screen widgets (undecided).
 
 ## Sessions
