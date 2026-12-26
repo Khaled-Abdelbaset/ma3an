@@ -41,7 +41,7 @@ export function sceneOf(trees: readonly Tree[], today: string, fresh = NONE): Sc
   return scene;
 }
 
-/** The newest photos of a month, to hang under its leaves. */
+/** The newest photos of a month, to show as leaves. */
 export function photoLeaves(bough: Bough): Leaf[] {
   return bough.leaves
     .filter((l) => l.memory.photoUri)
@@ -53,13 +53,13 @@ export function boughScene(bough: Bough, today: string, fresh = NONE): Scene {
   return {
     limbs: bough.limbs,
     sprites: bough.sprites.concat(memorySprites(bough.leaves, today, 0.48, fresh)),
+    // The photo is a leaf of its own, on the twig where the memory sits.
     cards: photoLeaves(bough).map((leaf, image) => ({
       x: leaf.x,
-      y: leaf.y - 0.75,
+      y: leaf.y,
       z: leaf.z,
       image,
-      size: 0.44,
-      hangsFrom: leaf.y,
+      size: 0.48,
     })),
   };
 }

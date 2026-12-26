@@ -241,18 +241,19 @@ export function buildTree(
       }
     }
 
-    // Each memory hangs below its branch: earlier days nearer the trunk.
+    // Each memory sits on its branch: earlier days nearer the trunk, more of a day beside and behind.
     const perDay = new Map<string, number>();
     for (const memory of inMonth) {
       const nth = perDay.get(memory.day) ?? 0;
       perDay.set(memory.day, nth + 1);
       const day = Number(memory.day.slice(8));
-      const on = bezier(from, bend, tip, 0.34 + (day / 31) * 0.72);
+      const along = 0.34 + (day / 31) * 0.66 - Math.floor(nth / 3) * 0.07;
+      const on = bezier(from, bend, tip, Math.max(0.2, along));
       const side = (nth % 3) - 1;
       const leaf = add(on, {
-        x: -out.z * side * 0.38 * scale,
-        y: (-0.7 - Math.floor(nth / 3) * 0.55 - (day % 3) * 0.28) * scale,
-        z: out.x * side * 0.38 * scale,
+        x: -out.z * side * 0.2 * scale,
+        y: 0,
+        z: out.x * side * 0.2 * scale,
       });
       leaves.push({ ...leaf, memory });
     }
@@ -260,7 +261,7 @@ export function buildTree(
       month,
       count: inMonth.length,
       tip: add(tip, { x: 0, y: 1.1 * scale, z: 0 }),
-      middle: add(bezier(from, bend, tip, 0.7), { x: 0, y: -0.9 * scale, z: 0 }),
+      middle: bezier(from, bend, tip, 0.7),
       angle,
     });
   }
@@ -353,7 +354,7 @@ export function buildBough(
       limbs.push(...wood(from, bend, tip, 0.13, 0.04, 6));
       own.forEach((memory, nth) => {
         const on = bezier(from, bend, tip, 1 - (nth % 3) * 0.27);
-        leaves.push({ x: on.x, y: on.y - 0.42 - Math.floor(nth / 3) * 0.62, z: on.z, memory });
+        leaves.push({ x: on.x, y: on.y + Math.floor(nth / 3) * 0.4, z: on.z, memory });
       });
       // Behind the twig, so it never hides what hangs there.
       clump({ x: side * 2, y: y + 0.45, z: 1.1 }, 0.95, 16);

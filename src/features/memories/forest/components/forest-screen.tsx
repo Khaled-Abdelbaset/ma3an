@@ -208,21 +208,7 @@ export function ForestScreen({ spaceId }: { spaceId: string }) {
       y,
     );
     if (leaf) return openMemory(leaf);
-    if (where.place === 'month') {
-      const card = nearest(
-        photoLeaves(bough).map((l) => ({
-          at: { x: l.x, y: l.y - 0.75, z: l.z },
-          reach: 0.55,
-          thing: l.memory,
-        })),
-        now,
-        size,
-        x,
-        y,
-      );
-      if (card) openMemory(card);
-      return;
-    }
+    if (where.place === 'month') return;
     const month = nearest(
       tree.branches.map((b) => ({ at: b.middle, reach: 1.6, thing: b.month })),
       now,
