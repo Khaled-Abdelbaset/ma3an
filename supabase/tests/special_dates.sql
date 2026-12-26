@@ -97,6 +97,19 @@ begin
     format('insert into public.special_dates (space_id, title, date) values (%L, %L, %L)',
            r, 'x', '2027-01-01'), 'row-level security'));
 
+  -- the time of day (V6-11)
+  perform pg_temp.act(a);
+  perform pg_temp.check_('a date starts with no time',
+    (select at_time is null from public.special_dates where id = d));
+  perform pg_temp.check_('a partner gives it a time', pg_temp.rows_(format(
+    'update public.special_dates set at_time = %L where id = %L', '19:30', d)) = 1);
+  perform pg_temp.check_('an update that does not name the time keeps it', pg_temp.rows_(format(
+    'update public.special_dates set title = %L where id = %L', 'Trip 2', d)) = 1
+    and (select at_time = '19:30' from public.special_dates where id = d));
+  perform pg_temp.act(c);
+  perform pg_temp.check_('an outsider sets no time', pg_temp.rows_(format(
+    'update public.special_dates set at_time = %L where id = %L', '01:00', d)) = 0);
+
   -- the limit
   perform pg_temp.act(a);
   for i in 1..49 loop
