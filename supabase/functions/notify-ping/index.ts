@@ -10,7 +10,7 @@
 // no private content, so there is no preview setting to honour.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-import { pingChannelId } from '../_shared/channels.ts';
+import { pingChannelId, soundChannelId } from '../_shared/channels.ts';
 import { decidePush, type PrefRow, type QuietHours } from '../_shared/prefs.ts';
 import { buildExpoPush, pushLang, type ExpoPush } from '../_shared/push.ts';
 import { buildPingPush, isFresh, parsePingId, pingPushData, type PingKind } from './message.ts';
@@ -70,7 +70,7 @@ Deno.serve(async (request) => {
       .eq('space_id', ping.space_id)
       .eq('user_id', receiver)
       .maybeSingle(),
-    admin.from('push_tokens').select('token, language').eq('user_id', receiver),
+    admin.from('push_tokens').select('*').eq('user_id', receiver),
     admin.from('profiles').select('name').eq('id', ping.sender_id).maybeSingle(),
     admin
       .from('nicknames')
@@ -114,7 +114,7 @@ Deno.serve(async (request) => {
     });
     return buildExpoPush({
       to: row.token as string,
-      channelId: pingChannelId(kind),
+      channelId: soundChannelId(pingChannelId(kind), row),
       lang,
       title,
       body,

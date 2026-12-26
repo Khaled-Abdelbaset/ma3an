@@ -7,6 +7,7 @@ describe('planChannelSetup', () => {
       'habit_added_v1',
       'habit_finished_v1',
       'reminders_v1',
+      'date_reminders_v1',
       'message_v1',
       'ping_thinking_v2',
       'ping_nudge_soft_v2',

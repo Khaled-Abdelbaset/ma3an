@@ -14,7 +14,7 @@
 // thing arrived, and this function does not even read the text. The routing data carries ids only.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-import { channelFor } from '../_shared/channels.ts';
+import { channelFor, soundChannelId } from '../_shared/channels.ts';
 import { decidePush, type PrefRow, type QuietHours } from '../_shared/prefs.ts';
 import { buildExpoPush, pushLang, type ExpoPush } from '../_shared/push.ts';
 import {
@@ -119,7 +119,7 @@ Deno.serve(async (request) => {
   if (!receiver) return json({ sent: 0 });
 
   const [tokens, sender, nickname, prefs, quiet] = await Promise.all([
-    admin.from('push_tokens').select('token, language').eq('user_id', receiver),
+    admin.from('push_tokens').select('*').eq('user_id', receiver),
     admin.from('profiles').select('name').eq('id', message.sender_id).maybeSingle(),
     admin
       .from('nicknames')
@@ -162,7 +162,7 @@ Deno.serve(async (request) => {
     });
     return buildExpoPush({
       to: row.token as string,
-      channelId: channel.androidId,
+      channelId: soundChannelId(channel.androidId, row),
       lang,
       title,
       body,
