@@ -501,20 +501,26 @@ export type Database = {
       };
       push_tokens: {
         Row: {
+          app_sound: string;
           language: string;
+          room_sound: string;
           token: string;
           updated_at: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          app_sound?: string;
           language?: string;
+          room_sound?: string;
           token: string;
           updated_at?: string;
           user_id: string;
         };
         Update: {
+          app_sound?: string;
           language?: string;
+          room_sound?: string;
           token?: string;
           updated_at?: string;
           user_id?: string;

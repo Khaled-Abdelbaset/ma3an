@@ -24,6 +24,12 @@ export type CategoryId = (typeof CATEGORY_IDS)[number];
 
 export type ChannelImportance = 'high' | 'default' | 'low';
 
+/**
+ * Which of the two sounds a person chose (V6-12) a channel plays: the app's (Tasks) or the
+ * Room's, which follows the app's when none was chosen for it.
+ */
+export type SoundScope = 'app' | 'room';
+
 export type ChannelDef = {
   category: CategoryId;
   /** The Android channel id; the number is the version. */
@@ -35,6 +41,7 @@ export type ChannelDef = {
    */
   status: 'live' | 'planned';
   importance: ChannelImportance;
+  scope: SoundScope;
   /**
    * The push text could be private (a mood). Such a push shows its text only when the receiver
    * switched "mood in notifications" on (consent `push_previews`); otherwise it is the generic
@@ -58,17 +65,19 @@ const HEARTBEAT = [300, 200, 300];
 const RING_7S = [0, ...HEARTBEAT, ...[1, 2, 3, 4].flatMap(() => [750, ...HEARTBEAT])];
 
 export const CHANNELS: readonly ChannelDef[] = [
-  { category: 'habit_added', androidId: 'habit_added_v1', status: 'live', importance: 'high', sensitive: false, vibration: NORMAL },
-  { category: 'habit_finished', androidId: 'habit_finished_v1', status: 'live', importance: 'default', sensitive: false, vibration: SOFT },
-  { category: 'reminders', androidId: 'reminders_v1', status: 'live', importance: 'high', sensitive: false, vibration: NORMAL },
-  { category: 'message', androidId: 'message_v1', status: 'live', importance: 'high', sensitive: false, vibration: NORMAL },
-  { category: 'ping', androidId: 'ping_thinking_v2', nameKey: 'ping_thinking', status: 'live', importance: 'high', sensitive: false, vibration: RING_7S },
-  { category: 'ping', androidId: 'ping_nudge_soft_v2', nameKey: 'ping_nudge_soft', status: 'live', importance: 'high', sensitive: false, vibration: RING_3S },
-  { category: 'ping', androidId: 'ping_nudge_long_v2', nameKey: 'ping_nudge_long', status: 'live', importance: 'high', sensitive: false, vibration: RING_5S },
+  { category: 'habit_added', androidId: 'habit_added_v1', status: 'live', importance: 'high', scope: 'app', sensitive: false, vibration: NORMAL },
+  { category: 'habit_finished', androidId: 'habit_finished_v1', status: 'live', importance: 'default', scope: 'app', sensitive: false, vibration: SOFT },
+  { category: 'reminders', androidId: 'reminders_v1', status: 'live', importance: 'high', scope: 'app', sensitive: false, vibration: NORMAL },
+  // The special dates are the Room's, so their local reminders ring with its sound.
+  { category: 'reminders', androidId: 'date_reminders_v1', nameKey: 'date_reminders', status: 'live', importance: 'high', scope: 'room', sensitive: false, vibration: NORMAL },
+  { category: 'message', androidId: 'message_v1', status: 'live', importance: 'high', scope: 'room', sensitive: false, vibration: NORMAL },
+  { category: 'ping', androidId: 'ping_thinking_v2', nameKey: 'ping_thinking', status: 'live', importance: 'high', scope: 'room', sensitive: false, vibration: RING_7S },
+  { category: 'ping', androidId: 'ping_nudge_soft_v2', nameKey: 'ping_nudge_soft', status: 'live', importance: 'high', scope: 'room', sensitive: false, vibration: RING_3S },
+  { category: 'ping', androidId: 'ping_nudge_long_v2', nameKey: 'ping_nudge_long', status: 'live', importance: 'high', scope: 'room', sensitive: false, vibration: RING_5S },
   // The habit reminder stays one short buzz: it is not a partner calling.
-  { category: 'ping', androidId: 'ping_reminder_v1', nameKey: 'ping_reminder', status: 'live', importance: 'high', sensitive: false, vibration: SOFT },
-  { category: 'special_date', androidId: 'special_date_v1', status: 'planned', importance: 'default', sensitive: false, vibration: SOFT },
-  { category: 'mood', androidId: 'mood_v1', status: 'live', importance: 'default', sensitive: true, vibration: SOFT },
+  { category: 'ping', androidId: 'ping_reminder_v1', nameKey: 'ping_reminder', status: 'live', importance: 'high', scope: 'app', sensitive: false, vibration: SOFT },
+  { category: 'special_date', androidId: 'special_date_v1', status: 'planned', importance: 'default', scope: 'room', sensitive: false, vibration: SOFT },
+  { category: 'mood', androidId: 'mood_v1', status: 'live', importance: 'default', scope: 'room', sensitive: true, vibration: SOFT },
 ];
 
 /** Android ids that older builds created and that the app deletes at startup. */
@@ -108,6 +117,29 @@ export function pingChannelId(kind: PingKind): string {
 
 export function isCategoryId(value: unknown): value is CategoryId {
   return typeof value === 'string' && (CATEGORY_IDS as readonly string[]).includes(value);
+}
+
+/**
+ * A push token's row, as far as sounds go: the tag of the sound this phone chose for each scope.
+ * Empty (or a column that does not exist yet) is the phone's default sound.
+ */
+export type SoundTags = { app_sound?: unknown; room_sound?: unknown };
+
+export const SOUND_TAG = /^(silent|s[0-9a-f]{8})$/;
+
+/**
+ * The channel to use on one phone. Android fixes a channel's sound when it is created, so a
+ * chosen sound has its own channel: `<id>__<tag>`. No tag is the registry's own id.
+ */
+export function soundChannelId(androidId: string, tags?: SoundTags | null): string {
+  const channel = CHANNELS.find((c) => c.androidId === androidId);
+  const tag = channel && tags?.[`${channel.scope}_sound`];
+  return typeof tag === 'string' && SOUND_TAG.test(tag) ? `${androidId}__${tag}` : androidId;
+}
+
+/** The registry id of a channel on the phone, whatever its sound. */
+export function baseChannelId(id: string): string {
+  return id.split('__')[0];
 }
 
 /** Channels the app creates at startup. */

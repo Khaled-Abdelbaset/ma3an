@@ -18,7 +18,7 @@
 // they set one (a nickname belongs to one space, MA3-24), else the adder's own profile name. It is built per receiver, never shared.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-import { channelFor } from '../_shared/channels.ts';
+import { channelFor, soundChannelId } from '../_shared/channels.ts';
 import { decidePush, type PrefRow, type QuietHours } from '../_shared/prefs.ts';
 import { buildExpoPush, pushLang, type ExpoPush } from '../_shared/push.ts';
 import {
@@ -81,7 +81,7 @@ Deno.serve(async (request) => {
   if (receivers.length === 0) return json({ sent: 0 });
 
   const [tokens, space, adder, nicknames, prefs, quiet] = await Promise.all([
-    admin.from('push_tokens').select('user_id, token, language').in('user_id', receivers),
+    admin.from('push_tokens').select('*').in('user_id', receivers),
     admin.from('spaces').select('title').eq('id', habit.space_id).maybeSingle(),
     admin.from('profiles').select('name').eq('id', habit.created_by).maybeSingle(),
     admin
@@ -148,7 +148,7 @@ Deno.serve(async (request) => {
     messages.push(
       buildExpoPush({
         to: row.token as string,
-        channelId,
+        channelId: soundChannelId(channelId, row),
         lang,
         title,
         body,

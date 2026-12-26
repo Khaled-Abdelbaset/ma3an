@@ -3,10 +3,18 @@ import { Linking, Platform } from 'react-native';
 
 import { isForOpenRoom } from '@/features/room/active-room';
 import { t, type MessageKey } from '@/i18n';
-import { planChannelSetup } from '@/features/notifications/android';
-import { channelFor, type ChannelImportance } from '@/features/notifications/channels';
+import { planChannelSetup, type PlannedChannel } from '@/features/notifications/android';
+import {
+  channelFor,
+  soundChannelId,
+  type ChannelImportance,
+} from '@/features/notifications/channels';
+import { loadSounds } from '@/features/notifications/sound-store';
+import { effectiveSound, soundTags } from '@/features/notifications/sounds';
 
 import type { DateReminder } from '@/features/dates/reminders';
+
+import { NotificationSound } from '../../../modules/notification-sound';
 
 import type { PlannedReminder } from './plan';
 
@@ -18,6 +26,8 @@ import type { PlannedReminder } from './plan';
 type Notifications = typeof import('expo-notifications');
 
 export const REMINDER_CHANNEL_ID = channelFor('reminders').androidId;
+/** The special dates belong to the Room, so their reminders ring with its sound (V6-12). */
+export const DATE_CHANNEL_ID = 'date_reminders_v1';
 
 let cached: Notifications | null | undefined;
 
@@ -56,26 +66,73 @@ export async function setupNotifications(): Promise<void> {
       });
       handlerReady = true;
     }
-    // The registry (MA3-168) lists every channel; names are shown in the phone's settings, so
-    // they follow the app language. Channels from older builds are deleted.
-    const importance: Record<ChannelImportance, number> = {
-      high: N.AndroidImportance.HIGH,
-      default: N.AndroidImportance.DEFAULT,
-      low: N.AndroidImportance.LOW,
-    };
-    const existing = (await N.getNotificationChannelsAsync()).map((channel) => channel.id);
-    const { create, remove } = planChannelSetup(existing);
-    for (const id of remove) await N.deleteNotificationChannelAsync(id);
-    for (const channel of create) {
-      await N.setNotificationChannelAsync(channel.androidId, {
-        name: t(`notifChannels.${channel.nameKey ?? channel.category}` as MessageKey),
-        importance: importance[channel.importance],
-        vibrationPattern: channel.vibration,
-      });
-    }
+    await setupChannels();
   } catch {
     // Not fatal: reminders still schedule on the default channel.
   }
+}
+
+let channelWork: Promise<unknown> = Promise.resolve();
+
+/**
+ * Makes the phone's channels match the registry and the chosen sounds, one run at a time.
+ * `removeOld: false` keeps the channels of the previous sounds. False when it failed.
+ */
+export function setupChannels(options: { removeOld?: boolean } = {}): Promise<boolean> {
+  const run = channelWork.then(async () => {
+    const N = loadNotifications();
+    if (!N || Platform.OS !== 'android') return true;
+    try {
+      const sounds = await loadSounds();
+      const existing = (await N.getNotificationChannelsAsync()).map((channel) => channel.id);
+      const { create, remove } = planChannelSetup(existing, soundTags(sounds));
+      // Created before the old ones are deleted, so their settings can be copied.
+      for (const channel of create) await createChannel(N, channel, sounds);
+      if (options.removeOld !== false) {
+        for (const id of remove) await N.deleteNotificationChannelAsync(id);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  channelWork = run;
+  return run;
+}
+
+/**
+ * The registry (MA3-168) lists every channel; names are shown in the phone's settings, so they
+ * follow the app language.
+ */
+async function createChannel(
+  N: Notifications,
+  channel: PlannedChannel,
+  sounds: Awaited<ReturnType<typeof loadSounds>>,
+): Promise<void> {
+  const name = t(`notifChannels.${channel.nameKey ?? channel.category}` as MessageKey);
+  // A chosen sound is one of the phone's own, which only our native module can set (V6-12).
+  if (channel.id !== channel.androidId && NotificationSound) {
+    const sound = effectiveSound(sounds, channel.scope);
+    await NotificationSound.createChannel({
+      id: channel.id,
+      name,
+      importance: channel.importance,
+      vibration: channel.vibration,
+      soundUri: sound.kind === 'sound' ? sound.uri : null,
+      copyFrom: channel.copyFrom,
+    });
+    return;
+  }
+  const importance: Record<ChannelImportance, number> = {
+    high: N.AndroidImportance.HIGH,
+    default: N.AndroidImportance.DEFAULT,
+    low: N.AndroidImportance.LOW,
+  };
+  await N.setNotificationChannelAsync(channel.id, {
+    name,
+    importance: importance[channel.importance],
+    vibrationPattern: channel.vibration,
+  });
 }
 
 export async function getPermissionState(): Promise<PermissionState> {
@@ -114,8 +171,8 @@ export function openPhoneSettings(): void {
 function toTrigger(
   N: NonNullable<ReturnType<typeof loadNotifications>>,
   trigger: PlannedReminder['trigger'],
+  channelId: string,
 ) {
-  const channelId = REMINDER_CHANNEL_ID;
   if (trigger.type === 'daily') {
     return {
       type: N.SchedulableTriggerInputTypes.DAILY,
@@ -141,8 +198,10 @@ export async function replaceScheduledReminders(
 ): Promise<void> {
   const N = loadNotifications();
   if (!N) return;
+  const tags = soundTags(await loadSounds());
   await N.cancelAllScheduledNotificationsAsync();
   for (const item of plan) {
+    const channel = 'data' in item ? DATE_CHANNEL_ID : REMINDER_CHANNEL_ID;
     await N.scheduleNotificationAsync({
       identifier: item.identifier,
       content: {
@@ -150,7 +209,7 @@ export async function replaceScheduledReminders(
         body: item.body,
         data: 'data' in item ? item.data : { spaceId: item.spaceId, habitId: item.habitId },
       },
-      trigger: toTrigger(N, item.trigger),
+      trigger: toTrigger(N, item.trigger, soundChannelId(channel, tags)),
     });
   }
 }

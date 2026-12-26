@@ -1,6 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Device from 'expo-device';
 
+import { savePushSounds } from '@/features/notifications/api';
+import type { SoundTags } from '@/features/notifications/channels';
+import { loadSounds } from '@/features/notifications/sound-store';
+import { soundTags } from '@/features/notifications/sounds';
 import { getLanguage } from '@/i18n';
 import { loadNotifications } from '@/features/reminders/notifications';
 import { supabase } from '@/lib/supabase';
@@ -20,17 +24,34 @@ export async function registerPushToken(): Promise<void> {
   if (!N || !Device.isDevice) return;
   try {
     const { data } = await N.getExpoPushTokenAsync();
-    const key = `${data}|${getLanguage()}`;
+    const sounds = soundTags(await loadSounds());
+    const key = `${data}|${getLanguage()}|${sounds.app_sound}|${sounds.room_sound}`;
     if (registered === key) return;
     const { error } = await supabase.rpc('register_push_token', {
       p_token: data,
       p_language: getLanguage(),
     });
     if (error) return;
-    registered = key;
     await AsyncStorage.setItem(TOKEN_KEY, data);
+    // A new row has the default sounds already.
+    if ((sounds.app_sound || sounds.room_sound) && !(await registerPushSounds(sounds))) return;
+    registered = key;
   } catch {
     // Offline or Firebase not configured: the next foreground sync tries again.
+  }
+}
+
+/**
+ * V6-12: tells the server which sound channels this phone uses, so its pushes name them. True
+ * when there is nothing to tell (no token yet: registering sends them).
+ */
+export async function registerPushSounds(tags: Required<SoundTags>): Promise<boolean> {
+  try {
+    const token = await AsyncStorage.getItem(TOKEN_KEY);
+    if (!token) return true;
+    return await savePushSounds(token, tags);
+  } catch {
+    return false;
   }
 }
 

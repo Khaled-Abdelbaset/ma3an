@@ -21,6 +21,7 @@ import {
 import { Spacing } from '@/constants/theme';
 import { signOut } from '@/features/auth/api';
 import { useSession } from '@/features/auth/session-provider';
+import { SoundRows } from '@/features/notifications/components/sound-rows';
 import { SetupCard } from '@/features/permissions/components/setup-card';
 import { updateMyName } from '@/features/profile/api';
 import { removeMyAvatar, setMyAvatar } from '@/features/profile/avatar-api';
@@ -233,6 +234,8 @@ export default function ProfileScreen() {
           trailing={<Icon name="chevron-right" color="textSecondary" />}
           onPress={() => router.push('/notifications' as Href)}
         />
+
+        <SoundRows />
 
         <ListRow
           title={t('backup.title')}
