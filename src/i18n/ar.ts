@@ -1,3 +1,4 @@
+import { chatThemeAr } from './chat-theme.ar';
 import { partnerAr } from './partner.ar';
 import { keysAr } from './keys.ar';
 import { replyAr } from './reply.ar';
@@ -15,6 +16,7 @@ export const ar = {
   ...mediaAr,
   ...treeAr,
   ...keysAr,
+  ...chatThemeAr,
   ...partnerAr,
   ...replyAr,
   ...memoriesFlowAr,

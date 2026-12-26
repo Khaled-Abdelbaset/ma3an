@@ -58,7 +58,14 @@ function Pad({
 }
 
 /** Any colour: a hue strip, and a square of its shades. */
-export function ColorPicker({ onUse }: { onUse: (hex: string) => void }) {
+export function ColorPicker({
+  onUse,
+  hexColor = BOARD.muted,
+}: {
+  onUse: (hex: string) => void;
+  /** The colour of the code beside the preview, away from the dark board. */
+  hexColor?: string;
+}) {
   const { t } = useTranslation();
   const [hue, setHue] = useState(340);
   const [shade, setShade] = useState({ s: 0.6, v: 1 });
@@ -125,7 +132,7 @@ export function ColorPicker({ onUse }: { onUse: (hex: string) => void }) {
           accessibilityLabel={hex}
           style={[styles.preview, { backgroundColor: hex }]}
         />
-        <AppText variant="label" style={styles.hex}>
+        <AppText variant="label" style={[styles.hex, { color: hexColor }]}>
           {hex}
         </AppText>
         <Button title={t('board.useColor')} variant="secondary" onPress={() => onUse(hex)} />
@@ -145,5 +152,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: BOARD.line,
   },
-  hex: { flex: 1, color: BOARD.muted },
+  hex: { flex: 1 },
 });

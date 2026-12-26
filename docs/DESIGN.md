@@ -52,6 +52,10 @@ All text pairs meet WCAG AA (4.5:1) and `src/constants/theme.test.ts` checks eve
 
 **Space-type accents.** Use `spaceAccent(type, theme)` (`src/lib/space-accent.ts`) to get `{ main, soft, text }` for `'couple' | 'group' | 'personal'`; every pair is AA-tested. Rule: accents tint tiles, rows and small marks; teal stays the check color. Text over a photo or gradient sits on a `surface` layer, never straight on the image.
 
+## 3b. Chat themes (V6-6)
+
+One colour both partners share (`spaces.chat_theme`, set by `set_chat_theme()`), picked from the chat menu: five ready themes or any colour from the palette. `chatPalette(colour, scheme)` (`src/features/room/theme/palette.ts`) keeps only its hue and strength and sets the lightness of every part itself, so text passes AA for any colour (`palette.test.ts`). It is laid over the theme with `ThemeTintContext` on the chat, search, pinned and starred screens. A chosen theme takes the mood colour's place; with none, the chat follows the mood as before.
+
 ## 3a. Theme switch (Light, Dark, Follow phone)
 
 - Setting: `ThemePreference` = `'system' | 'light' | 'dark'` (`src/lib/theme-preference.ts`, pure and tested). Default `system`. Saved in AsyncStorage under `ma3an.theme`, so it survives closing the app.

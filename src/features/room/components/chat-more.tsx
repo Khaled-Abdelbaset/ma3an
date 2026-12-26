@@ -5,13 +5,13 @@ import { Keyboard, View, type ViewInstance } from 'react-native';
 import { DropdownMenu, IconButton } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 
-/** MA3-11: the chat header's "more": search, the month of moods and the space used. */
+/** MA3-11: the chat header's "more": search, the theme, the month of moods and the space used. */
 export function ChatMore({ spaceId }: { spaceId: string }) {
   const router = useRouter();
   const { t } = useTranslation();
   const button = useRef<ViewInstance>(null);
   const [top, setTop] = useState<number | null>(null);
-  const go = (screen: 'room-search' | 'room-moods' | 'room-storage') =>
+  const go = (screen: 'room-search' | 'room-theme' | 'room-moods' | 'room-storage') =>
     router.push(`/spaces/${spaceId}/${screen}` as Href);
 
   function open() {
@@ -35,6 +35,7 @@ export function ChatMore({ spaceId }: { spaceId: string }) {
         onClose={() => setTop(null)}
         items={[
           { icon: 'magnify', label: t('search.title'), onPress: () => go('room-search') },
+          { icon: 'palette-outline', label: t('chatTheme.title'), onPress: () => go('room-theme') },
           { icon: 'emoticon-outline', label: t('moods.title'), onPress: () => go('room-moods') },
           {
             icon: 'chart-donut',
