@@ -1,51 +1,16 @@
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Button, EmptyState, Icon, OfflineBanner, ScreenHeader } from '@/components/ui';
-import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { AppText, Button, EmptyState, OfflineBanner, ScreenHeader } from '@/components/ui';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
-import { ICON_NAME, detail, headline } from '../format';
-import { sortDates, type DateView } from '../logic';
 import { useLocalDay, useSpecialDates } from '../use-dates';
-
-function DateCard({ view, onPress }: { view: DateView; onPress: () => void }) {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('dates.editA11y', {
-        title: view.date.title,
-        detail: `${headline(view)}. ${detail(view)}`,
-      })}
-      onPress={onPress}
-      // Only today's date keeps a fill.
-      style={({ pressed }) => [
-        styles.card,
-        view.isToday && { backgroundColor: theme.blush },
-        pressed && styles.pressed,
-      ]}
-    >
-      <Icon name={ICON_NAME[view.date.icon]} size={28} color="coupleText" />
-      <View style={styles.text}>
-        <AppText variant="caption" color="textSecondary" numberOfLines={1}>
-          {view.date.title}
-        </AppText>
-        <AppText variant="heading" color={view.passed ? 'textSecondary' : 'text'}>
-          {headline(view)}
-        </AppText>
-        <AppText variant="caption" color="textSecondary">
-          {detail(view)}
-        </AppText>
-      </View>
-    </Pressable>
-  );
-}
+import { DateList } from './date-list';
 
 /** CP2: every special date of the Room. Either partner adds, changes and deletes. */
 export function DatesScreen({ spaceId }: { spaceId: string }) {
@@ -65,7 +30,6 @@ export function DatesScreen({ spaceId }: { spaceId: string }) {
 
   const edit = (dateId?: string) =>
     router.push(`/spaces/${spaceId}/room-date${dateId ? `?dateId=${dateId}` : ''}` as Href);
-  const views = sortDates(data ?? [], today);
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
@@ -86,21 +50,25 @@ export function DatesScreen({ spaceId }: { spaceId: string }) {
           ) : (
             <ActivityIndicator color={theme.primary} />
           )
-        ) : views.length === 0 ? (
+        ) : data.length === 0 ? (
           <EmptyState
             icon="calendar-heart"
             title={t('dates.emptyTitle')}
             message={t('dates.emptyMessage')}
           />
         ) : (
-          views.map((view) => (
-            <DateCard key={view.date.id} view={view} onPress={() => edit(view.date.id)} />
-          ))
+          <DateList dates={data} today={today} onEdit={edit} />
         )}
       </ScrollView>
       {partnerId ? (
         <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.three }]}>
-          <Button title={t('dates.add')} icon="plus" size="lg" fullWidth onPress={() => edit()} />
+          <Button
+            title={t('ourDates.new')}
+            icon="plus"
+            size="lg"
+            fullWidth
+            onPress={() => edit()}
+          />
         </View>
       ) : null}
     </View>
@@ -118,14 +86,5 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.four,
     gap: Spacing.snug,
   },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: Radius.xl + Spacing.one,
-  },
-  pressed: { opacity: 0.7 },
-  text: { flex: 1, gap: Spacing.one },
   footer: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two },
 });
