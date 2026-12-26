@@ -116,3 +116,12 @@ export function showForMs(
   const left = Math.max(0, remainingMs - sinceOpened);
   return seconds === null ? left : Math.min(seconds * 1000, left);
 }
+
+/**
+ * Whether there is something to send from this step. A voice is still the content on the step that
+ * asks how it vanishes, where there are no words and no sticker.
+ */
+export function hasContent(step: string, voice: boolean, sticker: boolean, text: string): boolean {
+  if (step === 'record') return voice;
+  return voice || sticker || text.trim() !== '';
+}
