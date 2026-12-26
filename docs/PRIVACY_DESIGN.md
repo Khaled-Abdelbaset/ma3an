@@ -163,7 +163,9 @@ After decrypting, the phone checks `sha256`.
 ### 5.3 Secrets
 
 Words, voice (the base64 audio) and sticker id are sealed the same way and kept in
-`private.secret_bodies`. `open_secret` still hands the value out once; the phone decrypts in memory,
+`private.secret_bodies`. `open_secret` hands the value out once per viewing: one viewing, or the 2 to 5
+the sender chose (V6-8), counted by the server, which removes the value at the last close. Until then
+it stays there, sealed. The phone decrypts in memory,
 never writes it to the database, the backup or a file that outlives playback.
 
 ### 5.4 Sending offline
@@ -204,7 +206,7 @@ A nightly job, only for Rooms where removal is switched on:
 | Message or scheduled arrival, `saved_at` set | `sealed`, its `room_media` row (the existing cleanup job then deletes the files) | A stub: id, sender, kind, times, reply link. Ticks, reactions, pins and stars still hang on it |
 | Own sounds, photo stickers, saved by the partner | The file | The row (name stays sealed) |
 | Not saved after **30 days** | Same, and `expired_at` is set | The sender sees "Not delivered" and can send again from their copy |
-| Secrets | As today: after opening. Never-opened ones stay | As today |
+| Secrets | After the last open. Never-opened ones, and ones with opens left, stay | As today |
 
 The person who sent an item already has it, so only the recipient's confirmation is needed.
 
