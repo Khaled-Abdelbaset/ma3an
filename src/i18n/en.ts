@@ -6,6 +6,7 @@ import type { MessageValue } from './types';
 import { mediaEn } from './media.en';
 import { treeEn } from './tree.en';
 import { memoriesFlowEn } from './memories-flow.en';
+import { pickerEn } from './picker.en';
 
 /** English. Must have exactly the keys of `ar.ts` (a missing or extra key is a compile error). */
 export const en: Record<keyof typeof ar, MessageValue> = {
@@ -15,6 +16,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   ...partnerEn,
   ...replyEn,
   ...memoriesFlowEn,
+  ...pickerEn,
   // Common
   'common.appName': 'Ma3an',
   'common.cancel': 'Cancel',
@@ -378,10 +380,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'reminders.on': 'At a time',
   'reminders.hour': 'Hour',
   'reminders.minute': 'Minute',
-  'reminders.hourUp': 'Increase the hour',
-  'reminders.hourDown': 'Decrease the hour',
-  'reminders.minuteUp': 'Increase the minutes',
-  'reminders.minuteDown': 'Decrease the minutes',
   'reminders.quickTimes': 'Quick times',
   'reminders.notificationBody': 'A gentle reminder from "{space}"',
   'reminders.channelName': 'Gentle reminders',

@@ -3,8 +3,6 @@ import { setActiveLanguage } from '@/i18n';
 import {
   parseRemindAt,
   sameTime,
-  stepHour,
-  stepMinute,
   toRemindAt,
   formatReminderTime,
   from12Hour,
@@ -40,20 +38,6 @@ describe('toRemindAt', () => {
   });
   it('round-trips', () => {
     expect(parseRemindAt(toRemindAt({ hour: 23, minute: 55 }))).toEqual({ hour: 23, minute: 55 });
-  });
-});
-
-describe('stepping', () => {
-  it('wraps the hour', () => {
-    expect(stepHour({ hour: 23, minute: 10 }, 1)).toEqual({ hour: 0, minute: 10 });
-    expect(stepHour({ hour: 0, minute: 10 }, -1)).toEqual({ hour: 23, minute: 10 });
-  });
-  it('steps minutes by 5 and wraps without touching the hour', () => {
-    expect(stepMinute({ hour: 9, minute: 55 }, 1)).toEqual({ hour: 9, minute: 0 });
-    expect(stepMinute({ hour: 9, minute: 0 }, -1)).toEqual({ hour: 9, minute: 55 });
-  });
-  it('snaps an odd minute to the grid first', () => {
-    expect(stepMinute({ hour: 9, minute: 7 }, 1)).toEqual({ hour: 9, minute: 10 });
   });
 });
 
@@ -96,9 +80,6 @@ describe('typed time parts', () => {
   it('sets any minute, not only multiples of 5', () => {
     expect(withMinute({ hour: 8, minute: 0 }, 17)).toEqual({ hour: 8, minute: 17 });
     expect(withMinute({ hour: 8, minute: 0 }, 99)).toEqual({ hour: 8, minute: 59 });
-  });
-  it('then steps by 5 from a typed minute', () => {
-    expect(stepMinute({ hour: 8, minute: 17 }, 1)).toEqual({ hour: 8, minute: 20 });
   });
 });
 

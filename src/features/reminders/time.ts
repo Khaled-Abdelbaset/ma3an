@@ -5,19 +5,7 @@ import { normalizeDigits } from '@/features/habits/validation';
 /** A reminder time of day, in the phone's local time. */
 export type ReminderTime = { hour: number; minute: number };
 
-/** Minutes move in steps of 5 so the picker needs few taps. */
-export const MINUTE_STEP = 5;
-
 export const DEFAULT_REMINDER: ReminderTime = { hour: 9, minute: 0 };
-
-/** Quick choices shown as chips above the hour/minute steppers. */
-export const REMINDER_PRESETS: readonly ReminderTime[] = [
-  { hour: 6, minute: 0 },
-  { hour: 9, minute: 0 },
-  { hour: 13, minute: 0 },
-  { hour: 18, minute: 0 },
-  { hour: 21, minute: 0 },
-];
 
 /**
  * Reads `habits.remind_at` (a Postgres `time`: "HH:MM" or "HH:MM:SS"). Returns null for no
@@ -40,18 +28,6 @@ export function toRemindAt(time: ReminderTime | null): string | null {
   return `${pad(time.hour)}:${pad(time.minute)}:00`;
 }
 
-/** Hour goes round the clock: 23 + 1 is 0. */
-export function stepHour(time: ReminderTime, delta: number): ReminderTime {
-  return { ...time, hour: (((time.hour + delta) % 24) + 24) % 24 };
-}
-
-/** Minutes go round in steps of 5; the hour is left alone so the two steppers stay independent. */
-export function stepMinute(time: ReminderTime, delta: number): ReminderTime {
-  const snapped = Math.round(time.minute / MINUTE_STEP) * MINUTE_STEP;
-  const next = (((snapped + delta * MINUTE_STEP) % 60) + 60) % 60;
-  return { ...time, minute: next };
-}
-
 export function sameTime(a: ReminderTime | null, b: ReminderTime | null): boolean {
   if (!a || !b) return a === b;
   return a.hour === b.hour && a.minute === b.minute;
@@ -70,7 +46,7 @@ export function parseTimePart(text: string, min: number, max: number): number | 
   return value >= min && value <= max ? value : null;
 }
 
-/** Sets the minute to any typed value 0..59 (the steppers still move by 5). */
+/** Sets the minute to any typed value 0..59. */
 export function withMinute(time: ReminderTime, minute: number): ReminderTime {
   return { ...time, minute: Math.min(59, Math.max(0, Math.round(minute))) };
 }

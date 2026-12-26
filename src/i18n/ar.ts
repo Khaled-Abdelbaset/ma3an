@@ -5,6 +5,7 @@ import type { MessageValue } from './types';
 import { mediaAr } from './media.ar';
 import { treeAr } from './tree.ar';
 import { memoriesFlowAr } from './memories-flow.ar';
+import { pickerAr } from './picker.ar';
 
 /**
  * Arabic is the source language: `en.ts` must have exactly the same keys (the compiler and
@@ -18,6 +19,7 @@ export const ar = {
   ...partnerAr,
   ...replyAr,
   ...memoriesFlowAr,
+  ...pickerAr,
   // Common
   'common.appName': 'معًا',
   'common.cancel': 'إلغاء',
@@ -394,10 +396,6 @@ export const ar = {
   'reminders.on': 'في وقت محدد',
   'reminders.hour': 'الساعة',
   'reminders.minute': 'الدقيقة',
-  'reminders.hourUp': 'زيادة الساعة',
-  'reminders.hourDown': 'إنقاص الساعة',
-  'reminders.minuteUp': 'زيادة الدقائق',
-  'reminders.minuteDown': 'إنقاص الدقائق',
   'reminders.quickTimes': 'أوقات سريعة',
   'reminders.notificationBody': 'تذكير لطيف من «{space}»',
   'reminders.channelName': 'تذكيرات لطيفة',
