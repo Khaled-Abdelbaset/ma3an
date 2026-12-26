@@ -158,7 +158,8 @@ Built from the pieces above and used by one feature only. Listed so nothing in t
 | `HabitForm` | habits | Add and edit form: kind, target, section, reminder, repeat days |
 | `AddSectionSheet` | sections | Small popup that adds a section from the habit form |
 | `NicknameRow` | profile | One contact with my private nickname for them |
-| `ReminderField`, `TimePickerSheet`, `RemindersGate` | reminders | Reminder time field, the picker sheet, and the gate that syncs local reminders |
+| `DateTimeSheet` (`components/ui/date-time-sheet`) | all | V6-4: the only date and time picker. A month to tap a day on (month and year wheels for far dates), time on wheels or typed, optional "no time". Do not use the phone's pickers |
+| `ReminderField`, `TimePickerSheet`, `RemindersGate` | reminders | Reminder time field, `DateTimeSheet` in time mode, and the gate that syncs local reminders |
 | `PushGate` | push | Registers the push token and opens the right space from a tapped notification |
 | `SoftContext`, `SOFT_RADIUS` | ui | The soft look: inside it `Button`, `Card`, `TextField`, `SegmentedControl`, `Chip`, `ListRow`, `Dialog` and menus lose their borders and turn very round. Two tones: `'rose'` on the Room screens (`isSoftRoute`), `'teal'` everywhere else, `null` on the secret screens |
 | `StatusCard`, `CardAction` | room | A scheduled message as open lines with a thin state mark: amber while waiting, blue sent, purple delivered, green seen, always with the word and icon; small text actions under it |
