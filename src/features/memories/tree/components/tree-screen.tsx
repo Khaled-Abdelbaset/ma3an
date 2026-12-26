@@ -4,7 +4,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { AppText, Banner, Button, Icon, OfflineBanner, ScreenHeader } from '@/components/ui';
+import { AppText, Banner, Button, Icon, IconButton, OfflineBanner, ScreenHeader } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useLocalDay } from '@/features/dates/use-dates';
 import { NightSky } from '@/features/room/board/components/night-sky';
@@ -17,7 +17,7 @@ import { useTranslation } from '@/i18n';
 import { OnThisDayCard } from '../../flows/components/on-this-day-card';
 import { useMemories } from '../../use-memories';
 import { SCENE, SLOTS } from '../layout';
-import { growth, hanging, isResting, type Growth } from '../logic';
+import { growth, hangingPages, isResting, type Growth } from '../logic';
 import { TreeScene } from './tree-scene';
 
 /** Night for the dark theme, dawn for the light one. Top, middle, bottom. */
@@ -101,7 +101,11 @@ export function TreeScreen({ spaceId }: { spaceId: string }) {
   const open = (place: string) => router.push(`/spaces/${spaceId}/${place}` as Href);
 
   const state = growth(memories.length);
-  const shown = hanging(memories, SLOTS[state.stage].length, today);
+  const pages = hangingPages(memories, SLOTS[state.stage].length, today);
+  const [turned, setTurned] = useState(0);
+  // A removed memory can take the last page with it.
+  const page = Math.min(turned, Math.max(pages.length - 1, 0));
+  const shown = pages[page] ?? [];
   // The picture takes what room is left, whole.
   const width = Math.min(area.width, (area.height * SCENE.width) / SCENE.height);
 
@@ -149,6 +153,27 @@ export function TreeScreen({ spaceId }: { spaceId: string }) {
               <ActivityIndicator style={styles.spinner} color={theme.couple} />
             ) : null}
           </View>
+          {pages.length > 1 ? (
+            <View style={styles.pager}>
+              <IconButton
+                icon="chevron-left"
+                size={28}
+                accessibilityLabel={t('memories.tree.newer')}
+                disabled={page === 0}
+                onPress={() => setTurned(page - 1)}
+              />
+              <AppText color="textSecondary" accessibilityLiveRegion="polite">
+                {t('memories.tree.page', { page: page + 1, pages: pages.length })}
+              </AppText>
+              <IconButton
+                icon="chevron-right"
+                size={28}
+                accessibilityLabel={t('memories.tree.older')}
+                disabled={page === pages.length - 1}
+                onPress={() => setTurned(page + 1)}
+              />
+            </View>
+          ) : null}
           <OnThisDayCard spaceId={spaceId} memories={memories} />
           {alone ? (
             <AppText color="textSecondary" style={styles.centred}>
@@ -215,6 +240,12 @@ const styles = StyleSheet.create({
   area: { flex: 1, minHeight: 320, alignItems: 'center', justifyContent: 'flex-end' },
   spinner: { position: 'absolute', top: Spacing.four },
   centred: { textAlign: 'center' },
+  pager: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.three,
+  },
   row: { flexDirection: 'row', gap: Spacing.two },
   half: { flex: 1 },
 });

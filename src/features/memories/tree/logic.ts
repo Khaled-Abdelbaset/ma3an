@@ -52,18 +52,22 @@ export function keepsakeOf(memory: Memory, today: string): Keepsake {
 const MAX_ENVELOPES = 3;
 
 /**
- * What hangs on the tree when it has `room` places: the letters still sealed (the ones opening
- * soonest, a few at most), then the memories added last.
+ * Every memory, split into what hangs together on a tree with `room` places. The first page holds
+ * the letters still sealed (the ones opening soonest, a few at most), then the memories added
+ * last; the pages after it hold the older ones, so none is out of reach.
  */
-export function hanging(memories: Memory[], room: number, today: string): Memory[] {
+export function hangingPages(memories: Memory[], room: number, today: string): Memory[][] {
+  if (room <= 0) return [];
   const sealed = memories
     .filter((m) => keepsakeOf(m, today) === 'envelope')
-    .sort((a, b) => a.day.localeCompare(b.day))
-    .slice(0, MAX_ENVELOPES);
+    .sort((a, b) => a.day.localeCompare(b.day));
   const rest = memories
     .filter((m) => keepsakeOf(m, today) !== 'envelope')
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  return [...sealed, ...rest].slice(0, room);
+  const all = [...sealed.slice(0, MAX_ENVELOPES), ...rest, ...sealed.slice(MAX_ENVELOPES)];
+  const pages: Memory[][] = [];
+  for (let at = 0; at < all.length; at += room) pages.push(all.slice(at, at + room));
+  return pages;
 }
 
 const RESTING_AFTER_DAYS = 30;
