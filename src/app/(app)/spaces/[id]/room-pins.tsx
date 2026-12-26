@@ -21,6 +21,7 @@ import { setPendingJump } from '@/features/room/reply/pending-jump';
 import { setPin } from '@/features/room/reply/pin';
 import { usePins } from '@/features/room/reply/use-reply-data';
 import type { Message } from '@/features/room/types';
+import { ChatTint } from '@/features/room/theme/chat-tint';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -90,9 +91,17 @@ function PinRow({
   );
 }
 
-/** MA3-11 (SM5): the pinned messages of the Room, newest pin first. Behind the Room's lock. */
 export default function RoomPinsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return (
+    <ChatTint spaceId={id}>
+      <Pins id={id} />
+    </ChatTint>
+  );
+}
+
+/** MA3-11 (SM5): the pinned messages of the Room, newest pin first. Behind the Room's lock. */
+function Pins({ id }: { id: string }) {
   const router = useRouter();
   const theme = useTheme();
   const { t } = useTranslation();

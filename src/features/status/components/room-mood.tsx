@@ -2,6 +2,7 @@ import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 
 import { MoodColors } from '@/constants/mood-colors';
+import type { ThemeColors } from '@/constants/theme';
 import { ThemeTintContext } from '@/hooks/theme-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
@@ -14,12 +15,21 @@ import { useStatuses } from '../use-statuses';
  * MA3-10 (MO1): the Room takes on the mood of the latest status. Everything inside reads the
  * mood's colours through useTheme(); the ground behind it fades from one mood to the next (a
  * short fade when the phone asks for less motion). Only the Room uses this: Tasks never changes.
+ * A chat theme we chose (`theme`) takes the mood's place.
  */
-export function RoomMood({ spaceId, children }: { spaceId: string; children: ReactNode }) {
+export function RoomMood({
+  spaceId,
+  theme,
+  children,
+}: {
+  spaceId: string;
+  theme?: Partial<ThemeColors> | null;
+  children: ReactNode;
+}) {
   const { rows, now } = useStatuses(spaceId);
   const mood = moodOf(rows, now);
   const scheme = useColorScheme();
-  const tint = mood ? MoodColors[mood][scheme] : null;
+  const tint = theme ?? (mood ? MoodColors[mood][scheme] : null);
   return (
     <ThemeTintContext.Provider value={tint}>
       <Ground>{children}</Ground>

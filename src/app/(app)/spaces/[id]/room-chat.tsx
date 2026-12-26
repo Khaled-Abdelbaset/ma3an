@@ -66,6 +66,7 @@ import { canReact } from '@/features/room/selection/logic';
 import { useMessageActions } from '@/features/room/selection/use-message-actions';
 import { StickerSpace } from '@/features/room/stickers/space-context';
 import type { ThreadItem } from '@/features/room/logic';
+import { useChatTint } from '@/features/room/theme/use-chat-theme';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useRoom } from '@/features/room/use-room';
 import { RoomMood } from '@/features/status/components/room-mood';
@@ -132,14 +133,15 @@ const VIEWABILITY = { itemVisiblePercentThreshold: 1 };
 /** MA3-179: the Room's chat, messages and stickers. The Room home is the board (room.tsx). */
 export default function RoomChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const theme = useChatTint(id);
   return (
-    <RoomMood spaceId={id}>
+    <RoomMood spaceId={id} theme={theme}>
       <RoomChat id={id} />
     </RoomMood>
   );
 }
 
-/** Drawn under the mood's colours, so everything here and below reads them from the theme. */
+/** Drawn under the theme's or the mood's colours, so everything here and below reads them from the theme. */
 function RoomChat({ id }: { id: string }) {
   const router = useRouter();
   const theme = useTheme();
