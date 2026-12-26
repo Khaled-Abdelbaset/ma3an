@@ -4,10 +4,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, Chip, Icon } from '@/components/ui';
 import { DateTimeSheet } from '@/components/ui/date-time-sheet';
 import { Spacing } from '@/constants/theme';
+import { toRemindAt } from '@/features/reminders/time';
 import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 
-import { monthName, yearText } from '../format';
+import { clockText, monthName, yearText } from '../format';
 import { FIRST_DAY, LAST_DAY, firstOpeningDay, shiftDay } from '../logic';
 import { INK, Paper } from './paper';
 
@@ -17,14 +18,20 @@ export function DayChoice({
   value,
   today,
   onChange,
+  time,
+  onTime,
 }: {
   letter: boolean;
   value: string | null;
   today: string;
   onChange: (day: string) => void;
+  /** `HH:MM`, or null when none is wanted. A letter is not asked for one. */
+  time: string | null;
+  onTime: (time: string | null) => void;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [timing, setTiming] = useState(false);
 
   const min = letter ? firstOpeningDay(today) : FIRST_DAY;
   const shortcuts = letter
@@ -82,6 +89,25 @@ export function DayChoice({
           />
         ))}
       </View>
+      {letter ? null : (
+        <>
+          <Chip
+            icon="clock-outline"
+            label={time ? clockText(time) : t('memories.flow.day.addTime')}
+            selected={!!time}
+            onPress={() => setTiming(true)}
+          />
+          <DateTimeSheet
+            visible={timing}
+            mode="time"
+            time={time}
+            fallbackTime={toRemindAt({ hour: new Date().getHours(), minute: 0 })?.slice(0, 5)}
+            timeOptional
+            onDone={(picked) => onTime(picked.time)}
+            onDismiss={() => setTiming(false)}
+          />
+        </>
+      )}
       <DateTimeSheet
         visible={open}
         mode="date"

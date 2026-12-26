@@ -304,6 +304,8 @@ function Steps({
             value={draft.day}
             today={today}
             onChange={(day) => change({ day })}
+            time={draft.time}
+            onTime={(time) => change({ time })}
           />
           <AppText color="textSecondary" style={styles.center}>
             {t(letter ? 'memories.flow.day.letterHint' : 'memories.flow.day.planHint')}
