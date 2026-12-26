@@ -21,7 +21,8 @@ export type CacheAction =
         | 'appearance'
         | 'statuses'
         | 'dates'
-        | 'memories';
+        | 'memories'
+        | 'chatTheme';
       /** Null when the event does not say which space (a delete carries only its key). */
       spaceId: string | null;
     };
@@ -77,6 +78,8 @@ export function actionsForChange(change: TableChange): CacheAction[] {
       const spaceId = text(source.id);
       return [
         { kind: 'invalidate', what: 'appearance', spaceId },
+        // My partner may have changed the chat's theme.
+        { kind: 'invalidate', what: 'chatTheme', spaceId },
         { kind: 'invalidate', what: 'spaces', spaceId },
       ];
     }
@@ -127,6 +130,8 @@ function invalidate(client: QueryClient, userId: string, action: CacheAction) {
       spaceId ? queryKeys.appearance(userId, spaceId) : (['appearance', userId] as const),
     statuses: () => (spaceId ? queryKeys.statuses(userId, spaceId) : (['status', userId] as const)),
     dates: () => (spaceId ? queryKeys.roomDates(userId, spaceId) : queryKeys.allRoomDates(userId)),
+    chatTheme: () =>
+      spaceId ? queryKeys.chatTheme(userId, spaceId) : queryKeys.allChatThemes(userId),
     memories: () =>
       spaceId ? queryKeys.roomMemories(userId, spaceId) : queryKeys.allRoomMemories(userId),
   }[what]();

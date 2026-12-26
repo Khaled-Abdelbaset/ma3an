@@ -18,6 +18,7 @@ import { SEARCH_MAX } from '@/features/room/search/logic';
 import { useSearch } from '@/features/room/search/use-search';
 import { StickerSpace } from '@/features/room/stickers/space-context';
 import type { Message } from '@/features/room/types';
+import { ChatTint } from '@/features/room/theme/chat-tint';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -26,6 +27,14 @@ import { formatClockTime, toLocalDateString } from '@/lib/date';
 /** MA3-11 (SM7): find something we said, then read it where it was said. Behind the date lock. */
 export default function RoomSearchScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return (
+    <ChatTint spaceId={id}>
+      <Search id={id} />
+    </ChatTint>
+  );
+}
+
+function Search({ id }: { id: string }) {
   const router = useRouter();
   const theme = useTheme();
   const { t } = useTranslation();

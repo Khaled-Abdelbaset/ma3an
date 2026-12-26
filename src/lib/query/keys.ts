@@ -106,6 +106,9 @@ export const queryKeys = {
     ['room', userId, 'safetyCode', mine, theirs] as const,
   /** The one Room I am in, or null. Kind 'room': memory only. */
   myRoom: (userId: string) => ['room', userId, 'mine'] as const,
+  /** Our chat's colour (V6-6). Kind 'room': memory only; the api keeps its own copy. */
+  chatTheme: (userId: string, spaceId: string) => ['room', userId, 'theme', spaceId] as const,
+  allChatThemes: (userId: string) => ['room', userId, 'theme'] as const,
   /** The Room's special dates (CP2). Kind 'room': memory only. */
   roomDates: (userId: string, spaceId: string) => ['room', userId, 'dates', spaceId] as const,
   /** Every Room's dates, for invalidation after a change that names no space. */

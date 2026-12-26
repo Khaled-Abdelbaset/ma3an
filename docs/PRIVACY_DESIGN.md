@@ -533,6 +533,7 @@ The server needs it to work, so it can see it:
   read marks; reply, pin and star links; which item was reacted to.
 - When strokes were drawn and by whom; when a status was set and when it ends; how many special
   dates there are.
+- The chat theme's colour (a setting, not content).
 - Scheduled messages' send time and repeat; secrets' timer and when they were opened.
 - Pings (kind, when, to whom), presence and typing, notification settings, quiet hours, lock try
   counts and whether the answer has a time.

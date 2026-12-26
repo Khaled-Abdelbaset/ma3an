@@ -1,4 +1,5 @@
 import type { ar } from './ar';
+import { chatThemeEn } from './chat-theme.en';
 import { partnerEn } from './partner.en';
 import { keysEn } from './keys.en';
 import { replyEn } from './reply.en';
@@ -13,6 +14,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   ...mediaEn,
   ...treeEn,
   ...keysEn,
+  ...chatThemeEn,
   ...partnerEn,
   ...replyEn,
   ...memoriesFlowEn,
