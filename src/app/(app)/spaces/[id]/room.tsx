@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Banner, Button, Dialog, OfflineBanner } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
-import { RoomTodayBanner } from '@/features/dates/components/room-today-banner';
+import { TodayDatePill } from '@/features/dates/components/today-date-pill';
 import { PingButton } from '@/features/pings/components/ping-button';
 import { BoardCanvas, type Brush } from '@/features/room/board/components/board-canvas';
 import { NightSky } from '@/features/room/board/components/night-sky';
@@ -164,6 +164,10 @@ export default function RoomScreen() {
                 }
               />
             </View>
+            {/* Between the two pills and out of the header, so nothing moves for it. */}
+            <View pointerEvents="box-none" style={[styles.datePill, { top: topHeight }]}>
+              <TodayDatePill spaceId={id} canAdd={!!partnerId} held={!!secret} />
+            </View>
           </>
         )}
 
@@ -183,7 +187,6 @@ export default function RoomScreen() {
             onDates={() => go('room-dates')}
           />
           <OfflineBanner />
-          <RoomTodayBanner spaceId={id} />
           {alone ? (
             <>
               <Banner tone="warning" message={t('room.err.noPartner')} />
@@ -295,6 +298,12 @@ const styles = StyleSheet.create({
   side: { position: 'absolute' },
   sideStart: { start: Spacing.two },
   sideEnd: { end: Spacing.two },
+  datePill: {
+    position: 'absolute',
+    start: Spacing.six + Spacing.two,
+    end: Spacing.six + Spacing.two,
+    alignItems: 'center',
+  },
   dock: {
     position: 'absolute',
     start: Spacing.snug,

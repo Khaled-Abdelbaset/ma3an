@@ -53,7 +53,8 @@ begin
   perform public.join_room(code);
   perform pg_temp.act(a);
 
-  insert into public.special_dates (space_id, title, date) values (k, 'Met', '2020-02-02')
+  insert into public.special_dates (space_id, title, date, at_time)
+  values (k, 'Met', '2020-02-02', '18:00')
   returning id into d2;
   s1 := (public.draw_stroke(k, gen_random_uuid(), 1::smallint, '{1,1,2,2}'::smallint[])).id;
   perform public.set_room_name(k, 'Home');
@@ -115,6 +116,11 @@ begin
     (public.check_room_lock(k, '2024-05-01') ->> 'ok')::boolean);
   perform public.set_room_name(k, '');
 
+  -- The time of a date is a readable value too (V6-11).
+  perform pg_temp.check_('no readable time', pg_temp.throws(
+    format('update public.special_dates set at_time = %L where id = %L', '10:00', d2),
+    'sealed_room'));
+
   -- Sealed writes.
   perform pg_temp.check_('date: an old epoch is refused', pg_temp.throws(
     format('insert into public.special_dates (id, space_id, sealed, epoch) values (%L, %L, %L, 2)',
@@ -174,7 +180,7 @@ begin
   perform pg_temp.act(a);
   perform pg_temp.check_('old rows: a date is taken',
     public.seal_existing(k, 'special_dates', d2, v, 1));
-  perform pg_temp.check_('old rows: a date is replaced', (select title is null and sealed = v from public.special_dates where id = d2));
+  perform pg_temp.check_('old rows: a date is replaced', (select title is null and at_time is null and sealed = v from public.special_dates where id = d2));
   perform pg_temp.check_('old rows: safe to repeat',
     not public.seal_existing(k, 'special_dates', d2, v2, 1));
   perform pg_temp.check_('old rows: a stroke is taken',

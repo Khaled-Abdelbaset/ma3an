@@ -16,7 +16,7 @@ function fail(e: unknown): { data: null; error: string } {
 }
 
 const COLUMNS =
-  'id, space_id, title, date, repeat, direction, icon, reminder_offsets, show_on_home, sealed, epoch';
+  'id, space_id, title, date, at_time, repeat, direction, icon, reminder_offsets, show_on_home, sealed, epoch';
 
 type StoredDate = Omit<SpecialDateRow, 'title' | 'date'> & {
   title: string | null;
@@ -64,6 +64,7 @@ export async function saveSpecialDate(
   const values = {
     title: draft.title.trim(),
     date: draft.date,
+    at_time: draft.time,
     ...kindColumns(draft.kind),
     icon: draft.icon,
     reminder_offsets: draft.offsets,
@@ -75,7 +76,13 @@ export async function saveSpecialDate(
     const rowId = id ?? newClientId();
     const stored =
       writer.mode === 'sealed'
-        ? { title: null, date: null, sealed: writer.seal(rowId, values), epoch: writer.epoch }
+        ? {
+            title: null,
+            date: null,
+            at_time: null,
+            sealed: writer.seal(rowId, values),
+            epoch: writer.epoch,
+          }
         : values;
     if (id) {
       // RLS hides a row I may not change, so nothing returned means nothing was saved.

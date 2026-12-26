@@ -9,6 +9,7 @@ import type { MessageValue } from './types';
 import { mediaEn } from './media.en';
 import { treeEn } from './tree.en';
 import { memoriesFlowEn } from './memories-flow.en';
+import { ourDatesEn } from './our-dates.en';
 import { pickerEn } from './picker.en';
 
 /** English. Must have exactly the keys of `ar.ts` (a missing or extra key is a compile error). */
@@ -22,6 +23,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   ...replyEn,
   ...laterLetterEn,
   ...memoriesFlowEn,
+  ...ourDatesEn,
   ...pickerEn,
   // Common
   'common.appName': 'Ma3an',
@@ -992,7 +994,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   // MA3-182: status and daily mood
   // CP2/CP3: special dates
   'dates.title': 'Our dates',
-  'dates.add': 'Add a date',
   'dates.emptyTitle': 'Your days start here',
   'dates.emptyMessage': 'Keep a day you are waiting for, or one you never forget.',
   'dates.needPartner': 'You add dates together. Adding opens once your partner joins.',
@@ -1061,8 +1062,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
     one: '{count} year',
     other: '{count} years',
   },
-  'dates.nextMilestone': 'Next: day {n}',
-  'dates.milestoneToday': 'A milestone today 🎉',
   'dates.anniversaryToday': 'Happy anniversary',
   'dates.countdownToday': 'The day is here',
   'dates.reminderToday': 'Today 🎉',

@@ -1,4 +1,4 @@
-import { t } from '@/i18n';
+import { t, type MessageKey } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 
 import type { DateIcon, DateView } from './logic';
@@ -19,6 +19,13 @@ export function shortDay(day: string): string {
   return `${digits(date)}/${digits(month)}/${digits(year)}`;
 }
 
+/** "26 December 2026" in the app's language and digits. */
+export function longDay(day: string): string {
+  const [year, month, date] = day.split('-').map(Number);
+  const digits = [...String(year)].map((d) => formatNumber(Number(d))).join('');
+  return `${formatNumber(date)} ${t(`moods.month.${month}` as MessageKey)} ${digits}`;
+}
+
 /** The big line of a date: what there is to say about it today. */
 export function headline(view: DateView): string {
   if (view.date.kind === 'together') return t('dates.daysTogether', { count: view.elapsed });
@@ -34,18 +41,4 @@ export function todayLine(view: DateView): string {
     return `${t('dates.anniversaryToday')} · ${t('dates.years', { count: view.years })}`;
   }
   return t('dates.countdownToday');
-}
-
-/** The quiet line under it. */
-export function detail(view: DateView): string {
-  if (view.date.kind === 'together') {
-    if (view.milestone !== null) return t('dates.milestoneToday');
-    return view.nextMilestone === null
-      ? shortDay(view.date.date)
-      : t('dates.nextMilestone', { n: view.nextMilestone });
-  }
-  if (view.date.kind === 'anniversary' && view.years > 0) {
-    return `${t('dates.years', { count: view.years })} · ${shortDay(view.next ?? view.date.date)}`;
-  }
-  return shortDay(view.date.date);
 }

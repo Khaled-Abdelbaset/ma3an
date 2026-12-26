@@ -7,6 +7,7 @@ const together = (date: string): SpecialDate => ({
   spaceId: 's',
   title: 'us',
   date,
+  time: null,
   kind: 'together',
   icon: 'heart',
   offsets: [],

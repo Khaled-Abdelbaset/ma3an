@@ -7,6 +7,7 @@ const date = (over: Partial<SpecialDate> & { id: string }): SpecialDate => ({
   spaceId: 's',
   title: over.id,
   date: '2027-06-01',
+  time: null,
   kind: 'countdown',
   icon: 'heart',
   offsets: [],

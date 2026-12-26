@@ -4,31 +4,43 @@ import { Pressable, StyleSheet } from 'react-native';
 import { AppText, Icon } from '@/components/ui';
 import { DateTimeSheet } from '@/components/ui/date-time-sheet';
 import { Radius, Sizes, Spacing } from '@/constants/theme';
+import { formatReminderTime, parseRemindAt } from '@/features/reminders/time';
 import { useTheme } from '@/hooks/use-theme';
+import { useTimeFormat } from '@/hooks/use-time-format';
 import { useTranslation } from '@/i18n';
 
 import { shortDay } from '../format';
 import type { DateKind } from '../logic';
 
-/** One big button onto the calendar, limited to the days that make sense. */
+/**
+ * One big button onto the calendar, limited to the days that make sense, with an optional time
+ * of day for a date that is an event.
+ */
 export function DayPicker({
   kind,
   value,
+  time,
   today,
   onChange,
 }: {
   kind: DateKind;
   value: string | null;
+  /** `HH:MM`, or null for all day. */
+  time: string | null;
   today: string;
-  onChange: (day: string) => void;
+  onChange: (day: string, time: string | null) => void;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [open, setOpen] = useState(false);
+  const { clock } = useTimeFormat();
+  const timed = kind !== 'together';
+  const parsed = timed ? parseRemindAt(time) : null;
 
   const min = kind === 'countdown' ? today : '1900-01-01';
   const max = kind === 'together' ? today : '2100-12-31';
-  const label = value ? shortDay(value) : t('dates.choose');
+  const day = value ? shortDay(value) : t('dates.choose');
+  const label = value && parsed ? `${day} · ${formatReminderTime(parsed, clock)}` : day;
 
   return (
     <>
@@ -43,13 +55,20 @@ export function DayPicker({
           {label}
         </AppText>
       </Pressable>
+      {timed ? (
+        <AppText variant="caption" color="textSecondary">
+          {t('ourDates.timeHint')}
+        </AppText>
+      ) : null}
       <DateTimeSheet
         visible={open}
-        mode="date"
+        mode={timed ? 'datetime' : 'date'}
+        timeOptional
+        time={time}
         date={value ?? today}
         min={min}
         max={max}
-        onDone={({ date }) => date && onChange(date)}
+        onDone={(picked) => picked.date && onChange(picked.date, timed ? picked.time : time)}
         onDismiss={() => setOpen(false)}
       />
     </>

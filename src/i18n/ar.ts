@@ -8,6 +8,7 @@ import type { MessageValue } from './types';
 import { mediaAr } from './media.ar';
 import { treeAr } from './tree.ar';
 import { memoriesFlowAr } from './memories-flow.ar';
+import { ourDatesAr } from './our-dates.ar';
 import { pickerAr } from './picker.ar';
 
 /**
@@ -25,6 +26,7 @@ export const ar = {
   ...replyAr,
   ...laterLetterAr,
   ...memoriesFlowAr,
+  ...ourDatesAr,
   ...pickerAr,
   // Common
   'common.appName': 'معًا',
@@ -1041,7 +1043,6 @@ export const ar = {
   // MA3-182: الحالة والمزاج اليومي
   // CP2/CP3: special dates
   'dates.title': 'تواريخنا',
-  'dates.add': 'إضافة تاريخ',
   'dates.emptyTitle': 'أيامكما الحلوة تبدأ هنا',
   'dates.emptyMessage': 'احفظوا يومًا تنتظرانه أو يومًا لا يُنسى.',
   'dates.needPartner': 'تضيفان التواريخ معًا. تعود الإضافة عند انضمام شريكك.',
@@ -1121,8 +1122,6 @@ export const ar = {
     many: '{count} سنة',
     other: '{count} سنة',
   },
-  'dates.nextMilestone': 'القادم: {n} يوم',
-  'dates.milestoneToday': 'محطة جديدة اليوم 🎉',
   'dates.anniversaryToday': 'ذكرى سعيدة',
   'dates.countdownToday': 'جاء اليوم المنتظر',
   'dates.reminderToday': 'اليوم 🎉',

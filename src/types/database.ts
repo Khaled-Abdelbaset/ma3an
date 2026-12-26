@@ -1001,6 +1001,7 @@ export type Database = {
         Row: {
           sealed: string | null;
           epoch: number | null;
+          at_time: string | null;
           created_at: string;
           created_by: string | null;
           date: string | null;
@@ -1018,6 +1019,7 @@ export type Database = {
         Insert: {
           sealed?: string | null;
           epoch?: number | null;
+          at_time?: string | null;
           created_at?: string;
           created_by?: string | null;
           date: string | null;
@@ -1034,6 +1036,7 @@ export type Database = {
         Update: {
           sealed?: string | null;
           epoch?: number | null;
+          at_time?: string | null;
           created_at?: string;
           created_by?: string | null;
           date?: string | null;
