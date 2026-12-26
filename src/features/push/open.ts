@@ -1,5 +1,7 @@
 import type { ImperativeRouter } from 'expo-router';
 
+import { askChatToCatchUp } from '@/features/room/chat-asked';
+
 import { notificationParams, notificationPath, spaceIdFromNotificationData } from './routing';
 
 /**
@@ -11,9 +13,11 @@ import { notificationParams, notificationPath, spaceIdFromNotificationData } fro
 export function openNotification(router: Pick<ImperativeRouter, 'push'>, data: unknown): boolean {
   const spaceId = spaceIdFromNotificationData(data);
   if (!spaceId) return false;
+  const pathname = notificationPath(data);
   router.push(
-    { pathname: notificationPath(data), params: notificationParams(data, spaceId) },
+    { pathname, params: notificationParams(data, spaceId) },
     { dangerouslySingular: true },
   );
+  if (pathname === '/spaces/[id]/room-chat') askChatToCatchUp(spaceId);
   return true;
 }

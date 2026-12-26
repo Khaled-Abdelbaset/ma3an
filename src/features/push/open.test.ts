@@ -1,3 +1,5 @@
+import { onChatAsked } from '@/features/room/chat-asked';
+
 import { openNotification } from './open';
 
 const SPACE = '0b9b3d0e-5a54-4e5b-9d1c-3f2b8a1c4d5e';
@@ -76,6 +78,15 @@ describe('openNotification', () => {
   it('keeps the screens of two spaces apart', () => {
     const open = push(home, 'spaces/[id]', { id: OTHER });
     expect(seen(tap(open, { spaceId: SPACE }))).toEqual(['index', 'spaces/[id]', 'spaces/[id]']);
+  });
+
+  it('asks an already open chat to fetch again, and only for the chat', () => {
+    const asked = jest.fn();
+    const stop = onChatAsked(asked);
+    tap(push(home, CHAT, { id: SPACE }), message);
+    tap(home, { spaceId: SPACE });
+    stop();
+    expect(asked.mock.calls).toEqual([[SPACE]]);
   });
 
   it('does nothing for a payload without a space', () => {

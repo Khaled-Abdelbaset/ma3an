@@ -1,6 +1,5 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { AppState } from 'react-native';
 
 import { useSession } from '@/features/auth/session-provider';
 import { useTranslation } from '@/i18n';
@@ -9,7 +8,7 @@ import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { errorText, unwrap } from '@/lib/query/unwrap';
 
 import { loadReceipts, markRoomRead, subscribeToRoom } from './api';
-import { catchUpRoom } from './catch-up';
+import { watchForReturns } from './catch-up';
 import { deleteForMe } from './delete-message';
 import { roomStore } from './local';
 import { chatPage, keepMessage } from './local/room';
@@ -119,30 +118,11 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     });
   }, [client, userId, spaceId]);
 
-  // Back from the background: what arrived meanwhile, whether or not Realtime noticed the gap.
+  // Back from the background or a tapped notification: what arrived meanwhile, whether or not
+  // Realtime noticed the gap.
   useEffect(() => {
     if (!userId) return;
-    // Each return starts over, and leaving the screen or the app ends the one in progress.
-    let turn = 0;
-    const refresh = () => {
-      refreshDerived(client, userId, spaceId);
-      for (const queryKey of [
-        queryKeys.roomMessages(userId, spaceId),
-        queryKeys.roomReceipts(userId, spaceId),
-        queryKeys.roomReactions(userId, spaceId),
-      ]) {
-        void client.invalidateQueries({ queryKey });
-      }
-    };
-    const sub = AppState.addEventListener('change', (next) => {
-      const mine = ++turn;
-      if (next !== 'active') return;
-      void catchUpRoom({ userId, spaceId }, refresh, () => mine !== turn);
-    });
-    return () => {
-      turn += 1;
-      sub.remove();
-    };
+    return watchForReturns(client, { userId, spaceId });
   }, [client, userId, spaceId]);
 
   const hidden = useHiddenIds(userId, spaceId);
