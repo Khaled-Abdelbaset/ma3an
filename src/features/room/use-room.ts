@@ -8,6 +8,7 @@ import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { errorText, unwrap } from '@/lib/query/unwrap';
 
 import { loadReceipts, markRoomRead, subscribeToRoom } from './api';
+import { watchForReturns } from './catch-up';
 import { deleteForMe } from './delete-message';
 import { roomStore } from './local';
 import { chatPage, keepMessage } from './local/room';
@@ -115,6 +116,13 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
         void client.invalidateQueries({ queryKey: reactionsKey });
       },
     });
+  }, [client, userId, spaceId]);
+
+  // Back from the background or a tapped notification: what arrived meanwhile, whether or not
+  // Realtime noticed the gap.
+  useEffect(() => {
+    if (!userId) return;
+    return watchForReturns(client, { userId, spaceId });
   }, [client, userId, spaceId]);
 
   const hidden = useHiddenIds(userId, spaceId);
