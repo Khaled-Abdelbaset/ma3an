@@ -1,15 +1,13 @@
-import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Icon, type IconName } from '@/components/ui';
+import { DateTimeSheet } from '@/components/ui/date-time-sheet';
 import { Radius, Sizes, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
-import { useTimeFormat } from '@/hooks/use-time-format';
 import { useTranslation } from '@/i18n';
 
-import { answerToDate, dateFields, timeFields, type AnswerFields as Fields } from '../logic';
+import { dateFields, pickerValue, timeFields, type AnswerFields as Fields } from '../logic';
 
 type Props = {
   label: string;
@@ -45,15 +43,15 @@ function PickerButton({ icon, label, shown, chosen, onPress }: PickerButtonProps
   );
 }
 
-/** A date chosen on the phone's calendar, with a clock for the time when asked. */
+/** A date chosen on a calendar, with a clock for the time when asked. */
 export function AnswerFields({ label, value, onChange, withTime, error }: Props) {
   const { t, formatNumber } = useTranslation();
-  const theme = useTheme();
-  const scheme = useColorScheme();
-  const { clock } = useTimeFormat();
-  const [open, setOpen] = useState<'date' | 'time' | null>(null);
-
-  const picked = answerToDate(value);
+  const [picking, setPicking] = useState<'date' | 'time'>('date');
+  const [open, setOpen] = useState(false);
+  const show = (which: 'date' | 'time') => {
+    setPicking(which);
+    setOpen(true);
+  };
   const two = (n: number) => `${formatNumber(Math.floor(n / 10))}${formatNumber(n % 10)}`;
   // Digit by digit, so a year never gets a thousands separator.
   const digits = (text: string) => [...text].map((d) => formatNumber(Number(d))).join('');
@@ -73,7 +71,7 @@ export function AnswerFields({ label, value, onChange, withTime, error }: Props)
         label={t('roomLock.field.date')}
         shown={dateShown}
         chosen={!!value.year}
-        onPress={() => setOpen('date')}
+        onPress={() => show('date')}
       />
       {withTime ? (
         <PickerButton
@@ -81,26 +79,23 @@ export function AnswerFields({ label, value, onChange, withTime, error }: Props)
           label={t('roomLock.field.time')}
           shown={timeShown}
           chosen={!!value.hour}
-          onPress={() => setOpen('time')}
+          onPress={() => show('time')}
         />
       ) : null}
-      {open ? (
-        <DateTimePicker
-          mode={open}
-          presentation="dialog"
-          value={picked}
-          minimumDate={open === 'date' ? new Date(1900, 0, 1) : undefined}
-          maximumDate={open === 'date' ? new Date(2100, 11, 31) : undefined}
-          is24Hour={clock === '24h'}
-          accentColor={theme.primary}
-          themeVariant={scheme}
-          onValueChange={(_event, date) => {
-            setOpen(null);
-            onChange({ ...value, ...(open === 'date' ? dateFields(date) : timeFields(date)) });
-          }}
-          onDismiss={() => setOpen(null)}
-        />
-      ) : null}
+      <DateTimeSheet
+        visible={open}
+        mode={picking}
+        {...pickerValue(value)}
+        fallbackTime="12:00"
+        onDone={({ date, time }) =>
+          onChange({
+            ...value,
+            ...(date ? dateFields(date) : null),
+            ...(time ? timeFields(time) : null),
+          })
+        }
+        onDismiss={() => setOpen(false)}
+      />
       {error ? (
         <AppText variant="caption" color="error" accessibilityLiveRegion="polite">
           {error}

@@ -1,23 +1,16 @@
-import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { AppText, Icon } from '@/components/ui';
+import { DateTimeSheet } from '@/components/ui/date-time-sheet';
 import { Radius, Sizes, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { toLocalDateString } from '@/lib/date';
 
 import { shortDay } from '../format';
 import type { DateKind } from '../logic';
 
-function localDate(day: string): Date {
-  const [year, month, date] = day.split('-').map(Number);
-  return new Date(year, month - 1, date, 12, 0);
-}
-
-/** One big button onto the phone's calendar, limited to the days that make sense. */
+/** One big button onto the calendar, limited to the days that make sense. */
 export function DayPicker({
   kind,
   value,
@@ -31,13 +24,10 @@ export function DayPicker({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const scheme = useColorScheme();
   const [open, setOpen] = useState(false);
 
   const min = kind === 'countdown' ? today : '1900-01-01';
   const max = kind === 'together' ? today : '2100-12-31';
-  const shown = value ?? today;
-  const start = shown < min ? min : shown > max ? max : shown;
   const label = value ? shortDay(value) : t('dates.choose');
 
   return (
@@ -53,22 +43,15 @@ export function DayPicker({
           {label}
         </AppText>
       </Pressable>
-      {open ? (
-        <DateTimePicker
-          mode="date"
-          presentation="dialog"
-          value={localDate(start)}
-          minimumDate={localDate(min)}
-          maximumDate={localDate(max)}
-          accentColor={theme.primary}
-          themeVariant={scheme}
-          onValueChange={(_event, date) => {
-            setOpen(false);
-            onChange(toLocalDateString(date));
-          }}
-          onDismiss={() => setOpen(false)}
-        />
-      ) : null}
+      <DateTimeSheet
+        visible={open}
+        mode="date"
+        date={value ?? today}
+        min={min}
+        max={max}
+        onDone={({ date }) => date && onChange(date)}
+        onDismiss={() => setOpen(false)}
+      />
     </>
   );
 }

@@ -1,4 +1,3 @@
-import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
@@ -13,10 +12,9 @@ import {
   ScreenHeader,
   TextField,
 } from '@/components/ui';
+import { DateTimeSheet } from '@/components/ui/date-time-sheet';
 import { Radius, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
-import { useTimeFormat } from '@/hooks/use-time-format';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { formatClockTime, toLocalDateString } from '@/lib/date';
 
@@ -56,7 +54,7 @@ const IDEAS = [
 /** Week days from Saturday, as the Egyptian week runs. */
 const WEEK = [6, 0, 1, 2, 3, 4, 5];
 
-type Picking = 'date' | 'time' | 'until' | null;
+type Picking = 'date' | 'time' | 'until';
 
 /** MS7: the words, the moment, how often, then a look before saving. */
 export function ScheduleFlow({
@@ -69,14 +67,17 @@ export function ScheduleFlow({
   onSaved,
 }: Props) {
   const theme = useTheme();
-  const scheme = useColorScheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const { clock } = useTimeFormat();
   const [draft, setDraft] = useState(initial);
   const [index, setIndex] = useState(0);
   const [custom, setCustom] = useState(editing);
-  const [picking, setPicking] = useState<Picking>(null);
+  const [picking, setPicking] = useState<Picking>('date');
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const pick = (which: Picking) => {
+    setPicking(which);
+    setPickerOpen(true);
+  };
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const step = STEPS[index];
@@ -114,7 +115,6 @@ export function ScheduleFlow({
   }
 
   const quick = quickChoices();
-  const at = draft.date && draft.time ? toInstant(draft.date, draft.time) : null;
   const first = firstSend(draft);
   const isQuick = (date: string, time: string) =>
     !custom && draft.date === date && draft.time === time;
@@ -198,7 +198,7 @@ export function ScheduleFlow({
                 title={draft.date ? dayLabel(draft.date) : t('later.when.chooseDate')}
                 variant="outline"
                 icon="calendar"
-                onPress={() => setPicking('date')}
+                onPress={() => pick('date')}
               />
               <Button
                 title={
@@ -208,7 +208,7 @@ export function ScheduleFlow({
                 }
                 variant="outline"
                 icon="clock-outline"
-                onPress={() => setPicking('time')}
+                onPress={() => pick('time')}
               />
             </View>
           ) : null}
@@ -257,7 +257,7 @@ export function ScheduleFlow({
               <Chip
                 label={draft.until ? dayLabel(draft.until) : t('later.repeat.endOn')}
                 selected={draft.until !== null}
-                onPress={() => setPicking('until')}
+                onPress={() => pick('until')}
               />
             </View>
           ) : null}
@@ -282,29 +282,20 @@ export function ScheduleFlow({
         </>
       ) : null}
 
-      {picking ? (
-        <DateTimePicker
-          mode={picking === 'time' ? 'time' : 'date'}
-          presentation="dialog"
-          value={
-            picking === 'until' && draft.until
-              ? toInstant(draft.until, '12:00')
-              : (at ?? (draft.date ? toInstant(draft.date, '12:00') : new Date()))
-          }
-          minimumDate={picking === 'time' ? undefined : new Date()}
-          is24Hour={clock === '24h'}
-          accentColor={theme.primary}
-          themeVariant={scheme}
-          onValueChange={(_event, date) => {
-            const which = picking;
-            setPicking(null);
-            if (which === 'time') change({ time: toTime(date) });
-            else if (which === 'until') change({ until: toLocalDateString(date) });
-            else change({ date: toLocalDateString(date) });
-          }}
-          onDismiss={() => setPicking(null)}
-        />
-      ) : null}
+      <DateTimeSheet
+        visible={pickerOpen}
+        mode={picking === 'time' ? 'time' : 'date'}
+        date={picking === 'until' ? (draft.until ?? draft.date) : draft.date}
+        time={draft.time}
+        min={toLocalDateString()}
+        fallbackTime={toTime(new Date())}
+        onDone={({ date, time }) => {
+          if (picking === 'time') change({ time });
+          else if (picking === 'until') change({ until: date });
+          else change({ date });
+        }}
+        onDismiss={() => setPickerOpen(false)}
+      />
     </KeyboardScreen>
   );
 }

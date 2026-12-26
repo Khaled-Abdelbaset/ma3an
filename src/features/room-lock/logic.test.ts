@@ -1,7 +1,7 @@
 import {
   EMPTY_ANSWER,
-  answerToDate,
   dateFields,
+  pickerValue,
   timeFields,
   isRoomRoute,
   isSoftRoute,
@@ -104,17 +104,14 @@ describe('server answers', () => {
 });
 
 describe('picker values', () => {
-  const now = new Date(2026, 11, 24, 8, 30);
-
-  it('opens on today at noon when nothing is chosen', () => {
-    expect(answerToDate(EMPTY_ANSWER, now)).toEqual(new Date(2026, 11, 24, 12, 0));
+  it('has nothing to open on until something is chosen', () => {
+    expect(pickerValue(EMPTY_ANSWER)).toEqual({ date: null, time: null });
   });
 
   it('keeps a picked day and time through to the server answer', () => {
-    const picked = new Date(2019, 1, 28, 21, 5);
-    const chosen = { ...dateFields(picked), ...timeFields(picked) };
-    expect(answerToDate(chosen, now)).toEqual(picked);
-    expect(parseAnswer(chosen, true)).toEqual({ date: '2019-02-28', time: '21:05' });
+    const chosen = { ...dateFields('2019-02-08'), ...timeFields('09:05') };
+    expect(pickerValue(chosen)).toEqual({ date: '2019-02-08', time: '09:05' });
+    expect(parseAnswer(chosen, true)).toEqual({ date: '2019-02-08', time: '09:05' });
   });
 });
 
