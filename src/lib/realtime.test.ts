@@ -94,6 +94,7 @@ describe('actionsForChange', () => {
   it('invalidates the appearance when the space row changes', () => {
     const actions = actionsForChange(change('spaces', 'UPDATE', { id: 's1', title: 'x' }));
     expect(actions[0]).toEqual({ kind: 'invalidate', what: 'appearance', spaceId: 's1' });
+    expect(actions).toContainEqual({ kind: 'invalidate', what: 'chatTheme', spaceId: 's1' });
   });
 });
 

@@ -1084,6 +1084,7 @@ export type Database = {
           key_epoch: number;
           key_stale: boolean;
           seal_old_ok: boolean;
+          chat_theme: string | null;
           room_name_sealed: string | null;
           room_name_epoch: number | null;
           background_color: string | null;
@@ -1106,6 +1107,7 @@ export type Database = {
           key_epoch?: number;
           key_stale?: boolean;
           seal_old_ok?: boolean;
+          chat_theme?: string | null;
           room_name_sealed?: string | null;
           room_name_epoch?: number | null;
           background_color?: string | null;
@@ -1127,6 +1129,7 @@ export type Database = {
           key_epoch?: number;
           key_stale?: boolean;
           seal_old_ok?: boolean;
+          chat_theme?: string | null;
           room_name_sealed?: string | null;
           room_name_epoch?: number | null;
           background_color?: string | null;
@@ -1720,6 +1723,10 @@ export type Database = {
       mark_room_read: {
         Args: { p_message: string; p_space: string };
         Returns: undefined;
+      };
+      set_chat_theme: {
+        Args: { p_color: string | null; p_space: string };
+        Returns: string | null;
       };
       set_room_name: {
         Args: { p_name: string; p_space: string };
