@@ -24,6 +24,7 @@ const nothing = {
   daysTitle: null,
   daysIcon: null,
   next: null,
+  nextWhen: null,
   nextIcon: null,
 };
 
@@ -50,12 +51,15 @@ describe('cardDates', () => {
     expect(card.daysTitle).toBe('us');
   });
 
-  it('puts the time left before the name of the next date', () => {
-    const { next } = cardDates([date({ id: 'far', date: '2028-01-01' }), trip], today);
-    expect(next).toBe(
-      t('roomCard.next', { left: t('dates.daysLeft', { count: 12 }), title: 'trip' }),
-    );
-    expect(next?.startsWith(t('dates.daysLeft', { count: 12 }))).toBe(true);
+  it('gives the next date its name and, apart from it, the time left', () => {
+    const card = cardDates([date({ id: 'far', date: '2028-01-01' }), trip], today);
+    expect(card.next).toBe('trip');
+    expect(card.nextWhen).toBe(t('dates.daysLeft', { count: 12 }));
+  });
+
+  it('adds the time of day when the date has one', () => {
+    const { nextWhen } = cardDates([{ ...trip, time: '21:30' }], today);
+    expect(nextWhen?.startsWith(`${t('dates.daysLeft', { count: 12 })} · `)).toBe(true);
   });
 
   it('gives each named date the icon chosen for it', () => {
@@ -110,6 +114,7 @@ describe('cardLabel', () => {
         dates.days,
         'us',
         dates.next,
+        dates.nextWhen,
         'happy',
         t('roomCard.newChat'),
         t('roomCard.newSecret'),

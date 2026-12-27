@@ -2,6 +2,7 @@ import type { IconName } from '@/components/ui';
 import { ICON_NAME, headline, todayLine } from '@/features/dates/format';
 import { daysBetween, homeDates, type SpecialDate } from '@/features/dates/logic';
 import { t } from '@/i18n';
+import { formatClockTime } from '@/lib/date';
 
 import type { Unread } from './menu/logic';
 
@@ -9,6 +10,13 @@ import type { Unread } from './menu/logic';
 const MAX_CELEBRATIONS = 2;
 
 export type Celebration = { id: string; icon: IconName; title: string; line: string };
+
+/** `time` is the date's own `HH:MM`, when it was given one. */
+function when(left: string, time: string | null): string {
+  if (!time) return left;
+  const [hours, minutes] = time.split(':').map(Number);
+  return `${left} · ${formatClockTime(new Date(2000, 0, 1, hours, minutes))}`;
+}
 
 export type CardDates = {
   /** The special days that are today. */
@@ -18,9 +26,11 @@ export type CardDates = {
   /** The name of the date `days` counts from, and the icon chosen for it. */
   daysTitle: string | null;
   daysIcon: IconName | null;
-  /** "12 days to go · Our trip". The time comes first, so a long name never hides it. */
+  /** The name of the next date. */
   next: string | null;
-  /** The icon chosen for the date `next` names. */
+  /** "12 days to go", with its time when it has one. It has its own line under the name. */
+  nextWhen: string | null;
+  /** The icon chosen for the next date. */
   nextIcon: IconName | null;
 };
 
@@ -49,7 +59,8 @@ export function cardDates(dates: readonly SpecialDate[], today: string): CardDat
       : null,
     daysTitle: counted?.title ?? null,
     daysIcon: counted ? ICON_NAME[counted.icon] : null,
-    next: next ? t('roomCard.next', { left: headline(next), title: next.date.title }) : null,
+    next: next?.date.title ?? null,
+    nextWhen: next ? when(headline(next), next.date.time) : null,
     nextIcon: next ? ICON_NAME[next.date.icon] : null,
   };
 }
@@ -90,13 +101,14 @@ export function cardLabel(card: {
   status: string | null;
   marks: readonly Mark[];
 }): string {
-  const { celebrations, days, daysTitle, next } = card.dates;
+  const { celebrations, days, daysTitle, next, nextWhen } = card.dates;
   return [
     card.title,
     ...celebrations.flatMap((c) => [c.title, c.line]),
     days,
     daysTitle,
     next,
+    nextWhen,
     card.status,
     ...card.marks.map((mark) => mark.label),
     t('roomCard.enter'),
