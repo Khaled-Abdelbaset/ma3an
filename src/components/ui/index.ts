@@ -18,6 +18,8 @@ export * from './segmented-control';
 export * from './stepper';
 export * from './avatar-stack';
 export * from './bottom-sheet';
+export * from './drawer';
+export * from './search-field';
 export * from './list-row';
 export * from './skeletons';
 export * from './switch-row';

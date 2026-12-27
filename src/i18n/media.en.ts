@@ -123,7 +123,10 @@ export const mediaEn: Record<keyof typeof mediaAr, MessageValue> = {
   'media.camera.choose': 'Choose a photo',
   'media.camera.denied':
     'Ma3an may not use the camera. You can allow it in your phone’s settings, or choose a photo instead.',
-  'panel.tabs': 'Stickers or sounds',
+  'panel.tabs': 'Emoji, stickers or sounds',
+  'panel.emoji': 'Emoji',
+  'panel.backspace': 'Delete',
+  'panel.keyboard': 'Keyboard',
   'panel.stickers': 'Stickers',
   'panel.sounds': 'Sounds',
 };

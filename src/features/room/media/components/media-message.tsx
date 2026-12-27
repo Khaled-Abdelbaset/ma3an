@@ -76,7 +76,10 @@ export const MediaMessage = memo(function MediaMessage({
     media.kind === 'photo' && !pending && row.data ? photoPath(spaceId, media.id, true) : null,
   );
   const [viewing, setViewing] = useState(false);
-  const full = useMediaFile(viewing && !local ? photoPath(spaceId, media.id) : null);
+  // The bubble shows the photo itself: the small one is blurry at this size.
+  const full = useMediaFile(
+    media.kind === 'photo' && !pending && row.data ? photoPath(spaceId, media.id) : null,
+  );
   const voice = useMediaFile(
     media.kind === 'voice' && !pending && row.data ? voicePath(spaceId, media.id) : null,
   );
@@ -128,7 +131,10 @@ export const MediaMessage = memo(function MediaMessage({
         onLongPress={hold}
       >
         <Image
-          source={local ? { uri: local.thumbUri } : thumb}
+          source={local ? { uri: local.uri } : full}
+          // The small one, while the photo is on its way or when it cannot be fetched.
+          placeholder={local ? { uri: local.thumbUri } : thumb}
+          placeholderContentFit="cover"
           style={[
             styles.photo,
             { height: PHOTO_WIDTH / ratio, backgroundColor: theme.surfaceSoft },

@@ -431,6 +431,8 @@ export const ar = {
   'theme.dark': 'غامق',
   'theme.hint': 'اختيارك بيتحفظ على الموبايل ده وبيبان على طول.',
   'ui.sheet.close': 'اقفل',
+  'ui.drawer.expand': 'كبّر',
+  'ui.drawer.collapse': 'صغّر',
 
   // Home redesign (MA3-262)
   'homeR5.greetingMorning': 'صباح الخير يا {name}',
@@ -1269,7 +1271,6 @@ export const ar = {
   'sticker.tab.emoji': 'الإيموجي',
   'sticker.tab.moods': 'حالاتنا',
   'sticker.library.open': 'دوّر على أكتر',
-  'sticker.library.title': 'مكتبة الملصقات',
   'sticker.library.search': 'دوّر في الملصقات',
   'sticker.library.all': 'الكل',
   'sticker.library.none': 'مفيش ملصق كده.',

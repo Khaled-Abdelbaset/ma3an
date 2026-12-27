@@ -1,42 +1,29 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
-  FlatList,
+  KeyboardAvoidingView,
+  Modal,
   Pressable,
-  ScrollView,
   StyleSheet,
-  TextInput,
   useWindowDimensions,
+  View,
 } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, BottomSheet } from '@/components/ui';
-import { FontFamily, MinTarget, Radius, Sizes, Spacing, Typography } from '@/constants/theme';
+import { Drawer } from '@/components/ui';
+import { Spacing } from '@/constants/theme';
 import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
 import { useTheme } from '@/hooks/use-theme';
-import { useTranslation, type MessageKey } from '@/i18n';
-import { haptic } from '@/lib/motion';
+import { useTranslation } from '@/i18n';
 
-import { REACTION_GROUPS, type ReactionGroup } from '../catalog';
-import { searchEmojis } from '../search';
-import { useRecentReactions } from '../use-recent-reactions';
+import { EmojiBrowser } from './emoji-browser';
 
-type Tab = 'recent' | ReactionGroup;
-
-const ICONS: Record<Tab, string> = {
-  recent: '🕘',
-  smileys: '😀',
-  people: '👋',
-  animals: '🐻',
-  food: '🍔',
-  travel: '🚗',
-  activities: '⚽',
-  objects: '💡',
-  symbols: '🔣',
-  flags: '🏳️',
-};
+/** How much of the screen the drawer covers when it opens. */
+const LOW_SHARE = 0.55;
 
 /**
- * Every emoji, one category at a time or found by its name, opening on the last used. One tap
- * reacts and closes.
+ * Every emoji in a drawer over the chat, the last used first: a swipe up opens it taller, a swipe
+ * down or a tap outside closes it. One tap reacts and closes.
  */
 export function MoreReactionsSheet({
   visible,
@@ -53,124 +40,65 @@ export function MoreReactionsSheet({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { recent, used } = useRecentReactions(userId);
+  const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const [chosen, setChosen] = useState<Tab | null>(null);
   const keyboardOpen = useKeyboardOpen();
-  const [query, setQuery] = useState('');
-  // The next opening starts without the last search.
-  if (!visible && query) setQuery('');
-  const searching = query.trim().length > 0;
-  const found = useMemo(() => searchEmojis(query), [query]);
-  const tabs = [
-    ...(recent.length > 0 ? [{ id: 'recent' as const, emojis: recent }] : []),
-    ...REACTION_GROUPS,
-  ];
-  const tab = tabs.find((group) => group.id === chosen) ?? tabs[0];
-  const width = window.width - Sizes.sheetPadding * 2;
-  const columns = Math.max(1, Math.floor(width / MinTarget));
-  const title = searching ? t('reaction.results') : t(`reaction.group.${tab.id}` as MessageKey);
+  const [mounted, setMounted] = useState(visible);
+  /** The height above the keyboard. */
+  const [area, setArea] = useState(window.height);
+  if (visible && !mounted) setMounted(true);
+  const inset = keyboardOpen ? 0 : insets.bottom;
+  const high = area - insets.top - Spacing.two - inset;
+
   return (
-    <BottomSheet
-      visible={visible}
-      onDismiss={onClose}
-      accessibilityLabel={t('reaction.moreTitle')}
-      // The grid scrolls by itself, and only as many rows as show are drawn.
-      fixed
+    <Modal
+      visible={mounted}
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
     >
-      <TextInput
-        value={query}
-        onChangeText={setQuery}
-        placeholder={t('reaction.search')}
-        accessibilityLabel={t('reaction.search')}
-        placeholderTextColor={theme.textSecondary}
-        selectionColor={theme.primary}
-        autoCorrect={false}
-        returnKeyType="search"
-        maxFontSizeMultiplier={1.5}
-        style={[styles.search, { backgroundColor: theme.pill, color: theme.text }]}
-      />
-      {searching ? null : (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          accessibilityRole="tablist"
-        >
-          {tabs.map((group) => (
-            <Pressable
-              key={group.id}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: group.id === tab.id }}
-              accessibilityLabel={t(`reaction.group.${group.id}` as MessageKey)}
-              onPress={() => setChosen(group.id)}
-              style={[styles.item, group.id === tab.id && { backgroundColor: theme.pill }]}
-            >
-              <AppText style={styles.tab} maxFontSizeMultiplier={1.3}>
-                {ICONS[group.id]}
-              </AppText>
-            </Pressable>
-          ))}
-        </ScrollView>
-      )}
-      <AppText variant="label" color="textSecondary" accessibilityRole="header">
-        {title}
-      </AppText>
-      <FlatList
-        // A new list for each category, so it starts at its top.
-        key={`${searching ? 'search' : tab.id}-${columns}`}
-        data={searching ? found : tab.emojis}
-        keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<AppText color="textSecondary">{t('reaction.noResults')}</AppText>}
-        keyExtractor={(emoji) => emoji}
-        numColumns={columns}
-        initialNumToRender={8}
-        windowSize={5}
-        // Shorter with the keyboard up, so the field stays on the screen.
-        style={{ height: Math.round(window.height * (keyboardOpen ? 0.22 : 0.4)) }}
-        renderItem={({ item: emoji }) => (
+      <GestureHandlerRootView style={styles.flex}>
+        <KeyboardAvoidingView style={styles.flex} behavior="padding">
           <Pressable
+            style={[StyleSheet.absoluteFill, { backgroundColor: theme.overlay }]}
+            onPress={onClose}
             accessibilityRole="button"
-            accessibilityState={{ selected: mine === emoji }}
-            accessibilityLabel={t(mine === emoji ? 'reaction.remove' : 'reaction.add', { emoji })}
-            onPress={() => {
-              haptic.tap();
-              if (mine !== emoji) used(emoji);
-              onPick(emoji);
-            }}
-            style={[
-              styles.item,
-              { width: width / columns },
-              mine === emoji && { backgroundColor: theme.blush },
-            ]}
+            accessibilityLabel={t('ui.sheet.close')}
+          />
+          <View
+            pointerEvents="box-none"
+            style={styles.root}
+            onLayout={(e) => setArea(e.nativeEvent.layout.height)}
           >
-            <AppText style={styles.emoji} maxFontSizeMultiplier={1.3}>
-              {emoji}
-            </AppText>
-          </Pressable>
-        )}
-      />
-    </BottomSheet>
+            <View
+              accessibilityViewIsModal
+              accessibilityLabel={t('reaction.moreTitle')}
+              onAccessibilityEscape={onClose}
+            >
+              <Drawer
+                open={visible}
+                low={Math.round(window.height * LOW_SHARE)}
+                high={high}
+                inset={inset}
+                // The sheet covers the screen and lifts itself above the keyboard.
+                keyboardOpen={false}
+                onClose={onClose}
+                onClosed={() => setMounted(false)}
+                color={theme.surface}
+              >
+                <EmojiBrowser userId={userId} selected={mine} onPick={onPick} />
+              </Drawer>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  item: {
-    minWidth: MinTarget,
-    height: MinTarget,
-    marginBottom: Spacing.half,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  search: {
-    minHeight: MinTarget,
-    borderRadius: Radius.pill,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.one,
-    fontFamily: FontFamily.regular,
-    fontSize: Typography.body.fontSize,
-  },
-  tab: { fontSize: 22, lineHeight: 30 },
-  emoji: { fontSize: 26, lineHeight: 36 },
+  flex: { flex: 1 },
+  root: { flex: 1, justifyContent: 'flex-end' },
 });

@@ -1,4 +1,4 @@
-import { panelMove, panelSlides } from './panel-motion';
+import { panelMove, panelSlides } from './drawer-motion';
 
 const still = { keyboardOpen: false, keyboardComing: false };
 
@@ -12,6 +12,10 @@ describe('the panel under the message bar', () => {
   it('waits for the keyboard to leave before it shows', () => {
     expect(panelMove({ ...still, open: true, keyboardOpen: true })).toBe('keep');
     expect(panelSlides(false, true)).toBe(false);
+  });
+
+  it('stays while a field of its own has the keyboard', () => {
+    expect(panelMove({ ...still, open: true, keyboardOpen: true, typing: true })).toBe('panel');
   });
 
   it('holds its place until the keyboard it gives way to arrives', () => {

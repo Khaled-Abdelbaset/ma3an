@@ -7,6 +7,7 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   StyleSheet,
+  useWindowDimensions,
   View,
   type FlatListProps,
   type ViewInstance,
@@ -18,6 +19,7 @@ import {
   Banner,
   Button,
   Dialog,
+  Drawer,
   DropdownMenu,
   EmptyState,
   IconButton,
@@ -33,11 +35,10 @@ import { NO_REACTIONS, nextBurst, type Burst } from '@/features/reactions/logic'
 import { useReactions } from '@/features/reactions/use-reactions';
 import { setOpenRoom } from '@/features/room/active-room';
 import { ChatMore } from '@/features/room/components/chat-more';
-import { Composer } from '@/features/room/components/composer';
+import { Composer, type ComposerHandle } from '@/features/room/components/composer';
 import { FloatingDay, type FloatingDayHandle } from '@/features/room/components/floating-day';
 import { MessageBubble } from '@/features/room/components/message-bubble';
 import { ChatPanel } from '@/features/room/components/chat-panel';
-import { PanelSlot } from '@/features/room/components/panel-slot';
 import { PartnerHeader } from '@/features/room/components/partner-header';
 import { dayLabel } from '@/features/room/day-label';
 import { dayOfTop } from '@/features/room/floating-day';
@@ -121,6 +122,11 @@ type Viewable = Parameters<NonNullable<FlatListProps<ThreadItem>['onViewableItem
 /** A row counts as in sight as soon as any of it is. Must keep its identity for the list. */
 const VIEWABILITY = { itemVisiblePercentThreshold: 1 };
 
+/** The height the drawer under the message bar opens at, and how much chat its tallest leaves. */
+const DRAWER_LOW = 380;
+const DRAWER_LOW_SHARE = 0.48;
+const CHAT_PEEK = 64;
+
 /** MA3-179: the Room's chat, messages and stickers. The Room home is the board (room.tsx). */
 export default function RoomChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -153,6 +159,11 @@ function RoomChat({ id }: { id: string }) {
     floatingDay.current?.see(dayOfTop(viewableItems));
   }, []);
   const [stickersOpen, setStickersOpen] = useState(false);
+  const composer = useRef<ComposerHandle>(null);
+  /** The height above the keyboard, and what the message bar takes of it. */
+  const [area, setArea] = useState(0);
+  const [composerHeight, setComposerHeight] = useState(0);
+  const { height: windowHeight } = useWindowDimensions();
   const [sheet, setSheet] = useState<ComposerSheet | null>(null);
   /** The emoji floating up after a reaction is picked, and the message it was picked for. */
   const [burst, setBurst] = useState<(Burst & { messageId: string }) | null>(null);
@@ -228,10 +239,18 @@ function RoomChat({ id }: { id: string }) {
     list.current?.scrollToOffset({ offset: 0, animated: false });
   }
 
-  // The panel takes the keyboard's place.
-  function toggleStickers() {
-    if (!stickersOpen) Keyboard.dismiss();
-    setStickersOpen(!stickersOpen);
+  // What the drawer may grow to: the chat gives way, the header and the message bar stay.
+  const drawerInset = keyboardOpen ? 0 : insets.bottom;
+  const drawerLow = Math.min(DRAWER_LOW, Math.round(windowHeight * DRAWER_LOW_SHARE));
+  // With the keyboard up for a search, the drawer takes all there is.
+  const drawerHigh = area
+    ? area - headerHeight - composerHeight - drawerInset - (keyboardOpen ? 0 : CHAT_PEEK)
+    : drawerLow;
+
+  // The panel takes the keyboard's place. Giving it back is the message field taking focus.
+  function openStickers() {
+    Keyboard.dismiss();
+    setStickersOpen(true);
   }
 
   function react(messageId: string, emoji: string) {
@@ -311,6 +330,7 @@ function RoomChat({ id }: { id: string }) {
     <StickerSpace.Provider value={id}>
       {/* No background here: RoomMood paints it, so a change of mood can fade. */}
       <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+        <View style={styles.flex} onLayout={(e) => setArea(e.nativeEvent.layout.height)}>
         <View onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
           <View
             importantForAccessibility={selected ? 'no-hide-descendants' : 'auto'}
@@ -491,7 +511,10 @@ function RoomChat({ id }: { id: string }) {
 
         <PartnerPresence state={presence.partner} name={partnerName} />
 
-        <View style={styles.composer}>
+          <View
+            style={styles.composer}
+            onLayout={(e) => setComposerHeight(e.nativeEvent.layout.height)}
+          >
           {editing ? (
             <EditComposer
               key={editing.id}
@@ -509,12 +532,13 @@ function RoomChat({ id }: { id: string }) {
               />
             ) : null}
             <Composer
+                ref={composer}
               onSend={send}
               onType={presence.typed}
               onRecording={presence.recording}
               disabled={alone}
               stickersOpen={stickersOpen}
-              onToggleStickers={toggleStickers}
+                onOpenStickers={openStickers}
               onFocus={composerFocused}
               focusAsk={focusAsk}
               onCamera={() => {
@@ -528,17 +552,23 @@ function RoomChat({ id }: { id: string }) {
             />
           </View>
         </View>
-        <PanelSlot
+          <Drawer
           open={stickersOpen && !editing && !alone && !!userId}
+            low={drawerLow}
+            high={Math.max(0, drawerHigh)}
+            inset={drawerInset}
+            rest={drawerInset}
           keyboardOpen={keyboardOpen}
           keyboardComing={keyboardComing}
           onKeyboardLate={stopWaiting}
-          inset={insets.bottom}
+            onClose={closeStickers}
+            color={theme.surface}
         >
-          <View style={{ paddingBottom: insets.bottom }}>
             <ChatPanel
               spaceId={id}
               userId={userId ?? ''}
+              onEmoji={(emoji) => composer.current?.insert(emoji)}
+              onBackspace={() => composer.current?.backspace()}
               onSticker={sendSticker}
               onSound={(sound) => {
                 room.sendSound(sound);
@@ -546,8 +576,7 @@ function RoomChat({ id }: { id: string }) {
               }}
               onClose={closeStickers}
             />
-          </View>
-        </PanelSlot>
+          </Drawer>
         <ComposerSheets
           sheet={sheet}
           onClose={() => setSheet(null)}
@@ -626,6 +655,7 @@ function RoomChat({ id }: { id: string }) {
           actions={[{ label: t('room.ok'), onPress: reactions.clearError }]}
           onDismiss={reactions.clearError}
         />
+        </View>
       </KeyboardAvoidingView>
     </StickerSpace.Provider>
   );
@@ -640,7 +670,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     paddingBottom: Spacing.two,
   },
-  body: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
+  body: {
+    flex: 1,
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+    // A tall drawer squeezes it below what the pinned bar and banners need.
+    overflow: 'hidden',
+  },
   center: { flex: 1, justifyContent: 'center' },
   list: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   day: { alignSelf: 'center', paddingVertical: Spacing.two },
