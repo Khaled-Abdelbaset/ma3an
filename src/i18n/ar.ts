@@ -1289,7 +1289,6 @@ export const ar = {
   'roomCard.enter': 'اضغط للدخول',
   'roomCard.ourPlace': 'مكانكما الصغير',
   'roomCard.theirStatus': '{name}: {status}',
-  'roomCard.next': '{left} · {title}',
   'roomCard.newChat': 'رسالة جديدة في الدردشة',
   'roomCard.newScheduled': 'رسالة مجدولة وصلت',
   'roomCard.newSecret': 'رسالة سرية بانتظارك',

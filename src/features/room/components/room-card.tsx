@@ -220,16 +220,16 @@ function PairedCard({
         </View>
       ) : null}
       {dates.next ? (
-        <DateName icon={dates.nextIcon} color="textSecondary">
-          <AppText
-            variant="caption"
-            color="textSecondary"
-            numberOfLines={2}
-            style={[styles.centered, styles.dateText]}
-          >
-            {dates.next}
+        <View style={styles.center}>
+          <DateName icon={dates.nextIcon}>
+            <AppText variant="label" numberOfLines={2} style={[styles.centered, styles.dateText]}>
+              {dates.next}
+            </AppText>
+          </DateName>
+          <AppText variant="caption" color="textSecondary" style={styles.centered}>
+            {dates.nextWhen}
           </AppText>
-        </DateName>
+        </View>
       ) : null}
       {noDates ? (
         <AppText variant="caption" style={styles.centered}>

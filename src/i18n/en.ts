@@ -1214,7 +1214,6 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'roomCard.enter': 'Tap to go in',
   'roomCard.ourPlace': 'Your little place',
   'roomCard.theirStatus': '{name}: {status}',
-  'roomCard.next': '{left} · {title}',
   'roomCard.newChat': 'A new chat message',
   'roomCard.newScheduled': 'A scheduled message has arrived',
   'roomCard.newSecret': 'A secret message is waiting',
