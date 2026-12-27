@@ -31,6 +31,8 @@ type Props = {
   onSend: (text: string) => void;
   /** Words are being written (SM6). */
   onType?: () => void;
+  /** A voice note is being recorded, or no longer (V7-6). */
+  onRecording?: (on: boolean) => void;
   disabled?: boolean;
   stickersOpen: boolean;
   onToggleStickers: () => void;
@@ -56,6 +58,7 @@ type Props = {
 export function Composer({
   onSend,
   onType,
+  onRecording,
   disabled = false,
   stickersOpen,
   onToggleStickers,
@@ -74,6 +77,12 @@ export function Composer({
   // The mic swells under the finger.
   const { style: swell, onPressIn: swellUp, onPressOut: settle } = usePressScale(1.35);
   const holding = voice.phase === 'holding';
+  const recording = voice.ready && (holding || voice.phase === 'locked');
+  useEffect(() => {
+    if (!recording) return;
+    onRecording?.(true);
+    return () => onRecording?.(false);
+  }, [recording, onRecording]);
   // Anything past the finger: the buttons take the place of the bar.
   const locked = voice.phase !== 'idle' && !holding;
   const mic = empty || voice.phase !== 'idle';

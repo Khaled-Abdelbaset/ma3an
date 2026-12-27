@@ -46,6 +46,22 @@ async function inPages<T>(
   }
 }
 
+const newsListeners = new Set<(scope: Scope) => void>();
+
+/**
+ * Told as soon as new messages are in the copy, while the sync still asks for edits, hides and
+ * pins: the open chat must not wait for those to show what has arrived (V7-5).
+ */
+export function onNewsKept(listener: (scope: Scope) => void): () => void {
+  newsListeners.add(listener);
+  return () => void newsListeners.delete(listener);
+}
+
+async function keepNews(scope: Scope, rows: Message[], epoch: number) {
+  await roomStore.saveMessages(scope, rows, epoch);
+  if (rows.length > 0) newsListeners.forEach((listener) => listener(scope));
+}
+
 /** False when the server could not be asked for all of it; the next sync picks up from there. */
 async function run(scope: Scope): Promise<boolean> {
   const epoch = roomStore.epoch();
@@ -60,7 +76,7 @@ async function run(scope: Scope): Promise<boolean> {
   if (!newest) {
     const first = await loadMessages(spaceId, null);
     if (!first.data) return false;
-    await roomStore.saveMessages(scope, first.data, epoch);
+    await keepNews(scope, first.data, epoch);
     note(first.data);
     if (first.data.length < PAGE_SIZE) await roomStore.setValue(scope, 'complete', true, epoch);
     // An empty Room counts from the beginning, so whatever comes next is fetched whole.
@@ -70,24 +86,27 @@ async function run(scope: Scope): Promise<boolean> {
     const arrived = await inPages(
       (from) => loadMessagesSince(spaceId, before(newest), from),
       async (rows) => {
-        await roomStore.saveMessages(scope, rows, epoch);
+        await keepNews(scope, rows, epoch);
         note(rows);
         await roomStore.setValue(scope, 'newest', rows[rows.length - 1].created_at, epoch);
       },
     );
     if (!arrived) return false;
     const since = before(seen ?? newest);
-    const changed = await inPages(
-      (from) => loadChanges(spaceId, since, from),
-      async (rows) => {
-        await roomStore.updateMessages(scope, rows, epoch);
-        note(rows);
-      },
-    );
-    const hidden = await inPages(
-      (from) => loadHides(since, from),
-      (ids) => roomStore.removeMessages(scope, ids, epoch),
-    );
+    // Neither depends on the other; together they hold up the next sync for less long.
+    const [changed, hidden] = await Promise.all([
+      inPages(
+        (from) => loadChanges(spaceId, since, from),
+        async (rows) => {
+          await roomStore.updateMessages(scope, rows, epoch);
+          note(rows);
+        },
+      ),
+      inPages(
+        (from) => loadHides(since, from),
+        (ids) => roomStore.removeMessages(scope, ids, epoch),
+      ),
+    ]);
     if (!changed || !hidden) return false;
   }
 

@@ -4,7 +4,7 @@ import { loadPins } from '../reply/api';
 import type { Message } from '../types';
 import { loadChanges, loadHides, loadMessagesSince } from './api';
 import { roomStore } from './index';
-import { dropOldVoiceNotes, fillHistory, readPage, syncRoom } from './sync';
+import { dropOldVoiceNotes, fillHistory, onNewsKept, readPage, syncRoom } from './sync';
 
 jest.mock('../api', () => ({ loadMessages: jest.fn() }));
 jest.mock('../reply/api', () => ({ loadPins: jest.fn() }));
@@ -176,4 +176,28 @@ it('fetches everything that reaches a Room that was empty at the first sync', as
   await syncRoom(me);
   expect(await roomStore.page(me, null, PAGE_SIZE)).toHaveLength(1);
   expect(loadMessages).toHaveBeenCalledTimes(1);
+});
+
+it('tells of new messages before asking for edits, hides and pins', async () => {
+  jest.mocked(loadMessages).mockResolvedValueOnce(ok(range(1, 2)));
+  await syncRoom(me);
+
+  jest.mocked(loadMessagesSince).mockResolvedValue(ok([message(3)]));
+  // Not answered yet: the news must not wait for it.
+  let answer: () => void = () => {};
+  jest
+    .mocked(loadChanges)
+    .mockReturnValue(new Promise((resolve) => (answer = () => resolve(ok([])))));
+  const told = new Promise<string>((resolve) => {
+    const stop = onNewsKept((scope) => {
+      stop();
+      resolve(scope.spaceId);
+    });
+  });
+  const running = syncRoom(me);
+
+  expect(await told).toBe('room');
+  expect((await roomStore.page(me, null, PAGE_SIZE))[0].id).toBe('m003');
+  answer();
+  expect(await running).toBe(true);
 });

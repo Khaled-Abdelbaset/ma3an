@@ -24,9 +24,16 @@ function fail(e: unknown): { data: null; error: string } {
   };
 }
 
-/** The newest reactions of one Room. RLS limits them to my own, from when I joined. */
-export async function loadReactions(spaceId: string): Promise<Result<Reaction[]>> {
+/**
+ * The newest reactions of one Room. RLS limits them to my own, from when I joined. `known` are
+ * rows already opened: one whose sealed value is the same is not opened again.
+ */
+export async function loadReactions(
+  spaceId: string,
+  known: Reaction[] = [],
+): Promise<Result<Reaction[]>> {
   try {
+    const opened = new Map(known.flatMap((r) => (r.sealed ? [[r.id, r] as const] : [])));
     const { data, error } = await supabase
       .from('reactions')
       .select('*')
@@ -38,6 +45,8 @@ export async function loadReactions(spaceId: string): Promise<Result<Reaction[]>
     const open = await Promise.all(
       data.map(async (row) => {
         if (!row.sealed) return row;
+        const had = opened.get(row.id);
+        if (had?.sealed === row.sealed) return { ...row, emoji: had.emoji };
         const id = reactionRowId(row.target_type, row.target_id, row.user_id);
         const value = await openRoomRow<{ emoji: string }>(spaceId, 'reactions', id, row);
         // The database could not check this one.

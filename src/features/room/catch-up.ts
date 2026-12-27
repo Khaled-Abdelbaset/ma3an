@@ -38,6 +38,7 @@ export async function catchUpRoom(
 
 /** A sent photo or sound never changes, and a chat can have many on screen. */
 const changes = (query: Query) => query.queryKey[2] !== 'media' && query.queryKey[2] !== 'sound';
+const isReactions = (query: Query) => query.queryKey[3] === 'reactions';
 
 /**
  * Catches every open Room screen up when the app comes back to the front, and when a notification
@@ -57,13 +58,20 @@ export function watchForReturns(client: QueryClient, userId: string): () => void
   const refresh = () =>
     Promise.all([
       client.invalidateQueries(
-        { queryKey: ['room', userId], predicate: changes },
+        { queryKey: ['room', userId], predicate: (query) => changes(query) && !isReactions(query) },
         { throwOnError: true },
+      ),
+      // The one `start` asked for is waited for, not started over.
+      client.invalidateQueries(
+        { queryKey: ['room', userId], predicate: isReactions },
+        { throwOnError: true, cancelRefetch: false },
       ),
       client.invalidateQueries({ queryKey: ['status', userId] }, { throwOnError: true }),
     ]);
   const start = () => {
     const mine = ++turn;
+    // Reactions are no part of the sync, so they do not wait for it (V7-5).
+    void client.invalidateQueries({ queryKey: ['room', userId], predicate: isReactions });
     void catchUpRoom(sync, refresh, () => mine !== turn);
   };
   const app = AppState.addEventListener('change', (next) => {

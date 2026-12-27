@@ -1,4 +1,4 @@
-/** MA3-11 (SM6): the pure rules of "typing" and "here now". */
+/** MA3-11 (SM6), V7-6: the pure rules of "online", "typing" and "recording". */
 
 /** At most one "typing" event this often: they count against the free Realtime quota. */
 export const TYPING_EVERY_MS = 3000;
@@ -19,8 +19,14 @@ export function isHere(state: Record<string, unknown>, userId: string | undefine
   return !!userId && Array.isArray(state[userId]) && (state[userId] as unknown[]).length > 0;
 }
 
-export type PartnerState = 'typing' | 'here' | null;
+/** Is one of this person's connections recording a voice message? */
+export function isRecording(state: Record<string, unknown>, userId: string): boolean {
+  if (!isHere(state, userId)) return false;
+  return (state[userId] as { recording?: unknown }[]).some((meta) => meta.recording === true);
+}
 
-export function partnerState(here: boolean, typing: boolean): PartnerState {
-  return typing ? 'typing' : here ? 'here' : null;
+export type PartnerState = 'recording' | 'typing' | 'online' | null;
+
+export function partnerState(online: boolean, typing: boolean, recording: boolean): PartnerState {
+  return recording ? 'recording' : typing ? 'typing' : online ? 'online' : null;
 }
