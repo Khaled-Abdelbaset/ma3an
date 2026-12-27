@@ -18,10 +18,12 @@ Read `CLAUDE.md`, `docs/GIT_WORKFLOW.md` and `docs/ROOM_PLAN.md` too.
 
 ## Where things stand
 
-- Current build: **APK version 9** (`ma3an-v9-2026-12-27.apk`, version 8 plus the voice secret send fix): version 6 plus the version 6 test
-  findings (memory forest and extras, own pickers, chat themes, secrets changes, scheduled pop-up,
-  dates sheet, chat updating, notification sounds). Database and functions are up to date. 2230 app
-  tests passed. **Nothing has been tried on a phone.** Jira was updated on 2026-12-26 (sprints 22-25).
+- Current build: **APK version 10** (`ma3an-v10-2026-12-27.apk`): version 9 plus voice notes (one at a
+  time, seek, Played, raise to ear), all emojis with search, online stickers, faster chat and partner
+  status, read receipts on by default, drawer drag, envelopes, Egyptian Arabic, forest touch and leaves.
+  Database and functions are up to date. 2313 app tests passed. **Nothing has been tried on a phone.**
+  Jira: sprint "V10: our little love corner" (MA3-386 to MA3-404).
+  The tech lead review (a plan, not yet agreed) is on branch `MA3-322-tech-review`, not merged.
 - Live SQL tests: two account-deletion checks in `reactions.sql` fail only because the live table
   now holds real reactions.
 - Waiting on the owner: Google console steps (`docs/BACKUP_SETUP.md`); two-phone tests; a restore
