@@ -46,12 +46,12 @@ export function buildSitPush(input: {
   if (input.event === 'started') {
     return {
       title,
-      body: input.lang === 'ar' ? 'القعدة بدأت، تعالى 🤍' : 'Our sit-down has started. Come 🤍',
+      body: input.lang === 'ar' ? 'القعدة بدأت، تعالى 🤍' : 'Our Monthly Moment has started. Come 🤍',
     };
   }
   const day = dayText(input.day, input.lang);
   return {
     title,
-    body: input.lang === 'ar' ? `قعدتنا بقت يوم ${day}` : `Our sit-down is now on ${day}`,
+    body: input.lang === 'ar' ? `قعدتنا بقت يوم ${day}` : `Our Monthly Moment is now on ${day}`,
   };
 }

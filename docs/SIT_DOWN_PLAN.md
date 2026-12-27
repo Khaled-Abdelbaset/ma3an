@@ -1,8 +1,11 @@
-# Our monthly sit-down (قعدتنا)
+# Our Monthly Moment (قعدتنا)
 
 Approved by the owner on 2026-12-27/28. This document is how it is built.
 
 ## What it is
+
+In the app it is called **Our Monthly Moment** in English and **قعدتنا** in Arabic (the owner’s choice for
+English; Arabic still being confirmed). The couple can change the title. "Sit-down" is the name in code.
 
 Once a month, from the couple's own date, the two sit down together, each on their own phone.
 During the month each of them adds small things (something good, something that bothered them,
