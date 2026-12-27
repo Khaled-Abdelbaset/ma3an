@@ -14,6 +14,7 @@ import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 
 import { clockText } from '../clock-text';
+import { useEarpiece } from '../earpiece';
 import { nextSpeed } from '../logic';
 import { seekShare, useVoiceControl } from '../voice-playback';
 
@@ -107,6 +108,7 @@ function Playing({
   const player = useAudioPlayer(uri, { updateInterval: 100 });
   const status = useAudioPlayerStatus(player);
   const control = useVoiceControl(player);
+  useEarpiece(player, status.playing);
   const total = durationMs / 1000;
 
   useEffect(() => {

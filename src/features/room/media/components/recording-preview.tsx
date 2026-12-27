@@ -8,6 +8,7 @@ import { useTranslation } from '@/i18n';
 import { numberLineRow } from '@/lib/direction';
 
 import { clockText } from '../clock-text';
+import { useEarpiece } from '../earpiece';
 import type { LocalVoice } from '../logic';
 import { useVoiceControl } from '../voice-playback';
 import { ListenWave } from './waveforms';
@@ -30,6 +31,7 @@ function Playing({
   const player = useAudioPlayer(uri, { updateInterval: 100 });
   const status = useAudioPlayerStatus(player);
   const control = useVoiceControl(player);
+  useEarpiece(player, status.playing);
 
   useEffect(() => {
     void setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false });
