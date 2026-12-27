@@ -9,6 +9,7 @@ import { numberLineRow } from '@/lib/direction';
 
 import { clockText } from '../clock-text';
 import type { LocalVoice } from '../logic';
+import { useVoiceControl } from '../voice-playback';
 import { ListenWave } from './waveforms';
 
 /** Mounted on the first tap, so the file is read as it is at this pause. */
@@ -28,22 +29,21 @@ function Playing({
 }) {
   const player = useAudioPlayer(uri, { updateInterval: 100 });
   const status = useAudioPlayerStatus(player);
+  const control = useVoiceControl(player);
 
   useEffect(() => {
     void setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false });
   }, []);
   useEffect(() => {
-    if (toggled % 2 === 1) player.play();
-    else player.pause();
-  }, [player, toggled]);
+    if (toggled % 2 === 1) control.play(durationMs / 1000);
+    else control.pause();
+  }, [control, toggled, durationMs]);
   useEffect(() => {
     onState(status.playing);
   }, [onState, status.playing]);
   useEffect(() => {
-    if (!status.didJustFinish) return;
-    player.pause();
-    void player.seekTo(0);
-  }, [player, status.didJustFinish]);
+    if (status.didJustFinish) control.finished();
+  }, [control, status.didJustFinish]);
 
   // The file is still open while paused, so its own length is not known: the recorder's is used.
   return <ListenWave levels={levels} played={(status.currentTime * 1000) / durationMs} />;

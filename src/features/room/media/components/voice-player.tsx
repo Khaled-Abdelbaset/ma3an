@@ -15,6 +15,7 @@ import { formatNumber } from '@/lib/format';
 
 import { clockText } from '../clock-text';
 import { nextSpeed } from '../logic';
+import { useVoiceControl } from '../voice-playback';
 
 type Props = {
   /** The signed link or local file; null until it is known. */
@@ -72,6 +73,7 @@ function Playing({
 }) {
   const player = useAudioPlayer(uri);
   const status = useAudioPlayerStatus(player);
+  const control = useVoiceControl(player);
   const total = durationMs / 1000;
 
   useEffect(() => {
@@ -82,22 +84,15 @@ function Playing({
   }, [player, speed]);
   useEffect(() => {
     // Odd taps play, even taps pause; a finished note starts over.
-    if (toggled % 2 === 1) {
-      if (total > 0 && player.currentTime >= total - 0.1) void player.seekTo(0);
-      player.play();
-    } else {
-      player.pause();
-    }
-  }, [player, toggled, total]);
+    if (toggled % 2 === 1) control.play(total);
+    else control.pause();
+  }, [control, toggled, total]);
   useEffect(() => {
     onState(status.playing);
   }, [onState, status.playing]);
   useEffect(() => {
-    if (!status.didJustFinish) return;
-    // Android still means to play when a note ends, so rewinding alone would start it over.
-    player.pause();
-    void player.seekTo(0);
-  }, [player, status.didJustFinish]);
+    if (status.didJustFinish) control.finished();
+  }, [control, status.didJustFinish]);
 
   return <Bars waveform={waveform} played={total > 0 ? status.currentTime / total : 0} />;
 }
