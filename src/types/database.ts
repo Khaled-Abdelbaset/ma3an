@@ -628,6 +628,7 @@ export type Database = {
           height: number | null;
           id: string;
           kind: string;
+          played_at: string | null;
           space_id: string;
           waveform: number[] | null;
           width: number | null;
@@ -1751,6 +1752,10 @@ export type Database = {
         };
       };
       leave_space: { Args: { p_space: string }; Returns: undefined };
+      mark_voice_played: {
+        Args: { p_media: string };
+        Returns: undefined;
+      };
       mark_room_read: {
         Args: { p_message: string; p_space: string };
         Returns: undefined;

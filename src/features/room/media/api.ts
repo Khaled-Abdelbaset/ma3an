@@ -150,6 +150,32 @@ export async function loadMedia(id: string): Promise<Result<RoomMedia | null>> {
   }
 }
 
+/**
+ * MA3-322 (V7-9): my partner's voice note started playing here. The server keeps only the first
+ * time, and only while I share read receipts. A failure is not shown: the next play asks again.
+ */
+export async function markVoicePlayed(id: string): Promise<void> {
+  try {
+    await supabase.rpc('mark_voice_played', { p_media: id });
+  } catch {
+    // Offline.
+  }
+}
+
+/** When my partner first played my voice note; null when not (or not shared). */
+export async function loadPlayedAt(id: string): Promise<Result<string | null>> {
+  try {
+    const { data, error } = await supabase
+      .from('room_media')
+      .select('played_at')
+      .eq('id', id)
+      .maybeSingle();
+    return error ? fail(error) : { data: data?.played_at ?? null, error: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
 /** A link to a private file, good for an hour. */
 export async function mediaLink(path: string, bucket = MEDIA_BUCKET): Promise<Result<string>> {
   try {

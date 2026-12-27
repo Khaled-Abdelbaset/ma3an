@@ -39,6 +39,8 @@ begin
   select invite_code into code from public.spaces where id = k;
   perform pg_temp.act(b);
   perform public.join_room(code);
+  -- On by default; the checks below start without it.
+  perform public.set_consent('read_receipts', false);
   perform pg_temp.check_('unread: a new Room has nothing new',
     public.room_unread(k) = '{"chat": false, "scheduled": false, "secret": false}');
 

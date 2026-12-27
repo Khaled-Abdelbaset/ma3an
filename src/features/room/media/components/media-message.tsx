@@ -22,7 +22,8 @@ import { ownSoundId } from '../../sounds/logic';
 import { StickerSpace } from '../../stickers/space-context';
 import type { Tick } from '../../types';
 import { mediaRecord } from '../../local/media';
-import { isSoundId, photoPath, voicePath, type MessageMedia } from '../logic';
+import { markVoicePlayed } from '../api';
+import { isSoundId, photoPath, stampInBox, voicePath, type MessageMedia } from '../logic';
 import { useMediaFile } from '../use-media-file';
 import { PhotoViewer } from './photo-viewer';
 import { BuiltinSoundMessage } from './sound-button';
@@ -101,11 +102,7 @@ export const MediaMessage = memo(function MediaMessage({
 
   let body;
   if (cleared) {
-    body = (
-      <Pressable onLongPress={hold} style={[styles.note, { backgroundColor: theme.surfaceSoft }]}>
-        <AppText color="textSecondary">{t('media.cleared')}</AppText>
-      </Pressable>
-    );
+    body = <AppText color="textSecondary">{t('media.cleared')}</AppText>;
   } else if (media.kind === 'photo') {
     body = (
       <Pressable
@@ -129,17 +126,14 @@ export const MediaMessage = memo(function MediaMessage({
     );
   } else if (media.kind === 'voice') {
     body = (
-      <Pressable
-        onLongPress={hold}
-        style={[styles.voice, { backgroundColor: item.mine ? theme.blush : theme.pill }]}
-      >
-        <VoicePlayer
-          uri={media.voice?.uri ?? voice?.uri ?? null}
-          durationMs={media.voice?.durationMs ?? row.data?.duration_ms ?? 0}
-          waveform={media.voice?.waveform ?? row.data?.waveform ?? []}
-          onHold={hold}
-        />
-      </Pressable>
+      <VoicePlayer
+        uri={media.voice?.uri ?? voice?.uri ?? null}
+        durationMs={media.voice?.durationMs ?? row.data?.duration_ms ?? 0}
+        waveform={media.voice?.waveform ?? row.data?.waveform ?? []}
+        onHold={hold}
+        // Only the partner's playing is news to the one who sent it.
+        onPlayed={item.mine || pending ? undefined : () => void markVoicePlayed(media.id)}
+      />
     );
   } else if (ownSound) {
     body = <OwnSoundMessage soundId={ownSound} onHold={hold} label={label} />;
@@ -149,27 +143,48 @@ export const MediaMessage = memo(function MediaMessage({
     body = <AppText color="textSecondary">{t('room.unsupported')}</AppText>;
   }
 
+  const boxed = stampInBox(media.kind, cleared);
+  const meta = (
+    <View style={[styles.meta, boxed && styles.boxMeta]}>
+      {uploading ? (
+        <AppText variant="caption" color="textSecondary" accessibilityLiveRegion="polite">
+          {t('media.uploading', { percent: formatNumber(Math.round(media.progress! * 100)) })}
+        </AppText>
+      ) : null}
+      {starred ? <StarMark /> : null}
+      <AppText variant="caption" color="textSecondary">
+        {time}
+      </AppText>
+      {item.tick ? (
+        <Icon
+          name={tickIcons[item.tick]}
+          size={16}
+          color={failed ? 'error' : item.tick === 'read' ? 'seen' : 'textSecondary'}
+        />
+      ) : null}
+    </View>
+  );
+
   return (
     <View style={[styles.row, item.mine ? styles.mine : styles.theirs]}>
-      {body}
-      <View style={styles.meta}>
-        {uploading ? (
-          <AppText variant="caption" color="textSecondary" accessibilityLiveRegion="polite">
-            {t('media.uploading', { percent: formatNumber(Math.round(media.progress! * 100)) })}
-          </AppText>
-        ) : null}
-        {starred ? <StarMark /> : null}
-        <AppText variant="caption" color="textSecondary">
-          {time}
-        </AppText>
-        {item.tick ? (
-          <Icon
-            name={tickIcons[item.tick]}
-            size={16}
-            color={failed ? 'error' : item.tick === 'read' ? 'primary' : 'textSecondary'}
-          />
-        ) : null}
-      </View>
+      {boxed ? (
+        // Not one element for a screen reader: the buttons inside stay reachable.
+        <Pressable
+          accessible={false}
+          onLongPress={hold}
+          style={[
+            styles.box,
+            { backgroundColor: item.mine ? theme.blush : theme.pill },
+            failed && { backgroundColor: theme.errorSoft },
+          ]}
+        >
+          {body}
+          {meta}
+        </Pressable>
+      ) : (
+        body
+      )}
+      {boxed ? null : meta}
       {failed ? (
         <View style={styles.failed}>
           <Pressable accessibilityRole="button" onPress={() => onRetry(item.clientId)}>
@@ -205,18 +220,14 @@ const styles = StyleSheet.create({
   theirs: { alignItems: 'flex-start' },
   // The picture alone: no frame around it, only soft corners.
   photo: { width: PHOTO_WIDTH, borderRadius: Radius.lg },
-  voice: {
-    maxWidth: '86%',
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.two,
-    borderRadius: Radius.pill,
-  },
-  note: {
+  box: {
     maxWidth: '86%',
     paddingHorizontal: Spacing.snug,
-    paddingVertical: Spacing.two,
+    paddingVertical: Spacing.snug - 2,
     borderRadius: SOFT_RADIUS,
+    gap: Spacing.half,
   },
+  boxMeta: { alignSelf: 'flex-end' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   failed: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, maxWidth: '82%' },
   failedText: { flexShrink: 1 },

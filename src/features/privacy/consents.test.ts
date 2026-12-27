@@ -1,4 +1,10 @@
-import { CONSENT_FLAGS, consentsFromRow, DEFAULT_CONSENTS, isConsentFlag } from './consents';
+import {
+  asksBeforeChange,
+  CONSENT_FLAGS,
+  consentsFromRow,
+  DEFAULT_CONSENTS,
+  isConsentFlag,
+} from './consents';
 
 describe('consents', () => {
   it('start with every flag off', () => {
@@ -18,6 +24,12 @@ describe('consents', () => {
     const a = consentsFromRow(null);
     a.mood_sharing = true;
     expect(DEFAULT_CONSENTS.mood_sharing).toBe(false);
+  });
+
+  it('ask first only before read receipts are switched off', () => {
+    expect(asksBeforeChange('read_receipts', false)).toBe(true);
+    expect(asksBeforeChange('read_receipts', true)).toBe(false);
+    expect(asksBeforeChange('presence_visible', false)).toBe(false);
   });
 
   it('recognise flags', () => {

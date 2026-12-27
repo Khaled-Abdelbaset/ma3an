@@ -729,11 +729,18 @@ export const ar = {
   'privacy.data.neverBody':
     'لا نجمع موقعك، ولا نبيع بياناتك، ولا نعرض إعلانات، ولا نستخدم أدوات تحليل.',
   'privacy.consent.title': 'ما تسمح بمشاركته',
-  'privacy.consent.hint': 'كلها مطفأة في البداية. يُحفظ اختيارك على الخادم ويُسجَّل وقت كل تغيير.',
+  'privacy.consent.hint':
+    'علامة القراءة مفعّلة في الحساب الجديد، وما عداها مطفأ في البداية. يُحفظ اختيارك على الخادم ويُسجَّل وقت كل تغيير.',
+  'privacy.receiptsOff.title': 'قبل أن توقفها',
+  'privacy.receiptsOff.message':
+    'أنتما شريكان، وهذه العلامة الصغيرة من باب الثقة بينكما. وما دامت مفعّلة عندكما، يرى كلٌّ منكما متى قرأ الآخر. إن أوقفتها، لن يرى شريكك متى قرأت رسائله. أما الرسالة الصوتية فسيظل يظهر متى سُمعت.',
+  'privacy.receiptsOff.keep': 'أبقِها مفعّلة',
+  'privacy.receiptsOff.turnOff': 'أوقفها',
   'privacy.flag.presence_visible': 'ظهور حضورك وكتابتك',
   'privacy.flag.presence_visible.hint': 'يرى شريكك أنك متصل أو تكتب أو تسجّل رسالة صوتية',
   'privacy.flag.read_receipts': 'علامة القراءة',
-  'privacy.flag.read_receipts.hint': 'يرى الطرف الآخر متى قرأت رسالته',
+  'privacy.flag.read_receipts.hint':
+    'يرى الطرف الآخر متى قرأت رسالته. أما الرسالة الصوتية فيظهر دائماً متى سُمعت.',
   'privacy.flag.push_previews': 'المزاج في الإشعار',
   'privacy.flag.push_previews.hint':
     'يذكر إشعار مزاج شريكك ما هو المزاج بدل نص عام. ولا تعرض إشعارات الرسائل نص الرسالة أبدًا.',
@@ -913,6 +920,9 @@ export const ar = {
   'room.info.seen': 'شوهدت',
   'room.info.notSeen': 'لا توجد علامة مشاهدة',
   'room.info.notSeenHint': 'إما أن {name} لم يرها بعد، أو أن علامات القراءة متوقفة عنده.',
+  'room.info.played': 'سُمعت',
+  'room.info.notPlayed': 'لا توجد علامة استماع',
+  'room.info.notPlayedHint': 'إما أن {name} لم يسمعها بعد، أو أن نسخة التطبيق عنده قديمة.',
   'room.more': 'المزيد',
   'room.copied': 'تم النسخ',
   'room.selected': 'تم تحديد الرسالة. الإجراءات أعلى الشاشة.',
@@ -1451,7 +1461,8 @@ export const ar = {
   'setup.notifications.body': 'تنبيه لطيف عند وصول رسالة أو نكزة أو موعد تذكير.',
   'setup.read_receipts.name': 'تأكيد القراءة',
   'setup.read_receipts.title': 'طمّن شريكك أنك رأيت رسالته',
-  'setup.read_receipts.body': 'تظهر علامتان باللون الأزرق على رسالته بعد أن تقرأها.',
+  'setup.read_receipts.body':
+    'تظهر علامتان باللون الأزرق على رسالته بعد أن تقرأها. أما الرسالة الصوتية فيظهر متى سُمعت، سواء فعّلت هذا أم لا.',
   'setup.mood_sharing.name': 'مشاركة المزاج',
   'setup.mood_sharing.title': 'أخبر شريكك كيف حالك',
   'setup.mood_sharing.body': 'يرى شريكك المزاج الذي تختاره، وفقط عندما تختاره.',

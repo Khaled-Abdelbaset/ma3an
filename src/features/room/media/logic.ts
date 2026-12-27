@@ -61,6 +61,14 @@ export function voicePath(spaceId: string, id: string): string {
   return `${spaceId}/voice/${id}.m4a`;
 }
 
+/**
+ * MA3-322 (V7-10): the time and ticks sit inside the message's box, as on a text message. Only a
+ * picture has no box, so they stay under it.
+ */
+export function stampInBox(kind: MediaKind, cleared: boolean): boolean {
+  return kind !== 'photo' || cleared;
+}
+
 /** The sizes and qualities tried, best first, until the photo is small enough. */
 export const PHOTO_STEPS = [
   { side: 1600, quality: 0.7 },
