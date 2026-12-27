@@ -10,6 +10,9 @@ const ARABIC_URL =
   'https://cdn.jsdelivr.net/npm/cldr-annotations-full@47.0.0/annotations/ar/annotations.json';
 const FILES = 'https://fonts.gstatic.com/s/e/notoemoji/latest';
 
+/** Listed in the catalog, but the server has no picture of them (checked 2026-12-27). */
+const NO_FILE = new Set(['a9_fe0f', 'ae_fe0f']);
+
 /** Code points in lower-case hex joined by `_`; nothing else may reach the address. */
 const NAME = /^[0-9a-f]{2,5}(_[0-9a-f]{2,5})*$/;
 
@@ -29,7 +32,7 @@ export function toStickers(catalog: NotoCatalog, arabic: Annotations): OnlineSti
     .sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0))
     .flatMap(({ codepoint, categories, tags }) => {
       const emoji = codepoint ? emojiOf(codepoint) : '';
-      if (!emoji) return [];
+      if (!emoji || NO_FILE.has(codepoint!)) return [];
       // CLDR keys mostly leave out the "show as emoji" mark.
       const names = arabic[emoji] ?? arabic[emoji.replace(/\uFE0F/g, '')];
       return [
