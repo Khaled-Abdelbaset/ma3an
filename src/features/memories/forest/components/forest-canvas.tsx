@@ -28,8 +28,11 @@ import type { Scene } from '../frame';
 import { paintAir, paintWorld, type Look } from '../paint';
 import type { Season } from '../model';
 import type { Place } from '../scene';
+import type { Sky } from '../sky';
 
-const SHEET = require('../../../../../assets/memories/forest-sprites.png');
+const SHEET = require('../../../../../assets/memories/forest-sprites.webp');
+const BARK = require('../../../../../assets/memories/forest-bark.webp');
+const GROUND = require('../../../../../assets/memories/forest-ground.webp');
 
 /** Where a finger can take the eye. */
 export type Limits = { walk: Walk; orbit: [number, number]; climb: [number, number] };
@@ -56,7 +59,7 @@ export function ForestCanvas({
   limits,
   scene,
   photos,
-  dark,
+  sky,
   still,
   grow,
   season,
@@ -69,7 +72,8 @@ export function ForestCanvas({
   limits: Limits;
   scene: Scene;
   photos: readonly (SkImage | null)[];
-  dark: boolean;
+  /** By the phone's clock. */
+  sky: Sky;
   /** Reduced motion, or the screen is not the one in front. */
   still: boolean;
   /** 0..1 while a new memory comes into leaf, otherwise 1. */
@@ -79,7 +83,9 @@ export function ForestCanvas({
   label: string;
 }) {
   const sheet = useImage(SHEET);
-  const look = useMemo<Look>(() => ({ dark, stars: stars() }), [dark]);
+  const bark = useImage(BARK);
+  const ground = useImage(GROUND);
+  const look = useMemo<Look>(() => ({ sky, stars: stars() }), [sky]);
   const time = useSharedValue(0);
   const clock = useFrameCallback((info) => {
     time.set(info.timeSinceFirstFrame);
@@ -91,9 +97,10 @@ export function ForestCanvas({
   const world = useDerivedValue(() =>
     record(size, (canvas) => {
       'worklet';
-      if (!sheet) return;
+      if (!sheet || !bark || !ground) return;
       const now = rig.get();
-      paintWorld(canvas, viewOf(now, size), now[3], scene, sheet, photos, look, grow.get());
+      const art = { sheet, bark, ground };
+      paintWorld(canvas, viewOf(now, size), now[3], scene, art, photos, look, grow.get());
     }),
   );
   const air = useDerivedValue(() => {

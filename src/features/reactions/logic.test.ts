@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Node modules, no @types/node in this app */
-import { EMOJIS, byTarget, nextBurst, toggled, withMine, type Reaction } from './logic';
+import { EMOJIS, byTarget, nextBurst, tally, toggled, withMine, type Reaction } from './logic';
 
 const nodeFs = require('fs') as { readFileSync(path: string, encoding: string): string };
 
@@ -64,5 +64,20 @@ describe('reactions', () => {
     );
     const list = /p_emoji not in \(([^)]*)\)/.exec(sql)?.[1];
     expect(list?.match(/'[^']+'/g)?.map((s) => s.slice(1, -1))).toEqual([...EMOJIS]);
+  });
+});
+
+it('puts both reactions together, one emoji once', () => {
+  expect(tally({ mine: null, theirs: null })).toEqual({ total: 0, emojis: [] });
+  expect(tally({ mine: '😂', theirs: '❤️' })).toEqual({
+    total: 2,
+    emojis: [
+      { emoji: '❤️', count: 1 },
+      { emoji: '😂', count: 1 },
+    ],
+  });
+  expect(tally({ mine: '❤️', theirs: '❤️' })).toEqual({
+    total: 2,
+    emojis: [{ emoji: '❤️', count: 2 }],
   });
 });

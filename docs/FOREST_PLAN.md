@@ -19,13 +19,31 @@ Neither of the two first proposed. The trees are **real places in three dimensio
 can walk all round them, but each blossom is a flat painted piece that faces the eye. That keeps
 the painted look, needs no 3D engine and no bought models, and costs one native package
 (`@shopify/react-native-skia`). It is not a textured 3D model: close up, blossom is visibly
-painted pieces and the bark is simple.
+painted pieces.
 
 ## Not yet known
 
 - Speed on a real phone: a grown tree is a few thousand pieces, redrawn while a finger moves.
   Nothing has been tried on a phone. If it is slow, draw fewer and larger pieces (`detail`).
 - How much larger the APK is.
+
+## A tree that looks real (V10-14, V10-15)
+
+- Each blossom piece is now a whole sprig (flowers, buds, young leaves, stalks), lit from the upper
+  left, so it is only tilted a little, never spun.
+- Wood is tapered and wears a bark picture; each branch has small twigs of its own. The meadow is a
+  picture laid flat in perspective, with a soft shade under each trunk and far woods on the horizon.
+- Every memory hangs below a point of the wood on its own stalk.
+- All of it is still painted by our own code (`scripts/memory-forest/sprites.html`), as three WebP
+  pictures of about 210 KB together. `node scripts/memory-forest/preview.js <folder>` draws the forest
+  with the app's painter without a phone.
+
+## The sky keeps the phone's time (V10-16)
+
+Not the light or dark theme: sunrise, a morning sky, the sun high at midday, sunset, then the moon.
+Sunrise is taken as 6:00 and sunset as 18:30 all year, since the app does not know where the phone
+is. The title, the top buttons and the status bar turn light or dark with the sky, and the night or
+day sound follows it too.
 
 ## Added after (V6-14)
 

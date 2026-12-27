@@ -9,7 +9,7 @@ Everything here belongs to the Room. Tasks is not changed.
 | Files | Private bucket `room-media`: `<space>/photo/<id>.jpg`, `<id>_thumb.jpg`, `<space>/voice/<id>.m4a` |
 | Messages | New kinds `photo`, `voice`, `sound`; `item_id` is the media id or the sound's name |
 | Details | Table `room_media` (bytes, length, size, waveform), written only by `send_media_message()` |
-| Limits | Photo 400 KB, thumbnail 40 KB, voice 700 KB and 2 minutes; bucket 700 KB |
+| Limits | Photo 400 KB (longest side up to 2048 px), thumbnail 40 KB, voice 700 KB and 2 minutes; bucket 700 KB |
 | Budget | 800 MB a Room, and no uploads once the whole project holds 950 MB (`private.media_budget()`) |
 | Clean-up | Unsend drops the media row at once; the nightly job `cleanup_media_files` removes files nothing uses |
 | Sounds | Five built-in sounds made by `scripts/make-sounds.js`; only their name is sent |

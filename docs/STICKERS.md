@@ -250,8 +250,8 @@ still draw and others show the placeholder; the fix is in `online/noto.ts`, in a
 
 ### How it works
 
-- "Search more" in the Packs tab opens the library: search (Arabic and English) and categories over
-  the online stickers and our server packs.
+- "Search more" in the Packs tab shows the library inside the panel: search (Arabic and English) and
+  categories over the online stickers and our server packs.
 - A message stores `na/<code points>`. The file address comes from the id, so the receiving phone
   needs no catalog.
 - Grids load the 128 px still (a few KB); the chat loads the moving 512 px file (about 300 KB).

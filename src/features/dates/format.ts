@@ -12,13 +12,6 @@ export const ICON_NAME: Record<DateIcon, IconName> = {
   star: 'star',
 };
 
-/** "24/12/2026" in the app's digits; digit by digit, so a year gets no separator. */
-export function shortDay(day: string): string {
-  const [year, month, date] = day.split('-').map(Number);
-  const digits = (value: number) => [...String(value)].map((d) => formatNumber(Number(d))).join('');
-  return `${digits(date)}/${digits(month)}/${digits(year)}`;
-}
-
 /** "26 December 2026" in the app's language and digits. */
 export function longDay(day: string): string {
   const [year, month, date] = day.split('-').map(Number);

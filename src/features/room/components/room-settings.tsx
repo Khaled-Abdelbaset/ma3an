@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Icon, KeyboardScreen, ListRow, ScreenHeader } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { SafetyCode } from '@/features/crypto/components/safety-code';
+import { SoundRows } from '@/features/notifications/components/sound-rows';
 import { LockSettings } from '@/features/room-lock/components/lock-settings';
 import { useTranslation } from '@/i18n';
 
@@ -49,7 +50,6 @@ export function RoomSettings({ spaceId }: { spaceId: string }) {
         ) : null}
       </View>
       <LockSettings spaceId={spaceId} />
-      {partnerId ? <SafetyCode partnerId={partnerId} /> : null}
       {userId && partnerId ? (
         <NicknameSettings
           spaceId={spaceId}
@@ -58,6 +58,8 @@ export function RoomSettings({ spaceId }: { spaceId: string }) {
           saved={partnerNickname}
         />
       ) : null}
+      {partnerId ? <SafetyCode partnerId={partnerId} /> : null}
+      <SoundRows roomOnly />
       <View style={styles.section}>
         <LeaveRoom spaceId={spaceId} alone={alone} row />
         <AppText variant="caption" color="textSecondary">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -20,6 +20,7 @@ import { getLanguage, useTranslation } from '@/i18n';
 import { numberLineRow } from '@/lib/direction';
 import { usePressScale } from '@/lib/motion';
 
+import { deleteBack, insertEmoji, type Typed } from '../emoji-input';
 import { MESSAGE_MAX } from '../logic';
 import { HoldingStrip, LockedBar, LockPill, VoiceNotice } from '../media/components/voice-bar';
 import type { LocalVoice } from '../media/logic';
@@ -27,7 +28,14 @@ import { useVoiceNote } from '../media/use-voice-note';
 import { useKeyboardStickers } from '../stickers/use-keyboard-stickers';
 import { GrowIn } from './smooth';
 
+/** What the emoji tab types with. */
+export type ComposerHandle = {
+  insert: (emoji: string) => void;
+  backspace: () => void;
+};
+
 type Props = {
+  ref?: Ref<ComposerHandle>;
   onSend: (text: string) => void;
   /** Words are being written (SM6). */
   onType?: () => void;
@@ -35,7 +43,7 @@ type Props = {
   onRecording?: (on: boolean) => void;
   disabled?: boolean;
   stickersOpen: boolean;
-  onToggleStickers: () => void;
+  onOpenStickers: () => void;
   /** A photo: take one or choose one. */
   onCamera: () => void;
   /** A voice note, recorded on the bar itself. */
@@ -56,12 +64,13 @@ type Props = {
  * keyboard itself (stickers, Bitmoji) go out as stickers (MA3-249).
  */
 export function Composer({
+  ref,
   onSend,
   onType,
   onRecording,
   disabled = false,
   stickersOpen,
-  onToggleStickers,
+  onOpenStickers,
   onFocus,
   focusAsk = 0,
   onCamera,
@@ -112,19 +121,42 @@ export function Composer({
   );
   const { inputRef, attach, busy, error: keyboardError, dismissError } = useKeyboardStickers();
 
-  useEffect(() => {
-    if (focusAsk === 0) return;
+  /** Puts the cursor in the field and brings the keyboard up. */
+  const openKeyboard = useCallback(() => {
     const input = inputRef.current;
     // Still focused after the keyboard was closed: focusing again would do nothing.
     if (input?.isFocused() && !Keyboard.isVisible()) input.blur();
     const frame = requestAnimationFrame(() => input?.focus());
     return () => cancelAnimationFrame(frame);
-  }, [focusAsk, inputRef]);
+  }, [inputRef]);
+
+  useEffect(() => {
+    if (focusAsk === 0) return;
+    return openKeyboard();
+  }, [focusAsk, openKeyboard]);
 
   useEffect(() => {
     if (holding) swellUp();
     else settle();
   }, [holding, swellUp, settle]);
+
+  /** Where the cursor is, for the emoji tab: it types without the field having the focus. */
+  const selection = useRef({ start: 0, end: 0 });
+  function typed({ text: next, cursor }: Typed) {
+    selection.current = { start: cursor, end: cursor };
+    setText(next);
+    // After the new words are in the field.
+    requestAnimationFrame(() => inputRef.current?.setSelection(cursor, cursor));
+  }
+  useImperativeHandle(ref, () => ({
+    insert: (emoji) => {
+      const next = insertEmoji(text, selection.current, emoji, MESSAGE_MAX);
+      if (!next) return;
+      typed(next);
+      onType?.();
+    },
+    backspace: () => typed(deleteBack(text, selection.current)),
+  }));
 
   function submit() {
     if (disabled || empty) return;
@@ -168,10 +200,11 @@ export function Composer({
         >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('sticker.open')}
+            accessibilityLabel={t(stickersOpen ? 'panel.keyboard' : 'sticker.open')}
             accessibilityState={{ disabled, expanded: stickersOpen }}
             disabled={disabled}
-            onPress={onToggleStickers}
+            // With the panel open this is the keyboard button: the keyboard takes its place.
+            onPress={stickersOpen ? openKeyboard : onOpenStickers}
             style={[styles.send, disabled && styles.off]}
           >
             {busy ? (
@@ -193,6 +226,7 @@ export function Composer({
               onFocus();
             }}
             value={text}
+            onSelectionChange={(e) => (selection.current = e.nativeEvent.selection)}
             onChangeText={(next) => {
               setText(next);
               if (next.trim()) onType?.();

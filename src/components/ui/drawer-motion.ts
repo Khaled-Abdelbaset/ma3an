@@ -1,5 +1,5 @@
 /**
- * Where the space under the message bar goes, so that the sticker panel and the keyboard change
+ * Where a drawer goes. Under the message bar, so that the sticker panel and the keyboard change
  * places without the bar falling and jumping back. Pure, so it can be tested.
  */
 export type PanelInput = {
@@ -8,6 +8,8 @@ export type PanelInput = {
   keyboardOpen: boolean;
   /** The panel was closed by tapping the words: the keyboard is on its way. */
   keyboardComing: boolean;
+  /** The keyboard is up for a field inside the panel, so the panel stays. */
+  typing?: boolean;
 };
 
 export type PanelMove =
@@ -18,8 +20,8 @@ export type PanelMove =
   /** No panel: only what the screen needs at the bottom. */
   | 'rest';
 
-export function panelMove({ open, keyboardOpen, keyboardComing }: PanelInput): PanelMove {
-  if (open) return keyboardOpen ? 'keep' : 'panel';
+export function panelMove({ open, keyboardOpen, keyboardComing, typing }: PanelInput): PanelMove {
+  if (open) return keyboardOpen && !typing ? 'keep' : 'panel';
   return keyboardComing && !keyboardOpen ? 'keep' : 'rest';
 }
 

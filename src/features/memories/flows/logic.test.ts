@@ -2,14 +2,12 @@ import type { Memory } from '../types';
 import {
   daysUntil,
   draftOf,
+  draftProblem,
   firstOpeningDay,
-  firstProblem,
   letterState,
   newMemoryOf,
   onThisDay,
   shiftDay,
-  stepProblem,
-  stepsFor,
   timelineRows,
 } from './logic';
 
@@ -30,40 +28,26 @@ const memory = (over: Partial<Memory> = {}): Memory => ({
   ...over,
 });
 
-describe('steps', () => {
-  it('asks a letter for its words and a keepsake for a photo or note', () => {
-    expect(stepsFor('trip', false)).toEqual(['kind', 'keepsake', 'title', 'day']);
-    expect(stepsFor('letter', false)).toEqual(['kind', 'words', 'title', 'day']);
-    expect(stepsFor('letter', true)).toEqual(['words', 'title', 'day']);
-  });
-
+describe('the card', () => {
   it('starts a keepsake today and a letter with no opening day', () => {
     expect(draftOf(undefined, 'moment', TODAY).day).toBe(TODAY);
     expect(draftOf(undefined, 'letter', TODAY).day).toBeNull();
     expect(draftOf(memory({ day: '2020-01-01' }), 'letter', TODAY).day).toBe('2020-01-01');
   });
 
-  it('keeps the note optional for a keepsake and needs words and a title', () => {
+  it('needs only a title for a keepsake, and words too for a letter', () => {
     const draft = draftOf(undefined, 'moment', TODAY);
-    expect(stepProblem('keepsake', draft, TODAY)).toBeNull();
-    expect(stepProblem('title', { ...draft, title: '  ' }, TODAY)).toBe('title');
-    expect(stepProblem('words', draft, TODAY)).toBe('words');
+    expect(draftProblem({ ...draft, title: '  ' }, TODAY)).toBe('title');
+    expect(draftProblem({ ...draft, title: 't' }, TODAY)).toBeNull();
+    expect(draftProblem({ ...draft, title: 't', kind: 'letter' }, TODAY)).toBe('words');
   });
 
   it('makes a new letter wait at least one night, and keeps a saved day', () => {
     const letter = { ...draftOf(undefined, 'letter', TODAY), note: 'hi', title: 't' };
-    expect(stepProblem('day', letter, TODAY)).toBe('day');
-    expect(stepProblem('day', { ...letter, day: TODAY }, TODAY)).toBe('letterDay');
-    expect(stepProblem('day', { ...letter, day: firstOpeningDay(TODAY) }, TODAY)).toBeNull();
-    expect(stepProblem('day', { ...letter, day: '2025-01-01' }, TODAY, '2025-01-01')).toBeNull();
-  });
-
-  it('finds the first step that is missing something', () => {
-    const draft = draftOf(undefined, 'letter', TODAY);
-    expect(firstProblem(stepsFor('letter', false), draft, TODAY)).toEqual({
-      step: 'words',
-      problem: 'words',
-    });
+    expect(draftProblem(letter, TODAY)).toBe('day');
+    expect(draftProblem({ ...letter, day: TODAY }, TODAY)).toBe('letterDay');
+    expect(draftProblem({ ...letter, day: firstOpeningDay(TODAY) }, TODAY)).toBeNull();
+    expect(draftProblem({ ...letter, day: '2025-01-01' }, TODAY, '2025-01-01')).toBeNull();
   });
 
   it('trims the text and sends a photo only when one was picked', () => {

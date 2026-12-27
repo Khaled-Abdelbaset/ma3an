@@ -182,6 +182,7 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] (MA3-322) Date lock: one right answer lasts until the next 9:00 phone time, also after closing the app and restarting the phone; after 9:00 it asks again, also with the Room left on screen; a tapped push obeys the same rule; signing out and leaving the Room forget it; a question or only the date changed on the other phone asks again (needs migration 20261226000000); 5 wrong tries start a wait.
 - [ ] (MA3-322) Forgot: one asks, the other chooses a new question on their phone. Alone in the Room, the lock screen offers to leave.
 - [ ] (MA3-322) Room settings show rows only. Question: current date, pick or write a question, pick its date. Answer: current date, new date (no question step). Nickname: tap a suggestion or type, save, the partner sees it; go back to their own name. Phone back goes one step back. Calendar and clock open over the steps, in Arabic and English, light and dark. Leave the Room; the other phone goes back to waiting.
+- [ ] Room settings, in order: room name, date lock, nickname, safety code, notification sounds, leave. The Room sound picked there is the one Profile shows, and the next message plays it.
 - [ ] A message appears on the other phone within a few seconds, both directions, in order.
 - [ ] Ticks: clock, one (sent), two (delivered, once the other phone is open), coloured only when the reader has «قراءة الرسائل» on in the privacy screen; switching it off removes the colour.
 - [ ] Airplane mode: a message shows «لم تُرسل», retry sends it once; history read before stays; after restarting offline there is no history.
@@ -281,6 +282,7 @@ Never write passwords or tokens in this file or in a results table.
 
 - [ ] Header: partner's status emoji and words; tap it to react. No status, or it expired: their picture and name. It changes live, and truncates a long one.
 - [ ] Message bar: sticker at the left, camera inside at the right, round button beside it (mic when empty, send with words), in Arabic too. No nudge heart, plus or paperclip.
+- [ ] Photo quality: a sent photo is sharp in the bubble on both phones (also one sent before this build) and stays sharp when zoomed 2.5x.
 - [ ] Camera: take a photo (first time asks permission; refusing shows the kind message) and choose a photo. Both send as before.
 - [ ] Hold the mic: it records at once with a light buzz, the time runs, letting go sends. First time it asks for the microphone, then says to hold again.
 - [ ] A tap says "hold to record"; under a second is thrown away with a hint. Nothing is sent.
@@ -288,7 +290,12 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Locked or holding, press Home, take a call, pull the notification shade: nothing is sent, the recording waits paused (or locked) and does not restart by itself.
 - [ ] Two minutes: it stops and offers send or delete. With the keyboard open and with stickers open, holding still works and the list does not scroll.
 - [ ] TalkBack: a double tap on the mic starts recording; every button is read and works. With "remove animations" nothing pulses or grows.
-- [ ] Panel tabs Stickers / Sounds: send a built-in and an own sound, "Make your own" opens, back closes the panel. Three dots: search, moods, space used.
+- [ ] Panel tabs Emoji / Stickers / Sounds: send a built-in and an own sound, "Make your own" opens, back closes the panel. Three dots: search, moods, space used.
+- [ ] The panel is a drawer: a swipe up (handle or content) makes it taller, then its list scrolls; a swipe down from the top brings it back, then closes it. The message box stays in view at both heights.
+- [ ] With the panel open, the keyboard icon swaps straight to the keyboard; the message box does not drop first. Also after a search inside the panel.
+- [ ] Emoji tab: emojis go in at the cursor, backspace takes a whole one (👨‍👩‍👧, 🇪🇬), recents first, the bottom icons jump to each group, search works with the keyboard up.
+- [ ] Packs > "Search more": search and categories inside the panel, sending keeps it open, back returns to the packs; no separate screen.
+- [ ] Reaction pill > more: one long list, recents first, group tabs at the bottom; swipe up opens it taller, swipe down or a tap outside closes it; search stays above the keyboard.
 - [ ] Looks: rose and white bubbles, white voice pill, gold round sound with rings while playing (still with "remove animations"), tilted photo frame (straight with animations removed), bare sticker.
 - [ ] Picking a reaction from the row or "+" sheet bursts a few hearts. The "+" sheet shows recent first.
 

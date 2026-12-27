@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { memo, useContext, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Icon, type IconName } from '@/components/ui';
+import { AppText } from '@/components/ui';
 import { SOFT_RADIUS } from '@/components/ui/soft';
 import { MinTarget, Radius, Spacing, hitSlopFor } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
@@ -15,12 +15,11 @@ import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { unwrap } from '@/lib/query/unwrap';
 
-import { StarMark } from '../../components/star-mark';
+import { Stamp } from '../../components/stamp';
 import type { ThreadItem } from '../../logic';
 import { OwnSoundMessage } from '../../sounds/components/own-sound-message';
 import { ownSoundId } from '../../sounds/logic';
 import { StickerSpace } from '../../stickers/space-context';
-import type { Tick } from '../../types';
 import { mediaRecord } from '../../local/media';
 import { markVoicePlayed } from '../api';
 import { isSoundId, photoPath, stampInBox, voicePath, type MessageMedia } from '../logic';
@@ -35,7 +34,6 @@ type Props = {
   item: Extract<ThreadItem, { type: 'message' }> & { media: MessageMedia };
   partnerName: string;
   starred: boolean;
-  tickIcons: Record<Tick, IconName>;
   onRetry: (clientId: string) => void;
   onDiscard: (clientId: string) => void;
   onLongPress: (messageId: string) => void;
@@ -61,7 +59,6 @@ export const MediaMessage = memo(function MediaMessage({
   item,
   partnerName,
   starred,
-  tickIcons,
   onRetry,
   onDiscard,
   onLongPress,
@@ -79,7 +76,10 @@ export const MediaMessage = memo(function MediaMessage({
     media.kind === 'photo' && !pending && row.data ? photoPath(spaceId, media.id, true) : null,
   );
   const [viewing, setViewing] = useState(false);
-  const full = useMediaFile(viewing && !local ? photoPath(spaceId, media.id) : null);
+  // The bubble shows the photo itself: the small one is blurry at this size.
+  const full = useMediaFile(
+    media.kind === 'photo' && !pending && row.data ? photoPath(spaceId, media.id) : null,
+  );
   const voice = useMediaFile(
     media.kind === 'voice' && !pending && row.data ? voicePath(spaceId, media.id) : null,
   );
@@ -100,6 +100,24 @@ export const MediaMessage = memo(function MediaMessage({
 
   const ownSound = media.kind === 'sound' ? ownSoundId(media.id) : null;
 
+  const boxed = stampInBox(media.kind, cleared);
+  const meta = (
+    <Stamp
+      time={time}
+      tick={item.tick}
+      starred={starred}
+      chip={media.kind === 'sound' ? { mine: item.mine } : undefined}
+    >
+      {uploading ? (
+        <AppText variant="caption" color="textSecondary" accessibilityLiveRegion="polite">
+          {t('media.uploading', { percent: formatNumber(Math.round(media.progress! * 100)) })}
+        </AppText>
+      ) : null}
+    </Stamp>
+  );
+  // A voice note has the stamp on the line with its length.
+  const inVoice = media.kind === 'voice' && !cleared;
+
   let body;
   if (cleared) {
     body = <AppText color="textSecondary">{t('media.cleared')}</AppText>;
@@ -113,7 +131,10 @@ export const MediaMessage = memo(function MediaMessage({
         onLongPress={hold}
       >
         <Image
-          source={local ? { uri: local.thumbUri } : thumb}
+          source={local ? { uri: local.uri } : full}
+          // The small one, while the photo is on its way or when it cannot be fetched.
+          placeholder={local ? { uri: local.thumbUri } : thumb}
+          placeholderContentFit="cover"
           style={[
             styles.photo,
             { height: PHOTO_WIDTH / ratio, backgroundColor: theme.surfaceSoft },
@@ -131,6 +152,7 @@ export const MediaMessage = memo(function MediaMessage({
         durationMs={media.voice?.durationMs ?? row.data?.duration_ms ?? 0}
         waveform={media.voice?.waveform ?? row.data?.waveform ?? []}
         onHold={hold}
+        stamp={meta}
         // Only the partner's playing is news to the one who sent it.
         onPlayed={item.mine || pending ? undefined : () => void markVoicePlayed(media.id)}
       />
@@ -142,28 +164,6 @@ export const MediaMessage = memo(function MediaMessage({
   } else {
     body = <AppText color="textSecondary">{t('room.unsupported')}</AppText>;
   }
-
-  const boxed = stampInBox(media.kind, cleared);
-  const meta = (
-    <View style={[styles.meta, boxed && styles.boxMeta]}>
-      {uploading ? (
-        <AppText variant="caption" color="textSecondary" accessibilityLiveRegion="polite">
-          {t('media.uploading', { percent: formatNumber(Math.round(media.progress! * 100)) })}
-        </AppText>
-      ) : null}
-      {starred ? <StarMark /> : null}
-      <AppText variant="caption" color="textSecondary">
-        {time}
-      </AppText>
-      {item.tick ? (
-        <Icon
-          name={tickIcons[item.tick]}
-          size={16}
-          color={failed ? 'error' : item.tick === 'read' ? 'seen' : 'textSecondary'}
-        />
-      ) : null}
-    </View>
-  );
 
   return (
     <View style={[styles.row, item.mine ? styles.mine : styles.theirs]}>
@@ -179,7 +179,12 @@ export const MediaMessage = memo(function MediaMessage({
           ]}
         >
           {body}
-          {meta}
+          {inVoice ? null : <View style={styles.boxMeta}>{meta}</View>}
+        </Pressable>
+      ) : media.kind === 'sound' ? (
+        // Like a sticker: no box, and a long press anywhere on it still picks the message.
+        <Pressable accessible={false} onLongPress={hold} style={styles.sound}>
+          {body}
         </Pressable>
       ) : (
         body
@@ -228,7 +233,7 @@ const styles = StyleSheet.create({
     gap: Spacing.half,
   },
   boxMeta: { alignSelf: 'flex-end' },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
+  sound: { alignItems: 'center' },
   failed: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, maxWidth: '82%' },
   failedText: { flexShrink: 1 },
 });

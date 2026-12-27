@@ -6,11 +6,10 @@ import { BOARD } from '@/features/room/board/palette';
 import { particleBudget, useMotion } from '@/lib/motion';
 
 import { OPENING } from '../logic';
-import { PAPER } from '../night';
 
 const COUNT = 16;
 const FLOAT_MS = 5200;
-const COLORS = [BOARD.accent, PAPER.pocket, BOARD.fresh];
+const COLORS = [BOARD.accent, '#F7B9CC', BOARD.fresh];
 
 /** Hearts that float up from the letter, once, swaying a little. None with "remove animations". */
 export function Hearts() {

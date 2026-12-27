@@ -6,13 +6,16 @@ import {
   buildBough,
   buildForest,
   buildTree,
+  type Limb,
+  type Vec,
   cellOf,
   forestYears,
   seasonOf,
   stageOf,
 } from './model';
-import { boughScene, MAX_CARDS, sceneOf, treeRig } from './scene';
+import { boughRig, boughScene, MAX_CARDS, sceneOf, treeRig } from './scene';
 import { SPRITE } from './sheet';
+import { skyAt } from './sky';
 
 const TODAY = '2026-12-26';
 const SIZE = { width: 390, height: 780 };
@@ -94,6 +97,114 @@ describe('the trees', () => {
   it('hang only a few photos on a bough', () => {
     const photos = Array.from({ length: 20 }, (_, i) => memory(i, { photoUri: `file:///${i}` }));
     expect(boughScene(buildBough(2026, 3, photos, TODAY), TODAY).cards).toHaveLength(MAX_CARDS);
+  });
+});
+
+describe('what hangs', () => {
+  /** How far a point is from the nearest length of wood. */
+  const fromWood = (p: Vec, limbs: readonly Limb[]) =>
+    Math.min(
+      ...limbs.map(({ a, b }) => {
+        const d = [b.x - a.x, b.y - a.y, b.z - a.z];
+        const q = [p.x - a.x, p.y - a.y, p.z - a.z];
+        const along = d.reduce((s, v, i) => s + v * q[i], 0) / d.reduce((s, v) => s + v * v, 0);
+        const t = Math.max(0, Math.min(1, along));
+        return Math.hypot(...q.map((v, i) => v - d[i] * t));
+      }),
+    );
+  const many = Array.from({ length: 20 }, (_, i) =>
+    memory(i, { day: `2026-03-0${(i % 3) + 1}`, photoUri: i % 2 ? `file:///${i}` : null }),
+  );
+
+  it('grows out of the wood and hangs below it, on a bough and on a tree', () => {
+    for (const { leaves, limbs } of [
+      buildBough(2026, 3, many, TODAY),
+      buildTree(2026, many, TODAY),
+    ]) {
+      expect(leaves).toHaveLength(20);
+      for (const leaf of leaves) {
+        expect(fromWood(leaf.from, limbs)).toBeLessThan(0.05);
+        expect(leaf.y).toBeLessThan(leaf.from.y);
+      }
+    }
+  });
+
+  it('has a stalk down from the wood to every leaf, drawn just before it', () => {
+    const bough = buildBough(2026, 3, many, TODAY);
+    const scene = boughScene(bough, TODAY);
+    const list = frame(viewOf(boughRig(bough), SIZE), scene);
+    const stalks = list.flatMap((d, i) => (d.kind === 3 ? [[d, list[i + 1]] as const] : []));
+    expect(stalks.length).toBeGreaterThan(0);
+    for (const [stalk, leaf] of stalks) {
+      if (stalk.kind !== 3 || (leaf.kind !== 0 && leaf.kind !== 2)) throw new Error('no leaf');
+      expect(leaf.x).toBeCloseTo(stalk.x2);
+      expect(stalk.y2).toBeGreaterThan(stalk.y);
+      expect(stalk.y2).toBeLessThan(leaf.y);
+    }
+    // A photo is its memory's only leaf.
+    expect(scene.sprites.filter((s) => s.from)).toHaveLength(20 - scene.cards.length);
+  });
+});
+
+describe('the wood', () => {
+  it('thins without a step, its bark running on from each length to the next', () => {
+    for (const { limbs } of [buildBough(2026, 3, [], TODAY), buildTree(2026, [], TODAY)]) {
+      const joined = limbs.filter((limb, i) => i > 0 && limbs[i - 1].b === limb.a);
+      for (const limb of limbs) expect(limb.to).toBeLessThanOrEqual(limb.r);
+      for (const limb of joined) {
+        const before = limbs[limbs.indexOf(limb) - 1];
+        expect(limb.r).toBeCloseTo(before.to);
+        expect(limb.v).toBeGreaterThan(before.v);
+      }
+    }
+  });
+
+  it('shades the ground about each trunk', () => {
+    const trees = buildForest([memory(1, { day: '2024-05-01' })], TODAY);
+    expect(sceneOf(trees, TODAY).feet.map((f) => f.z)).toEqual(trees.map((t) => t.at.z));
+  });
+});
+
+describe('the sky', () => {
+  const at = (hour: number, minute = 0) => skyAt(hour * 60 + minute);
+
+  it('shows the sun by day and the moon by night, by the clock', () => {
+    expect([0, 5, 6, 12, 18, 19, 23].map((h) => at(h).body.sun)).toEqual([
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
+    expect(at(23).night).toBe(true);
+    expect(at(12).night).toBe(false);
+    expect(at(12).stars).toBe(0);
+  });
+
+  it('moves the sun left to right, highest at midday', () => {
+    const [morning, midday, evening] = [at(7), at(12, 15), at(18)].map((sky) => sky.body);
+    expect(morning.across).toBeLessThan(midday.across);
+    expect(midday.across).toBeLessThan(evening.across);
+    expect(midday.across).toBeCloseTo(0.5);
+    expect(midday.height).toBeCloseTo(1);
+    expect(morning.height).toBeLessThan(0.5);
+    expect(evening.height).toBeLessThan(0.5);
+  });
+
+  it('carries the moon on past midnight', () => {
+    expect(at(23, 59).body.across).toBeLessThan(at(0).body.across);
+    expect(at(0).body.across - at(23, 59).body.across).toBeLessThan(0.01);
+  });
+
+  it('is a whole colour at every minute, with text that can be read', () => {
+    for (let minute = 0; minute < 24 * 60; minute++) {
+      const sky = skyAt(minute);
+      expect(sky.top + sky.bottom).toMatch(/^(#[0-9a-f]{6}){2}$/);
+    }
+    expect(at(12).lightText).toBe(false);
+    expect(at(23).lightText).toBe(true);
   });
 });
 

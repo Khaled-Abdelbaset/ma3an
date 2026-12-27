@@ -43,6 +43,7 @@ export function useCoupleRoom(spaceId: string) {
     myName: userId ? displayName(userId, names) : t('common.member'),
     roomName: mine?.name ?? null,
     partnerAvatar: partnerId ? names.avatars?.[partnerId] : undefined,
+    myAvatar: userId ? names.avatars?.[userId] : undefined,
     /** The name on their own profile, whatever I call them. */
     partnerRealName: partnerId ? (names.profiles[partnerId] ?? '') : '',
     /** My nickname for them as saved, or empty. */

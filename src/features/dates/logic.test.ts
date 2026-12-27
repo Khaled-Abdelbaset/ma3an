@@ -1,10 +1,10 @@
 import {
   addDays,
   dateFromRow,
-  dayProblem,
   daysBetween,
   homeDates,
   kindColumns,
+  kindFor,
   listDates,
   nextAnniversary,
   sortDates,
@@ -115,16 +115,42 @@ describe('rows and input', () => {
     }
   });
 
-  it('keeps a countdown ahead and days together behind', () => {
-    expect(dayProblem('countdown', null, '2027-01-02')).toBe('missing');
-    expect(dayProblem('countdown', '2027-01-01', '2027-01-02')).toBe('past');
-    expect(dayProblem('together', '2027-01-03', '2027-01-02')).toBe('future');
-    expect(dayProblem('anniversary', '1999-01-01', '2027-01-02')).toBeNull();
-  });
-
   it('switches a reminder on and off in order', () => {
     expect(toggleOffset([0, 7], 1)).toEqual([0, 1, 7]);
     expect(toggleOffset([0, 1], 0)).toEqual([1]);
+  });
+});
+
+describe('kindFor (V10-19)', () => {
+  const today = '2027-03-01';
+
+  it('lets the day decide for a new date, with one yearly switch', () => {
+    expect(kindFor('2027-04-19', false, today)).toBe('countdown');
+    expect(kindFor(today, false, today)).toBe('countdown');
+    expect(kindFor('2027-02-28', false, today)).toBe('together');
+    expect(kindFor('2027-04-19', true, today)).toBe('anniversary');
+    expect(kindFor('2020-06-01', true, today)).toBe('anniversary');
+  });
+
+  it('keeps the kind of a saved date that was only renamed', () => {
+    const passed = { date: '2027-01-01', kind: 'countdown' as const };
+    expect(kindFor(passed.date, false, today, passed)).toBe('countdown');
+    const startedToday = { date: today, kind: 'together' as const };
+    expect(kindFor(today, false, today, startedToday)).toBe('together');
+    const ahead = { date: '2027-05-01', kind: 'anniversary' as const };
+    expect(kindFor(ahead.date, true, today, ahead)).toBe('anniversary');
+  });
+
+  it('follows the new day, or the switch, when a saved date is changed', () => {
+    const trip = { date: '2027-04-01', kind: 'countdown' as const };
+    expect(kindFor('2027-05-01', false, today, trip)).toBe('countdown');
+    expect(kindFor('2027-02-01', false, today, trip)).toBe('together');
+    expect(kindFor(trip.date, true, today, trip)).toBe('anniversary');
+    const us = { date: '2025-01-01', kind: 'together' as const };
+    expect(kindFor(today, false, today, us)).toBe('together');
+    expect(kindFor('2027-04-01', false, today, us)).toBe('countdown');
+    const birthday = { date: '2000-04-01', kind: 'anniversary' as const };
+    expect(kindFor(birthday.date, false, today, birthday)).toBe('together');
   });
 });
 

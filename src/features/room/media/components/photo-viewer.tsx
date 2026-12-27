@@ -84,7 +84,14 @@ function Zoomable({ source }: { source: NonNullable<Props['source']> }) {
       <Animated.View
         style={[styles.fill, { transform: [...move.getTranslateTransform(), { scale }] }]}
       >
-        <Image source={source} style={styles.fill} contentFit="contain" cachePolicy="memory-disk" />
+        <Image
+          source={source}
+          style={styles.fill}
+          contentFit="contain"
+          cachePolicy="memory-disk"
+          // Shrunk to the screen's size it would turn soft when zoomed.
+          allowDownscaling={false}
+        />
       </Animated.View>
     </View>
   );

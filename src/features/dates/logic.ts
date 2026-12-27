@@ -8,10 +8,9 @@ export const MILESTONES = [100, 365, 500, 1000];
 export const REMINDER_OFFSETS = [0, 1, 3, 7, 30] as const;
 export const DEFAULT_OFFSETS = [0, 1];
 export const DATE_ICONS = ['heart', 'ring', 'cake', 'plane', 'star'] as const;
-export const DATE_KINDS = ['countdown', 'anniversary', 'together'] as const;
 
 export type DateIcon = (typeof DATE_ICONS)[number];
-export type DateKind = (typeof DATE_KINDS)[number];
+export type DateKind = 'countdown' | 'anniversary' | 'together';
 
 export type SpecialDate = {
   id: string;
@@ -230,12 +229,24 @@ export function homeDates(dates: readonly SpecialDate[], today: string) {
   };
 }
 
-/** What is wrong with a chosen day for its kind, or null. */
-export function dayProblem(kind: DateKind, day: string | null, today: string) {
-  if (!day) return 'missing' as const;
-  if (kind === 'countdown' && day < today) return 'past' as const;
-  if (kind === 'together' && day > today) return 'future' as const;
-  return null;
+/**
+ * V10-19: nobody picks a kind. The day decides it, with one switch: `yearly` is an anniversary,
+ * otherwise a day gone by counts "days together" and today or later counts down. A saved date
+ * keeps its kind while the change still fits it, so renaming a passed countdown, or a "days
+ * together" date started today, does not turn it into something else.
+ */
+export function kindFor(
+  day: string,
+  yearly: boolean,
+  today: string,
+  saved?: Pick<SpecialDate, 'date' | 'kind'>,
+): DateKind {
+  if (yearly) return 'anniversary';
+  if (saved && saved.kind !== 'anniversary') {
+    if (saved.date === day) return saved.kind;
+    if (saved.kind === 'together' && day <= today) return 'together';
+  }
+  return day < today ? 'together' : 'countdown';
 }
 
 /** An offset switched on or off, kept in order. */
