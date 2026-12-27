@@ -16,6 +16,15 @@ const SINGLE = new RegExp(
   'u',
 );
 
+/** The emoji a text ends with, whole: what one backspace takes. */
+export const LAST_EMOJI = new RegExp(
+  `(?:${ONE}(?:\\u{200D}${ONE})*` +
+    '|[\\u{1F1E6}-\\u{1F1FF}]{2}' +
+    '|[0-9#*]\\u{FE0F}?\\u{20E3}' +
+    '|\\u{1F3F4}[\\u{E0020}-\\u{E007E}]{1,6}\\u{E007F})$',
+  'u',
+);
+
 /** The database column holds 16 characters. */
 export function isSingleEmoji(text: unknown): text is string {
   return typeof text === 'string' && [...text].length <= 16 && SINGLE.test(text);
