@@ -231,3 +231,41 @@ Sub-tasks: DB (bucket, table, functions, tests), native module and config plugin
 3. May either partner remove a shared photo sticker (recommended), or only its creator?
 4. Photo stickers in this sprint, or move to the next native batch if Sprint 9 is tight?
 5. Do both phones have Google Play services?
+
+## Online library (V7-12, researched 2026-12-27)
+
+### Services
+
+| Service | Today | Keep files on the phone? | Price and limits | Verdict |
+| --- | --- | --- | --- | --- |
+| Tenor | API closed 2026-06-30 (news reports) | - | - | Gone |
+| [KLIPY](https://docs.klipy.com/integration-requirements) | Works, has stickers | **No**, unless KLIPY approves it in writing before it is built | Test key 100 calls/hour; production "unlimited" on request; no public price | Not built. Terms also require requests straight from the phone, their order kept, no mixing with other stickers in one grid, "Search KLIPY" in the search box; their privacy policy lists IP, search history and advertising use |
+| [GIPHY](https://developers.giphy.com/docs/api/) | Works, has stickers | **No** ("Do not cache ... or store copies") | Beta key 100 calls/hour; production price by email | Not built. "Powered By GIPHY" required. The legal terms page refused our read |
+| [Animated Noto Emoji](https://googlefonts.github.io/noto-emoji-files/) | Works: 881 stickers, 9 categories | Yes, CC BY 4.0 | Free, no key, no published limit | **Built** |
+
+The download address (`fonts.gstatic.com/s/e/notoemoji/latest/<code>/512.webp` and `128.png`) and the
+list (`googlefonts.github.io/noto-emoji-animation/data/api.json`) are the ones Google's own page
+uses, but Google publishes no promise to keep them. If they change, stickers already on a phone
+still draw and others show the placeholder; the fix is in `online/noto.ts`, in an app update.
+
+### How it works
+
+- "Search more" in the Packs tab opens the library: search (Arabic and English) and categories over
+  the online stickers and our server packs.
+- A message stores `na/<code points>`. The file address comes from the id, so the receiving phone
+  needs no catalog.
+- Grids load the 128 px still (a few KB); the chat loads the moving 512 px file (about 300 KB).
+  expo-image keeps both on disk, so each is downloaded once, until Android or the image cache
+  clears it.
+- An app without this shows the placeholder for an `na/` id.
+
+### Another library
+
+Add a `StickerProvider` (`src/features/room/stickers/online/provider.ts`) to `registry.ts` with its
+own prefix, a migration that lets `private.sticker_sendable` accept it, and a row in
+PRIVACY_DESIGN.md §16. A provider whose terms forbid keeping files sets `keepsOnDisk: false`. A
+search service that answers queries itself (KLIPY) would also need a `search` on the interface and
+a key read from `EXPO_PUBLIC_...`; a key shipped in an app can be read out of the APK.
+
+Our own art does not need any of this: a server pack ("Add a server pack") reaches phones without a
+new APK.
