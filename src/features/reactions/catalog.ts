@@ -1,27 +1,12 @@
 import { isSingleEmoji } from './emoji';
+import { REACTION_GROUPS, type ReactionGroup } from './emoji-list';
 
-/**
- * The reactions the "More reactions" sheet shows, in its order. The database accepts any one
- * emoji (`set_reaction()`). All of these are old enough to draw on an older Android.
- */
-export const REACTION_GROUPS = [
-  {
-    id: 'love',
-    emojis: '❤️ 🧡 💛 💚 💙 💜 🤍 🖤 💕 💞 💓 💗 💖 💘 💝 😍 🥰 😘 😚 💋 💑 🌹',
-  },
-  { id: 'happy', emojis: '😀 😄 😁 😊 ☺️ 🙂 😉 😌 🤩 😎 🥳 😇 😮' },
-  { id: 'hugs', emojis: '🤗 😢 😭 🥺 😔 😞 😥 💔 😴 🤒 😠 😡 🤬' },
-  { id: 'funny', emojis: '😂 🤣 😆 😅 😜 😝 🤪 😏 🙃 🤭 🙈 😬' },
-  { id: 'hands', emojis: '👍 👎 👏 🙌 🙏 🤝 💪 👌 ✌️ 🤞 👋 🤲' },
-  { id: 'celebrate', emojis: '🎉 🎊 🎂 🎁 🎈 ✨ 🌟 🔥 💯 🏆 🍫 ☕' },
-].map((group) => ({ id: group.id as ReactionGroup, emojis: group.emojis.split(' ') }));
-
-export type ReactionGroup = 'love' | 'happy' | 'hugs' | 'funny' | 'hands' | 'celebrate';
+export { REACTION_GROUPS, type ReactionGroup };
 
 export const ALL_REACTIONS: readonly string[] = REACTION_GROUPS.flatMap((group) => group.emojis);
 
 /** How many recently used ones are kept. */
-export const RECENT_MAX = 12;
+export const RECENT_MAX = 24;
 
 /** The list with `emoji` moved to the front. */
 export function withRecent(recent: readonly string[], emoji: string): string[] {
