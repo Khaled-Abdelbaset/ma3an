@@ -5,6 +5,7 @@ import { ActivityIndicator, Animated, Pressable, StyleSheet, View } from 'react-
 import { AppText, Icon } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { clockText } from '@/features/room/media/clock-text';
+import { useEarpiece } from '@/features/room/media/earpiece';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { haptic, useMotion } from '@/lib/motion';
@@ -84,6 +85,8 @@ function Player({
   const source = useMemo(() => ({ uri: voiceUri(audio) }), [audio]);
   const player = useAudioPlayer(source);
   const { didJustFinish, playing, currentTime } = useAudioPlayerStatus(player);
+  // To the ear too. The screen going dark is not leaving the app, so the secret stays open.
+  useEarpiece(player, playing);
   const ended = useRef(false);
   /** Set once the audio mode lets it be heard. */
   const ready = useRef<Promise<unknown>>(Promise.resolve());
