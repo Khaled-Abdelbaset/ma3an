@@ -18,6 +18,17 @@ Read `CLAUDE.md`, `docs/GIT_WORKFLOW.md` and `docs/ROOM_PLAN.md` too.
 
 ## Where things stand
 
+- Current build: **APK version 11** (`ma3an-v11-2026-12-28.apk`, 76.0 MB): the version 10 QA fixes
+  (V10-1 to V10-20), "Our Monthly Moment" (قعدتنا, `docs/SIT_DOWN_PLAN.md`) and the "what's new"
+  pop-up (add an entry in `src/i18n/whats-new.ts` for each APK). Migrations `20270113*` are applied;
+  `notify-sit-down` and `cleanup-room-media` are deployed. 2394 app tests and 58 live sit-down SQL
+  checks passed. **Nothing has been tried on a phone.** Jira: sprints "Our Monthly Moment"
+  (MA3-405 to MA3-410) and version 10 (MA3-411, MA3-412), all In Review.
+- `src/types/database.ts` is hand-added for the new tables: regenerating it from the live database
+  breaks the typecheck on older nullable fields.
+- If a release build fails with "Duplicate resources", delete
+  `android/app/build/generated/res/react/release` and build again.
+- The older notes below describe version 10.
 - Current build: **APK version 10** (`ma3an-v10-2026-12-27.apk`): version 9 plus voice notes (one at a
   time, seek, Played, raise to ear), all emojis with search, online stickers, faster chat and partner
   status, read receipts on by default, drawer drag, envelopes, Egyptian Arabic, forest touch and leaves.
