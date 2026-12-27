@@ -93,7 +93,10 @@ function Playing({
     onState(status.playing);
   }, [onState, status.playing]);
   useEffect(() => {
-    if (status.didJustFinish) void player.seekTo(0);
+    if (!status.didJustFinish) return;
+    // Android still means to play when a note ends, so rewinding alone would start it over.
+    player.pause();
+    void player.seekTo(0);
   }, [player, status.didJustFinish]);
 
   return <Bars waveform={waveform} played={total > 0 ? status.currentTime / total : 0} />;
