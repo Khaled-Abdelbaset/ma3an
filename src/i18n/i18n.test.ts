@@ -51,7 +51,9 @@ describe('translate', () => {
   });
 
   it('formats number params per language', () => {
-    expect(translate('ar', 'today.together', { done: 3, total: 10 })).toBe('٣ من ١٠ معًا اليوم');
+    expect(translate('ar', 'today.together', { done: 3, total: 10 })).toBe(
+      '٣ من ١٠ مع بعض النهارده',
+    );
     expect(translate('en', 'today.together', { done: 3, total: 10 })).toBe(
       '3 of 10 together today',
     );
@@ -98,11 +100,11 @@ describe('plurals', () => {
 
   it('picks the Arabic form and writes the count in Arabic digits', () => {
     expect(translate('ar', 'streak.days', { count: 1 })).toBe('يوم واحد');
-    expect(translate('ar', 'streak.days', { count: 2 })).toBe('يومان');
+    expect(translate('ar', 'streak.days', { count: 2 })).toBe('يومين');
     expect(translate('ar', 'streak.days', { count: 5 })).toBe('٥ أيام');
-    expect(translate('ar', 'streak.days', { count: 12 })).toBe('١٢ يومًا');
+    expect(translate('ar', 'streak.days', { count: 12 })).toBe('١٢ يوم');
     expect(translate('ar', 'streak.days', { count: 100 })).toBe('١٠٠ يوم');
-    expect(translate('ar', 'sections.habitsIn', { count: 2 })).toContain('عادتان');
+    expect(translate('ar', 'sections.habitsIn', { count: 2 })).toContain('عادتين');
   });
 });
 

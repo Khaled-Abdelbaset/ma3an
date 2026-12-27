@@ -2,5 +2,5 @@
 export const laterLetterAr = {
   'later.letter.from': 'رسالة من {name}',
   'later.letter.to': 'رسالتك إلى {name}',
-  'later.letter.open': 'فتح الرسالة',
+  'later.letter.open': 'افتح الرسالة',
 };

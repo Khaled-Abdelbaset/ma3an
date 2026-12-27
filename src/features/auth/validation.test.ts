@@ -47,17 +47,17 @@ describe('normalizeEmail', () => {
 
 describe('authErrorMessage', () => {
   it('maps wrong credentials', () => {
-    expect(authErrorMessage({ code: 'invalid_credentials' })).toContain('غير صحيحة');
-    expect(authErrorMessage({ message: 'Invalid login credentials' })).toContain('غير صحيحة');
+    expect(authErrorMessage({ code: 'invalid_credentials' })).toContain('مش صح');
+    expect(authErrorMessage({ message: 'Invalid login credentials' })).toContain('مش صح');
   });
 
   it('maps duplicate email', () => {
-    expect(authErrorMessage({ code: 'user_already_exists' })).toContain('مسجّل');
-    expect(authErrorMessage({ message: 'User already registered' })).toContain('مسجّل');
+    expect(authErrorMessage({ code: 'user_already_exists' })).toContain('متسجّل');
+    expect(authErrorMessage({ message: 'User already registered' })).toContain('متسجّل');
   });
 
   it('maps network failures and falls back to a generic message', () => {
-    expect(authErrorMessage({ message: 'Network request failed' })).toContain('الاتصال');
-    expect(authErrorMessage({ message: 'something odd' })).toContain('غير متوقع');
+    expect(authErrorMessage({ message: 'Network request failed' })).toContain('مفيش نت');
+    expect(authErrorMessage({ message: 'something odd' })).toContain('حصلت حاجة غريبة');
   });
 });

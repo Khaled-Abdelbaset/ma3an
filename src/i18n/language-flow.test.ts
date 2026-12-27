@@ -16,7 +16,7 @@ describe('feature helpers follow the language', () => {
   });
 
   it('translates database errors and validation messages', () => {
-    expect(spaceErrorMessage({ message: 'space_full' })).toBe('هذه المساحة ممتلئة');
+    expect(spaceErrorMessage({ message: 'space_full' })).toBe('المساحة دي اتملت');
     setActiveLanguage('en');
     expect(spaceErrorMessage({ message: 'space_full' })).toBe('This space is full');
     expect(spaceErrorMessage({ message: 'who knows' })).toBe(
@@ -29,7 +29,7 @@ describe('feature helpers follow the language', () => {
 
   it('shows the default section and space types in the app language', () => {
     expect(sectionLabel({ title: 'عام', is_default: true })).toBe('عام');
-    expect(spaceTypeLabel('couple')).toBe('لنا نحن الاثنين');
+    expect(spaceTypeLabel('couple')).toBe('لينا إحنا الاتنين');
     setActiveLanguage('en');
     expect(sectionLabel({ title: 'عام', is_default: true })).toBe('General');
     expect(sectionLabel({ title: 'Mornings', is_default: false })).toBe('Mornings');
@@ -40,7 +40,7 @@ describe('feature helpers follow the language', () => {
 describe('restart prompt', () => {
   it('is always in both languages', () => {
     expect(restartMessage()).toBe(
-      'أغلق التطبيق وافتحه من جديد لتطبيق اللغة\nClose and reopen the app to apply',
+      'اقفل التطبيق وافتحه تاني عشان اللغة تتغيّر\nClose and reopen the app to apply',
     );
   });
 });

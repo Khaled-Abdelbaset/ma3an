@@ -15,7 +15,7 @@ describe('displayName', () => {
   it('prefers my private nickname', () => expect(displayName('a', names)).toBe('حبيبي'));
   it('falls back to the profile name for a blank nickname', () =>
     expect(displayName('b', names)).toBe('Bassem'));
-  it('falls back to a generic label', () => expect(displayName('z', names)).toBe('شخص'));
+  it('falls back to a generic label', () => expect(displayName('z', names)).toBe('حد'));
 });
 
 describe('formatFinishTime', () => {
@@ -59,7 +59,7 @@ describe('statusText', () => {
   });
   it('shows not started', () => {
     expect(statusText({ userId: 'a', count: 0, finished: false, completedAt: null }, counter)).toBe(
-      'في الطريق',
+      'في السكة',
     );
   });
 });

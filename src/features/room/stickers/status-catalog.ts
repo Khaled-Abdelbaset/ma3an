@@ -129,7 +129,7 @@ export const STATUS_STICKERS: readonly StatusSticker[] = [
     ],
     motion: 'bob',
   }),
-  sticker('love', 'heart', 'قلبي لك', 'My heart is yours', {
+  sticker('love', 'heart', 'قلبي ليك', 'My heart is yours', {
     friends: [one('peach', 'happy', 'grin', { y: 58, r: 32, arms: 'hold' })],
     props: [['heart', 60, 90, 2.1]],
     floaters: [
@@ -138,7 +138,7 @@ export const STATUS_STICKERS: readonly StatusSticker[] = [
     ],
     motion: 'beat',
   }),
-  sticker('love', 'flower', 'وردة لك', 'A flower for you', {
+  sticker('love', 'flower', 'وردة ليك', 'A flower for you', {
     friends: [one('peach', 'heart', 'smile', { x: 52, arms: 'out' })],
     props: [['flower', 96, 66, 1.4]],
     floaters: [['heart', 90, 24, 0.7]],
