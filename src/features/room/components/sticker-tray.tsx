@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
-import { memo, useCallback, useContext, useMemo, useState } from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   BackHandler,
@@ -24,14 +24,12 @@ import { StickerSpace } from '../stickers/space-context';
 import { STATUS_STICKERS } from '../stickers/status-catalog';
 import { usePhotoStickers } from '../stickers/use-photo-stickers';
 import { useStickerPacks } from '../stickers/use-sticker-packs';
-import { useStickerName } from '../stickers/use-sticker-name';
 import { useStickerHistory } from '../stickers/use-sticker-history';
 import { Appear } from './smooth';
-import { StickerArt } from './sticker-art';
+import { ART, CELL, StickerCell } from './sticker-cell';
+import { StickerLibrary } from './sticker-library';
 
 const COLUMNS = 4;
-const ART = 64;
-const CELL = 80;
 const HEIGHT = 264;
 const EMOJI_IDS = BUILTIN_STICKERS.map((sticker) => sticker.id);
 /** The chip of the bundled emoji; a server pack id can never be this. */
@@ -59,43 +57,6 @@ type Tab = 'recent' | 'favorite' | 'emoji' | 'photos';
 
 /** The first tile of "our photos" when this build can make stickers. */
 const MAKE = 'make';
-
-type CellProps = {
-  id: string;
-  width: number;
-  favorite: boolean;
-  onPick: (id: string) => void;
-  /** Long press: mark a favourite, or for a photo sticker open its choices. */
-  onHold: (id: string) => void;
-};
-
-const Cell = memo(function Cell({ id, width, favorite, onPick, onHold }: CellProps) {
-  const { t } = useTranslation();
-  const name = useStickerName(id);
-  const holdLabel = photoStickerId(id)
-    ? t('sticker.options')
-    : t(favorite ? 'sticker.unfavorite' : 'sticker.favorite');
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={name}
-      accessibilityActions={[{ name: 'longpress', label: holdLabel }]}
-      onAccessibilityAction={(event) => {
-        if (event.nativeEvent.actionName === 'longpress') onHold(id);
-      }}
-      onPress={() => onPick(id)}
-      onLongPress={() => onHold(id)}
-      style={({ pressed }) => [styles.cell, { width }, pressed && styles.pressed]}
-    >
-      <StickerArt id={id} size={ART} />
-      {favorite ? (
-        <AppText variant="caption" style={styles.star}>
-          ★
-        </AppText>
-      ) : null}
-    </Pressable>
-  );
-});
 
 type Props = {
   userId: string;
@@ -135,6 +96,7 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
   const { packs } = useStickerPacks();
   const shown = useMemo(() => packs.filter((p) => !p.hidden), [packs]);
   const [packId, setPackId] = useState<string | null>(null);
+  const [library, setLibrary] = useState(false);
   const pack = shown.find((p) => p.id === packId);
   const moods = tab === 'emoji' && !pack && packId !== EMOJI;
   const packIds = useMemo(
@@ -202,6 +164,7 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
+          <Chip label={t('sticker.library.open')} onPress={() => setLibrary(true)} />
           <Chip label={t('sticker.tab.moods')} selected={moods} onPress={() => setPackId(null)} />
           <Chip
             label={t('sticker.tab.emoji')}
@@ -246,7 +209,7 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
               ) : (
                 <View style={styles.moodRow}>
                   {row.ids.map((id) => (
-                    <Cell
+                    <StickerCell
                       key={id}
                       id={id}
                       width={cellWidth}
@@ -281,7 +244,7 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
                   </View>
                 </Pressable>
               ) : (
-                <Cell
+                <StickerCell
                   id={item}
                   width={cellWidth}
                   favorite={history.favorites.includes(item)}
@@ -314,6 +277,18 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
       </Appear>
       {tab === 'photos' && photos.error ? (
         <Button title={t('common.retry')} variant="ghost" size="md" onPress={photos.reload} />
+      ) : null}
+      {library ? (
+        <StickerLibrary
+          packs={shown}
+          favorites={history.favorites}
+          onToggleFavorite={toggle}
+          onPick={(id) => {
+            setLibrary(false);
+            pick(id);
+          }}
+          onClose={() => setLibrary(false)}
+        />
       ) : null}
       <Dialog
         visible={held !== null}
@@ -351,7 +326,6 @@ const styles = StyleSheet.create({
   tabs: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   list: { flex: 1 },
   cell: { height: CELL, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.6 },
   make: {
     width: ART,
     height: ART,
@@ -361,7 +335,6 @@ const styles = StyleSheet.create({
   },
   packs: { flexGrow: 0 },
   packsContent: { gap: Spacing.two, paddingHorizontal: Spacing.three, paddingBottom: Spacing.two },
-  star: { position: 'absolute', top: 0, end: Spacing.two },
   heading: { height: HEADING, paddingHorizontal: Spacing.three },
   moodRow: { height: CELL, flexDirection: 'row' },
   empty: { textAlign: 'center', padding: Spacing.four },

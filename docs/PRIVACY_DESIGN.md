@@ -564,3 +564,28 @@ The server needs it to work, so it can see it:
 | 7 | Phones per person | One |
 | 8 | Signing out | Removes the chat from that phone, after a warning and a backup offer |
 | 9 | Automatic backup | Daily, Wi-Fi only; Android decides the exact time |
+
+## 16. Online sticker library (V7-12)
+
+The chosen sticker is private to the two of them: its id (`na/<code points>`) travels inside the
+sealed payload like any other sticker id, so our server does not learn it. (While one phone has no
+key yet, messages are plain and our server sees the id, as for every sticker.)
+
+The pictures are public files on other companies' servers. What each learns:
+
+| Service | When it is called | What it learns |
+| --- | --- | --- |
+| GitHub Pages (catalog of the animated emoji) | Opening the library, at most once a day | IP address, time, that this client asked for the list |
+| jsDelivr (Arabic search words, Unicode CLDR) | Same | The same |
+| Google (`fonts.gstatic.com`, the pictures) | A picture is shown for the first time on this phone | IP address, time and **which sticker** |
+
+- **Searches are never sent.** The catalog is on the phone and is searched there. No service learns
+  what was typed, which category was opened or which sticker was chosen as such.
+- Google can see that two addresses asked for the same unusual sticker around the same time and
+  guess that one sent it to the other. Scrolling the library asks for many stills at once, which
+  hides which one was then sent, but the receiving phone asks for the moving file of that one only.
+- A sticker inside a secret is kept in memory only; fetching it still tells Google which it was.
+- No account, key, user id or advertising id is sent.
+- If another library is added behind the same interface (docs/STICKERS.md) this table and the
+  privacy policy change **before** it ships. A search service such as KLIPY or GIPHY would learn
+  the searches, and its terms must allow keeping files.

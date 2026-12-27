@@ -11,6 +11,7 @@ import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { unwrap } from '@/lib/query/unwrap';
 
 import { builtinSticker } from '../stickers/catalog';
+import { onlineSticker } from '../stickers/online/registry';
 import { openedSticker, stickerLink } from '../stickers/photo-api';
 import { PACK_BUCKET } from '../stickers/packs';
 import { photoStickerId, STICKER_BUCKET, stickerPath } from '../stickers/photo';
@@ -30,7 +31,8 @@ type Props = {
   onReady?: () => void;
 };
 
-type Stored = { bucket: string; path: string };
+/** A file to fetch: one of ours in storage, or one of an online library. */
+type Stored = { bucket: string; path: string } | { key: string; url: () => Promise<string | null> };
 
 /**
  * Where a downloaded sticker's picture is: the copy already on this phone, else a signed link.
@@ -38,10 +40,18 @@ type Stored = { bucket: string; path: string };
  * draw it offline afterwards.
  */
 function useStoredSource(stored: Stored | null, ephemeral: boolean) {
-  const cacheKey = stored ? `${stored.bucket}/${stored.path}` : null;
+  const cacheKey = !stored
+    ? null
+    : 'key' in stored
+      ? stored.key
+      : `${stored.bucket}/${stored.path}`;
   const { data } = useQuery({
     queryKey: queryKeys.photo(`${cacheKey}${ephemeral ? ':secret' : ''}`),
     queryFn: async () => {
+      if ('key' in stored!) {
+        const kept = await Image.getCachePathAsync(cacheKey!);
+        return kept ? `file://${kept}` : await stored.url();
+      }
       if (stored!.bucket === STICKER_BUCKET) {
         const [spaceId, file] = stored!.path.split('/');
         const opened = await openedSticker(spaceId, file.split('.')[0], ephemeral);
@@ -59,11 +69,15 @@ function useStoredSource(stored: Stored | null, ephemeral: boolean) {
 }
 
 /** The file behind an id that is not bundled, or null when this phone does not know it. */
-function useStoredSticker(id: string): Stored | null {
+function useStoredSticker(id: string, animated: boolean): Stored | null {
   const spaceId = useContext(StickerSpace);
   const photoId = photoStickerId(id);
+  const online = onlineSticker(id);
   const fromPack =
-    builtinSticker(id) === undefined && statusSticker(id) === undefined && photoId === null;
+    !online &&
+    builtinSticker(id) === undefined &&
+    statusSticker(id) === undefined &&
+    photoId === null;
   const { byId, loaded, refetch } = useStickerPacks(fromPack);
   const sticker = fromPack ? byId.get(id) : undefined;
 
@@ -73,6 +87,13 @@ function useStoredSticker(id: string): Stored | null {
     if (unknown) void refetch({ cancelRefetch: false });
   }, [unknown, refetch]);
 
+  if (online) {
+    const { provider, name } = online;
+    return {
+      key: `online/${id}${animated ? '' : '/still'}`,
+      url: () => provider.fileUrl(name, animated),
+    };
+  }
   if (photoId) {
     return spaceId ? { bucket: STICKER_BUCKET, path: stickerPath(spaceId, photoId) } : null;
   }
@@ -86,7 +107,9 @@ function useStoredSticker(id: string): Stored | null {
 export function StickerArt({ id, size, animate, ephemeral, onReady }: Props) {
   const theme = useTheme();
   const builtin = builtinSticker(id);
-  const stored = useStoredSource(useStoredSticker(id), !!ephemeral);
+  const stored = useStoredSource(useStoredSticker(id, !!animate), !!ephemeral);
+  // A library that forbids keeping its files stays in memory.
+  const keep = !ephemeral && (onlineSticker(id)?.provider.keepsOnDisk ?? true);
   const drawn = statusSticker(id);
   // A drawn one needs no loading.
   const isDrawn = drawn !== undefined;
@@ -112,7 +135,7 @@ export function StickerArt({ id, size, animate, ephemeral, onReady }: Props) {
       source={source}
       style={{ width: size, height: size }}
       contentFit="contain"
-      cachePolicy={ephemeral ? 'memory' : 'memory-disk'}
+      cachePolicy={keep ? 'memory-disk' : 'memory'}
       onLoad={onReady}
       recyclingKey={id}
       transition={0}

@@ -20,6 +20,7 @@ describe('photo sticker ids', () => {
 
   it('offers from recents only what can still be sent', () => {
     const ids = ['noto/2764', photoItemId(ID), 'cats/hug'];
+    expect(pickable(['na/1f600'], null, new Set())).toEqual(['na/1f600']);
     expect(pickable(ids, new Set([photoItemId(ID)]), new Set(['cats/hug']))).toEqual(ids);
     expect(pickable(ids, new Set(), new Set())).toEqual(['noto/2764']);
     expect(pickable(ids, null, new Set())).toEqual(['noto/2764']);
