@@ -23,6 +23,8 @@ type Props = {
   durationMs: number;
   waveform: number[];
   onHold?: () => void;
+  /** It started to sound, once for this bubble. */
+  onPlayed?: () => void;
 };
 
 type TrackProps = { waveform: number[]; played: number };
@@ -92,6 +94,7 @@ function Playing({
   speed,
   request,
   onState,
+  onPlayed,
 }: {
   uri: string;
   durationMs: number;
@@ -99,6 +102,7 @@ function Playing({
   speed: number;
   request: Request;
   onState: (playing: boolean) => void;
+  onPlayed?: () => void;
 }) {
   const player = useAudioPlayer(uri, { updateInterval: 100 });
   const status = useAudioPlayerStatus(player);
@@ -119,6 +123,12 @@ function Playing({
   useEffect(() => {
     onState(status.playing);
   }, [onState, status.playing]);
+  const heard = useRef(false);
+  useEffect(() => {
+    if (!status.playing || heard.current) return;
+    heard.current = true;
+    onPlayed?.();
+  }, [onPlayed, status.playing]);
   useEffect(() => {
     if (status.didJustFinish) control.finished();
   }, [control, status.didJustFinish]);
@@ -127,7 +137,7 @@ function Playing({
 }
 
 /** Play or pause, the loudness bars, the length and a speed chip. Plays only when tapped. */
-export function VoicePlayer({ uri, durationMs, waveform, onHold }: Props) {
+export function VoicePlayer({ uri, durationMs, waveform, onHold, onPlayed }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [request, setRequest] = useState<Request | null>(null);
@@ -161,6 +171,7 @@ export function VoicePlayer({ uri, durationMs, waveform, onHold }: Props) {
               speed={speed}
               request={request}
               onState={setPlaying}
+              onPlayed={onPlayed}
             />
           ) : (
             <Bars waveform={waveform} played={0} />

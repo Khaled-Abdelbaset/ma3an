@@ -22,6 +22,7 @@ import { ownSoundId } from '../../sounds/logic';
 import { StickerSpace } from '../../stickers/space-context';
 import type { Tick } from '../../types';
 import { mediaRecord } from '../../local/media';
+import { markVoicePlayed } from '../api';
 import { isSoundId, photoPath, voicePath, type MessageMedia } from '../logic';
 import { useMediaFile } from '../use-media-file';
 import { PhotoViewer } from './photo-viewer';
@@ -138,6 +139,8 @@ export const MediaMessage = memo(function MediaMessage({
           durationMs={media.voice?.durationMs ?? row.data?.duration_ms ?? 0}
           waveform={media.voice?.waveform ?? row.data?.waveform ?? []}
           onHold={hold}
+          // Only the partner's playing is news to the one who sent it.
+          onPlayed={item.mine || pending ? undefined : () => void markVoicePlayed(media.id)}
         />
       </Pressable>
     );
