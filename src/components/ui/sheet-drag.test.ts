@@ -1,33 +1,4 @@
-import { NO_DRAG, closesOnRelease, dragOffset, trackDrag } from './sheet-drag';
-
-describe('trackDrag', () => {
-  it('follows the finger from the first step when the list is at the top', () => {
-    const first = trackDrag(NO_DRAG, 8, 0, false);
-    expect(first.distance).toBe(0);
-    expect(trackDrag(first, 58, 0, false).distance).toBe(50);
-  });
-
-  it('leaves the sheet alone while the list is scrolled', () => {
-    expect(trackDrag(NO_DRAG, 200, 120, false)).toEqual(NO_DRAG);
-  });
-
-  it('starts from where the list reached its top, not from where the finger landed', () => {
-    const scrolling = trackDrag(NO_DRAG, 100, 40, false);
-    const arrived = trackDrag(scrolling, 140, 0, false);
-    expect(arrived.distance).toBe(0);
-    expect(trackDrag(arrived, 170, 0, false).distance).toBe(30);
-  });
-
-  it('never pushes the sheet above its place', () => {
-    const first = trackDrag(NO_DRAG, 40, 0, false);
-    expect(trackDrag(first, 10, 0, false).distance).toBe(0);
-  });
-
-  it('moves from the handle even when the list is scrolled', () => {
-    const first = trackDrag(NO_DRAG, 8, 300, true);
-    expect(trackDrag(first, 68, 300, true).distance).toBe(60);
-  });
-});
+import { closesOnRelease, dragOffset } from './sheet-drag';
 
 describe('dragOffset', () => {
   it('gives only a little when the sheet must stay open', () => {
