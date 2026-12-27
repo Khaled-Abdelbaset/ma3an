@@ -11,9 +11,9 @@ import { effectiveSound, pickerCurrent, type SoundSettings } from '../sounds';
 
 /**
  * V6-12: this phone's notification sound, and the Room's own. The list of sounds is Android's
- * picker. Hidden in a build made before the native module.
+ * picker. Hidden in a build made before the native module. Room settings show the Room's alone.
  */
-export function SoundRows() {
+export function SoundRows({ roomOnly = false }: { roomOnly?: boolean }) {
   const { t } = useTranslation();
   const [sounds, setSounds] = useState<SoundSettings | null>(null);
   const [roomMenu, setRoomMenu] = useState(false);
@@ -69,13 +69,15 @@ export function SoundRows() {
   const chevron = <Icon name="chevron-right" color="textSecondary" />;
   return (
     <FormSection title={t('sounds.title')} description={t('sounds.hint')}>
-      <ListRow
-        title={t('sounds.app')}
-        subtitle={describe(sounds.app)}
-        height={64}
-        trailing={chevron}
-        onPress={() => void pick('app')}
-      />
+      {roomOnly ? null : (
+        <ListRow
+          title={t('sounds.app')}
+          subtitle={describe(sounds.app)}
+          height={64}
+          trailing={chevron}
+          onPress={() => void pick('app')}
+        />
+      )}
       <ListRow
         title={t('sounds.room')}
         subtitle={sounds.room ? describe(sounds.room) : t('sounds.sameAsApp')}
