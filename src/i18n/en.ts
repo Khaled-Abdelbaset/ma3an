@@ -703,12 +703,17 @@ export const en: Record<keyof typeof ar, MessageValue> = {
     'We do not collect your location, sell your data, show ads or use analytics tools.',
   'privacy.consent.title': 'What you let others see',
   'privacy.consent.hint':
-    'Everything starts off. Your choice is saved on the server and every change is logged with its time.',
+    'Read receipts start on for a new account; everything else starts off. Your choice is saved on the server and every change is logged with its time.',
   'privacy.flag.presence_visible': 'Show when you are online or typing',
   'privacy.flag.presence_visible.hint': 'Your partner sees that you are here or typing now',
   'privacy.flag.read_receipts': 'Read receipts',
   'privacy.flag.read_receipts.hint':
     'The other person sees when you read their message. A voice message always shows when it was played.',
+  'privacy.receiptsOff.title': 'Before you switch this off',
+  'privacy.receiptsOff.message':
+    'You two are a couple, and these little marks are about trust. While they are on for you both, each of you sees when the other has read. If you switch yours off, your partner will no longer see when you have read their messages. A voice message will still show when it was played.',
+  'privacy.receiptsOff.keep': 'Keep it on',
+  'privacy.receiptsOff.turnOff': 'Turn it off',
   'privacy.flag.push_previews': 'Mood in notifications',
   'privacy.flag.push_previews.hint':
     "A notification about your partner's mood says what it is instead of a generic line. Message notifications never show the message.",

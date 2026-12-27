@@ -327,9 +327,10 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] Arabic and English, light and dark
 ## Permissions and seen ticks (MA3-322) **2 phones**
 
-- [ ] Fresh install and sign in (Android 13+): one screen each for notifications, read receipts, mood and message text. "Turn on" on notifications shows the Android dialog; "Not now" changes nothing.
+- [ ] Fresh install and sign in (Android 13+): one screen each for notifications, mood and message text. "Turn on" on notifications shows the Android dialog; "Not now" changes nothing.
 - [ ] After closing and reopening, no answered question comes back. Updating over an older build asks only for what is still off.
 - [ ] Profile shows the card with what is still off; each "Turn on" removes its row; a blocked notification permission opens phone settings, and coming back updates the card. The card is gone when all are on.
+- [ ] A new account has read receipts on; switching them off shows the warm message, "Keep it on" (or Back) leaves it on, "Turn it off" switches it off (Arabic and English).
 - [ ] With read receipts on for the reader, the two ticks turn blue on the sender's phone, on text and stickers, in light and dark.
 - [ ] Arabic and English, large text and TalkBack: the question screens and the card read and fit.
 ## Search, typing and mood history (MA3-11) **2 phones**, new build on both

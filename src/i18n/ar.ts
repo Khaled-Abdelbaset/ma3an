@@ -729,7 +729,13 @@ export const ar = {
   'privacy.data.neverBody':
     'لا نجمع موقعك، ولا نبيع بياناتك، ولا نعرض إعلانات، ولا نستخدم أدوات تحليل.',
   'privacy.consent.title': 'ما تسمح بمشاركته',
-  'privacy.consent.hint': 'كلها مطفأة في البداية. يُحفظ اختيارك على الخادم ويُسجَّل وقت كل تغيير.',
+  'privacy.consent.hint':
+    'علامة القراءة مفعّلة في الحساب الجديد، وما عداها مطفأ في البداية. يُحفظ اختيارك على الخادم ويُسجَّل وقت كل تغيير.',
+  'privacy.receiptsOff.title': 'قبل أن توقفها',
+  'privacy.receiptsOff.message':
+    'أنتما شريكان، وهذه العلامة الصغيرة من باب الثقة بينكما. وما دامت مفعّلة عندكما، يرى كلٌّ منكما متى قرأ الآخر. إن أوقفتها، لن يرى شريكك متى قرأت رسائله. أما الرسالة الصوتية فسيظل يظهر متى سُمعت.',
+  'privacy.receiptsOff.keep': 'أبقِها مفعّلة',
+  'privacy.receiptsOff.turnOff': 'أوقفها',
   'privacy.flag.presence_visible': 'ظهور حضورك وكتابتك',
   'privacy.flag.presence_visible.hint': 'يرى شريكك أنك متصل أو تكتب الآن',
   'privacy.flag.read_receipts': 'علامة القراءة',

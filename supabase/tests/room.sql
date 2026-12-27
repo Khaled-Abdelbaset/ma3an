@@ -124,6 +124,7 @@ begin
 
   -- ticks
   perform pg_temp.act(b);
+  perform public.set_consent('read_receipts', false);
   perform public.mark_rooms_delivered();
   perform pg_temp.check_('ticks: delivered moves to the partner''s newest message',
     (select delivered_at = m1.created_at and read_at is null from public.room_receipts where space_id = k and user_id = b));

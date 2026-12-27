@@ -64,7 +64,7 @@ begin
   perform pg_temp.check_('played: no direct write', pg_temp.throws(
     format('update public.room_media set played_at = now() where id = %L', v1),
     'permission denied'));
-  -- b never switched read receipts on.
+  perform public.set_consent('read_receipts', false);
   perform public.mark_voice_played(v1);
   select played_at into first_play from public.room_media where id = v1;
   perform pg_temp.check_('played: the partner''s play sets it, read receipts off', first_play is not null);
@@ -78,7 +78,7 @@ begin
   perform pg_temp.act(b);
   perform public.set_consent('read_receipts', true);
   perform public.set_consent('read_receipts', false);
-  perform pg_temp.check_('played: kept when receipts are switched off',
+  perform pg_temp.check_('played: kept when receipts are switched off again',
     (select played_at = first_play from public.room_media where id = v1));
 end $$;
 

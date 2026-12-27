@@ -16,7 +16,7 @@ import {
   SwitchRow,
 } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { CONSENT_FLAGS } from '@/features/privacy/consents';
+import { asksBeforeChange, CONSENT_FLAGS } from '@/features/privacy/consents';
 import { useConsents } from '@/features/privacy/use-consents';
 import { useTheme } from '@/hooks/use-theme';
 import type { MessageKey } from '@/i18n/core';
@@ -38,6 +38,7 @@ export default function PrivacyScreen() {
   const { t } = useTranslation();
   const { consents, loaded, error, reload, change } = useConsents();
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [receiptsOpen, setReceiptsOpen] = useState(false);
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
@@ -72,7 +73,10 @@ export default function PrivacyScreen() {
                 title={t(`privacy.flag.${flag}` as MessageKey)}
                 subtitle={t(`privacy.flag.${flag}.hint` as MessageKey)}
                 value={consents[flag]}
-                onValueChange={(value) => change(flag, value)}
+                onValueChange={(value) => {
+                  if (asksBeforeChange(flag, value)) setReceiptsOpen(true);
+                  else void change(flag, value);
+                }}
               />
             ))
           )}
@@ -99,6 +103,29 @@ export default function PrivacyScreen() {
           />
         </FormSection>
       </ScrollView>
+
+      {/* The switch stays on until "turn it off" is tapped. */}
+      <Dialog
+        visible={receiptsOpen}
+        title={t('privacy.receiptsOff.title')}
+        message={t('privacy.receiptsOff.message')}
+        onDismiss={() => setReceiptsOpen(false)}
+        actions={[
+          {
+            label: t('privacy.receiptsOff.keep'),
+            variant: 'primary',
+            onPress: () => setReceiptsOpen(false),
+          },
+          {
+            label: t('privacy.receiptsOff.turnOff'),
+            variant: 'secondary',
+            onPress: () => {
+              setReceiptsOpen(false);
+              void change('read_receipts', false);
+            },
+          },
+        ]}
+      />
 
       {/* Deleting inside the app is story MA3-150; until it ships, this only explains how to ask. */}
       <Dialog

@@ -44,15 +44,18 @@ declare
   c public.profile_consents;
 begin
   perform pg_temp.act(a);
-  perform pg_temp.check_('consent: no row yet means nothing is shared',
-    (select count(*) = 0 from public.profile_consents));
+  perform pg_temp.check_('consent: a new account shares read receipts and nothing else',
+    (select read_receipts and not presence_visible and not push_previews and not mood_sharing
+       and not photo_sharing from public.profile_consents));
+  perform pg_temp.check_('consent: the default is not logged as a choice',
+    (select count(*) = 0 from public.consent_log));
 
   c := public.set_consent('mood_sharing', true);
   perform pg_temp.check_('consent: set_consent turns a flag on and returns the row',
     c.mood_sharing and not c.photo_sharing and not c.presence_visible
-    and not c.read_receipts and not c.push_previews);
+    and c.read_receipts and not c.push_previews);
   perform pg_temp.check_('consent: every other default is the most private option (off)',
-    (select not presence_visible and not read_receipts and not push_previews and not photo_sharing
+    (select not presence_visible and not push_previews and not photo_sharing
        from public.profile_consents));
   perform pg_temp.check_('consent: the change wrote one log row',
     (select count(*) = 1 and bool_and(flag = 'mood_sharing' and value) from public.consent_log));
@@ -90,7 +93,8 @@ begin
 
   perform pg_temp.act(b);
   perform pg_temp.check_('consent: another user sees none of my flags or log rows',
-    (select count(*) = 0 from public.profile_consents) and (select count(*) = 0 from public.consent_log));
+    (select count(*) = 1 and bool_and(user_id = b) from public.profile_consents)
+    and (select count(*) = 0 from public.consent_log));
   perform pg_temp.check_('consent: nobody can call has_consent through the API',
     pg_temp.throws($q$select private.has_consent('aaaaaaaa-0000-0000-0000-000000000001', 'photo_sharing')$q$, 'permission denied'));
 
