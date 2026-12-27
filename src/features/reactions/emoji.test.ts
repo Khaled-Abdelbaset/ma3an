@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Node modules, no @types/node in this app */
-import { PICTOGRAPHIC, isSingleEmoji } from './emoji';
+import { PICTOGRAPHIC, emojiOnly, isSingleEmoji } from './emoji';
 
 const nodeFs = require('fs') as { readFileSync(path: string, encoding: string): string };
 
@@ -31,4 +31,17 @@ it('uses the ranges the database uses', () => {
     'utf8',
   );
   expect(sql).toContain(`'[${PICTOGRAPHIC}]'`);
+});
+
+it.each([
+  ['😂', 1],
+  ['❤️❤️ 😘', 3],
+  ['👨‍👩‍👧‍👦🇪🇬1️⃣', 3],
+  ['😂😂😂😂', 4],
+  ['', 0],
+  ['اه 😂', 0],
+  ['ok', 0],
+  ['123', 0],
+])('counts %j as %i emojis and nothing else', (text, count) => {
+  expect(emojiOnly(text)).toBe(count);
 });

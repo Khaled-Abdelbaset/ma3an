@@ -6,63 +6,74 @@ import { Radius, Spacing, hitSlopFor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
-import type { TargetReactions } from '../logic';
+import { tally, type TargetReactions } from '../logic';
 
 const HEIGHT = 30;
 
-/** The reactions under a message. Tapping mine takes it back. */
+/**
+ * The reactions under a message, both people's in one chip (V10-9). Tapping it only opens the
+ * drawer that says who reacted; taking mine back happens there (V10-10).
+ */
 export function ReactionChips({
   reactions,
   partnerName,
-  onRemove,
+  onOpen,
 }: {
   reactions: TargetReactions;
   partnerName: string;
-  onRemove: (emoji: string) => void;
+  onOpen: () => void;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { mine, theirs } = reactions;
   const soft = useSoft();
-  if (!mine && !theirs) return null;
-  const chip = [
-    styles.chip,
-    { backgroundColor: theme.surface, borderColor: theme.border },
-    soft && { borderWidth: 0, backgroundColor: theme.pill },
-  ];
+  const { mine, theirs } = reactions;
+  const { total, emojis } = tally(reactions);
+  if (total === 0) return null;
+  const spoken = [
+    theirs ? t('reaction.a11yTheirs', { name: partnerName, emoji: theirs }) : null,
+    mine ? t('reaction.a11yMine', { emoji: mine }) : null,
+  ]
+    .filter(Boolean)
+    .join('. ');
   return (
     <View style={styles.row}>
-      {theirs ? (
-        <View
-          accessible
-          accessibilityLabel={t('reaction.a11yTheirs', { name: partnerName, emoji: theirs })}
-          style={chip}
-        >
-          <AppText variant="caption">{theirs}</AppText>
-        </View>
-      ) : null}
-      {mine ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('reaction.remove', { emoji: mine })}
-          hitSlop={hitSlopFor(HEIGHT)}
-          onPress={() => onRemove(mine)}
-          style={[chip, { borderColor: theme.couple }, soft && { backgroundColor: theme.blush }]}
-        >
-          <AppText variant="caption">{mine}</AppText>
-        </Pressable>
-      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={spoken}
+        accessibilityHint={t('reaction.openHint')}
+        hitSlop={hitSlopFor(HEIGHT)}
+        onPress={onOpen}
+        style={[
+          styles.chip,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+          mine !== null && { borderColor: theme.couple },
+          soft && { borderWidth: 0, backgroundColor: mine ? theme.blush : theme.pill },
+        ]}
+      >
+        {emojis.map(({ emoji }) => (
+          <AppText key={emoji} variant="caption">
+            {emoji}
+          </AppText>
+        ))}
+        {total > 1 ? (
+          <AppText variant="caption" color="textSecondary">
+            {t('reaction.number', { count: total })}
+          </AppText>
+        ) : null}
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: Spacing.one },
+  row: { flexDirection: 'row' },
   chip: {
+    flexDirection: 'row',
     minHeight: HEIGHT,
     minWidth: HEIGHT + Spacing.two,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: Spacing.one,
     paddingHorizontal: Spacing.two,
     borderRadius: Radius.pill,
     borderWidth: 1,

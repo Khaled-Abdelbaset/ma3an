@@ -9,6 +9,7 @@ import {
   StyleSheet,
   View,
   type FlatListProps,
+  type ViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -27,7 +28,8 @@ import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { KeyNotices } from '@/features/crypto/components/key-notices';
 import { MoreReactionsSheet } from '@/features/reactions/components/more-reactions-sheet';
 import { ReactionChips } from '@/features/reactions/components/reaction-chips';
-import { nextBurst, type Burst } from '@/features/reactions/logic';
+import { ReactionsDrawer } from '@/features/reactions/components/reactions-drawer';
+import { NO_REACTIONS, nextBurst, type Burst } from '@/features/reactions/logic';
 import { useReactions } from '@/features/reactions/use-reactions';
 import { setOpenRoom } from '@/features/room/active-room';
 import { ChatMore } from '@/features/room/components/chat-more';
@@ -59,7 +61,7 @@ import {
 } from '@/features/room/selection/components/action-bar';
 import { DeleteDialog } from '@/features/room/selection/components/delete-dialog';
 import { EditComposer } from '@/features/room/selection/components/edit-composer';
-import { HeartBurst } from '@/features/room/selection/components/heart-burst';
+import { MessageBurst } from '@/features/room/selection/components/message-burst';
 import { FloatingReactions } from '@/features/room/selection/components/floating-reactions';
 import { MessageInfo } from '@/features/room/selection/components/message-info';
 import { SelectableRow } from '@/features/room/selection/components/selectable-row';
@@ -137,7 +139,8 @@ function RoomChat({ id }: { id: string }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const keyboardOpen = useKeyboardOpen();
-  const { userId, space, partnerId, partnerName, partnerAvatar, alone } = useCoupleRoom(id);
+  const { userId, space, partnerId, partnerName, partnerAvatar, myName, myAvatar, alone } =
+    useCoupleRoom(id);
   const seen = useBeingSeen(id);
   const room = useRoom(id, partnerId, seen);
   const reactions = useReactions(id);
@@ -151,9 +154,11 @@ function RoomChat({ id }: { id: string }) {
   }, []);
   const [stickersOpen, setStickersOpen] = useState(false);
   const [sheet, setSheet] = useState<ComposerSheet | null>(null);
-  /** The emoji floating up after a reaction is picked. */
-  const [burst, setBurst] = useState<Burst | null>(null);
+  /** The emoji floating up after a reaction is picked, and the message it was picked for. */
+  const [burst, setBurst] = useState<(Burst & { messageId: string }) | null>(null);
   const endBurst = useCallback(() => setBurst(null), [setBurst]);
+  /** The reaction chips of that message: the burst starts there. */
+  const chipRef = useRef<ViewInstance>(null);
   const toNewest = () => list.current?.scrollToOffset({ offset: 0, animated: false });
   const closeStickers = useCallback(() => setStickersOpen(false), []);
   /** Tapping the words closed the panel: it keeps its place until the keyboard is there. */
@@ -198,6 +203,8 @@ function RoomChat({ id }: { id: string }) {
   const [headerHeight, setHeaderHeight] = useState(0);
   /** The message the "More reactions" sheet is open for. */
   const [reactingTo, setReactingTo] = useState<string | null>(null);
+  /** The message whose reactions drawer is open. */
+  const [reactionsOf, setReactionsOf] = useState<string | null>(null);
   const infoRow = room.thread.find((item) => item.type === 'message' && item.id === acts.info?.id);
 
   // Typing a new message ends the selection, and closes the stickers as before.
@@ -231,7 +238,11 @@ function RoomChat({ id }: { id: string }) {
     const target = { type: 'message', id: messageId } as const;
     const { mine } = reactions.of(target);
     reactions.toggle(target, emoji);
-    setBurst((current) => nextBurst(current, mine, emoji));
+    setBurst((current) => {
+      const next = nextBurst(current, mine, emoji);
+      // Taking a reaction back keeps the burst there was, on the message it was for.
+      return next === current || !next ? current : { ...next, messageId };
+    });
   }
 
   const problemText = {
@@ -276,13 +287,18 @@ function RoomChat({ id }: { id: string }) {
               onLongPress={selection.select}
             />
             {item.id ? (
-              <View style={item.mine ? styles.end : styles.start}>
+              <View
+                ref={burst?.messageId === item.id ? chipRef : undefined}
+                collapsable={false}
+                style={item.mine ? styles.end : styles.start}
+              >
                 <ReactionChips
                   reactions={reactions.of({ type: 'message', id: item.id })}
                   partnerName={partnerName}
-                  onRemove={(emoji) =>
-                    reactions.toggle({ type: 'message', id: item.id as string }, emoji)
-                  }
+                  onOpen={() => {
+                    Keyboard.dismiss();
+                    setReactionsOf(item.id);
+                  }}
                 />
               </View>
             ) : null}
@@ -453,7 +469,15 @@ function RoomChat({ id }: { id: string }) {
                   }}
                 />
               ) : null}
-              {burst ? <HeartBurst key={burst.id} emoji={burst.emoji} onDone={endBurst} /> : null}
+              {burst ? (
+                <MessageBurst
+                  key={burst.id}
+                  burst={burst}
+                  chipRef={chipRef}
+                  areaRef={areaRef}
+                  onDone={endBurst}
+                />
+              ) : null}
               {jump.busy ? (
                 <ActivityIndicator
                   color={theme.primary}
@@ -537,6 +561,26 @@ function RoomChat({ id }: { id: string }) {
           top={headerHeight}
           items={moreItems}
           onClose={() => setMoreFor(null)}
+        />
+        <ReactionsDrawer
+          visible={reactionsOf !== null}
+          reactions={
+            reactionsOf ? reactions.of({ type: 'message', id: reactionsOf }) : NO_REACTIONS
+          }
+          me={{ name: myName, avatar: myAvatar }}
+          partner={{ name: partnerName, avatar: partnerAvatar }}
+          onRemove={(emoji) => {
+            if (!reactionsOf) return;
+            const target = { type: 'message', id: reactionsOf } as const;
+            // Closed for good when mine was the only one, so a later one does not open it.
+            if (!reactions.of(target).theirs) setReactionsOf(null);
+            reactions.toggle(target, emoji);
+          }}
+          onAdd={() => {
+            setReactingTo(reactionsOf);
+            setReactionsOf(null);
+          }}
+          onClose={() => setReactionsOf(null)}
         />
         <MoreReactionsSheet
           visible={reactingTo !== null}

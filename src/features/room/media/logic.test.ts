@@ -16,9 +16,9 @@ import {
 import { clampPan, clampZoom } from './zoom';
 
 describe('the time and ticks', () => {
-  it('are inside the box of everything but a picture', () => {
+  it('are inside the box of a voice note; a picture and a sound have none', () => {
     expect(stampInBox('voice', false)).toBe(true);
-    expect(stampInBox('sound', false)).toBe(true);
+    expect(stampInBox('sound', false)).toBe(false);
     expect(stampInBox('voice', true)).toBe(true);
     expect(stampInBox('photo', false)).toBe(false);
     expect(stampInBox('photo', true)).toBe(true);
