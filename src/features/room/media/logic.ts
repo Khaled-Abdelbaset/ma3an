@@ -71,6 +71,8 @@ export function stampInBox(kind: MediaKind, cleared: boolean): boolean {
 
 /** The sizes and qualities tried, best first, until the photo is small enough. */
 export const PHOTO_STEPS = [
+  { side: 2048, quality: 0.7 },
+  { side: 1600, quality: 0.8 },
   { side: 1600, quality: 0.7 },
   { side: 1600, quality: 0.55 },
   { side: 1280, quality: 0.5 },

@@ -281,6 +281,7 @@ Never write passwords or tokens in this file or in a results table.
 
 - [ ] Header: partner's status emoji and words; tap it to react. No status, or it expired: their picture and name. It changes live, and truncates a long one.
 - [ ] Message bar: sticker at the left, camera inside at the right, round button beside it (mic when empty, send with words), in Arabic too. No nudge heart, plus or paperclip.
+- [ ] Photo quality: a sent photo is sharp in the bubble on both phones (also one sent before this build) and stays sharp when zoomed 2.5x.
 - [ ] Camera: take a photo (first time asks permission; refusing shows the kind message) and choose a photo. Both send as before.
 - [ ] Hold the mic: it records at once with a light buzz, the time runs, letting go sends. First time it asks for the microphone, then says to hold again.
 - [ ] A tap says "hold to record"; under a second is thrown away with a hint. Nothing is sent.
