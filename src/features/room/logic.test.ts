@@ -5,6 +5,7 @@ import {
   nextCursor,
   PAGE_SIZE,
   tickOf,
+  withKept,
   withMessage,
 } from './logic';
 import type { History, Message, Outgoing, Receipt } from './types';
@@ -185,4 +186,12 @@ it('carries what a message answers into its row, unless it was unsent (MA3-11)',
   const [second, first] = buildThread(rows, [], ME, undefined).filter((i) => i.type === 'message');
   expect(second).toMatchObject({ replyTo: 'a' });
   expect(first).not.toHaveProperty('replyTo');
+});
+
+it("writes the copy's newest page into the history", () => {
+  const a = message('a', '2026-12-25T10:00:00Z');
+  const b = message('b', '2026-12-25T11:00:00Z');
+  expect(withKept(undefined, [])).toBeUndefined();
+  expect(withKept(undefined, [a])).toEqual({ pages: [[a]], pageParams: [null] });
+  expect(withKept({ pages: [[a]], pageParams: [null] }, [b, a])?.pages).toEqual([[b, a]]);
 });

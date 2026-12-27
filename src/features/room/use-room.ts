@@ -11,6 +11,7 @@ import { loadReceipts, markRoomRead, subscribeToRoom } from './api';
 import { deleteForMe } from './delete-message';
 import { roomStore } from './local';
 import { chatPage, keepMessage } from './local/room';
+import { onNewsKept } from './local/sync';
 import { useMediaOutbox } from './media/use-media-outbox';
 import { findOriginal, type Loaded } from './reply/jump';
 import {
@@ -20,6 +21,7 @@ import {
   newestFromPartner,
   nextCursor,
   PAGE_SIZE,
+  withKept,
   withMessage,
 } from './logic';
 import * as outbox from './outbox';
@@ -73,15 +75,19 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     placeholderData: undefined,
   });
 
-  // What the phone holds is shown at once, while the fetch above is still asking the server.
+  // What the phone holds is shown at once, and again as soon as a sync saves new messages,
+  // while the fetch above is still asking the server.
   useEffect(() => {
     if (!userId) return;
-    void roomStore.page({ userId, spaceId }, null, PAGE_SIZE).then((rows) => {
-      if (rows.length === 0) return;
-      client.setQueryData<History>(
-        queryKeys.roomMessages(userId, spaceId),
-        (data) => data ?? { pages: [rows], pageParams: [null] },
-      );
+    const show = () =>
+      void roomStore.page({ userId, spaceId }, null, PAGE_SIZE).then((rows) => {
+        client.setQueryData<History>(queryKeys.roomMessages(userId, spaceId), (data) =>
+          withKept(data, rows),
+        );
+      });
+    show();
+    return onNewsKept((scope) => {
+      if (scope.userId === userId && scope.spaceId === spaceId) show();
     });
   }, [client, userId, spaceId]);
 

@@ -86,6 +86,16 @@ export function withMessage(history: History, message: Message, insert: boolean)
   return { ...history, pages: [[message, ...first].sort(byNewest), ...rest] };
 }
 
+/**
+ * The history with the newest page of the phone's copy written into it (newest first), for
+ * showing what a sync has just saved before the query answers.
+ */
+export function withKept(history: History | undefined, rows: Message[]): History | undefined {
+  if (rows.length === 0) return history;
+  if (!history) return { pages: [rows], pageParams: [null] };
+  return rows.reduceRight((data, message) => withMessage(data, message, true), history);
+}
+
 /** What my tick on a sent message says, from my partner's marks. */
 export function tickOf(createdAt: string, partner: Receipt | undefined): Tick {
   const sentAt = Date.parse(createdAt);
