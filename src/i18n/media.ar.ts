@@ -130,6 +130,7 @@ export const mediaAr = {
   'panel.tabs': 'إيموجي أو ملصقات أو أصوات',
   'panel.emoji': 'إيموجي',
   'panel.backspace': 'امسح',
+  'panel.keyboard': 'الكيبورد',
   'panel.stickers': 'ملصقات',
   'panel.sounds': 'أصوات',
 } satisfies Record<string, MessageValue>;

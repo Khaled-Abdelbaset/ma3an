@@ -290,6 +290,7 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] TalkBack: a double tap on the mic starts recording; every button is read and works. With "remove animations" nothing pulses or grows.
 - [ ] Panel tabs Emoji / Stickers / Sounds: send a built-in and an own sound, "Make your own" opens, back closes the panel. Three dots: search, moods, space used.
 - [ ] The panel is a drawer: a swipe up (handle or content) makes it taller, then its list scrolls; a swipe down from the top brings it back, then closes it. The message box stays in view at both heights.
+- [ ] With the panel open, the keyboard icon swaps straight to the keyboard; the message box does not drop first. Also after a search inside the panel.
 - [ ] Emoji tab: emojis go in at the cursor, backspace takes a whole one (👨‍👩‍👧, 🇪🇬), recents first, the bottom icons jump to each group, search works with the keyboard up.
 - [ ] Packs > "Search more": search and categories inside the panel, sending keeps it open, back returns to the packs; no separate screen.
 - [ ] Reaction pill > more: one long list, recents first, group tabs at the bottom; swipe up opens it taller, swipe down or a tap outside closes it; search stays above the keyboard.

@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -43,7 +43,7 @@ type Props = {
   onRecording?: (on: boolean) => void;
   disabled?: boolean;
   stickersOpen: boolean;
-  onToggleStickers: () => void;
+  onOpenStickers: () => void;
   /** A photo: take one or choose one. */
   onCamera: () => void;
   /** A voice note, recorded on the bar itself. */
@@ -70,7 +70,7 @@ export function Composer({
   onRecording,
   disabled = false,
   stickersOpen,
-  onToggleStickers,
+  onOpenStickers,
   onFocus,
   focusAsk = 0,
   onCamera,
@@ -121,14 +121,19 @@ export function Composer({
   );
   const { inputRef, attach, busy, error: keyboardError, dismissError } = useKeyboardStickers();
 
-  useEffect(() => {
-    if (focusAsk === 0) return;
+  /** Puts the cursor in the field and brings the keyboard up. */
+  const openKeyboard = useCallback(() => {
     const input = inputRef.current;
     // Still focused after the keyboard was closed: focusing again would do nothing.
     if (input?.isFocused() && !Keyboard.isVisible()) input.blur();
     const frame = requestAnimationFrame(() => input?.focus());
     return () => cancelAnimationFrame(frame);
-  }, [focusAsk, inputRef]);
+  }, [inputRef]);
+
+  useEffect(() => {
+    if (focusAsk === 0) return;
+    return openKeyboard();
+  }, [focusAsk, openKeyboard]);
 
   useEffect(() => {
     if (holding) swellUp();
@@ -195,10 +200,11 @@ export function Composer({
         >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('sticker.open')}
+            accessibilityLabel={t(stickersOpen ? 'panel.keyboard' : 'sticker.open')}
             accessibilityState={{ disabled, expanded: stickersOpen }}
             disabled={disabled}
-            onPress={onToggleStickers}
+            // With the panel open this is the keyboard button: the keyboard takes its place.
+            onPress={stickersOpen ? openKeyboard : onOpenStickers}
             style={[styles.send, disabled && styles.off]}
           >
             {busy ? (

@@ -126,6 +126,7 @@ export const mediaEn: Record<keyof typeof mediaAr, MessageValue> = {
   'panel.tabs': 'Emoji, stickers or sounds',
   'panel.emoji': 'Emoji',
   'panel.backspace': 'Delete',
+  'panel.keyboard': 'Keyboard',
   'panel.stickers': 'Stickers',
   'panel.sounds': 'Sounds',
 };

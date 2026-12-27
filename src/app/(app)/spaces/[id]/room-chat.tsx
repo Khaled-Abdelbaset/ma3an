@@ -240,10 +240,10 @@ function RoomChat({ id }: { id: string }) {
     ? area - headerHeight - composerHeight - drawerInset - (keyboardOpen ? 0 : CHAT_PEEK)
     : drawerLow;
 
-  // The panel takes the keyboard's place.
-  function toggleStickers() {
+  // The panel takes the keyboard's place. Giving it back is the message field taking focus.
+  function openStickers() {
     Keyboard.dismiss();
-    setStickersOpen(!stickersOpen);
+    setStickersOpen(true);
   }
 
   function react(messageId: string, emoji: string) {
@@ -514,7 +514,7 @@ function RoomChat({ id }: { id: string }) {
                 onRecording={presence.recording}
                 disabled={alone}
                 stickersOpen={stickersOpen}
-                onToggleStickers={toggleStickers}
+                onOpenStickers={openStickers}
                 onFocus={composerFocused}
                 focusAsk={focusAsk}
                 onCamera={() => {
