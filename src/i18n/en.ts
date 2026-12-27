@@ -25,6 +25,10 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   ...memoriesFlowEn,
   ...ourDatesEn,
   ...pickerEn,
+  // What's new after an update; the notes are in whats-new.ts.
+  'whatsNew.title': 'Something new for us',
+  'whatsNew.subtitle': 'Our little corner got some love. Have a look:',
+  'whatsNew.done': 'Let’s go',
   // Common
   'common.appName': 'Ma3an',
   'common.cancel': 'Cancel',

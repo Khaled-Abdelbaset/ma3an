@@ -28,6 +28,10 @@ export const ar = {
   ...memoriesFlowAr,
   ...ourDatesAr,
   ...pickerAr,
+  // What's new after an update; the notes are in whats-new.ts.
+  'whatsNew.title': 'في حاجات جديدة لينا',
+  'whatsNew.subtitle': 'ظبّطنا ركننا شوية، بصّوا:',
+  'whatsNew.done': 'يلا بينا',
   // Common
   'common.appName': 'معًا',
   'common.cancel': 'إلغاء',
