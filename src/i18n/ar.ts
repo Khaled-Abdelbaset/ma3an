@@ -1271,7 +1271,6 @@ export const ar = {
   'sticker.tab.emoji': 'الإيموجي',
   'sticker.tab.moods': 'حالاتنا',
   'sticker.library.open': 'دوّر على أكتر',
-  'sticker.library.title': 'مكتبة الملصقات',
   'sticker.library.search': 'دوّر في الملصقات',
   'sticker.library.all': 'الكل',
   'sticker.library.none': 'مفيش ملصق كده.',

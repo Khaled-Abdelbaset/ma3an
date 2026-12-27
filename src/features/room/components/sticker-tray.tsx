@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
-import { useCallback, useContext, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   BackHandler,
@@ -11,7 +11,17 @@ import {
   View,
 } from 'react-native';
 
-import { AppText, Banner, Button, Chip, Dialog, Icon, SegmentedControl } from '@/components/ui';
+import {
+  AppText,
+  Banner,
+  Button,
+  Chip,
+  Dialog,
+  Icon,
+  SegmentedControl,
+  useDrawer,
+  useDrawerScroll,
+} from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { PRESETS, type PresetId } from '@/features/status/logic';
 import { useTheme } from '@/hooks/use-theme';
@@ -30,10 +40,11 @@ import { ART, CELL, StickerCell } from './sticker-cell';
 import { StickerLibrary } from './sticker-library';
 
 const COLUMNS = 4;
-const HEIGHT = 264;
 const EMOJI_IDS = BUILTIN_STICKERS.map((sticker) => sticker.id);
 /** The chip of the bundled emoji; a server pack id can never be this. */
 const EMOJI = 'noto';
+/** The chip of the online library, shown in the same place as a pack. */
+const LIBRARY = 'library';
 const HEADING = 28;
 
 type MoodRow = { key: string } & ({ preset: PresetId } | { ids: string[] });
@@ -64,15 +75,16 @@ type Props = {
   onClose: () => void;
   /**
    * Choosing one for something other than the chat (a secret): nothing is added to the recent
-   * list, there is no "make a sticker" tile, and the panel fills the space it is given.
+   * list and there is no "make a sticker" tile.
    */
   picking?: boolean;
 };
 
 /**
- * The sticker panel under the composer: recent, favourite, the packs (ours grouped by status
- * first) and photo stickers, four to a row. A long press marks a favourite. The back button
- * closes the panel, not the Room.
+ * The stickers: recent, favourite, the packs (ours grouped by status first, and the online
+ * library to search) and photo stickers, four to a row. It fills the space it is given. A long
+ * press marks a favourite. The back button leaves the library, then closes the panel, not the
+ * Room.
  */
 export function StickerTray({ userId, onSend, onClose, picking = false }: Props) {
   const theme = useTheme();
@@ -96,9 +108,14 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
   const { packs } = useStickerPacks();
   const shown = useMemo(() => packs.filter((p) => !p.hidden), [packs]);
   const [packId, setPackId] = useState<string | null>(null);
-  const [library, setLibrary] = useState(false);
+  const library = tab === 'emoji' && packId === LIBRARY;
+  const { expand, searching } = useDrawer();
+  // The library needs the room for its search and categories.
+  useEffect(() => {
+    if (library) expand();
+  }, [library, expand]);
   const pack = shown.find((p) => p.id === packId);
-  const moods = tab === 'emoji' && !pack && packId !== EMOJI;
+  const moods = tab === 'emoji' && !pack && packId !== EMOJI && packId !== LIBRARY;
   const packIds = useMemo(
     () => new Set(shown.flatMap((p) => p.stickers.map((s) => s.id))),
     [shown],
@@ -115,12 +132,14 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
   useFocusEffect(
     useCallback(() => {
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        onClose();
+        if (library) setPackId(null);
+        else onClose();
         return true;
       });
       return () => sub.remove();
-    }, [onClose]),
+    }, [onClose, library]),
   );
+  const scroll = useDrawerScroll(`${loaded}-${tab}-${packId ?? ''}`);
 
   function hold(id: string) {
     if (!photoStickerId(id)) return toggle(id);
@@ -142,21 +161,23 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
   }
 
   return (
-    <View style={[styles.tray, picking && styles.filling]}>
-      <View style={styles.tabs}>
-        <SegmentedControl<Tab>
-          accessibilityLabel={t('sticker.tabs')}
-          value={tab}
-          onChange={setChosen}
-          options={[
-            { value: 'recent', label: t('sticker.tab.recent') },
-            { value: 'favorite', label: t('sticker.tab.favorite') },
-            { value: 'emoji', label: t('sticker.tab.packs') },
-            { value: 'photos', label: t('sticker.tab.photos') },
-          ]}
-        />
-      </View>
-      {tab === 'emoji' ? (
+    <View style={styles.tray}>
+      {searching ? null : (
+        <View style={styles.tabs}>
+          <SegmentedControl<Tab>
+            accessibilityLabel={t('sticker.tabs')}
+            value={tab}
+            onChange={setChosen}
+            options={[
+              { value: 'recent', label: t('sticker.tab.recent') },
+              { value: 'favorite', label: t('sticker.tab.favorite') },
+              { value: 'emoji', label: t('sticker.tab.packs') },
+              { value: 'photos', label: t('sticker.tab.photos') },
+            ]}
+          />
+        </View>
+      )}
+      {tab === 'emoji' && !searching ? (
         <ScrollView
           horizontal
           style={styles.packs}
@@ -164,7 +185,11 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <Chip label={t('sticker.library.open')} onPress={() => setLibrary(true)} />
+          <Chip
+            label={t('sticker.library.open')}
+            selected={library}
+            onPress={() => setPackId(LIBRARY)}
+          />
           <Chip label={t('sticker.tab.moods')} selected={moods} onPress={() => setPackId(null)} />
           <Chip
             label={t('sticker.tab.emoji')}
@@ -182,8 +207,16 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
         </ScrollView>
       ) : null}
       <Appear key={`${loaded}-${tab}-${packId ?? ''}`} style={styles.list}>
-        {!loaded ? null : moods ? (
+        {!loaded ? null : library ? (
+          <StickerLibrary
+            packs={shown}
+            favorites={history.favorites}
+            onPick={pick}
+            onToggleFavorite={toggle}
+          />
+        ) : moods ? (
           <FlatList
+            {...scroll}
             key="moods"
             data={MOOD_ROWS}
             keyExtractor={(row) => row.key}
@@ -224,6 +257,7 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
           />
         ) : (
           <FlatList
+            {...scroll}
             key={`${tab}-${pack?.id ?? ''}`}
             data={data}
             numColumns={COLUMNS}
@@ -278,18 +312,6 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
       {tab === 'photos' && photos.error ? (
         <Button title={t('common.retry')} variant="ghost" size="md" onPress={photos.reload} />
       ) : null}
-      {library ? (
-        <StickerLibrary
-          packs={shown}
-          favorites={history.favorites}
-          onToggleFavorite={toggle}
-          onPick={(id) => {
-            setLibrary(false);
-            pick(id);
-          }}
-          onClose={() => setLibrary(false)}
-        />
-      ) : null}
       <Dialog
         visible={held !== null}
         title={t('sticker.options')}
@@ -317,12 +339,11 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
 
 const styles = StyleSheet.create({
   tray: {
-    height: HEIGHT,
+    flex: 1,
     width: '100%',
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
   },
-  filling: { flex: 1, height: undefined, borderTopWidth: 0 },
   tabs: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   list: { flex: 1 },
   cell: { height: CELL, alignItems: 'center', justifyContent: 'center' },
