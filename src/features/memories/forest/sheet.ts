@@ -2,13 +2,13 @@
  * The cells of assets/memories/forest-sprites.png, drawn by scripts/memory-forest/sprites.html.
  * The two files must agree on this order.
  */
-export const CELL = 96;
+export const CELL = 128;
 export const COLUMNS = 8;
 
 export const SPRITE = {
-  /** 0..8, deep to pale. */
+  /** 0..8, sprigs of blossom, deep to pale. */
   blossom: 0,
-  /** 9..17, the same shades seen at an angle. */
+  /** 9..17, the same shades in another arrangement. */
   blossomTurned: 9,
   /** 18..21, dark to light. */
   leaf: 18,
@@ -26,4 +26,6 @@ export const SPRITE = {
   /** 32..34: amber, orange, red. */
   autumn: 32,
   snow: 35,
+  /** A single autumn leaf, falling. */
+  fallLeaf: 36,
 } as const;

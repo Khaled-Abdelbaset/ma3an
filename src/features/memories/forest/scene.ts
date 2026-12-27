@@ -32,11 +32,12 @@ function memorySprites(
 
 /** The wood, blossom and memories of the trees shown. */
 export function sceneOf(trees: readonly Tree[], today: string, fresh = NONE): Scene {
-  const scene: Scene = { limbs: [], sprites: [], cards: [] };
+  const scene: Scene = { limbs: [], sprites: [], cards: [], feet: [] };
   for (const tree of trees) {
+    scene.feet.push(tree.foot);
     for (const limb of tree.limbs) scene.limbs.push(limb);
     for (const sprite of tree.sprites) scene.sprites.push(sprite);
-    for (const sprite of memorySprites(tree.leaves, today, 0.3, fresh)) scene.sprites.push(sprite);
+    for (const sprite of memorySprites(tree.leaves, today, 0.38, fresh)) scene.sprites.push(sprite);
   }
   return scene;
 }
@@ -53,6 +54,7 @@ export function boughScene(bough: Bough, today: string, fresh = NONE): Scene {
   const photos = photoLeaves(bough);
   const carded: ReadonlySet<Vec> = new Set(photos.map((leaf) => leaf.from));
   return {
+    feet: [bough.foot],
     limbs: bough.limbs,
     sprites: bough.sprites.concat(
       // A photo leaf is the memory's leaf, so no painted one hides behind it.

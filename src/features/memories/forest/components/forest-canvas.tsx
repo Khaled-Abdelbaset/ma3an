@@ -29,7 +29,9 @@ import { paintAir, paintWorld, type Look } from '../paint';
 import type { Season } from '../model';
 import type { Place } from '../scene';
 
-const SHEET = require('../../../../../assets/memories/forest-sprites.png');
+const SHEET = require('../../../../../assets/memories/forest-sprites.webp');
+const BARK = require('../../../../../assets/memories/forest-bark.webp');
+const GROUND = require('../../../../../assets/memories/forest-ground.webp');
 
 /** Where a finger can take the eye. */
 export type Limits = { walk: Walk; orbit: [number, number]; climb: [number, number] };
@@ -79,6 +81,8 @@ export function ForestCanvas({
   label: string;
 }) {
   const sheet = useImage(SHEET);
+  const bark = useImage(BARK);
+  const ground = useImage(GROUND);
   const look = useMemo<Look>(() => ({ dark, stars: stars() }), [dark]);
   const time = useSharedValue(0);
   const clock = useFrameCallback((info) => {
@@ -91,9 +95,10 @@ export function ForestCanvas({
   const world = useDerivedValue(() =>
     record(size, (canvas) => {
       'worklet';
-      if (!sheet) return;
+      if (!sheet || !bark || !ground) return;
       const now = rig.get();
-      paintWorld(canvas, viewOf(now, size), now[3], scene, sheet, photos, look, grow.get());
+      const art = { sheet, bark, ground };
+      paintWorld(canvas, viewOf(now, size), now[3], scene, art, photos, look, grow.get());
     }),
   );
   const air = useDerivedValue(() => {

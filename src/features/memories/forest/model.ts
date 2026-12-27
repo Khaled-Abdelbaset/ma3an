@@ -21,8 +21,11 @@ export type Sprite = Vec & {
   from?: Vec;
 };
 
-/** A length of wood, from one point to the next, `r` thick. */
-export type Limb = { a: Vec; b: Vec; r: number };
+/**
+ * A length of wood from one point to the next: `r` thick at `a`, `to` thick at `b`. `v` is how far
+ * along its branch `a` is, so the bark runs on from one length to the next.
+ */
+export type Limb = { a: Vec; b: Vec; r: number; to: number; v: number };
 
 /** A memory's place: where its middle hangs, and the point of the wood its stem grows from. */
 export type Leaf = Vec & { from: Vec; memory: Memory };
@@ -38,7 +41,11 @@ export type Branch = {
   angle: number;
 };
 
+/** Where a trunk stands on the ground, and how far its shade reaches. */
+export type Foot = { x: number; z: number; r: number };
+
 export type Tree = {
+  foot: Foot;
   year: number;
   count: number;
   at: Vec;
@@ -124,15 +131,23 @@ const hang = (from: Vec, drop: number, aside = { x: 0, z: 0 }): Vec => ({
   z: from.z + aside.z,
 });
 
+const between = (a: Vec, b: Vec) => Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+
 /** A bent branch as a chain of limbs, thinner towards its end. */
 function wood(a: Vec, b: Vec, c: Vec, from: number, to: number, parts: number): Limb[] {
   const limbs: Limb[] = [];
+  let v = 0;
   for (let i = 0; i < parts; i++) {
+    const start = bezier(a, b, c, i / parts);
+    const end = bezier(a, b, c, (i + 1) / parts);
     limbs.push({
-      a: bezier(a, b, c, i / parts),
-      b: bezier(a, b, c, (i + 1) / parts),
-      r: from + ((to - from) * (i + 0.5)) / parts,
+      a: start,
+      b: end,
+      r: from + ((to - from) * i) / parts,
+      to: from + ((to - from) * (i + 1)) / parts,
+      v,
     });
+    v += between(start, end);
   }
   return limbs;
 }
@@ -171,25 +186,29 @@ export function buildTree(
 
   // Two trunks that wind round each other, one for each of the two.
   for (const half of [Math.PI / 4, (Math.PI * 5) / 4]) {
-    let last = place(Math.cos(half) * 1.05, 0, Math.sin(half) * 1.05);
-    for (let i = 1; i <= 12; i++) {
-      const t = i / 12;
+    let last = place(Math.cos(half) * 0.8, 0, Math.sin(half) * 0.8);
+    let v = 0;
+    // Wide at the foot, where the roots begin.
+    const thick = (t: number) => (0.62 - t * 0.3 + Math.max(0, 0.16 - t) * 1.6) * scale;
+    for (let i = 1; i <= 16; i++) {
+      const t = i / 16;
       const turn = half + t * Math.PI * 1.5;
-      const out = 1.2 - Math.sin(t * Math.PI) * 0.35 - t * 0.55;
+      const out = 0.8 - Math.sin(t * Math.PI) * 0.15 - t * 0.3;
       const next = place(Math.cos(turn) * out, t * 4.6, Math.sin(turn) * out);
-      limbs.push({ a: last, b: next, r: (0.62 - t * 0.28) * scale });
+      limbs.push({ a: last, b: next, r: thick((i - 1) / 16), to: thick(t), v });
+      v += between(last, next);
       last = next;
     }
     for (let i = 0; i < 4; i++) {
       const turn = half + i * 0.75 + 0.3;
       limbs.push(
         ...wood(
-          place(Math.cos(half) * 1.05, 0.4, Math.sin(half) * 1.05),
-          place(Math.cos(turn) * 1.6, 0.1, Math.sin(turn) * 1.6),
-          place(Math.cos(turn) * 2.4, 0, Math.sin(turn) * 2.4),
-          0.26 * scale,
-          0.04 * scale,
-          3,
+          place(Math.cos(half) * 0.8, 0.55, Math.sin(half) * 0.8),
+          place(Math.cos(turn) * 1.3, 0.1, Math.sin(turn) * 1.3),
+          place(Math.cos(turn) * 2.3, 0, Math.sin(turn) * 2.3),
+          0.3 * scale,
+          0.03 * scale,
+          4,
         ),
       );
     }
@@ -213,10 +232,28 @@ export function buildTree(
         }),
         cell,
         // Fewer, larger pieces keep a distant tree full.
-        size: ((rnd(0.2, 0.34) * scale) / Math.sqrt(detail)) * sizeOf(cell),
-        turn: rnd(0, Math.PI * 2),
+        size: ((rnd(0.36, 0.58) * scale) / Math.sqrt(detail)) * sizeOf(cell),
+        // Only a little, or the light would come from everywhere.
+        turn: rnd(-0.6, 0.6),
       });
     }
+  };
+
+  // Small wood off a branch, each with its own sprigs at the end.
+  const twigs = (a: Vec, b: Vec, c: Vec, month: number, full: number) => {
+    [0.38, 0.56, 0.74, 0.92].forEach((t, i) => {
+      const from = bezier(a, b, c, t);
+      const turn = ((month - 1) / 12) * Math.PI * 2 + (i % 2 ? 1.2 : -1.2) + rnd(-0.3, 0.3);
+      const reach = rnd(0.8, 1.4) * scale;
+      const end = add(from, {
+        x: -Math.sin(turn) * reach,
+        y: rnd(0.3, 1.1) * scale,
+        z: -Math.cos(turn) * reach,
+      });
+      const bend = { x: (from.x + end.x) / 2, y: from.y + 0.1 * scale, z: (from.z + end.z) / 2 };
+      limbs.push(...wood(from, bend, end, 0.1 * scale, 0.015 * scale, detail < 1 ? 2 : 3));
+      clump(end, 0.6 * scale, 4 * full, 4.4, month);
+    });
   };
 
   const thisMonth = today.slice(0, 7);
@@ -237,9 +274,12 @@ export function buildTree(
     const ahead = `${year}-${String(month).padStart(2, '0')}` > thisMonth;
     // A month still to come is in bud; a month with memories is fuller.
     const full = ahead ? 0.3 : 0.75 + Math.min(inMonth.length, 12) * 0.035;
-    clump(tip, 1.35 * scale, 46 * full, 4.6, month);
-    clump(bezier(from, bend, tip, 0.68), 1.25 * scale, 34 * full, 4, month);
-    clump(place(out.x * 1.2, 7 + rise * 0.6, out.z * 1.2), 1.5 * scale, 30 * full, 5.2, month);
+    twigs(from, bend, tip, month, full);
+    clump(tip, 1.15 * scale, 12 * full, 4.6, month);
+    clump(bezier(from, bend, tip, 0.68), 1.2 * scale, 5 * full, 3.4, month);
+    const high = place(out.x * 1.3, 7 + rise * 0.6, out.z * 1.3);
+    limbs.push(...wood(bezier(from, bend, tip, 0.3), bend, high, 0.13 * scale, 0.02 * scale, 3));
+    clump(high, 1.4 * scale, 10 * full, 5.2, month);
     if (ahead) {
       for (let i = 0; i < 4; i++) {
         sprites.push({
@@ -274,28 +314,43 @@ export function buildTree(
   }
 
   // The heart of the crown.
-  clump(place(0, 7.4, 0), 2.5 * scale, 150, 5, Number(today.slice(5, 7)));
+  clump(place(0, 7.4, 0), 2.3 * scale, 34, 5, Number(today.slice(5, 7)));
 
-  // Grass and flowers about the foot.
-  for (let i = 0; i < 130 * detail; i++) {
+  meadow(sprites, rnd, at, 4.6 * scale, 100 * detail);
+
+  const foot = { x: at.x, z: at.z, r: 3.4 * scale };
+  return { year, count: own.length, at, foot, limbs, sprites, branches, leaves };
+}
+
+/** Grass and flowers about the foot of a trunk, thickest close to it. */
+function meadow(
+  sprites: Sprite[],
+  rnd: (from?: number, to?: number) => number,
+  at: Vec,
+  radius: number,
+  count: number,
+) {
+  for (let i = 0; i < count; i++) {
     const round = rnd(0, Math.PI * 2);
-    const far = Math.sqrt(rnd()) * 4.6 * scale;
+    const far = (0.2 + rnd() * 0.8) * radius;
+    const flower = rnd() < 0.1;
+    const size = flower ? rnd(0.16, 0.24) : rnd(0.24, 0.46);
     sprites.push({
       x: at.x + Math.cos(round) * far,
-      y: at.y + 0.12,
+      // The art's foot is at the bottom of its cell.
+      y: at.y + size * 0.85,
       z: at.z + Math.sin(round) * far,
-      cell: rnd() < 0.2 ? SPRITE.daisy : SPRITE.grass,
-      size: rnd(0.18, 0.34),
+      cell: flower ? SPRITE.daisy : SPRITE.grass,
+      size,
       turn: 0,
     });
   }
-
-  return { year, count: own.length, at, limbs, sprites, branches, leaves };
 }
 
 export type Day = { day: number; count: number; at: Vec };
 
 export type Bough = {
+  foot: Foot;
   limbs: Limb[];
   sprites: Sprite[];
   leaves: Leaf[];
@@ -341,8 +396,8 @@ export function buildBough(
         y: centre.y + height * deep * 0.7,
         z: centre.z + Math.sin(round) * flat,
         cell,
-        size: rnd(0.18, 0.32) * sizeOf(cell),
-        turn: rnd(0, Math.PI * 2),
+        size: rnd(0.34, 0.54) * sizeOf(cell),
+        turn: rnd(-0.6, 0.6),
       });
     }
   };
@@ -367,37 +422,71 @@ export function buildBough(
         leaves.push({ ...hang(on, drop), from: on, memory });
       });
       // Behind the twig, so it never hides what hangs there.
-      clump({ x: side * 2, y: y + 0.45, z: 1.1 }, 0.95, 16);
+      const fork = bezier(from, bend, tip, 0.55);
+      const shoot = { x: side * 1.7, y: y + 1.15, z: 0.9 };
+      limbs.push(...wood(fork, { x: side * 1.2, y: y + 0.7, z: 0.3 }, shoot, 0.07, 0.015, 3));
+      clump(shoot, 0.7, 7);
+      clump({ x: side * 2.5, y: y + 0.35, z: 0.55 }, 0.7, 7);
       days.push({ day, count: own.length, at: { x: side * 2.55, y: y + 0.3, z: tip.z } });
       y += 1.35;
     });
   const height = Math.max(y, 6);
 
-  const parts = Math.ceil(height * 1.6);
+  const parts = Math.ceil(height * 2);
+  const thick = (t: number) => 0.56 - 0.42 * t + Math.max(0, 0.9 - t * height) * 0.3;
   for (let i = 0; i < parts; i++) {
     const a = (i / parts) * height;
     const b = ((i + 1) / parts) * height;
     limbs.push({
       a: { x: sway(a), y: a, z: 0 },
       b: { x: sway(b), y: b, z: 0 },
-      r: 0.5 - 0.38 * (i / parts),
+      r: thick(i / parts),
+      to: thick((i + 1) / parts),
+      v: a,
     });
   }
-  clump({ x: sway(height), y: height + 0.5, z: 0.2 }, 1.8, 130);
-  for (let at = 3; at < height - 2; at += 3) clump({ x: -1.5, y: at, z: 2.6 }, 1.4, 26);
-  for (let i = 0; i < 90; i++) {
-    const round = rnd(0, Math.PI * 2);
-    const far = Math.sqrt(rnd()) * 3.6;
-    sprites.push({
-      x: Math.cos(round) * far,
-      y: 0.12,
-      z: Math.sin(round) * far,
-      cell: rnd() < 0.2 ? SPRITE.daisy : SPRITE.grass,
-      size: rnd(0.18, 0.34),
-      turn: 0,
+  for (let i = 0; i < 6; i++) {
+    const turn = (i / 6) * Math.PI * 2 + 0.4;
+    const root = (far: number, up: number) => ({
+      x: Math.cos(turn) * far,
+      y: up,
+      z: Math.sin(turn) * far,
     });
+    limbs.push(...wood(root(0.15, 0.5), root(0.5, 0.05), root(0.95, -0.05), 0.22, 0.06, 4));
   }
-  return { limbs, sprites, leaves, days, height };
+  // The crown: boughs that spread from the top of the trunk.
+  const top = { x: sway(height), y: height, z: 0 };
+  for (const [x, up, z] of [
+    [-2, 1, 0.6],
+    [1.9, 1.3, 0.4],
+    [-0.8, 2.1, -0.2],
+    [0.7, 1.7, 1.2],
+  ]) {
+    const end = { x: top.x + x, y: height + up, z };
+    limbs.push(
+      ...wood(top, { x: top.x + x * 0.3, y: height + up * 0.8, z: z * 0.3 }, end, 0.13, 0.02, 4),
+    );
+    clump(end, 1.05, 18);
+  }
+  clump({ x: top.x, y: height + 1, z: 0.4 }, 1.9, 34);
+  // Behind the trunk, so the tree has depth.
+  for (let at = 3; at < height - 2; at += 2.6) {
+    const side = at % 5.2 < 2.6 ? -1 : 1;
+    const end = { x: sway(at) + side * 1.7, y: at + 0.9, z: 2.2 };
+    limbs.push(
+      ...wood(
+        { x: sway(at), y: at, z: 0 },
+        { x: side * 0.5, y: at + 0.8, z: 0.9 },
+        end,
+        0.1,
+        0.02,
+        4,
+      ),
+    );
+    clump(end, 1.05, 14);
+  }
+  meadow(sprites, rnd, { x: 0, y: 0, z: 0 }, 3.8, 80);
+  return { foot: { x: 0, z: 0, r: 3 }, limbs, sprites, leaves, days, height };
 }
 
 /** The years that have a tree: this one, and every year with a memory or a letter. */

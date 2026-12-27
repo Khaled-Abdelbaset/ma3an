@@ -75,4 +75,6 @@ Packs downloaded from the `sticker-packs` bucket (docs/STICKERS.md, "Server pack
 | sounds/bird.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |
 | sounds/secret-open.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |
 | sounds/knock.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |
-| memories/forest-sprites.png | scripts/memory-forest/sprites.html | Our own work | yes | yes | Ma3an, added 2026-12-26; rendered by scripts/render-memory-forest.js |
+| memories/forest-sprites.webp | scripts/memory-forest/sprites.html | Our own work | yes | yes | Ma3an, added 2026-12-26, repainted 2026-12-27; rendered by scripts/render-memory-forest.js |
+| memories/forest-bark.webp | scripts/memory-forest/sprites.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-memory-forest.js |
+| memories/forest-ground.webp | scripts/memory-forest/sprites.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-memory-forest.js |

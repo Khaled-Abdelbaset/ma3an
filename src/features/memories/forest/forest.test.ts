@@ -145,6 +145,25 @@ describe('what hangs', () => {
   });
 });
 
+describe('the wood', () => {
+  it('thins without a step, its bark running on from each length to the next', () => {
+    for (const { limbs } of [buildBough(2026, 3, [], TODAY), buildTree(2026, [], TODAY)]) {
+      const joined = limbs.filter((limb, i) => i > 0 && limbs[i - 1].b === limb.a);
+      for (const limb of limbs) expect(limb.to).toBeLessThanOrEqual(limb.r);
+      for (const limb of joined) {
+        const before = limbs[limbs.indexOf(limb) - 1];
+        expect(limb.r).toBeCloseTo(before.to);
+        expect(limb.v).toBeGreaterThan(before.v);
+      }
+    }
+  });
+
+  it('shades the ground about each trunk', () => {
+    const trees = buildForest([memory(1, { day: '2024-05-01' })], TODAY);
+    expect(sceneOf(trees, TODAY).feet.map((f) => f.z)).toEqual(trees.map((t) => t.at.z));
+  });
+});
+
 describe('seasons', () => {
   it('goes by the month, north of the equator', () => {
     expect([1, 3, 6, 9, 12].map(seasonOf)).toEqual([
