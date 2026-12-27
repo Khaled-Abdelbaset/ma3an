@@ -1,21 +1,21 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { RELEASES, type ReleaseNote } from '@/i18n/whats-new';
+import { RELEASES } from '@/i18n/whats-new';
 
-import { currentRelease, decide, SEEN_KEY } from './logic';
+import { currentRelease, decide, SEEN_KEY, type Section } from './logic';
 
-let check: Promise<ReleaseNote[] | null> | null = null;
+let check: Promise<Section[] | null> | null = null;
 
 export function markWhatsNewSeen(): Promise<void> {
   return AsyncStorage.setItem(SEEN_KEY, String(currentRelease(RELEASES))).catch(() => undefined);
 }
 
-async function run(): Promise<ReleaseNote[] | null> {
+async function run(): Promise<Section[] | null> {
   try {
     const keys = await AsyncStorage.getAllKeys();
     const decision = decide(RELEASES, keys, await AsyncStorage.getItem(SEEN_KEY));
     if (decision.kind === 'remember') await markWhatsNewSeen();
-    return decision.kind === 'show' ? decision.notes : null;
+    return decision.kind === 'show' ? decision.sections : null;
   } catch {
     // Storage could not be read: say nothing, and ask again next start.
     return null;
@@ -27,7 +27,7 @@ async function run(): Promise<ReleaseNote[] | null> {
  * the app writes anything (the root layout calls it as the code loads): afterwards a fresh
  * install would look like an old one.
  */
-export function checkWhatsNew(): Promise<ReleaseNote[] | null> {
+export function checkWhatsNew(): Promise<Section[] | null> {
   check ??= run();
   return check;
 }

@@ -6,8 +6,8 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
-import type { ReleaseNote } from '@/i18n/whats-new';
 
+import type { Section } from '../logic';
 import { checkWhatsNew, markWhatsNewSeen } from '../storage';
 
 /**
@@ -22,20 +22,20 @@ export function WhatsNewGate() {
 function WhatsNewSheet() {
   const theme = useTheme();
   const { t, language } = useTranslation();
-  const [notes, setNotes] = useState<ReleaseNote[] | null>(null);
+  const [sections, setSections] = useState<Section[] | null>(null);
   const [open, setOpen] = useState(true);
 
   useEffect(() => {
     let active = true;
     void checkWhatsNew().then((found) => {
-      if (active) setNotes(found);
+      if (active) setSections(found);
     });
     return () => {
       active = false;
     };
   }, []);
 
-  if (!notes) return null;
+  if (!sections) return null;
 
   function close() {
     setOpen(false);
@@ -53,12 +53,19 @@ function WhatsNewSheet() {
       <AppText color="textSecondary" style={styles.center}>
         {t('whatsNew.subtitle')}
       </AppText>
-      {notes.map((note) => (
-        <View key={note.en} style={styles.row}>
-          <View style={[styles.dot, { backgroundColor: theme.coupleSoft }]}>
-            <Icon name={note.icon} size={20} color="couple" />
-          </View>
-          <AppText style={styles.text}>{note[language]}</AppText>
+      {sections.map(({ group, notes }) => (
+        <View key={group} style={styles.group}>
+          <AppText variant="label" color="textSecondary" accessibilityRole="header">
+            {t(`whatsNew.group.${group}`)}
+          </AppText>
+          {notes.map((note) => (
+            <View key={note.en} style={styles.row}>
+              <View style={[styles.dot, { backgroundColor: theme.coupleSoft }]}>
+                <Icon name={note.icon} size={20} color="couple" />
+              </View>
+              <AppText style={styles.text}>{note[language]}</AppText>
+            </View>
+          ))}
         </View>
       ))}
       <Button title={t('whatsNew.done')} size="lg" fullWidth onPress={close} />
@@ -76,6 +83,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   center: { textAlign: 'center' },
+  group: { gap: Spacing.two },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   dot: {
     width: 40,

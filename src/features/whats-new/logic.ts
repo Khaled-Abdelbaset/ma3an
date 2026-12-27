@@ -1,4 +1,4 @@
-import type { ReleaseNote } from '@/i18n/whats-new';
+import { GROUPS, type Release, type ReleaseGroup, type ReleaseNote } from '@/i18n/whats-new';
 
 export const SEEN_KEY = 'ma3an.whatsNew.seen';
 
@@ -14,11 +14,13 @@ export function isExistingInstall(keys: readonly string[]): boolean {
   return keys.some((key) => key.startsWith('ma3an.') || key.startsWith('sb-'));
 }
 
+export type Section = { group: ReleaseGroup; notes: ReleaseNote[] };
+
 export type Decision =
   /** A fresh install: nothing is new to them. Remember this release without saying a word. */
   | { kind: 'remember' }
   /** An update with something to tell. Remembered once they close it. */
-  | { kind: 'show'; notes: ReleaseNote[] }
+  | { kind: 'show'; sections: Section[] }
   | { kind: 'nothing' };
 
 /**
@@ -26,7 +28,7 @@ export type Decision =
  * `seen` the stored value of `SEEN_KEY`.
  */
 export function decide(
-  releases: Record<number, readonly ReleaseNote[]>,
+  releases: Record<number, Release>,
   keys: readonly string[],
   seen: string | null,
 ): Decision {
@@ -36,12 +38,16 @@ export function decide(
   if (!known && !isExistingInstall(keys)) return { kind: 'remember' };
 
   const after = known ? stored : LAST_UNTRACKED;
-  const notes = Object.keys(releases)
+  const unseen = Object.keys(releases)
     .map(Number)
     .filter((release) => release > after && release <= current)
-    .sort((a, b) => b - a)
-    .flatMap((release) => releases[release]);
-  return notes.length > 0 ? { kind: 'show', notes } : { kind: 'nothing' };
+    .sort((a, b) => b - a);
+  // The groups in their order, each newest first; an empty one is left out.
+  const sections = GROUPS.map((group) => ({
+    group,
+    notes: unseen.flatMap((release) => releases[release][group]),
+  })).filter((section) => section.notes.length > 0);
+  return sections.length > 0 ? { kind: 'show', sections } : { kind: 'nothing' };
 }
 
 export function currentRelease(releases: Record<number, unknown>): number {

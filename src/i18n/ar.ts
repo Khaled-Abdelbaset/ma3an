@@ -32,6 +32,9 @@ export const ar = {
   'whatsNew.title': 'في حاجات جديدة لينا',
   'whatsNew.subtitle': 'ظبّطنا ركننا شوية، بصّوا:',
   'whatsNew.done': 'يلا بينا',
+  'whatsNew.group.features': 'جديد عندنا',
+  'whatsNew.group.improvements': 'بقت أحلى',
+  'whatsNew.group.fixes': 'ظبّطناها',
   // Common
   'common.appName': 'معًا',
   'common.cancel': 'إلغاء',
