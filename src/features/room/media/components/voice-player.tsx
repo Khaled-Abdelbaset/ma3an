@@ -16,6 +16,7 @@ import { formatNumber } from '@/lib/format';
 import { clockText } from '../clock-text';
 import { useEarpiece } from '../earpiece';
 import { nextSpeed } from '../logic';
+import { useSeekableVoice } from '../use-seekable-voice';
 import { seekShare, useVoiceControl } from '../voice-playback';
 
 type Props = {
@@ -26,6 +27,8 @@ type Props = {
   onHold?: () => void;
   /** It started to sound, once for this bubble. */
   onPlayed?: () => void;
+  /** The sent time and ticks, on the same line as the length. */
+  stamp?: React.ReactNode;
 };
 
 type TrackProps = { waveform: number[]; played: number };
@@ -87,16 +90,7 @@ function SeekArea({
   );
 }
 
-/** Mounted on the first tap only, so a long chat does not hold a player per voice note. */
-function Playing({
-  uri,
-  durationMs,
-  waveform,
-  speed,
-  request,
-  onState,
-  onPlayed,
-}: {
+type PlayingProps = {
   uri: string;
   durationMs: number;
   waveform: number[];
@@ -104,7 +98,20 @@ function Playing({
   request: Request;
   onState: (playing: boolean) => void;
   onPlayed?: () => void;
-}) {
+};
+
+/** Mounted on the first tap only, so a long chat does not hold a player per voice note. */
+function Loading(props: PlayingProps) {
+  const uri = useSeekableVoice(props.uri);
+  // The tap is kept: the player does what was last asked as soon as it exists.
+  return uri === null ? (
+    <Bars waveform={props.waveform} played={0} />
+  ) : (
+    <Playing {...props} uri={uri} />
+  );
+}
+
+function Playing({ uri, durationMs, waveform, speed, request, onState, onPlayed }: PlayingProps) {
   const player = useAudioPlayer(uri, { updateInterval: 100 });
   const status = useAudioPlayerStatus(player);
   const control = useVoiceControl(player);
@@ -138,8 +145,11 @@ function Playing({
   return <Bars waveform={waveform} played={total > 0 ? status.currentTime / total : 0} />;
 }
 
-/** Play or pause, the loudness bars, the length and a speed chip. Plays only when tapped. */
-export function VoicePlayer({ uri, durationMs, waveform, onHold, onPlayed }: Props) {
+/**
+ * As other chat apps draw it: play and the loudness bars, with one line under the bars for the
+ * length and the stamp. The speed chip comes once the note is started. Plays only when tapped.
+ */
+export function VoicePlayer({ uri, durationMs, waveform, onHold, onPlayed, stamp }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [request, setRequest] = useState<Request | null>(null);
@@ -166,7 +176,7 @@ export function VoicePlayer({ uri, durationMs, waveform, onHold, onPlayed }: Pro
           onHold={onHold}
         >
           {request && uri !== null ? (
-            <Playing
+            <Loading
               uri={uri}
               durationMs={durationMs}
               waveform={waveform}
@@ -179,19 +189,24 @@ export function VoicePlayer({ uri, durationMs, waveform, onHold, onPlayed }: Pro
             <Bars waveform={waveform} played={0} />
           )}
         </SeekArea>
-        <AppText variant="caption" color="textSecondary">
-          {clockText(durationMs)}
-        </AppText>
+        <View style={styles.under}>
+          <AppText variant="caption" color="textSecondary">
+            {clockText(durationMs)}
+          </AppText>
+          {stamp}
+        </View>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('media.speed', { speed: formatNumber(speed) })}
-        hitSlop={hitSlopFor(32)}
-        onPress={() => setSpeed(nextSpeed)}
-        style={[styles.speed, { backgroundColor: theme.surface, borderColor: theme.border }]}
-      >
-        <AppText variant="caption">{`${formatNumber(speed)}×`}</AppText>
-      </Pressable>
+      {request ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('media.speed', { speed: formatNumber(speed) })}
+          hitSlop={hitSlopFor(32)}
+          onPress={() => setSpeed(nextSpeed)}
+          style={[styles.speed, { backgroundColor: theme.surface, borderColor: theme.border }]}
+        >
+          <AppText variant="caption">{`${formatNumber(speed)}×`}</AppText>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -206,6 +221,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   track: { gap: Spacing.half },
+  under: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: Spacing.two,
+  },
   bars: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 28 },
   bar: { width: 3, borderRadius: 2 },
   speed: {

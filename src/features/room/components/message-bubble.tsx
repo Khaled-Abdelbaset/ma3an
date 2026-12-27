@@ -1,9 +1,10 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Icon, type IconName } from '@/components/ui';
+import { AppText } from '@/components/ui';
 import { SOFT_RADIUS } from '@/components/ui/soft';
 import { MinTarget, Spacing, hitSlopFor } from '@/constants/theme';
+import { emojiOnly } from '@/features/reactions/emoji';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { formatClockTime } from '@/lib/date';
@@ -12,19 +13,9 @@ import { LinkedText } from '../links/components/linked-text';
 import { LinkPreviewCard } from '../links/components/link-preview-card';
 import type { ThreadItem } from '../logic';
 import { MediaMessage } from '../media/components/media-message';
-import type { Tick } from '../types';
-import { StarMark } from './star-mark';
+import { Stamp } from './stamp';
 import { StickerMessage } from './sticker-message';
 import { WaitingNote } from './waiting-note';
-
-const TICK_ICONS: Record<Tick, IconName> = {
-  sending: 'clock-outline',
-  waiting: 'clock-outline',
-  failed: 'alert-circle-outline',
-  sent: 'check',
-  delivered: 'check-all',
-  read: 'check-all',
-};
 
 type Props = {
   item: Extract<ThreadItem, { type: 'message' }>;
@@ -58,7 +49,6 @@ export const MessageBubble = memo(function MessageBubble({
         item={{ ...item, media: item.media }}
         partnerName={partnerName}
         starred={starred}
-        tickIcons={TICK_ICONS}
         onRetry={onRetry}
         onDiscard={onDiscard}
         onLongPress={onLongPress}
@@ -71,7 +61,6 @@ export const MessageBubble = memo(function MessageBubble({
         item={{ ...item, stickerId: item.stickerId }}
         partnerName={partnerName}
         starred={starred}
-        tickIcons={TICK_ICONS}
         onRetry={onRetry}
         onDiscard={onDiscard}
         onLongPress={onLongPress}
@@ -100,6 +89,8 @@ export const MessageBubble = memo(function MessageBubble({
     : t('room.a11yTheirs', { name: partnerName, text, time: stamp });
   // The bubble is read as one, so the star has to be in its words.
   const label = starred ? `${spoken}. ${t('stars.marked')}` : spoken;
+  // Only emojis: no bubble, shown large, the stamp on its own under them (V10-4).
+  const emojis = note ? 0 : emojiOnly(text);
 
   return (
     <View style={[styles.row, item.mine ? styles.mine : styles.theirs]}>
@@ -111,14 +102,20 @@ export const MessageBubble = memo(function MessageBubble({
         accessibilityRole={failed ? 'button' : 'text'}
         accessibilityLabel={failed ? `${label}. ${t('room.tapToRetry')}` : label}
         accessibilityHint={item.id === null ? undefined : t('room.holdForOptions')}
-        style={[
-          styles.bubble,
-          { backgroundColor: item.mine ? theme.blush : theme.pill },
-          failed && { backgroundColor: theme.errorSoft },
-        ]}
+        style={
+          emojis
+            ? styles.loose
+            : [
+                styles.bubble,
+                { backgroundColor: item.mine ? theme.blush : theme.pill },
+                failed && { backgroundColor: theme.errorSoft },
+              ]
+        }
       >
         {/* Not selectable: a long press opens the options, which include Copy. */}
-        {note ? (
+        {emojis ? (
+          <AppText style={emojis <= BIG_UP_TO ? styles.big : styles.several}>{text.trim()}</AppText>
+        ) : note ? (
           <AppText color="textSecondary" style={styles.note}>
             {text}
           </AppText>
@@ -128,20 +125,15 @@ export const MessageBubble = memo(function MessageBubble({
             <LinkedText text={text} onLongPress={hold} />
           </>
         )}
-        <View style={styles.meta}>
-          {starred ? <StarMark /> : null}
-          <AppText variant="caption" color="textSecondary">
-            {stamp}
-          </AppText>
-          {item.tick ? (
-            <Icon
-              name={TICK_ICONS[item.tick]}
-              size={16}
-              color={failed ? 'error' : item.tick === 'read' ? 'seen' : 'textSecondary'}
-            />
-          ) : null}
-        </View>
+        {emojis ? null : (
+          <View style={styles.meta}>
+            <Stamp time={stamp} tick={item.tick} starred={starred} />
+          </View>
+        )}
       </Pressable>
+      {emojis ? (
+        <Stamp time={stamp} tick={item.tick} starred={starred} chip={{ mine: item.mine }} />
+      ) : null}
       {item.tick === 'waiting' ? (
         <WaitingNote reason={item.error} onCancel={() => onDiscard(item.clientId)} />
       ) : null}
@@ -166,6 +158,9 @@ export const MessageBubble = memo(function MessageBubble({
   );
 });
 
+/** This many emojis or fewer are drawn very large. */
+const BIG_UP_TO = 3;
+
 const styles = StyleSheet.create({
   row: { paddingVertical: 3, gap: Spacing.half },
   mine: { alignItems: 'flex-end' },
@@ -178,12 +173,10 @@ const styles = StyleSheet.create({
     gap: Spacing.half,
   },
   note: { fontStyle: 'italic' },
-  meta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    gap: Spacing.one,
-  },
+  meta: { alignSelf: 'flex-end' },
+  loose: { maxWidth: '82%' },
+  big: { fontSize: 48, lineHeight: 60 },
+  several: { fontSize: 28, lineHeight: 38 },
   failed: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, maxWidth: '82%' },
   failedText: { flexShrink: 1 },
 });
