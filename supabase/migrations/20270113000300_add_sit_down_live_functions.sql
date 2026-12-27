@@ -184,7 +184,7 @@ declare
   cycle public.sit_cycles := private.lock_sit_cycle(p_cycle);
 begin
   if p_next_id is null or p_next_due is null
-     or p_next_due not between current_date and current_date + 62 then
+     or p_next_due not between current_date and current_date + 100 then
     raise exception 'invalid_input';
   end if;
   if cycle.ended_at is not null then return cycle; end if;
