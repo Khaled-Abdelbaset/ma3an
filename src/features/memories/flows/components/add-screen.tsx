@@ -3,8 +3,18 @@ import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Banner, Button, Icon, KeyboardScreen, ScreenHeader } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
+import {
+  AppText,
+  Banner,
+  Button,
+  Chip,
+  Dialog,
+  Icon,
+  KeyboardScreen,
+  ScreenHeader,
+} from '@/components/ui';
+import { DateTimeSheet } from '@/components/ui/date-time-sheet';
+import { Radius, Spacing, hitSlopFor } from '@/constants/theme';
 import { useLocalDay } from '@/features/dates/use-dates';
 import { pickPhoto, takePhoto } from '@/features/room/media/pick-photo';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
@@ -12,30 +22,33 @@ import { useTranslation } from '@/i18n';
 
 import type { Memory, MemoryKind } from '../../types';
 import { useMemories } from '../../use-memories';
-import { KIND_ICON } from '../format';
+import { KIND_ICON, clockText, longDay } from '../format';
 import {
   ALL_KINDS,
+  FIRST_DAY,
   KEEPSAKE_KINDS,
+  LAST_DAY,
   LETTER_MAX,
   NOTE_MAX,
   TITLE_MAX,
+  daysUntil,
   draftOf,
-  firstProblem,
+  draftProblem,
+  firstOpeningDay,
   newMemoryOf,
-  stepProblem,
-  stepsFor,
+  shiftDay,
   type Draft,
   type Problem,
-  type Step,
 } from '../logic';
-import { DayChoice } from './day-choice';
 import { Missing } from './missing';
 import { INK, Paper, PaperInput, Photo, Rope } from './paper';
 
+const KIND_SIZE = 40;
+
 type Data = ReturnType<typeof useMemories>;
 
-/** One warm question per screen. An edit can be saved from any of them. */
-function Steps({
+/** V10-20: one card, filled in the order it is read once saved (see memory-screen). */
+function Editor({
   data,
   existing,
   startKind,
@@ -50,53 +63,49 @@ function Steps({
   const today = useLocalDay();
 
   const [draft, setDraft] = useState<Draft>(() => draftOf(existing, startKind, today));
-  const editingLetter = existing?.kind === 'letter';
-  const steps = stepsFor(draft.kind, editingLetter);
-  // An edit opens at what was written; "add a letter" skips the question it already answered.
-  const first = existing ? (editingLetter ? 0 : 1) : startKind === 'letter' ? 1 : 0;
-  const [index, setIndex] = useState(first);
   const [busy, setBusy] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [dating, setDating] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [problem, setProblem] = useState<Problem | 'photo' | 'camera' | 'save' | null>(null);
 
-  const step: Step = steps[index];
   const letter = draft.kind === 'letter';
   const savedDay = existing?.day ?? null;
-  const last = index === steps.length - 1;
+  // A saved letter stays a letter, and a keepsake never becomes one.
+  const kinds: readonly MemoryKind[] = !existing
+    ? ALL_KINDS
+    : existing.kind === 'letter'
+      ? []
+      : KEEPSAKE_KINDS;
 
   const change = (next: Partial<Draft>) => {
     setDraft((current) => ({ ...current, ...next }));
+    setDirty(true);
     setProblem(null);
   };
 
+  // One card holds everything written, so one back press must not throw it away unasked.
   function back() {
-    setProblem(null);
-    if (index === 0) router.back();
-    else setIndex(index - 1);
+    if (dirty) setLeaving(true);
+    else router.back();
   }
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (index === 0) return false;
-      setProblem(null);
-      setIndex(index - 1);
+      if (!dirty) return false;
+      setLeaving(true);
       return true;
     });
     return () => subscription.remove();
-  }, [index]);
-
-  function next() {
-    const wrong = stepProblem(step, draft, today, savedDay);
-    setProblem(wrong);
-    if (!wrong) setIndex(index + 1);
-  }
+  }, [dirty]);
 
   function chooseKind(kind: MemoryKind) {
+    if (kind === draft.kind) return;
     // A letter's day is the day it opens, so "today" is not carried over to it.
-    const becomesLetter = kind === 'letter' && draft.kind !== 'letter';
-    const day = becomesLetter ? null : kind === 'letter' ? draft.day : (draft.day ?? today);
-    change({ kind, day });
-    setIndex(1);
+    const day = kind === 'letter' ? null : (draft.day ?? today);
+    setDraft((current) => ({ ...current, kind, day }));
+    setProblem(null);
   }
 
   async function choosePhoto(from: () => ReturnType<typeof pickPhoto>) {
@@ -116,16 +125,11 @@ function Steps({
   }
 
   async function save() {
-    const wrong = firstProblem(steps, draft, today, savedDay);
-    if (wrong) {
-      setIndex(steps.indexOf(wrong.step));
-      return setProblem(wrong.problem);
-    }
-    const { day } = draft;
-    if (!day) return;
+    const wrong = draftProblem(draft, today, savedDay);
+    if (wrong || !draft.day) return setProblem(wrong ?? 'day');
     setBusy(true);
     setProblem(null);
-    const input = newMemoryOf({ ...draft, day });
+    const input = newMemoryOf({ ...draft, day: draft.day });
     const saved = existing ? await data.update(existing.id, input) : await data.add(input);
     if (saved) return router.back();
     setBusy(false);
@@ -134,23 +138,77 @@ function Steps({
 
   const savedPhoto = draft.removePhoto ? null : (existing?.photoUri ?? null);
   const photoUri = draft.photo?.uri ?? savedPhoto;
-  const kinds: readonly MemoryKind[] = existing ? KEEPSAKE_KINDS : ALL_KINDS;
   const message =
     problem === 'save'
       ? (data.error ?? t('memories.flow.saveFailed'))
       : problem
         ? t(`memories.flow.problem.${problem}`)
         : null;
-  const heading =
-    step === 'kind'
-      ? t('memories.flow.ask.kind')
-      : step === 'keepsake'
-        ? t('memories.flow.ask.keepsake')
-        : step === 'words'
-          ? t('memories.flow.ask.words')
-          : step === 'title'
-            ? t(letter ? 'memories.flow.ask.envelope' : 'memories.flow.ask.title')
-            : t(letter ? 'memories.flow.ask.opening' : 'memories.flow.ask.day');
+  const clock = !letter && draft.time ? ` · ${clockText(draft.time)}` : '';
+  const dayLabel = draft.day
+    ? `${longDay(draft.day)}${clock}`
+    : t(letter ? 'memories.flow.day.opening' : 'memories.flow.day.pick');
+  const opening = firstOpeningDay(today);
+  const shortcuts = [
+    { label: t('memories.flow.day.tomorrow'), day: opening },
+    { label: t('memories.flow.day.month'), day: shiftDay(today, { months: 1 }) },
+    { label: t('memories.flow.day.year'), day: shiftDay(today, { months: 12 }) },
+  ];
+
+  const kindRow = kinds.length ? (
+    <View style={styles.kinds}>
+      <View style={styles.kindIcons}>
+        {kinds.map((kind) => (
+          <Pressable
+            key={kind}
+            accessibilityRole="button"
+            accessibilityLabel={t(`memories.flow.kind.${kind}`)}
+            accessibilityState={{ selected: draft.kind === kind }}
+            hitSlop={hitSlopFor(KIND_SIZE)}
+            onPress={() => chooseKind(kind)}
+            style={[styles.kind, draft.kind === kind && styles.kindPicked]}
+          >
+            <Icon
+              name={KIND_ICON[kind]}
+              size={22}
+              color={draft.kind === kind ? INK.paper : INK.rose}
+            />
+          </Pressable>
+        ))}
+      </View>
+      <AppText variant="caption" style={styles.soft}>
+        {t(`memories.flow.kind.${draft.kind}`)}
+      </AppText>
+    </View>
+  ) : (
+    <Icon name="heart" size={24} color={INK.rose} />
+  );
+
+  const titleInput = (
+    <PaperInput
+      value={draft.title}
+      onChangeText={(title) => change({ title })}
+      maxLength={TITLE_MAX}
+      placeholder={t(letter ? 'memories.flow.title.letter' : `memories.flow.title.${draft.kind}`)}
+      accessibilityLabel={t('memories.flow.title.label')}
+      returnKeyType="done"
+      style={styles.stretch}
+    />
+  );
+
+  const dayLine = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={dayLabel}
+      onPress={() => setDating(true)}
+      style={styles.day}
+    >
+      <Icon name="calendar-heart" size={20} color={INK.rose} />
+      <AppText variant="bodyStrong" style={styles.ink}>
+        {dayLabel}
+      </AppText>
+    </Pressable>
+  );
 
   return (
     <KeyboardScreen
@@ -163,180 +221,141 @@ function Steps({
         title={t(existing ? 'memories.flow.editTitle' : 'memories.flow.addTitle')}
         onBack={back}
       />
-      <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no">
-        {steps.map((name, at) => (
-          <Icon
-            key={name}
-            name={at <= index ? 'heart' : 'heart-outline'}
-            size={14}
-            color="coupleText"
-          />
-        ))}
-      </View>
-      <AppText variant="title" accessibilityRole="header" style={styles.center}>
-        {heading}
-      </AppText>
 
-      {step === 'kind' ? (
-        <View style={styles.kinds}>
-          {kinds.map((kind, at) => (
-            <Pressable
-              key={kind}
-              accessibilityRole="button"
-              accessibilityLabel={t(`memories.flow.kind.${kind}`)}
-              accessibilityState={{ selected: draft.kind === kind }}
-              onPress={() => chooseKind(kind)}
-              style={styles.kind}
-            >
-              <Paper tilt={at % 2 ? 2 : -2} style={styles.kindCard}>
-                <Icon name={KIND_ICON[kind]} size={36} color={INK.rose} />
-                <AppText variant="bodyStrong" style={[styles.center, { color: INK.ink }]}>
-                  {t(`memories.flow.kind.${kind}`)}
-                </AppText>
-              </Paper>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
-
-      {step === 'keepsake' ? (
-        <View>
-          <Rope />
-          <Paper tilt={-1.5}>
-            {photoUri ? (
-              <Photo uri={photoUri} label={t('memories.flow.photo.label')} />
-            ) : (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('memories.flow.photo.gallery')}
-                onPress={() => void choosePhoto(pickPhoto)}
-                style={styles.blank}
-              >
-                <Icon name="image-plus" size={44} color={INK.rose} />
-                <AppText style={{ color: INK.soft }}>{t('memories.flow.photo.hint')}</AppText>
-              </Pressable>
-            )}
-            <PaperInput
-              multiline
-              value={draft.note}
-              onChangeText={(note) => change({ note })}
-              maxLength={NOTE_MAX}
-              placeholder={t('memories.flow.note.placeholder')}
-              accessibilityLabel={t('memories.flow.note.label')}
-            />
-          </Paper>
-          <View style={styles.sources}>
-            <Button
-              title={t('memories.flow.photo.gallery')}
-              icon="image-outline"
-              variant="secondary"
-              loading={picking}
-              onPress={() => void choosePhoto(pickPhoto)}
-            />
-            <Button
-              title={t('memories.flow.photo.camera')}
-              icon="camera-outline"
-              variant="secondary"
-              disabled={picking}
-              onPress={() => void choosePhoto(takePhoto)}
-            />
-            {photoUri ? (
-              <Button
-                title={t('memories.flow.photo.remove')}
-                variant="ghost"
-                disabled={picking}
-                onPress={() => change({ photo: null, removePhoto: !!existing?.photoUri })}
+      <View>
+        <Rope />
+        <Paper style={styles.card}>
+          {letter ? (
+            <>
+              {kindRow}
+              {titleInput}
+              <PaperInput
+                multiline
+                value={draft.note}
+                onChangeText={(note) => change({ note })}
+                maxLength={LETTER_MAX}
+                placeholder={t('memories.flow.letter.placeholder')}
+                accessibilityLabel={t('memories.flow.letter.label')}
+                style={[styles.stretch, styles.letterInput]}
               />
-            ) : null}
-          </View>
-        </View>
-      ) : null}
-
-      {step === 'words' ? (
-        <Paper tilt={-0.8} style={styles.sheet}>
-          <Icon name="heart" size={22} color={INK.rose} />
-          <PaperInput
-            multiline
-            value={draft.note}
-            onChangeText={(note) => change({ note })}
-            maxLength={LETTER_MAX}
-            placeholder={t('memories.flow.letter.placeholder')}
-            accessibilityLabel={t('memories.flow.letter.label')}
-            style={styles.letterInput}
-          />
-        </Paper>
-      ) : null}
-
-      {step === 'title' ? (
-        <View>
-          <Rope />
-          <Paper tilt={1.5}>
-            {letter ? (
-              <View style={styles.blank}>
-                <Icon name="email-heart-outline" size={56} color={INK.rose} />
+              {dayLine}
+              <View style={styles.shortcuts}>
+                {shortcuts.map((shortcut) => (
+                  <Chip
+                    key={shortcut.day}
+                    label={shortcut.label}
+                    selected={draft.day === shortcut.day}
+                    onPress={() => change({ day: shortcut.day })}
+                  />
+                ))}
               </View>
-            ) : photoUri ? (
-              <Photo uri={photoUri} label={t('memories.flow.photo.label')} />
-            ) : (
-              <View style={styles.blank}>
-                <Icon name={KIND_ICON[draft.kind]} size={48} color={INK.rose} />
-              </View>
-            )}
-            <PaperInput
-              value={draft.title}
-              onChangeText={(title) => change({ title })}
-              maxLength={TITLE_MAX}
-              placeholder={t(
-                letter ? 'memories.flow.title.letter' : `memories.flow.title.${draft.kind}`,
+              <AppText variant="caption" style={[styles.soft, styles.center]}>
+                {t('memories.flow.day.letterHint')}
+              </AppText>
+            </>
+          ) : (
+            <>
+              {photoUri ? (
+                <View style={styles.stretch}>
+                  <Photo uri={photoUri} label={t('memories.flow.photo.label')} />
+                </View>
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('memories.flow.photo.gallery')}
+                  onPress={() => void choosePhoto(pickPhoto)}
+                  style={styles.blank}
+                >
+                  <Icon name="image-plus" size={44} color={INK.rose} />
+                  <AppText style={styles.soft}>{t('memories.flow.photo.hint')}</AppText>
+                </Pressable>
               )}
-              accessibilityLabel={t('memories.flow.title.label')}
-              returnKeyType="next"
-              onSubmitEditing={next}
-            />
-          </Paper>
-        </View>
-      ) : null}
-
-      {step === 'day' ? (
-        <>
-          <DayChoice
-            letter={letter}
-            value={draft.day}
-            today={today}
-            onChange={(day) => change({ day })}
-            time={draft.time}
-            onTime={(time) => change({ time })}
-          />
-          <AppText color="textSecondary" style={styles.center}>
-            {t(letter ? 'memories.flow.day.letterHint' : 'memories.flow.day.planHint')}
-          </AppText>
-        </>
-      ) : null}
+              <View style={styles.sources}>
+                <Button
+                  title={t('memories.flow.photo.gallery')}
+                  icon="image-outline"
+                  variant="secondary"
+                  loading={picking}
+                  onPress={() => void choosePhoto(pickPhoto)}
+                />
+                <Button
+                  title={t('memories.flow.photo.camera')}
+                  icon="camera-outline"
+                  variant="secondary"
+                  disabled={picking}
+                  onPress={() => void choosePhoto(takePhoto)}
+                />
+                {photoUri ? (
+                  <Button
+                    title={t('memories.flow.photo.remove')}
+                    variant="secondary"
+                    disabled={picking}
+                    onPress={() => change({ photo: null, removePhoto: !!existing?.photoUri })}
+                  />
+                ) : null}
+              </View>
+              {kindRow}
+              {titleInput}
+              {dayLine}
+              {draft.day && draft.day > today ? (
+                <AppText variant="label" style={styles.rose}>
+                  {t('memories.flow.plan', { count: daysUntil(draft.day, today) })}
+                </AppText>
+              ) : null}
+              <PaperInput
+                multiline
+                value={draft.note}
+                onChangeText={(note) => change({ note })}
+                maxLength={NOTE_MAX}
+                placeholder={t('memories.flow.note.placeholder')}
+                accessibilityLabel={t('memories.flow.note.label')}
+                style={styles.stretch}
+              />
+            </>
+          )}
+        </Paper>
+      </View>
 
       {message ? <Banner tone="error" message={message} /> : null}
 
-      {last ? (
-        <Button
-          title={t(existing ? 'common.save' : letter ? 'memories.flow.seal' : 'memories.flow.hang')}
-          size="lg"
-          fullWidth
-          loading={busy}
-          onPress={() => void save()}
-        />
-      ) : step !== 'kind' ? (
-        <>
-          <Button title={t('memories.flow.next')} size="lg" fullWidth onPress={next} />
-          {existing ? (
-            <Button
-              title={t('common.save')}
-              variant="ghost"
-              fullWidth
-              loading={busy}
-              onPress={() => void save()}
-            />
-          ) : null}
-        </>
-      ) : null}
+      <Button
+        title={t(existing ? 'common.save' : letter ? 'memories.flow.seal' : 'memories.flow.hang')}
+        size="lg"
+        fullWidth
+        loading={busy}
+        disabled={picking}
+        onPress={() => void save()}
+      />
+
+      <DateTimeSheet
+        visible={dating}
+        mode={letter ? 'date' : 'datetime'}
+        timeOptional
+        time={draft.time}
+        date={draft.day ?? opening}
+        min={letter ? opening : FIRST_DAY}
+        max={LAST_DAY}
+        onDone={({ date, time }) => {
+          if (!date) return;
+          change(letter ? { day: date } : { day: date, time });
+        }}
+        onDismiss={() => setDating(false)}
+      />
+
+      <Dialog
+        visible={leaving}
+        title={t('memories.flow.discard.title')}
+        message={t('memories.flow.discard.message')}
+        onDismiss={() => setLeaving(false)}
+        actions={[
+          { label: t('memories.flow.discard.leave'), variant: 'danger', onPress: router.back },
+          {
+            label: t('memories.flow.discard.stay'),
+            variant: 'ghost',
+            onPress: () => setLeaving(false),
+          },
+        ]}
+      />
     </KeyboardScreen>
   );
 }
@@ -355,23 +374,36 @@ export function MemoryAddScreen({
   const data = useMemories(spaceId);
   const startKind = ALL_KINDS.find((k) => k === kind) ?? 'moment';
 
-  if (!memoryId) return <Steps data={data} startKind={startKind} />;
+  if (!memoryId) return <Editor data={data} startKind={startKind} />;
   const existing = data.memories.find((m) => m.id === memoryId && m.mine);
   if (existing) {
-    return <Steps key={existing.id} data={data} existing={existing} startKind={existing.kind} />;
+    return <Editor key={existing.id} data={data} existing={existing} startKind={existing.kind} />;
   }
   return <Missing loading={data.loading} error={data.error} onRetry={data.reload} />;
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: Spacing.four, gap: Spacing.three },
+  content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
+  card: { alignItems: 'center', gap: Spacing.snug },
+  stretch: { alignSelf: 'stretch' },
   center: { textAlign: 'center' },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.one },
-  kinds: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  kind: { width: '47%', marginBottom: Spacing.three },
-  kindCard: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.four },
+  ink: { color: INK.ink },
+  soft: { color: INK.soft },
+  rose: { color: INK.rose },
+  kinds: { alignItems: 'center', gap: Spacing.one },
+  kindIcons: { flexDirection: 'row', gap: Spacing.one },
+  kind: {
+    width: KIND_SIZE,
+    height: KIND_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radius.pill,
+    backgroundColor: INK.blank,
+  },
+  kindPicked: { backgroundColor: INK.rose },
   blank: {
-    aspectRatio: 1.4,
+    alignSelf: 'stretch',
+    aspectRatio: 1.6,
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.two,
@@ -383,8 +415,21 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'center',
     gap: Spacing.two,
-    marginTop: Spacing.three,
   },
-  sheet: { padding: Spacing.three, alignItems: 'center' },
-  letterInput: { alignSelf: 'stretch', minHeight: 260 },
+  day: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    minHeight: 48,
+    paddingHorizontal: Spacing.three,
+    borderRadius: Radius.pill,
+    backgroundColor: INK.blank,
+  },
+  shortcuts: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: Spacing.two,
+  },
+  letterInput: { minHeight: 220 },
 });

@@ -13,14 +13,6 @@ export const LAST_DAY = '2100-12-31';
 export const KEEPSAKE_KINDS = ['moment', 'date', 'trip', 'visit', 'anniversary'] as const;
 export const ALL_KINDS: readonly MemoryKind[] = [...KEEPSAKE_KINDS, 'letter'];
 
-export type Step = 'kind' | 'keepsake' | 'words' | 'title' | 'day';
-
-/** One screen each. A saved letter stays a letter, so it is not asked its kind again. */
-export function stepsFor(kind: MemoryKind, editingLetter: boolean): Step[] {
-  const rest: Step[] = [kind === 'letter' ? 'words' : 'keepsake', 'title', 'day'];
-  return editingLetter ? rest : ['kind', ...rest];
-}
-
 export type Draft = {
   kind: MemoryKind;
   title: string;
@@ -67,35 +59,20 @@ export function firstOpeningDay(today: string): string {
 
 export type Problem = 'words' | 'title' | 'day' | 'letterDay';
 
-/** What is missing on one step, or null. `savedDay` may be kept even once it has passed. */
-export function stepProblem(
-  step: Step,
+/**
+ * What is still missing, or null, asked in the order the card shows it. A keepsake's photo and
+ * note are optional. `savedDay` may be kept even once it has passed.
+ */
+export function draftProblem(
   draft: Draft,
   today: string,
   savedDay: string | null = null,
 ): Problem | null {
-  if (step === 'words' && !draft.note.trim()) return 'words';
-  if (step === 'title' && !draft.title.trim()) return 'title';
-  if (step === 'day') {
-    if (!draft.day) return 'day';
-    if (draft.kind === 'letter' && draft.day !== savedDay && draft.day <= today) {
-      return 'letterDay';
-    }
-  }
-  return null;
-}
-
-/** The first step that still needs something, so saving can send the person there. */
-export function firstProblem(
-  steps: readonly Step[],
-  draft: Draft,
-  today: string,
-  savedDay: string | null = null,
-): { step: Step; problem: Problem } | null {
-  for (const step of steps) {
-    const problem = stepProblem(step, draft, today, savedDay);
-    if (problem) return { step, problem };
-  }
+  const letter = draft.kind === 'letter';
+  if (!draft.title.trim()) return 'title';
+  if (letter && !draft.note.trim()) return 'words';
+  if (!draft.day) return 'day';
+  if (letter && draft.day !== savedDay && draft.day <= today) return 'letterDay';
   return null;
 }
 
