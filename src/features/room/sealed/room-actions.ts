@@ -155,7 +155,10 @@ export async function rotateRoomKey(spaceId: string): Promise<void> {
 }
 
 type Old = {
-  table: Exclude<RoomTable, 'room_locks' | 'memory_bodies'>;
+  table: Exclude<
+    RoomTable,
+    'room_locks' | 'memory_bodies' | 'sit_settings' | 'sit_items' | 'sit_promises'
+  >;
   id: string;
   rowId: string;
   value: object;
