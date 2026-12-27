@@ -71,6 +71,7 @@ import { useChatTint } from '@/features/room/theme/use-chat-theme';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useRoom } from '@/features/room/use-room';
 import { RoomMood } from '@/features/status/components/room-mood';
+import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -94,19 +95,6 @@ function useBeingSeen(spaceId: string): boolean {
     return () => sub.remove();
   }, []);
   return focused && appActive;
-}
-
-function useKeyboardOpen(): boolean {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', () => setOpen(true));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setOpen(false));
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
-  return open;
 }
 
 /** Placeholder bubbles where the chat will be, newest at the bottom. */
