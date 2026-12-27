@@ -35,6 +35,11 @@ describe('isRoomRoute', () => {
     'spaces/[id]/room-memories-add',
     'spaces/[id]/room-memory',
     'spaces/[id]/room-timeline',
+    'spaces/[id]/room-sitdown',
+    'spaces/[id]/room-sitdown-add',
+    'spaces/[id]/room-sitdown-live',
+    'spaces/[id]/room-sitdown-walk',
+    'spaces/[id]/room-sitdown-year',
   ])('covers %s', (name) => expect(isRoomRoute(name)).toBe(true));
 
   it.each([

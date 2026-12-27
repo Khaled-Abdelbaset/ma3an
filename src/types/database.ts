@@ -1004,6 +1004,88 @@ export type Database = {
         };
         Relationships: [];
       };
+      sit_cycles: {
+        Row: {
+          created_at: string;
+          done_users: string[];
+          due_day: string;
+          ended_at: string | null;
+          id: string;
+          moved_at: string | null;
+          moved_by: string | null;
+          planned_day: string;
+          pushed_day: string | null;
+          card_id: string | null;
+          rev: number;
+          space_id: string;
+          start_pushed_at: string | null;
+          started_at: string | null;
+          started_by: string | null;
+          turn: string | null;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      sit_items: {
+        Row: {
+          author_id: string;
+          created_at: string;
+          cycle_id: string;
+          day: string;
+          epoch: number;
+          id: string;
+          later_at: string | null;
+          media_bytes: number | null;
+          media_id: string | null;
+          media_kind: string | null;
+          sealed: string;
+          settled_at: string | null;
+          shared: boolean;
+          shown_at: string | null;
+          slot: string;
+          space_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      sit_promises: {
+        Row: {
+          created_at: string;
+          cycle_id: string;
+          done_at: string | null;
+          done_by: string | null;
+          epoch: number;
+          id: string;
+          item_id: string | null;
+          owner_id: string | null;
+          sealed: string;
+          space_id: string;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      sit_settings: {
+        Row: {
+          created_at: string;
+          day_of_month: number;
+          epoch: number;
+          sealed: string;
+          space_id: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       special_dates: {
         Row: {
           sealed: string | null;
@@ -1219,6 +1301,107 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      save_sit_settings: {
+        Args: {
+          p_space: string;
+          p_day_of_month: number;
+          p_sealed: string;
+          p_epoch: number;
+          p_due?: string;
+        };
+        Returns: Database['public']['Tables']['sit_settings']['Row'];
+      };
+      open_sit_cycle: {
+        Args: {
+          p_space: string;
+          p_id: string;
+          p_due: string;
+        };
+        Returns: Database['public']['Tables']['sit_cycles']['Row'];
+      };
+      move_sit_day: {
+        Args: {
+          p_cycle: string;
+          p_day: string;
+        };
+        Returns: Database['public']['Tables']['sit_cycles']['Row'];
+      };
+      add_sit_item: {
+        Args: {
+          p_space: string;
+          p_id: string;
+          p_slot: string;
+          p_day: string;
+          p_shared: boolean;
+          p_sealed: string;
+          p_epoch: number;
+          p_media_id?: string | null;
+          p_media_kind?: string | null;
+        };
+        Returns: Database['public']['Tables']['sit_items']['Row'];
+      };
+      edit_sit_item: {
+        Args: {
+          p_id: string;
+          p_shared: boolean;
+          p_sealed: string;
+          p_epoch: number;
+        };
+        Returns: Database['public']['Tables']['sit_items']['Row'];
+      };
+      delete_sit_item: {
+        Args: {
+          p_id: string;
+        };
+        Returns: undefined;
+      };
+      start_sit: {
+        Args: {
+          p_cycle: string;
+        };
+        Returns: Database['public']['Tables']['sit_cycles']['Row'];
+      };
+      show_sit_card: {
+        Args: {
+          p_cycle: string;
+          p_item: string;
+        };
+        Returns: Database['public']['Tables']['sit_cycles']['Row'];
+      };
+      settle_sit_card: {
+        Args: {
+          p_cycle: string;
+          p_item: string;
+          p_outcome: string;
+          p_promise_id?: string;
+          p_owner?: string | null;
+          p_sealed?: string;
+          p_epoch?: number;
+        };
+        Returns: Database['public']['Tables']['sit_cycles']['Row'];
+      };
+      pass_sit_turn: {
+        Args: {
+          p_cycle: string;
+          p_done: boolean;
+        };
+        Returns: Database['public']['Tables']['sit_cycles']['Row'];
+      };
+      end_sit: {
+        Args: {
+          p_cycle: string;
+          p_next_id: string;
+          p_next_due: string;
+        };
+        Returns: Database['public']['Tables']['sit_cycles']['Row'];
+      };
+      set_sit_promise_done: {
+        Args: {
+          p_id: string;
+          p_done: boolean;
+        };
+        Returns: undefined;
+      };
       add_memory: {
         Args: {
           p_space: string;

@@ -10,6 +10,7 @@ import { treeAr } from './tree.ar';
 import { memoriesFlowAr } from './memories-flow.ar';
 import { ourDatesAr } from './our-dates.ar';
 import { pickerAr } from './picker.ar';
+import { sitDownAr } from './sitdown.ar';
 
 /**
  * Arabic is the source language: `en.ts` must have exactly the same keys (the compiler and
@@ -28,6 +29,7 @@ export const ar = {
   ...memoriesFlowAr,
   ...ourDatesAr,
   ...pickerAr,
+  ...sitDownAr,
   // Common
   'common.appName': 'معًا',
   'common.cancel': 'إلغاء',

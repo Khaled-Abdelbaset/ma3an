@@ -10,6 +10,7 @@ import { mediaEn } from './media.en';
 import { treeEn } from './tree.en';
 import { memoriesFlowEn } from './memories-flow.en';
 import { ourDatesEn } from './our-dates.en';
+import { sitDownEn } from './sitdown.en';
 import { pickerEn } from './picker.en';
 
 /** English. Must have exactly the keys of `ar.ts` (a missing or extra key is a compile error). */
@@ -24,6 +25,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   ...laterLetterEn,
   ...memoriesFlowEn,
   ...ourDatesEn,
+  ...sitDownEn,
   ...pickerEn,
   // Common
   'common.appName': 'Ma3an',

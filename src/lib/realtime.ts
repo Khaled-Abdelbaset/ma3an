@@ -22,6 +22,7 @@ export type CacheAction =
         | 'statuses'
         | 'dates'
         | 'memories'
+        | 'sitDown'
         | 'chatTheme';
       /** Null when the event does not say which space (a delete carries only its key). */
       spaceId: string | null;
@@ -72,6 +73,11 @@ export function actionsForChange(change: TableChange): CacheAction[] {
       return [{ kind: 'invalidate', what: 'dates', spaceId: text(source.space_id) }];
     case 'memories':
       return [{ kind: 'invalidate', what: 'memories', spaceId: text(source.space_id) }];
+    // The items themselves never travel: a cycle's `rev` says there is something to read.
+    case 'sit_settings':
+    case 'sit_cycles':
+    case 'sit_promises':
+      return [{ kind: 'invalidate', what: 'sitDown', spaceId: text(source.space_id) }];
     case 'statuses':
       return [{ kind: 'invalidate', what: 'statuses', spaceId: text(source.space_id) }];
     case 'spaces': {
@@ -134,6 +140,7 @@ function invalidate(client: QueryClient, userId: string, action: CacheAction) {
       spaceId ? queryKeys.chatTheme(userId, spaceId) : queryKeys.allChatThemes(userId),
     memories: () =>
       spaceId ? queryKeys.roomMemories(userId, spaceId) : queryKeys.allRoomMemories(userId),
+    sitDown: () => (spaceId ? queryKeys.sitDown(userId, spaceId) : queryKeys.allSitDown(userId)),
   }[what]();
   void client.invalidateQueries({ queryKey: keyFor });
   // A partner who joins or leaves the Room changes its card (MA3-322).

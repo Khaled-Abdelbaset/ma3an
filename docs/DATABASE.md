@@ -127,6 +127,7 @@ Typing and "here now" (MA3-11, SM6) are not tables: they are Broadcast and Prese
 | `habit_days.sql` | `habits.days` default, range check and client updates of the schedule columns |
 | `notification_preferences.sql` | own-rows-only RLS, one switch per scope, space switch needs membership, quiet-hour ranges |
 | `consents.sql` | defaults off, `set_consent` logging and validation, no direct writes, private `has_consent` helper, own rows only, removal with the account |
+| `sit_down.sql` | the monthly sit-down: the partner reads nothing private or not yet shown (rows and files), turns, moved day, letters, promises, a newcomer sees nothing |
 | `space_functions.sql` | `create_space`, every `join_space` error, code renewal, `remove_member`, `leave_space` and owner transfer |
 | `room_delete.sql` | unsend (own message only, 15 minutes, content removed), delete for me (hidden from one side only), no direct writes |
 | `pings.sql` | who may send which ping, both rate limits and the reminder limit, retry, read and write rules, no Room chat message, account deletion |

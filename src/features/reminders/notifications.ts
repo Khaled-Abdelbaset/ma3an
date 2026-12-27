@@ -13,6 +13,7 @@ import { loadSounds } from '@/features/notifications/sound-store';
 import { effectiveSound, soundTags } from '@/features/notifications/sounds';
 
 import type { DateReminder } from '@/features/dates/reminders';
+import type { SitReminder } from '@/features/sitdown/reminders';
 
 import { NotificationSound } from '../../../modules/notification-sound';
 
@@ -194,7 +195,7 @@ function toTrigger(
 }
 
 export async function replaceScheduledReminders(
-  plan: (PlannedReminder | DateReminder)[],
+  plan: (PlannedReminder | DateReminder | SitReminder)[],
 ): Promise<void> {
   const N = loadNotifications();
   if (!N) return;
