@@ -75,6 +75,15 @@ Packs downloaded from the `sticker-packs` bucket (docs/STICKERS.md, "Server pack
 | sounds/bird.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |
 | sounds/secret-open.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |
 | sounds/knock.wav | own work | Ma3an (own) | yes | yes | Drawn by scripts/make-sounds.js, added 2026-12-24 |
-| memories/forest-sprites.webp | scripts/memory-forest/sprites.html | Our own work | yes | yes | Ma3an, added 2026-12-26, repainted 2026-12-27; rendered by scripts/render-memory-forest.js |
-| memories/forest-bark.webp | scripts/memory-forest/sprites.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-memory-forest.js |
-| memories/forest-ground.webp | scripts/memory-forest/sprites.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-memory-forest.js |
+| memories/forest-sprites.webp | scripts/memory-forest/sprites.html | Our own work | yes | yes | Ma3an, added 2026-12-26, repainted 2026-12-27; rendered by scripts/render-art.js |
+| memories/forest-bark.webp | scripts/memory-forest/sprites.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-art.js |
+| memories/forest-ground.webp | scripts/memory-forest/sprites.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-art.js |
+| envelope/envelope-closed.webp | scripts/envelope/art.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-art.js |
+| envelope/envelope-open.webp | scripts/envelope/art.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-art.js |
+| envelope/envelope-back.webp | scripts/envelope/art.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-art.js |
+| envelope/envelope-flap-up.webp | scripts/envelope/art.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-art.js |
+| envelope/envelope-inside.webp | scripts/envelope/art.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-art.js |
+| envelope/envelope-letter.webp | scripts/envelope/art.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-art.js |
+| envelope/envelope-pocket.webp | scripts/envelope/art.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-art.js |
+| envelope/envelope-flap.webp | scripts/envelope/art.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-art.js |
+| envelope/envelope-seal.webp | scripts/envelope/art.html | Our own work | yes | yes | Ma3an, added 2026-12-27; rendered by scripts/render-art.js |

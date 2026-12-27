@@ -17,15 +17,4 @@ export const NIGHT: ThemeColors = {
   couple: BOARD.accent,
   coupleSoft: '#FFD9E4',
   coupleText: BOARD.accent,
-  coupleFlap: '#FFD9E4',
 };
-
-/** The envelope and its letter. */
-export const PAPER = {
-  back: '#C9648A',
-  pocket: '#F7B9CC',
-  fold: '#E98FAE',
-  flap: '#F28FB0',
-  letter: '#FFF6EA',
-  line: '#EBCFC4',
-} as const;

@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Ma3an envelope art</title>
+<!--
+  The app's pictures of the envelope (painter.js). `node scripts/render-art.js` saves them. Every
+  layer has the same frame, which src/features/secret/components/envelope-art.ts must agree with.
+-->
+<pre id="out"></pre>
+<script src="painter.js"></script>
+<script>
+  const FRAME = { x: -24, y: -270, width: 768, height: 770 };
+
+  function picture(width, height, draw) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    draw(canvas.getContext('2d'));
+    return canvas.toDataURL('image/webp', 0.86);
+  }
+  const framed = (draw) =>
+    picture(FRAME.width, FRAME.height, (g) => {
+      g.translate(-FRAME.x, -FRAME.y);
+      draw(g);
+    });
+
+  const { envelope, seal, layers } = envelopePainter;
+  const pictures = {
+    'envelope-closed': framed((g) => envelope(g, 0, 0, 720)),
+    'envelope-open': framed((g) => envelope(g, 0, 0, 720, { lift: 1, rise: 0.72 })),
+    // The seal alone, for the one that is pressed and held.
+    'envelope-seal': picture(176, 176, (g) => seal(g, 88, 84, 72)),
+  };
+  for (const [name, draw] of Object.entries(layers)) pictures[`envelope-${name}`] = framed(draw);
+
+  document.getElementById('out').textContent = '@@' + JSON.stringify(pictures) + '@@';
+</script>

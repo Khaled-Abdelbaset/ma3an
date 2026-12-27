@@ -16,6 +16,7 @@ import { AppText, Button, Icon } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing, elevation } from '@/constants/theme';
 import { HeartBurst } from '@/features/room/selection/components/heart-burst';
 import { Envelope } from '@/features/secret/components/envelope';
+import { flapRoom } from '@/features/secret/components/envelope-art';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -33,9 +34,11 @@ export type Letter = {
   status?: CardStatus;
 };
 
-const ENVELOPE = 220;
+const ENVELOPE = 200;
 /** How far the letter stays inside the envelope. */
 const TUCKED = 56;
+/** The lifted flap stands this much higher, over blank paper. */
+const FLAP = flapRoom(ENVELOPE);
 
 /**
  * V6-10: one scheduled message, opened. The envelope arrives, its seal breaks and the letter
@@ -168,7 +171,7 @@ export function LetterPopup({ letter, onClose }: { letter: Letter; onClose: () =
             },
           ]}
         >
-          <Envelope width={ENVELOPE} open={stage !== 'sealed'} />
+          <Envelope width={ENVELOPE} open={stage !== 'sealed'} roomAbove />
           {stage === 'celebrate' ? <HeartBurst onDone={settle} /> : null}
         </Animated.View>
         <Button title={t('common.close')} variant="secondary" onPress={onClose} />
@@ -192,11 +195,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.two,
     padding: Spacing.four,
-    paddingBottom: Spacing.four + TUCKED,
+    paddingBottom: Spacing.four + TUCKED + FLAP,
     borderRadius: Radius.xl,
   },
   // Above the paper, also above its Android shadow.
-  envelope: { marginTop: -TUCKED, marginBottom: Spacing.four, zIndex: 1, elevation: 12 },
+  envelope: { marginTop: -(TUCKED + FLAP), marginBottom: Spacing.four, zIndex: 1, elevation: 12 },
   words: { paddingVertical: Spacing.two },
   text: { textAlign: 'center' },
 });

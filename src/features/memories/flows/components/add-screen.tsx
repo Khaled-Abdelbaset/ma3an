@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Banner, Button, Icon, KeyboardScreen, ScreenHeader } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { Envelope } from '@/features/secret/components/envelope';
 import { useLocalDay } from '@/features/dates/use-dates';
 import { pickPhoto, takePhoto } from '@/features/room/media/pick-photo';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
@@ -273,7 +274,7 @@ function Steps({
           <Paper tilt={1.5}>
             {letter ? (
               <View style={styles.blank}>
-                <Icon name="email-heart-outline" size={56} color={INK.rose} />
+                <Envelope width={150} />
               </View>
             ) : photoUri ? (
               <Photo uri={photoUri} label={t('memories.flow.photo.label')} />

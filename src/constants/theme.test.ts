@@ -1,4 +1,3 @@
-import { NIGHT } from '@/features/secret/night';
 import { contrastRatio, meetsAA } from '@/lib/contrast';
 
 import { MoodColors, type MoodId } from './mood-colors';
@@ -163,25 +162,5 @@ describe('theme tokens', () => {
       expect(size + 2 * hitSlopFor(size)).toBeGreaterThanOrEqual(MinTarget);
     }
     expect(hitSlopFor(60)).toBe(0);
-  });
-});
-
-describe('envelope flap (V7-8)', () => {
-  const themes = { light: Colors.light, dark: Colors.dark, night: NIGHT };
-
-  it.each(Object.entries(themes))('stands out in the %s theme', (_, colors) => {
-    // The envelope's body, then the screens and cards it is drawn on.
-    for (const under of [colors.surface, colors.background]) {
-      expect(contrastRatio(colors.coupleFlap, under)).toBeGreaterThanOrEqual(1.5);
-    }
-    // The wax seal sits on the flap.
-    expect(contrastRatio(colors.couple, colors.coupleFlap)).toBeGreaterThanOrEqual(1.2);
-  });
-
-  it.each(['light', 'dark'] as const)('is not the colour of a %s card', (mode) => {
-    const { coupleFlap, coupleSoft, primarySoft } = Colors[mode];
-    for (const card of [coupleSoft, primarySoft]) {
-      expect(contrastRatio(coupleFlap, card)).toBeGreaterThanOrEqual(1.5);
-    }
   });
 });

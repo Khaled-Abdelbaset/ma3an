@@ -35,7 +35,7 @@ Later: places and a wish list, yearly recap, surprise leaf, both writing on the 
 
 The trees are built from the memories on the phone, in three dimensions, and painted with
 `@shopify/react-native-skia` from our own sprites (`scripts/memory-forest/sprites.html`,
-rendered by `scripts/render-memory-forest.js`). Code: `src/features/memories/forest`.
+rendered by `scripts/render-art.js`). Code: `src/features/memories/forest`.
 
 ## Contract between the two builders
 
