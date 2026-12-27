@@ -518,3 +518,7 @@ The biggest risk is the routine itself, not the tech: if the habit list is too l
 - Export format for "Export my data": a zip of photos and a text file of messages is proposed.
 - Do counter habits need a free-type number field (for counting with a misbaha) in addition to the buttons?
 - Phase 2: which source will the adhkar texts and repeat counts come from, and does its license allow shipping them in the app?
+
+## Our monthly sit-down (approved 2026-12-28)
+
+Once a month from the couple's own date, the two sit down on their own phones and open what each added during the month. The partner sees nothing before it is shown, enforced by the database. Full rules, data model and screens: [SIT_DOWN_PLAN.md](SIT_DOWN_PLAN.md).
