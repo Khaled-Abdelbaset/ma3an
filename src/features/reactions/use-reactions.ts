@@ -1,32 +1,46 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useSession } from '@/features/auth/session-provider';
 import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 import { unwrap } from '@/lib/query/unwrap';
 
-import { loadReactions, saveReaction } from './api';
+import { saveReaction } from './api';
+import { fetchReactions, keptReactions } from './kept';
 import { NO_REACTIONS, byTarget, targetKey, toggled, withMine } from './logic';
 import type { Reaction, Target } from './logic';
 
 const NONE: Reaction[] = [];
 
 /**
- * The reactions of one Room, memory only like its messages. The Room's Realtime subscription
- * (use-room.ts) refreshes them.
+ * The reactions of one Room, kept in the phone's copy like its messages and shown from there
+ * first. The Room's Realtime subscription (use-room.ts) refreshes them.
  */
 export function useReactions(spaceId: string) {
   const userId = useSession().session?.user.id ?? '';
   const client = useQueryClient();
   const query = useQuery({
     queryKey: queryKeys.roomReactions(userId, spaceId),
-    queryFn: async () => unwrap(await loadReactions(spaceId)),
+    queryFn: async () => {
+      const known = client.getQueryData<Reaction[]>(queryKeys.roomReactions(userId, spaceId));
+      return unwrap(await fetchReactions({ userId, spaceId }, known));
+    },
     enabled: !!userId,
     ...cacheOptions('room'),
     meta: PRIVATE_META,
     placeholderData: undefined,
   });
+  useEffect(() => {
+    if (!userId) return;
+    void keptReactions({ userId, spaceId }).then((kept) => {
+      if (!kept) return;
+      client.setQueryData<Reaction[]>(
+        queryKeys.roomReactions(userId, spaceId),
+        (data) => data ?? kept,
+      );
+    });
+  }, [client, userId, spaceId]);
   const rows = query.data ?? NONE;
   const map = useMemo(() => byTarget(rows, userId), [rows, userId]);
   const [error, setError] = useState<string | null>(null);
