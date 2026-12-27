@@ -8,6 +8,8 @@ import {
   myDeck,
   nextSitDay,
   shuffled,
+  skyFor,
+  walkDays,
   sitDayIn,
   sortPromises,
 } from './logic';
@@ -140,5 +142,20 @@ describe('the cards', () => {
       { ...promise, id: 'open', doneAt: null, createdAt: '2' },
     ]);
     expect(sorted.map((p) => p.id)).toEqual(['open', 'done']);
+  });
+});
+
+describe('looking back', () => {
+  it('plays only what was shown, and lets me swipe to my own', () => {
+    const items = [item({ id: 'kept' }), item({ id: 'said', shownAt: 'x' })];
+    const ids = (film: boolean) =>
+      walkDays(items, '2027-03-01', '2027-03-01', film).flatMap((d) => d.items.map((i) => i.id));
+    expect(ids(true)).toEqual(['said']);
+    expect(ids(false).sort()).toEqual(['kept', 'said']);
+  });
+
+  it('changes the sky as the month goes, never past the last one', () => {
+    expect([0, 10, 20, 29, 30].map((i) => skyFor(i, 30))).toEqual([0, 1, 2, 3, 3]);
+    expect(skyFor(0, 0)).toBe(0);
   });
 });

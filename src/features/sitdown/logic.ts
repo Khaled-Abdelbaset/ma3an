@@ -109,3 +109,25 @@ export function sortPromises(promises: readonly SitPromise[]): SitPromise[] {
     (a, b) => Number(!!a.doneAt) - Number(!!b.doneAt) || a.createdAt.localeCompare(b.createdAt),
   );
 }
+
+/**
+ * The days of a past month to walk through. As a film it may be watched side by side, so it holds
+ * only what was shown; swiping it myself also finds what I kept to myself.
+ */
+export function walkDays(
+  items: readonly SitItem[],
+  from: string,
+  to: string,
+  film: boolean,
+): DayContent[] {
+  const seen = film ? items.filter((item) => item.shownAt) : items;
+  return monthDays(seen, from, to);
+}
+
+/** The sky moves from the first day to the last: dusk, dawn, day, night. */
+export function skyFor(index: number, total: number, skies = 4): number {
+  return Math.min(skies - 1, Math.floor((index / Math.max(1, total)) * skies));
+}
+
+/** The film of the year opens after this many sit-downs. */
+export const YEAR = 12;
