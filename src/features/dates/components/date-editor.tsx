@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -13,97 +13,87 @@ import {
   EmptyState,
   Icon,
   KeyboardScreen,
-  ListRow,
   ScreenHeader,
   SwitchRow,
-  TextField,
 } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
+import { DateTimeSheet } from '@/components/ui/date-time-sheet';
+import { FontFamily, Radius, Sizes, Spacing, Typography } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { requestReminderSync } from '@/features/reminders/sync';
+import { formatReminderTime, parseRemindAt } from '@/features/reminders/time';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useTheme } from '@/hooks/use-theme';
-import { useTranslation } from '@/i18n';
+import { useTimeFormat } from '@/hooks/use-time-format';
+import { useTranslation, type MessageKey } from '@/i18n';
 import { queryKeys } from '@/lib/query/keys';
 
 import { deleteSpecialDate, saveSpecialDate, type DateDraft } from '../api';
-import { ICON_NAME } from '../format';
+import { longDay } from '../format';
 import {
   DATE_ICONS,
-  DATE_KINDS,
   DEFAULT_OFFSETS,
   REMINDER_OFFSETS,
   TITLE_MAX,
-  dayProblem,
+  kindFor,
   toggleOffset,
-  type DateKind,
+  viewDate,
   type SpecialDate,
 } from '../logic';
 import { useLocalDay, useSpecialDates } from '../use-dates';
-import { DayPicker } from './day-picker';
+import { IconCircle } from './date-list';
 
-const STEPS = ['kind', 'name', 'day', 'remind'] as const;
-
-const KIND_ICON = {
-  countdown: 'timer-sand',
-  anniversary: 'cake-variant',
-  together: 'heart',
-} as const;
-
-/** One question per screen. A change opens at the name, and can be saved from any step. */
-function Steps({ spaceId, existing }: { spaceId: string; existing?: SpecialDate }) {
+/** V10-19: the whole date on one card. It is named, dated and counted where it shows. */
+function DateCard({ spaceId, existing }: { spaceId: string; existing?: SpecialDate }) {
   const router = useRouter();
+  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const client = useQueryClient();
   const { t } = useTranslation();
+  const { clock } = useTimeFormat();
   const today = useLocalDay();
   const userId = useSession().session?.user.id ?? '';
 
-  const [step, setStep] = useState(existing ? 1 : 0);
-  const [kind, setKind] = useState<DateKind>(existing?.kind ?? 'countdown');
   const [title, setTitle] = useState(existing?.title ?? '');
   const [icon, setIcon] = useState(existing?.icon ?? 'heart');
   const [day, setDay] = useState<string | null>(existing?.date ?? null);
   const [time, setTime] = useState(existing?.time ?? null);
+  const [yearly, setYearly] = useState(existing?.kind === 'anniversary');
   const [offsets, setOffsets] = useState(existing?.offsets ?? DEFAULT_OFFSETS);
   const [showOnHome, setShowOnHome] = useState(existing?.showOnHome ?? false);
+  const [picking, setPicking] = useState(false);
+  const [editingReminders, setEditingReminders] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const current = STEPS[step];
+  const kind = day ? kindFor(day, yearly, today, existing) : null;
+  // "Days together" counts days, so it has no time of day.
+  const shownTime = kind === 'together' ? null : time;
+  const clockTime = parseRemindAt(shownTime);
+  const dayLabel = !day
+    ? t('dates.choose')
+    : clockTime
+      ? `${longDay(day)} · ${formatReminderTime(clockTime, clock)}`
+      : longDay(day);
 
-  function back() {
-    setError(null);
-    if (step === 0) router.back();
-    else setStep(step - 1);
+  function result(): string {
+    if (!day || !kind) return t('ourDates.pickFirst');
+    const view = viewDate(
+      { id: '', spaceId, title, date: day, time: shownTime, kind, icon, offsets, showOnHome },
+      today,
+    );
+    if (kind === 'together') return t('ourDates.daysOfUs', { count: view.elapsed });
+    if (view.isToday) return t('dates.today');
+    if (view.passed) return t('dates.passed');
+    return t('ourDates.toGo', { count: view.daysToNext ?? 0 });
   }
 
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (step === 0) return false;
-      setError(null);
-      setStep(step - 1);
-      return true;
-    });
-    return () => subscription.remove();
-  }, [step]);
-
-  /** What is missing on one step, or null. A passed countdown may still be renamed. */
-  function problem(at: (typeof STEPS)[number]): string | null {
-    if (at === 'name' && !title.trim()) return t('dates.errTitle');
-    if (at === 'day' && !(existing && existing.date === day && existing.kind === kind)) {
-      const wrong = dayProblem(kind, day, today);
-      if (wrong) return t(`dates.errDay.${wrong}`);
-    }
-    return null;
-  }
-
-  function next() {
-    const wrong = problem(current);
-    setError(wrong);
-    if (!wrong) setStep(step + 1);
-  }
+  const when = offsets
+    .map((offset) => t(`dates.offset.${offset}` as MessageKey))
+    .join(t('ourDates.remindSeparator'));
+  const reminderLine = !offsets.length
+    ? t('ourDates.remindNone')
+    : t(kind === 'together' ? 'ourDates.remindMilestones' : 'ourDates.remind', { when });
 
   function done() {
     // Leave first: after a delete the refetch would show this screen without its date.
@@ -114,30 +104,23 @@ function Steps({ spaceId, existing }: { spaceId: string; existing?: SpecialDate 
   }
 
   async function save() {
-    for (const at of ['name', 'day'] as const) {
-      const wrong = problem(at);
-      if (wrong) {
-        setStep(STEPS.indexOf(at));
-        return setError(wrong);
-      }
-    }
-    if (!day) return;
+    if (!title.trim()) return setError(t('dates.errTitle'));
+    if (!day || !kind) return setError(t('dates.errDay.missing'));
     setBusy(true);
     setError(null);
     const draft: DateDraft = {
       title,
       date: day,
-      // Days are what "days together" counts.
-      time: kind === 'together' ? null : time,
+      time: shownTime,
       kind,
       icon,
       offsets,
       showOnHome,
     };
-    const result = await saveSpecialDate(spaceId, draft, existing?.id);
-    if (result.error !== null) {
+    const saved = await saveSpecialDate(spaceId, draft, existing?.id);
+    if (saved.error !== null) {
       setBusy(false);
-      return setError(result.error);
+      return setError(saved.error);
     }
     done();
   }
@@ -154,15 +137,6 @@ function Steps({ spaceId, existing }: { spaceId: string; existing?: SpecialDate 
     done();
   }
 
-  const question =
-    current === 'kind'
-      ? t('dates.kindQuestion')
-      : current === 'name'
-        ? t('dates.nameQuestion')
-        : current === 'day'
-          ? t(`dates.when.${kind}`)
-          : t('dates.remindQuestion');
-
   return (
     <KeyboardScreen
       contentContainerStyle={[
@@ -170,106 +144,140 @@ function Steps({ spaceId, existing }: { spaceId: string; existing?: SpecialDate 
         { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
       ]}
     >
-      <ScreenHeader title={t('dates.step', { n: step + 1, total: STEPS.length })} onBack={back} />
-      <AppText variant="title" accessibilityRole="header">
-        {question}
-      </AppText>
+      <ScreenHeader
+        title={t(existing ? 'ourDates.editTitle' : 'ourDates.new')}
+        onBack={() => router.back()}
+      />
 
-      {current === 'kind'
-        ? DATE_KINDS.map((option) => (
-            <ListRow
+      <View style={[styles.card, { backgroundColor: theme.blush }]}>
+        <View style={styles.icons}>
+          {DATE_ICONS.map((option) => (
+            <Pressable
               key={option}
-              accent="couple"
-              title={t(`dates.kind.${option}`)}
-              subtitle={t(`dates.kindHint.${option}`)}
-              leading={<Icon name={KIND_ICON[option]} size={28} color="coupleText" />}
-              onPress={() => {
-                setKind(option);
-                setError(null);
-                setStep(1);
-              }}
-            />
-          ))
-        : null}
+              accessibilityRole="button"
+              accessibilityLabel={t(`dates.icon.${option}`)}
+              accessibilityState={{ selected: icon === option }}
+              onPress={() => setIcon(option)}
+              style={[
+                styles.iconRing,
+                { backgroundColor: theme.surface },
+                { borderColor: icon === option ? theme.couple : theme.surface },
+                icon !== option && styles.unpicked,
+              ]}
+            >
+              <IconCircle icon={option} size={icon === option ? 48 : 40} />
+            </Pressable>
+          ))}
+        </View>
 
-      {current === 'name' ? (
-        <>
-          <TextField
-            label={t('dates.name')}
-            value={title}
-            onChangeText={setTitle}
-            maxLength={TITLE_MAX}
-          />
-          <View style={styles.wrap}>
-            {DATE_ICONS.map((option) => (
-              <Chip
-                key={option}
-                label={t(`dates.icon.${option}`)}
-                icon={ICON_NAME[option]}
-                selected={icon === option}
-                onPress={() => setIcon(option)}
-              />
-            ))}
-          </View>
-        </>
-      ) : null}
-
-      {current === 'day' ? (
-        <DayPicker
-          kind={kind}
-          value={day}
-          time={time}
-          today={today}
-          onChange={(nextDay, nextTime) => {
-            setDay(nextDay);
-            setTime(nextTime);
-          }}
+        <TextInput
+          accessibilityLabel={t('dates.name')}
+          value={title}
+          onChangeText={(next) => setTitle(next.replace(/\n/g, ' '))}
+          placeholder={t('ourDates.namePlaceholder')}
+          placeholderTextColor={theme.textSecondary}
+          maxLength={TITLE_MAX}
+          multiline
+          submitBehavior="blurAndSubmit"
+          returnKeyType="done"
+          selectionColor={theme.couple}
+          style={[styles.name, { color: theme.text }]}
         />
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={dayLabel}
+          onPress={() => setPicking(true)}
+          style={[styles.day, { backgroundColor: theme.pill }]}
+        >
+          <Icon name="calendar-heart" size={24} color="coupleText" />
+          <AppText variant="bodyStrong" color={day ? 'text' : 'textSecondary'}>
+            {dayLabel}
+          </AppText>
+        </Pressable>
+
+        <AppText
+          variant={day ? 'display' : 'label'}
+          color="coupleText"
+          accessibilityLiveRegion="polite"
+          style={styles.center}
+        >
+          {result()}
+        </AppText>
+
+        {day ? (
+          <View style={styles.stretch}>
+            <SwitchRow
+              title={t(day < today ? 'ourDates.celebrateYearly' : 'ourDates.repeatYearly')}
+              value={yearly}
+              onValueChange={setYearly}
+            />
+          </View>
+        ) : null}
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${reminderLine} ${t('ourDates.remindChange')}`}
+        accessibilityState={{ expanded: editingReminders }}
+        onPress={() => setEditingReminders(!editingReminders)}
+        style={styles.remind}
+      >
+        <AppText variant="caption" color="textSecondary" style={styles.center}>
+          {reminderLine}{' '}
+          <AppText variant="caption" color="coupleText">
+            {t('ourDates.remindChange')}
+          </AppText>
+        </AppText>
+      </Pressable>
+      {editingReminders ? (
+        <View style={styles.wrap}>
+          {REMINDER_OFFSETS.map((offset) => (
+            <Chip
+              key={offset}
+              label={t(`dates.offset.${offset}`)}
+              selected={offsets.includes(offset)}
+              onPress={() => setOffsets(toggleOffset(offsets, offset))}
+            />
+          ))}
+        </View>
       ) : null}
 
-      {current === 'remind' ? (
-        <>
-          <AppText color="textSecondary">{t('dates.remindHint')}</AppText>
-          <View style={styles.wrap}>
-            {REMINDER_OFFSETS.map((offset) => (
-              <Chip
-                key={offset}
-                label={t(`dates.offset.${offset}`)}
-                selected={offsets.includes(offset)}
-                onPress={() => setOffsets(toggleOffset(offsets, offset))}
-              />
-            ))}
-          </View>
-          <SwitchRow
-            title={t('dates.showOnHome')}
-            subtitle={t('dates.showOnHomeHint')}
-            value={showOnHome}
-            onValueChange={setShowOnHome}
-          />
-        </>
-      ) : null}
+      <SwitchRow
+        title={t('dates.showOnHome')}
+        subtitle={t('dates.showOnHomeHint')}
+        value={showOnHome}
+        onValueChange={setShowOnHome}
+      />
 
       {error ? <Banner tone="error" message={error} /> : null}
 
-      {current === 'remind' ? (
-        <Button title={t('common.save')} size="lg" fullWidth loading={busy} onPress={save} />
-      ) : current !== 'kind' ? (
-        <>
-          <Button title={t('dates.next')} size="lg" fullWidth onPress={next} />
-          {existing ? (
-            <Button
-              title={t('common.save')}
-              variant="secondary"
-              fullWidth
-              loading={busy}
-              onPress={save}
-            />
-          ) : null}
-        </>
-      ) : null}
+      <Button
+        title={t(existing ? 'ourDates.saveChange' : 'ourDates.add')}
+        size="lg"
+        fullWidth
+        loading={busy}
+        onPress={save}
+      />
       {existing ? (
         <Button title={t('dates.delete')} variant="ghost" onPress={() => setConfirmDelete(true)} />
       ) : null}
+
+      <DateTimeSheet
+        visible={picking}
+        mode={kind === 'together' ? 'date' : 'datetime'}
+        timeOptional
+        time={time}
+        date={day ?? today}
+        onDone={(picked) => {
+          if (!picked.date) return;
+          setError(null);
+          setDay(picked.date);
+          // The date-only sheet has no time to give back: keep the one already chosen.
+          if (kind !== 'together') setTime(picked.time);
+        }}
+        onDismiss={() => setPicking(false)}
+      />
 
       <Dialog
         visible={confirmDelete}
@@ -293,9 +301,9 @@ export function DateEditor({ spaceId, dateId }: { spaceId: string; dateId?: stri
   useCoupleRoom(spaceId);
   const { data, error, refetch } = useSpecialDates(spaceId);
 
-  if (!dateId) return <Steps spaceId={spaceId} />;
+  if (!dateId) return <DateCard spaceId={spaceId} />;
   const existing = data?.find((d) => d.id === dateId);
-  if (existing) return <Steps key={existing.id} spaceId={spaceId} existing={existing} />;
+  if (existing) return <DateCard key={existing.id} spaceId={spaceId} existing={existing} />;
 
   return (
     <View style={[styles.missing, { backgroundColor: theme.background }]}>
@@ -316,6 +324,45 @@ export function DateEditor({ spaceId, dateId }: { spaceId: string; dateId?: stri
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  card: {
+    alignItems: 'center',
+    gap: Spacing.three,
+    padding: Spacing.three,
+    borderRadius: Radius.xl + Spacing.two,
+  },
+  icons: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  iconRing: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 56,
+    height: 56,
+    borderWidth: 2,
+    borderRadius: Radius.pill,
+  },
+  unpicked: { opacity: 0.6 },
+  name: {
+    alignSelf: 'stretch',
+    textAlign: 'center',
+    fontFamily: FontFamily.bold,
+    fontSize: Typography.title.fontSize,
+    paddingVertical: Spacing.one,
+  },
+  day: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    minHeight: Sizes.field,
+    paddingHorizontal: Spacing.three,
+    borderRadius: Radius.pill,
+  },
+  center: { textAlign: 'center' },
+  stretch: { alignSelf: 'stretch' },
+  remind: { minHeight: 48, justifyContent: 'center' },
+  wrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: Spacing.two,
+  },
   missing: { flex: 1, justifyContent: 'center' },
 });
