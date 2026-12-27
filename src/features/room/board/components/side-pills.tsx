@@ -11,7 +11,13 @@ import { BoardButton } from './board-button';
 import { Fold } from './fold';
 
 export type RoomPlace =
-  'room-chat' | 'room-secrets' | 'room-scheduled' | 'room-dates' | 'room-memories' | 'date-lock';
+  | 'room-chat'
+  | 'room-secrets'
+  | 'room-scheduled'
+  | 'room-dates'
+  | 'room-memories'
+  | 'room-sitdown'
+  | 'date-lock';
 
 const ICON = 21;
 
@@ -135,6 +141,10 @@ export function UsPill({
       {nudge}
       <PlaceButton
         item={{ place: 'room-memories', icon: 'tree-outline', label: t('memories.tree.button') }}
+        onOpen={onOpen}
+      />
+      <PlaceButton
+        item={{ place: 'room-sitdown', icon: 'flower-tulip-outline', label: t('sit.title') }}
         onOpen={onOpen}
       />
       <PlaceButton
