@@ -307,7 +307,7 @@ Never write passwords or tokens in this file or in a results table.
 - [ ] The board and every Tasks screen look as before, whatever the mood.
 ## Scheduled and offline messages (MS7, MS8) **2 phones**, after the three MS7 migrations
 
-- [ ] The chat composer has no clock button; Room home menu > "Saved for later" > the four questions; after saving it is under Pending
+- [ ] The chat composer has no clock button; Room home menu > "Scheduled love notes" > the four questions; after saving it is under Pending
 - [ ] A delivered one is under Received (and the sender's Sent), and nowhere in the chat, its search or pinned list
 - [ ] Tapping its push opens the Received tab
 - [ ] "Seen" reaches the sender only after the Received tab is opened with read receipts on; reading the chat does not do it

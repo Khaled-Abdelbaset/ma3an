@@ -44,7 +44,10 @@ export function Envelope({ width, open = false, seal = true }: Props) {
               ? 'M6 22 Q3 18 9 16 L54 3 Q60 1 66 3 L111 16 Q117 18 114 22 Z'
               : 'M6 22 Q3 15 12 15 L108 15 Q117 15 114 22 L68 52 Q60 58 52 52 Z'
           }
-          fill={theme.coupleSoft}
+          fill={theme.coupleFlap}
+          stroke={theme.couple}
+          strokeOpacity="0.6"
+          strokeWidth="2"
           strokeLinejoin="round"
         />
         {seal && !open ? (

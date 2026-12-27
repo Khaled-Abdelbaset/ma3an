@@ -960,7 +960,7 @@ export const ar = {
     many: '{count} يومًا',
     other: '{count} يوم',
   },
-  'later.title': 'رسائل لوقتها',
+  'later.title': 'رسايل حب في ميعادها',
   'later.intro': 'اكتب الآن، وتصل في اللحظة التي تختارها. لا يراها {name} قبل ذلك.',
   'later.emptyTitle': 'خبّئ كلمة لوقتها',
   'later.emptyMessage': 'صباح الخير قبل أن يصحو شريكك، أو كلمة حلوة في نص يوم طويل.',
