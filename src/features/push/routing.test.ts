@@ -44,6 +44,11 @@ describe('notificationPath', () => {
     expect(notificationPath(data)).toBe('/spaces/[id]/room');
     expect(notificationParams(data, ID)).toEqual({ id: ID });
   });
+  it('opens the sit-down for its push and reminders', () => {
+    expect(notificationPath({ spaceId: ID, room: '1', sitdown: '1' })).toBe(
+      '/spaces/[id]/room-sitdown',
+    );
+  });
   it('opens the space for anything else', () => {
     expect(notificationPath({ spaceId: ID })).toBe('/spaces/[id]');
     expect(notificationPath(null)).toBe('/spaces/[id]');
