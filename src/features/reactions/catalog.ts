@@ -1,7 +1,8 @@
+import { isSingleEmoji } from './emoji';
+
 /**
- * Every emoji that can be a reaction, in the order the "More reactions" sheet shows them. The
- * database accepts exactly these (`set_reaction()`), and a test keeps the two lists equal, so a
- * change here needs a migration. All of them are old enough to draw on an older Android.
+ * The reactions the "More reactions" sheet shows, in its order. The database accepts any one
+ * emoji (`set_reaction()`). All of these are old enough to draw on an older Android.
  */
 export const REACTION_GROUPS = [
   {
@@ -9,7 +10,7 @@ export const REACTION_GROUPS = [
     emojis: '❤️ 🧡 💛 💚 💙 💜 🤍 🖤 💕 💞 💓 💗 💖 💘 💝 😍 🥰 😘 😚 💋 💑 🌹',
   },
   { id: 'happy', emojis: '😀 😄 😁 😊 ☺️ 🙂 😉 😌 🤩 😎 🥳 😇 😮' },
-  { id: 'hugs', emojis: '🤗 😢 😭 🥺 😔 😞 😥 💔 😴 🤒' },
+  { id: 'hugs', emojis: '🤗 😢 😭 🥺 😔 😞 😥 💔 😴 🤒 😠 😡 🤬' },
   { id: 'funny', emojis: '😂 🤣 😆 😅 😜 😝 🤪 😏 🙃 🤭 🙈 😬' },
   { id: 'hands', emojis: '👍 👎 👏 🙌 🙏 🤝 💪 👌 ✌️ 🤞 👋 🤲' },
   { id: 'celebrate', emojis: '🎉 🎊 🎂 🎁 🎈 ✨ 🌟 🔥 💯 🏆 🍫 ☕' },
@@ -27,12 +28,12 @@ export function withRecent(recent: readonly string[], emoji: string): string[] {
   return [emoji, ...recent.filter((other) => other !== emoji)].slice(0, RECENT_MAX);
 }
 
-/** What is read back from the phone: only emojis still on offer, each once. */
+/** What is read back from the phone: only single emojis, each once. */
 export function parseRecent(stored: string | null): string[] {
   try {
     const list: unknown = JSON.parse(stored ?? '[]');
     if (!Array.isArray(list)) return [];
-    const known = list.filter((e): e is string => ALL_REACTIONS.includes(e as string));
+    const known = list.filter(isSingleEmoji);
     return [...new Set(known)].slice(0, RECENT_MAX);
   } catch {
     return [];
