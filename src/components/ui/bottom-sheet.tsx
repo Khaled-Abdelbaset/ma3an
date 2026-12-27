@@ -147,47 +147,56 @@ export function BottomSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stop, reduced]);
 
-  const drag = {
-    // The callbacks drive an Animated value and call React state, so they stay on the JS thread.
-    runOnJS: true,
-    disableReanimated: true,
-    failOffsetX: [-DRAG_SLOP * 3, DRAG_SLOP * 3] as [number, number],
-    onActivate: () => {
-      position.current = offsetOf(stop);
-    },
-    onUpdate: (e: { translationY: number }) => {
-      position.current = dragPosition(offsetOf(stop), e.translationY, keepOnSwipe);
-      travel.setValue(position.current);
-    },
-    onDeactivate: (e: { velocityY: number; canceled: boolean }) => {
-      const next = e.canceled
-        ? stop
-        : settle({
-            position: position.current,
-            velocityY: e.velocityY,
-            from: stop,
-            half: half(),
-            sheetHeight: sheetHeight.current,
-            held: keepOnSwipe,
-          });
-      if (next === 'close') {
-        swiped.current = true;
-        onDismiss();
-      } else {
-        goTo(next);
-      }
-    },
+  // Both pans share these. Each is named in the pan's own object: the Worklets Babel plugin
+  // cannot build a release bundle from a spread one.
+  const failOffsetX: [number, number] = [-DRAG_SLOP * 3, DRAG_SLOP * 3];
+  const onActivate = () => {
+    position.current = offsetOf(stop);
+  };
+  const onUpdate = (e: { translationY: number }) => {
+    position.current = dragPosition(offsetOf(stop), e.translationY, keepOnSwipe);
+    travel.setValue(position.current);
+  };
+  const onDeactivate = (e: { velocityY: number; canceled: boolean }) => {
+    const next = e.canceled
+      ? stop
+      : settle({
+          position: position.current,
+          velocityY: e.velocityY,
+          from: stop,
+          half: half(),
+          sheetHeight: sheetHeight.current,
+          held: keepOnSwipe,
+        });
+    if (next === 'close') {
+      swiped.current = true;
+      onDismiss();
+    } else {
+      goTo(next);
+    }
   };
 
   // The handle has no list under it, so it drags both ways at any scroll position.
   const handlePan = usePanGesture({
-    ...drag,
+    // The callbacks drive an Animated value and call React state, so they stay on the JS thread.
+    runOnJS: true,
+    disableReanimated: true,
+    failOffsetX,
+    onActivate,
+    onUpdate,
+    onDeactivate,
     enabled: visible,
     activeOffsetY: [-DRAG_SLOP, DRAG_SLOP],
   });
   // Over the content at full height, only a downward pull from the top is the sheet's.
   const contentPan = usePanGesture({
-    ...drag,
+    // The callbacks drive an Animated value and call React state, so they stay on the JS thread.
+    runOnJS: true,
+    disableReanimated: true,
+    failOffsetX,
+    onActivate,
+    onUpdate,
+    onDeactivate,
     enabled: visible && !dragFromHandle && !fixed && (stop === 'half' || atTop),
     activeOffsetY: stop === 'half' ? [-DRAG_SLOP, DRAG_SLOP] : DRAG_SLOP,
     failOffsetY: stop === 'half' ? undefined : -DRAG_SLOP,
