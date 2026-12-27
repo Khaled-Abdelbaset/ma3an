@@ -127,7 +127,9 @@ export const mediaAr = {
   'media.camera.choose': 'اختار صورة',
   'media.camera.denied':
     '«معًا» معندوش إذن الكاميرا. تقدر تسمح بيه من إعدادات الموبايل، أو تختار صورة.',
-  'panel.tabs': 'ملصقات أو أصوات',
+  'panel.tabs': 'إيموجي أو ملصقات أو أصوات',
+  'panel.emoji': 'إيموجي',
+  'panel.backspace': 'امسح',
   'panel.stickers': 'ملصقات',
   'panel.sounds': 'أصوات',
 } satisfies Record<string, MessageValue>;

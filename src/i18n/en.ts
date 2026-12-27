@@ -417,6 +417,8 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'theme.dark': 'Dark',
   'theme.hint': 'Your choice is saved on this phone and applies right away.',
   'ui.sheet.close': 'Close sheet',
+  'ui.drawer.expand': 'Expand',
+  'ui.drawer.collapse': 'Collapse',
 
   // Home redesign (MA3-262)
   'homeR5.greetingMorning': 'Good morning, {name}',

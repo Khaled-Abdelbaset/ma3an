@@ -431,6 +431,8 @@ export const ar = {
   'theme.dark': 'غامق',
   'theme.hint': 'اختيارك بيتحفظ على الموبايل ده وبيبان على طول.',
   'ui.sheet.close': 'اقفل',
+  'ui.drawer.expand': 'كبّر',
+  'ui.drawer.collapse': 'صغّر',
 
   // Home redesign (MA3-262)
   'homeR5.greetingMorning': 'صباح الخير يا {name}',

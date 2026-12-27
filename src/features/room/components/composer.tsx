@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -20,6 +20,7 @@ import { getLanguage, useTranslation } from '@/i18n';
 import { numberLineRow } from '@/lib/direction';
 import { usePressScale } from '@/lib/motion';
 
+import { deleteBack, insertEmoji, type Typed } from '../emoji-input';
 import { MESSAGE_MAX } from '../logic';
 import { HoldingStrip, LockedBar, LockPill, VoiceNotice } from '../media/components/voice-bar';
 import type { LocalVoice } from '../media/logic';
@@ -27,7 +28,14 @@ import { useVoiceNote } from '../media/use-voice-note';
 import { useKeyboardStickers } from '../stickers/use-keyboard-stickers';
 import { GrowIn } from './smooth';
 
+/** What the emoji tab types with. */
+export type ComposerHandle = {
+  insert: (emoji: string) => void;
+  backspace: () => void;
+};
+
 type Props = {
+  ref?: Ref<ComposerHandle>;
   onSend: (text: string) => void;
   /** Words are being written (SM6). */
   onType?: () => void;
@@ -56,6 +64,7 @@ type Props = {
  * keyboard itself (stickers, Bitmoji) go out as stickers (MA3-249).
  */
 export function Composer({
+  ref,
   onSend,
   onType,
   onRecording,
@@ -126,6 +135,24 @@ export function Composer({
     else settle();
   }, [holding, swellUp, settle]);
 
+  /** Where the cursor is, for the emoji tab: it types without the field having the focus. */
+  const selection = useRef({ start: 0, end: 0 });
+  function typed({ text: next, cursor }: Typed) {
+    selection.current = { start: cursor, end: cursor };
+    setText(next);
+    // After the new words are in the field.
+    requestAnimationFrame(() => inputRef.current?.setSelection(cursor, cursor));
+  }
+  useImperativeHandle(ref, () => ({
+    insert: (emoji) => {
+      const next = insertEmoji(text, selection.current, emoji, MESSAGE_MAX);
+      if (!next) return;
+      typed(next);
+      onType?.();
+    },
+    backspace: () => typed(deleteBack(text, selection.current)),
+  }));
+
   function submit() {
     if (disabled || empty) return;
     dismissError();
@@ -193,6 +220,7 @@ export function Composer({
               onFocus();
             }}
             value={text}
+            onSelectionChange={(e) => (selection.current = e.nativeEvent.selection)}
             onChangeText={(next) => {
               setText(next);
               if (next.trim()) onType?.();
