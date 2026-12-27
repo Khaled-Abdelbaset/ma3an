@@ -17,6 +17,7 @@ export const NIGHT: ThemeColors = {
   couple: BOARD.accent,
   coupleSoft: '#FFD9E4',
   coupleText: BOARD.accent,
+  coupleFlap: '#FFD9E4',
 };
 
 /** The envelope and its letter. */

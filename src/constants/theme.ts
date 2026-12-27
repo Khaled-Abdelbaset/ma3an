@@ -34,6 +34,8 @@ export type ThemeColors = {
   couple: string;
   coupleSoft: string;
   coupleText: string;
+  /** The flap of a drawn envelope: deeper than every card it lies on, so it shows (V7-8). */
+  coupleFlap: string;
   /** The chat's soft rose (plum in dark): my bubble and the action bubbles (MA3-322). */
   blush: string;
   onBlush: string;
@@ -81,6 +83,7 @@ export const Colors = {
     couple: '#A63D4F',
     coupleSoft: '#F8E2E0',
     coupleText: '#8C2F40',
+    coupleFlap: '#E8919D',
     blush: '#F9E0E6',
     onBlush: '#8C2F40',
     pill: '#FFFFFF',
@@ -121,6 +124,7 @@ export const Colors = {
     couple: '#F28C9B',
     coupleSoft: '#3E2328',
     coupleText: '#F7A8B3',
+    coupleFlap: '#8A4350',
     blush: '#432543',
     onBlush: '#F6CDEB',
     pill: '#2F2032',
