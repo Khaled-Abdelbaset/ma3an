@@ -5,14 +5,14 @@ const path = require('path');
 const { packFiles } = require('./upload-sticker-packs');
 
 const ASSETS = path.join(__dirname, '..', 'assets');
-const FOLDERS = ['lottie', 'stickers', 'sounds', 'memories'];
+const FOLDERS = ['lottie', 'stickers', 'sounds', 'memories', 'envelope'];
 const IGNORED = new Set(['.gitkeep', 'README.md']);
 const LOTTIE_BUDGET_BYTES = 100 * 1024;
 const STICKER_BUDGET_BYTES = 100 * 1024;
 // All bundled sticker art together (docs/STICKERS.md, performance rules). Server pack files are
 // kept in the repo too but never ship in the app, so they do not count.
 const STICKERS_TOTAL_BYTES = 3 * 1024 * 1024;
-// Each rendered picture of the memory forest.
+// Each rendered picture: the memory forest and the envelope.
 const PICTURE_BUDGET_BYTES = 450 * 1024;
 
 function listFiles(folder) {
@@ -34,7 +34,7 @@ function listedAssets() {
       .slice(1, -1)
       .map((c) => c.trim());
     // Header, separator and empty template rows have no path-like first cell.
-    if (cells.length >= 5 && /^(lottie|stickers|sounds|memories)\//.test(cells[0]))
+    if (cells.length >= 5 && /^(lottie|stickers|sounds|memories|envelope)\//.test(cells[0]))
       rows.push(cells);
   }
   return rows;
@@ -62,7 +62,7 @@ for (const f of files.filter((x) => x.startsWith('lottie/'))) {
     errors.push(`${f}: ${size} bytes is over the ${LOTTIE_BUDGET_BYTES} byte Lottie budget`);
 }
 
-for (const f of files.filter((x) => x.startsWith('memories/'))) {
+for (const f of files.filter((x) => /^(memories|envelope)\//.test(x))) {
   const size = fs.statSync(path.join(ASSETS, f)).size;
   if (size > PICTURE_BUDGET_BYTES)
     errors.push(`${f}: ${size} bytes is over the ${PICTURE_BUDGET_BYTES} byte picture budget`);

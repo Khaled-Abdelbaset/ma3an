@@ -18,6 +18,7 @@ import { Radius, Spacing, hitSlopFor } from '@/constants/theme';
 import { useLocalDay } from '@/features/dates/use-dates';
 import { pickPhoto, takePhoto } from '@/features/room/media/pick-photo';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
+import { Envelope } from '@/features/secret/components/envelope';
 import { useTranslation } from '@/i18n';
 
 import type { Memory, MemoryKind } from '../../types';
@@ -228,6 +229,9 @@ function Editor({
           {letter ? (
             <>
               {kindRow}
+              <View style={styles.envelope}>
+                <Envelope width={120} />
+              </View>
               {titleInput}
               <PaperInput
                 multiline
@@ -387,6 +391,7 @@ const styles = StyleSheet.create({
   card: { alignItems: 'center', gap: Spacing.snug },
   stretch: { alignSelf: 'stretch' },
   center: { textAlign: 'center' },
+  envelope: { alignSelf: 'center' },
   ink: { color: INK.ink },
   soft: { color: INK.soft },
   rose: { color: INK.rose },

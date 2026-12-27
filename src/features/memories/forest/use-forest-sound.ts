@@ -14,8 +14,8 @@ const QUIET = 0.3;
  * not played while the phone's ringer is on silent or vibrate. They play over the person's music
  * without stopping it.
  */
-export function useForestSound({ dark, active }: { dark: boolean; active: boolean }) {
-  const ambience = useAudioPlayer(dark ? NIGHT : DAY);
+export function useForestSound({ night, active }: { night: boolean; active: boolean }) {
+  const ambience = useAudioPlayer(night ? NIGHT : DAY);
   const leaf = useAudioPlayer(LEAF);
   // Null until the saved choice is read, so a muted forest never starts with a sound.
   const [muted, setMuted] = useState<boolean | null>(null);
