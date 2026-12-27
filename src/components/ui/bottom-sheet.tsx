@@ -55,8 +55,8 @@ const DRAG_SLOP = 5;
  * Used for habit details, the member sheet, the missed-days list and small pickers. Content
  * scrolls if it is taller than 85% of the screen. It lifts above the keyboard, so a field inside
  * stays visible. It can be swiped down from anywhere once the content is at its top. A tall sheet
- * also rests half way: there the list holds still and a drag up opens it again. Under reduced
- * motion it fades instead of sliding (it still follows a finger).
+ * also rests half way (not a `fixed` one): there the list holds still and a drag up opens it
+ * again. Under reduced motion it fades instead of sliding (it still follows a finger).
  *
  * The drag uses react-native-gesture-handler rather than PanResponder: on Android the native
  * ScrollView takes a vertical drag away from JavaScript. A Modal is its own window and needs its
@@ -97,7 +97,7 @@ export function BottomSheet({
 
   /** The half stop, if this sheet has one now. With the keyboard up it would hide the field. */
   function half() {
-    if (keepOnSwipe || Keyboard.isVisible()) return null;
+    if (keepOnSwipe || fixed || Keyboard.isVisible()) return null;
     return halfOffset(sheetHeight.current, Dimensions.get('window').height);
   }
   const offsetOf = (at: Stop) => (at === 'half' ? (half() ?? 0) : 0);
