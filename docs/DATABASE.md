@@ -131,6 +131,7 @@ Typing and "here now" (MA3-11, SM6) are not tables: they are Broadcast and Prese
 | `room_delete.sql` | unsend (own message only, 15 minutes, content removed), delete for me (hidden from one side only), no direct writes |
 | `pings.sql` | who may send which ping, both rate limits and the reminder limit, retry, read and write rules, no Room chat message, account deletion |
 | `board.sql` | couple-only board, no direct writes, either partner erases, a late retry after an erase, point checks, both limits, a new partner sees an empty board, account deletion |
+| `voice_played.sql` | `room_media.played_at`: the partner's first play only, not the sender or an outsider, no direct write, only with read receipts on and taken back when off |
 | `reactions.sql` | add, change and remove, one per target, only the partner's targets, outsiders, no direct writes, unsend, rate limit, target and account deletion |
 | `device_keys.sql` | phone keys: owner and Room partner only, no direct writes, one current key, a late retry cannot take over |
 | `sealed_room.sql` | the Room key: wraps, the switch, what an old app may still do after it, sealed dates, board, moods, reactions and names, the date lock by proof |
