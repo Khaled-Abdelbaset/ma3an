@@ -120,6 +120,12 @@ export const queryKeys = {
   /** The Memory Tree, opened on this phone. Kind 'room': memory only. */
   roomMemories: (userId: string, spaceId: string) => ['room', userId, 'memories', spaceId] as const,
   allRoomMemories: (userId: string) => ['room', userId, 'memories'] as const,
+  /** The monthly sit-down: the open month, the past ones, and one of them. Memory only. */
+  sitDown: (userId: string, spaceId: string) => ['room', userId, 'sit', spaceId] as const,
+  sitPast: (userId: string, spaceId: string) => ['room', userId, 'sit', spaceId, 'past'] as const,
+  sitMonth: (userId: string, spaceId: string, cycleId: string) =>
+    ['room', userId, 'sit', spaceId, 'month', cycleId] as const,
+  allSitDown: (userId: string) => ['room', userId, 'sit'] as const,
   /** The Room's date lock (MA3-322). Kind 'room': memory only. */
   roomLock: (userId: string, spaceId: string) => ['room', userId, spaceId, 'lock'] as const,
   /** Message search, and the chat around one result (SM7). Kind 'room': memory only. */

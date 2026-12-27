@@ -1,6 +1,8 @@
 import { loadSpecialDates } from '@/features/dates/api';
 import { buildDateReminders } from '@/features/dates/reminders';
 import { loadPreferences } from '@/features/notifications/api';
+import { loadSitReminderSources } from '@/features/sitdown/api';
+import { buildSitReminders } from '@/features/sitdown/reminders';
 import { isCategoryEnabled } from '@/features/notifications/channels';
 import { remindableHabits } from '@/features/notifications/logic';
 import { toLocalDateString } from '@/lib/date';
@@ -25,7 +27,7 @@ let running: Promise<SyncOutcome | null> | null = null;
 let again = false;
 
 /**
- * Reads my habits and special dates and re-schedules this phone's reminders from them. Runs one at a time: a call
+ * Reads my habits, special dates and sit-downs and re-schedules this phone's reminders from them. Runs one at a time: a call
  * that arrives while another is running makes it go once more afterwards, so the last change
  * always wins and two runs never schedule twice. Returns null when it could not load (offline);
  * the old reminders then stay as they are.
@@ -59,6 +61,8 @@ async function runOnce(userId: string): Promise<SyncOutcome | null> {
   // Everything scheduled is replaced below, so half an answer must not replace anything.
   const dates = await loadSpecialDates();
   if (dates.error !== null) return null;
+  const sits = await loadSitReminderSources();
+  if (sits.error !== null) return null;
 
   const permission = await getPermissionState();
   // MA3-38: a space whose reminders are switched off keeps its habits but stays silent here.
@@ -70,6 +74,10 @@ async function runOnce(userId: string): Promise<SyncOutcome | null> {
     prefs.error === null
       ? dates.data.filter((d) => isCategoryEnabled(prefs.data, 'reminders', d.spaceId))
       : dates.data;
+  const sitting =
+    prefs.error === null
+      ? sits.data.filter((s) => isCategoryEnabled(prefs.data, 'reminders', s.spaceId))
+      : sits.data;
   const plan =
     permission === 'granted'
       ? [
@@ -80,6 +88,7 @@ async function runOnce(userId: string): Promise<SyncOutcome | null> {
             now,
           }),
           ...buildDateReminders(remindable, toLocalDateString(now), now),
+          ...sitting.flatMap((source) => buildSitReminders({ ...source, now })),
         ]
       : [];
   try {
