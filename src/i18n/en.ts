@@ -705,7 +705,8 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'privacy.consent.hint':
     'Everything starts off. Your choice is saved on the server and every change is logged with its time.',
   'privacy.flag.presence_visible': 'Show when you are online or typing',
-  'privacy.flag.presence_visible.hint': 'Your partner sees that you are here or typing now',
+  'privacy.flag.presence_visible.hint':
+    'Your partner sees when you are online, typing or recording a voice message',
   'privacy.flag.read_receipts': 'Read receipts',
   'privacy.flag.read_receipts.hint': 'The other person sees when you read their message',
   'privacy.flag.push_previews': 'Mood in notifications',
@@ -1121,7 +1122,8 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'moods.month.12': 'December',
   'chatMore.open': 'More',
   'presence.typing': '{name} is typing',
-  'presence.here': '{name} is here with you',
+  'presence.online': '{name} is online',
+  'presence.recording': '{name} is recording a voice message',
   'mood.title': 'How do you feel?',
   'mood.none': 'No status yet',
   'mood.setMine': 'Set yours',

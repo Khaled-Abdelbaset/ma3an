@@ -153,7 +153,7 @@ function RoomChat({ id }: { id: string }) {
   const room = useRoom(id, partnerId, seen);
   const reactions = useReactions(id);
   const theirNewest = room.thread.find((item) => item.type === 'message' && !item.mine)?.key;
-  const presence = usePresence(id, userId, partnerId, seen, theirNewest ?? null);
+  const presence = usePresence(id, theirNewest ?? null);
   const list = useRef<FlatList<ThreadItem>>(null);
   const floatingDay = useRef<FloatingDayHandle>(null);
   // The list refuses a new one of these while it is on screen.
@@ -492,6 +492,7 @@ function RoomChat({ id }: { id: string }) {
             <Composer
               onSend={send}
               onType={presence.typed}
+              onRecording={presence.recording}
               disabled={alone}
               stickersOpen={stickersOpen}
               onToggleStickers={toggleStickers}

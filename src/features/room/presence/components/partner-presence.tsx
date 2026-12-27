@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/ui';
+import { AppText, Icon } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useTheme } from '@/hooks/use-theme';
@@ -53,11 +53,13 @@ export function PartnerPresence({ state, name }: { state: PartnerState; name: st
   const theme = useTheme();
   const { t } = useTranslation();
   if (!state) return null;
-  const text = t(state === 'typing' ? 'presence.typing' : 'presence.here', { name });
+  const text = t(`presence.${state}`, { name });
   return (
     <View accessible accessibilityLiveRegion="polite" accessibilityLabel={text} style={styles.row}>
       {state === 'typing' ? (
         <Dots color={theme.couple} />
+      ) : state === 'recording' ? (
+        <Icon name="microphone" size={14} color={theme.couple} />
       ) : (
         <View style={[styles.dot, { backgroundColor: theme.couple }]} />
       )}

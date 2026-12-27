@@ -5,6 +5,7 @@ import { BackupGate } from '@/features/backup/components/backup-gate';
 import { PermissionsGate } from '@/features/permissions/components/permissions-gate';
 import { PushGate } from '@/features/push/components/push-gate';
 import { roomScreenLayout } from '@/features/room-lock/components/room-lock-gate';
+import { usePresenceLink } from '@/features/room/presence/use-presence-link';
 import { useMessageOutbox } from '@/features/room/use-message-outbox';
 import { useRoomDelivery } from '@/features/room/use-room-delivery';
 import { useRoomFreshness } from '@/features/room/use-room-freshness';
@@ -20,6 +21,8 @@ export default function GroupLayout() {
   useRoomDelivery();
   // Back from the background or from a notification, the open Room screens fetch again.
   useRoomFreshness();
+  // "Online" for my partner while the app is in front, and theirs for me.
+  usePresenceLink();
   // Messages written without internet go out when it is back.
   useMessageOutbox();
   return (
