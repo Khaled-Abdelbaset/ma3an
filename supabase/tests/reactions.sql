@@ -141,5 +141,13 @@ select pg_temp.check_('grants: clients cannot write the table or read the counts
   and not has_table_privilege('authenticated', 'public.reactions', 'delete')
   and not has_table_privilege('authenticated', 'private.reaction_usage', 'select'));
 
+-- what counts as one emoji (as src/features/reactions/emoji.test.ts)
+select pg_temp.check_('emoji: takes ' || e, private.is_single_emoji(e))
+from unnest(array['❤️', '☺️', '😠', '👍🏽', '👨‍👩‍👧‍👦', '👩🏽‍❤️‍💋‍👨🏿', '🏳️‍🌈', '🇪🇬', '1️⃣',
+  '🏴󠁧󠁢󠁥󠁮󠁧󠁿', '🫩']) as e;
+select pg_temp.check_('emoji: refuses ' || quote_literal(e), not private.is_single_emoji(e))
+from unnest(array['', 'a', '1', 'hi', 'مرحبا', ' ', '❤️❤️', '😂 ', 'a😂', '🇪', '🏽',
+  E'\u200D', E'😂\n']) as e;
+
 select name, ok from results order by ok, name;
 rollback;
