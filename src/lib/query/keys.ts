@@ -122,6 +122,7 @@ export const queryKeys = {
   allRoomMemories: (userId: string) => ['room', userId, 'memories'] as const,
   /** The monthly sit-down: the open month, the past ones, and one of them. Memory only. */
   sitDown: (userId: string, spaceId: string) => ['room', userId, 'sit', spaceId] as const,
+  sitHome: (userId: string, spaceId: string) => ['room', userId, 'sit', spaceId, 'home'] as const,
   sitPast: (userId: string, spaceId: string) => ['room', userId, 'sit', spaceId, 'past'] as const,
   sitMonth: (userId: string, spaceId: string, cycleId: string) =>
     ['room', userId, 'sit', spaceId, 'month', cycleId] as const,

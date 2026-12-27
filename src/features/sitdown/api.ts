@@ -240,6 +240,19 @@ export async function loadSitDown(spaceId: string): Promise<Result<SitDown>> {
   }
 }
 
+/** The open month's day, without opening anything sealed: what home may know. */
+export async function loadOpenDay(spaceId: string) {
+  const { data, error } = await supabase
+    .from('sit_cycles')
+    .select('planned_day, started_at')
+    .eq('space_id', spaceId)
+    .is('ended_at', null)
+    .maybeSingle();
+  // Home stays quiet about a card it cannot fill.
+  if (error || !data) return null;
+  return { plannedDay: data.planned_day, started: !!data.started_at };
+}
+
 export type SitReminderSource = {
   spaceId: string;
   userId: string;
