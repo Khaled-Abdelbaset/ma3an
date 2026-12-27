@@ -21,6 +21,7 @@ export type QueryKind =
   | 'room'
   | 'status'
   | 'stickerPacks'
+  | 'stickerLibrary'
   | 'backup';
 
 export const queryKeys = {
@@ -134,6 +135,8 @@ export const queryKeys = {
   statuses: (userId: string, spaceId: string) => ['status', userId, spaceId] as const,
   /** The server sticker packs: the same for every account. */
   stickerPacks: () => ['stickerPacks'] as const,
+  /** The online sticker catalogs: the same for every account. */
+  stickerLibrary: () => ['stickerLibrary'] as const,
   roomStickers: (userId: string, spaceId: string) => ['room', userId, spaceId, 'stickers'] as const,
 } as const;
 
