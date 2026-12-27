@@ -77,3 +77,13 @@ export function withMine(
   };
   return [mine, ...others];
 }
+
+/** How many reactions there are, and each emoji once with its number; my partner's comes first. */
+export function tally({ mine, theirs }: TargetReactions) {
+  const all = [theirs, mine].filter((emoji): emoji is string => emoji !== null);
+  const emojis = [...new Set(all)].map((emoji) => ({
+    emoji,
+    count: all.filter((other) => other === emoji).length,
+  }));
+  return { total: all.length, emojis };
+}

@@ -28,7 +28,8 @@ import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { KeyNotices } from '@/features/crypto/components/key-notices';
 import { MoreReactionsSheet } from '@/features/reactions/components/more-reactions-sheet';
 import { ReactionChips } from '@/features/reactions/components/reaction-chips';
-import { nextBurst, type Burst } from '@/features/reactions/logic';
+import { ReactionsDrawer } from '@/features/reactions/components/reactions-drawer';
+import { NO_REACTIONS, nextBurst, type Burst } from '@/features/reactions/logic';
 import { useReactions } from '@/features/reactions/use-reactions';
 import { setOpenRoom } from '@/features/room/active-room';
 import { ChatMore } from '@/features/room/components/chat-more';
@@ -138,7 +139,8 @@ function RoomChat({ id }: { id: string }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const keyboardOpen = useKeyboardOpen();
-  const { userId, space, partnerId, partnerName, partnerAvatar, alone } = useCoupleRoom(id);
+  const { userId, space, partnerId, partnerName, partnerAvatar, myName, myAvatar, alone } =
+    useCoupleRoom(id);
   const seen = useBeingSeen(id);
   const room = useRoom(id, partnerId, seen);
   const reactions = useReactions(id);
@@ -201,6 +203,8 @@ function RoomChat({ id }: { id: string }) {
   const [headerHeight, setHeaderHeight] = useState(0);
   /** The message the "More reactions" sheet is open for. */
   const [reactingTo, setReactingTo] = useState<string | null>(null);
+  /** The message whose reactions drawer is open. */
+  const [reactionsOf, setReactionsOf] = useState<string | null>(null);
   const infoRow = room.thread.find((item) => item.type === 'message' && item.id === acts.info?.id);
 
   // Typing a new message ends the selection, and closes the stickers as before.
@@ -291,9 +295,10 @@ function RoomChat({ id }: { id: string }) {
                 <ReactionChips
                   reactions={reactions.of({ type: 'message', id: item.id })}
                   partnerName={partnerName}
-                  onRemove={(emoji) =>
-                    reactions.toggle({ type: 'message', id: item.id as string }, emoji)
-                  }
+                  onOpen={() => {
+                    Keyboard.dismiss();
+                    setReactionsOf(item.id);
+                  }}
                 />
               </View>
             ) : null}
@@ -556,6 +561,26 @@ function RoomChat({ id }: { id: string }) {
           top={headerHeight}
           items={moreItems}
           onClose={() => setMoreFor(null)}
+        />
+        <ReactionsDrawer
+          visible={reactionsOf !== null}
+          reactions={
+            reactionsOf ? reactions.of({ type: 'message', id: reactionsOf }) : NO_REACTIONS
+          }
+          me={{ name: myName, avatar: myAvatar }}
+          partner={{ name: partnerName, avatar: partnerAvatar }}
+          onRemove={(emoji) => {
+            if (!reactionsOf) return;
+            const target = { type: 'message', id: reactionsOf } as const;
+            // Closed for good when mine was the only one, so a later one does not open it.
+            if (!reactions.of(target).theirs) setReactionsOf(null);
+            reactions.toggle(target, emoji);
+          }}
+          onAdd={() => {
+            setReactingTo(reactionsOf);
+            setReactionsOf(null);
+          }}
+          onClose={() => setReactionsOf(null)}
         />
         <MoreReactionsSheet
           visible={reactingTo !== null}
