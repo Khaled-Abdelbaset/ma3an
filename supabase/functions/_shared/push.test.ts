@@ -29,7 +29,7 @@ describe('buildExpoPush', () => {
     expect(hidden.title).toBe('Ma3an');
     expect(hidden.body).toBe('You have a new notification');
     expect(hidden.data).toEqual({ spaceId: 's1' });
-    expect(buildExpoPush({ ...base, lang: 'ar', hideContent: true }).body).toBe('لديك إشعار جديد');
+    expect(buildExpoPush({ ...base, lang: 'ar', hideContent: true }).body).toBe('عندك إشعار جديد');
     expect(JSON.stringify(hidden)).not.toContain('Sara');
   });
 });

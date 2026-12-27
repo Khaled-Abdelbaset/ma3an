@@ -22,7 +22,7 @@ export function isFresh(createdAt: string, now: number, windowMs = 120_000): boo
 export const PRESET_TEXT: Record<string, { emoji: string; ar: string; en: string }> = {
   love: { emoji: '❤️', ar: 'بحبك', en: 'Love you' },
   miss_you: { emoji: '🥺', ar: 'وحشتني', en: 'Miss you' },
-  happy: { emoji: '😊', ar: 'سعيد', en: 'Happy' },
+  happy: { emoji: '😊', ar: 'مبسوط', en: 'Happy' },
   sad: { emoji: '😢', ar: 'زعلان', en: 'Sad' },
   angry: { emoji: '😠', ar: 'متضايق', en: 'Upset' },
   waiting: { emoji: '⏳', ar: 'مستنيك', en: 'Waiting for you' },

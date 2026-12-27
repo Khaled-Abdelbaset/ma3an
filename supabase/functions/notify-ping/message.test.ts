@@ -20,7 +20,7 @@ describe('notify-ping helpers', () => {
     const base = { kind: 'thinking' as const, profileName: 'Ali' };
     expect(buildPingPush({ ...base, lang: 'ar', nickname: 'حبيبي' })).toEqual({
       title: 'حبيبي',
-      body: '💗 أنت في بالي',
+      body: '💗 إنت في بالي',
     });
     expect(buildPingPush({ ...base, lang: 'en', nickname: ' ' })).toEqual({
       title: 'Ali',

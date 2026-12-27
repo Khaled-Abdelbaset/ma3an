@@ -22,10 +22,10 @@ export function isFresh(createdAt: string, now: number, windowMs = 120_000): boo
 // Worded so that neither the sender's nor the receiver's gender matters.
 const TEXT: Record<Lang, Record<PingKind, string>> = {
   ar: {
-    thinking: '💗 أنت في بالي',
+    thinking: '💗 إنت في بالي',
     nudge_soft: '👋 نكزة خفيفة',
     nudge_long: '📳 نكزة طويلة',
-    habit: '⏰ تذكير بعادات اليوم',
+    habit: '⏰ افتكر عادات النهارده',
   },
   en: {
     thinking: '💗 Thinking of you',
