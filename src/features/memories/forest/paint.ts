@@ -10,6 +10,7 @@ import {
   TileMode,
   type SkCanvas,
   type SkImage,
+  type SkPaint,
   type SkRect,
   type SkRSXform,
 } from '@shopify/react-native-skia';
@@ -70,6 +71,28 @@ function sky(canvas: SkCanvas, view: View, angle: number, look: Look) {
     height,
     look.dark ? ['#35223c', '#263322', '#111a10'] : ['#e9cdd0', '#a9c089', '#7d9a63'],
   );
+}
+
+/** A green stalk with a knot where it grows out of the wood. */
+function stalk(
+  canvas: SkCanvas,
+  item: { x: number; y: number; x2: number; y2: number; width: number },
+  line: SkPaint,
+  fog: number,
+) {
+  'worklet';
+  const { x, y, x2, y2 } = item;
+  const width = Math.max(1.4, item.width);
+  const path = Skia.PathBuilder.Make()
+    .moveTo(x, y)
+    .quadTo(x2, y + (y2 - y) * 0.25, x2, y2)
+    .detach();
+  line.setColor(Skia.Color('#6d7f3c'));
+  line.setAlphaf(fog);
+  line.setStrokeWidth(width);
+  canvas.drawPath(path, line);
+  line.setStrokeWidth(width * 1.9);
+  canvas.drawLine(x, y, x, y + 0.01, line);
 }
 
 export function paintWorld(
@@ -149,6 +172,9 @@ export function paintWorld(
         const dx = item.width * offset;
         canvas.drawLine(item.x + dx, item.y, item.x2 + dx, item.y2, line);
       }
+    } else if (item.kind === 3) {
+      flush();
+      stalk(canvas, item, line, fog);
     } else {
       flush();
       // A photo in the shape of a leaf: pointed at both ends, with its stalk and middle vein.
@@ -177,12 +203,8 @@ export function paintWorld(
         );
         canvas.restore();
       }
-      line.setColor(Skia.Color('#8fbb63'));
-      line.setAlphaf(fog);
-      line.setStrokeWidth(Math.max(1.5, half * 0.09));
       rim.setAlphaf(fog);
       canvas.drawPath(leaf, rim);
-      canvas.drawLine(x, y - tall - half * 0.25, x, y - tall * 0.55, line);
     }
   }
   flush();

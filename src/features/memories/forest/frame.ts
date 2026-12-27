@@ -5,14 +5,22 @@
 import { project, type View } from './camera';
 import type { Limb, Sprite, Vec } from './model';
 
-export type Card = Vec & { image: number; size: number };
+export type Card = Vec & { image: number; size: number; from: Vec };
 
 export type Scene = { limbs: Limb[]; sprites: Sprite[]; cards: Card[] };
 
 export type Draw =
   | { kind: 0; depth: number; cell: number; x: number; y: number; half: number; turn: number }
   | { kind: 1; depth: number; x: number; y: number; x2: number; y2: number; width: number }
-  | { kind: 2; depth: number; image: number; x: number; y: number; half: number };
+  | { kind: 2; depth: number; image: number; x: number; y: number; half: number }
+  /** The stalk from the wood (x, y) down into what hangs there (x2, y2). */
+  | { kind: 3; depth: number; x: number; y: number; x2: number; y2: number; width: number };
+
+/** A stalk reaches into its leaf this far above its middle, in half widths. */
+const HOLD = { painted: 0.45, photo: 1.15 };
+
+/** What hangs is drawn a little towards the eye, so blossom beside it does not hide it. */
+const FORWARD = 0.8;
 
 /** Out a little past full size, then settling. */
 export function grown(t: number): number {
@@ -37,7 +45,13 @@ export function frame(view: View, scene: Scene, grow = 1): Draw[] {
     if (half < 0.7 || p.x < -half || p.x > width + half || p.y < -half || p.y > height + half) {
       continue;
     }
-    list.push({ kind: 0, depth: p.depth, cell: s.cell, x: p.x, y: p.y, half, turn: s.turn });
+    const depth = s.from ? p.depth - FORWARD : p.depth;
+    const from = s.from && s.fresh !== 2 ? project(view, s.from) : null;
+    if (from) {
+      const y2 = p.y - half * HOLD.painted;
+      list.push({ kind: 3, depth, x: from.x, y: from.y, x2: p.x, y2, width: 0.07 * p.k });
+    }
+    list.push({ kind: 0, depth, cell: s.cell, x: p.x, y: p.y, half, turn: s.turn });
   }
   for (let i = 0; i < scene.limbs.length; i++) {
     const limb = scene.limbs[i];
@@ -59,15 +73,14 @@ export function frame(view: View, scene: Scene, grow = 1): Draw[] {
     const card = scene.cards[i];
     const p = project(view, card);
     if (!p) continue;
-    list.push({
-      kind: 2,
-      // A little towards the eye, so blossom beside it does not hide it.
-      depth: p.depth - 0.8,
-      image: card.image,
-      x: p.x,
-      y: p.y,
-      half: card.size * p.k,
-    });
+    const depth = p.depth - FORWARD;
+    const half = card.size * p.k;
+    const from = project(view, card.from);
+    if (from) {
+      const y2 = p.y - half * HOLD.photo;
+      list.push({ kind: 3, depth, x: from.x, y: from.y, x2: p.x, y2, width: 0.08 * p.k });
+    }
+    list.push({ kind: 2, depth, image: card.image, x: p.x, y: p.y, half });
   }
   list.sort((a, b) => b.depth - a.depth);
   return list;

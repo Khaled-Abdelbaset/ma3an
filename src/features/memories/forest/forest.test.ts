@@ -6,12 +6,14 @@ import {
   buildBough,
   buildForest,
   buildTree,
+  type Limb,
+  type Vec,
   cellOf,
   forestYears,
   seasonOf,
   stageOf,
 } from './model';
-import { boughScene, MAX_CARDS, sceneOf, treeRig } from './scene';
+import { boughRig, boughScene, MAX_CARDS, sceneOf, treeRig } from './scene';
 import { SPRITE } from './sheet';
 
 const TODAY = '2026-12-26';
@@ -94,6 +96,52 @@ describe('the trees', () => {
   it('hang only a few photos on a bough', () => {
     const photos = Array.from({ length: 20 }, (_, i) => memory(i, { photoUri: `file:///${i}` }));
     expect(boughScene(buildBough(2026, 3, photos, TODAY), TODAY).cards).toHaveLength(MAX_CARDS);
+  });
+});
+
+describe('what hangs', () => {
+  /** How far a point is from the nearest length of wood. */
+  const fromWood = (p: Vec, limbs: readonly Limb[]) =>
+    Math.min(
+      ...limbs.map(({ a, b }) => {
+        const d = [b.x - a.x, b.y - a.y, b.z - a.z];
+        const q = [p.x - a.x, p.y - a.y, p.z - a.z];
+        const along = d.reduce((s, v, i) => s + v * q[i], 0) / d.reduce((s, v) => s + v * v, 0);
+        const t = Math.max(0, Math.min(1, along));
+        return Math.hypot(...q.map((v, i) => v - d[i] * t));
+      }),
+    );
+  const many = Array.from({ length: 20 }, (_, i) =>
+    memory(i, { day: `2026-03-0${(i % 3) + 1}`, photoUri: i % 2 ? `file:///${i}` : null }),
+  );
+
+  it('grows out of the wood and hangs below it, on a bough and on a tree', () => {
+    for (const { leaves, limbs } of [
+      buildBough(2026, 3, many, TODAY),
+      buildTree(2026, many, TODAY),
+    ]) {
+      expect(leaves).toHaveLength(20);
+      for (const leaf of leaves) {
+        expect(fromWood(leaf.from, limbs)).toBeLessThan(0.05);
+        expect(leaf.y).toBeLessThan(leaf.from.y);
+      }
+    }
+  });
+
+  it('has a stalk down from the wood to every leaf, drawn just before it', () => {
+    const bough = buildBough(2026, 3, many, TODAY);
+    const scene = boughScene(bough, TODAY);
+    const list = frame(viewOf(boughRig(bough), SIZE), scene);
+    const stalks = list.flatMap((d, i) => (d.kind === 3 ? [[d, list[i + 1]] as const] : []));
+    expect(stalks.length).toBeGreaterThan(0);
+    for (const [stalk, leaf] of stalks) {
+      if (stalk.kind !== 3 || (leaf.kind !== 0 && leaf.kind !== 2)) throw new Error('no leaf');
+      expect(leaf.x).toBeCloseTo(stalk.x2);
+      expect(stalk.y2).toBeGreaterThan(stalk.y);
+      expect(stalk.y2).toBeLessThan(leaf.y);
+    }
+    // A photo is its memory's only leaf.
+    expect(scene.sprites.filter((s) => s.from)).toHaveLength(20 - scene.cards.length);
   });
 });
 

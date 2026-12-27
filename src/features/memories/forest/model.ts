@@ -17,12 +17,15 @@ export type Sprite = Vec & {
   turn: number;
   /** A memory that has just arrived: 1 grows into place, 2 is the light that goes with it. */
   fresh?: 1 | 2;
+  /** What hangs: the point of the wood its stem grows from. */
+  from?: Vec;
 };
 
 /** A length of wood, from one point to the next, `r` thick. */
 export type Limb = { a: Vec; b: Vec; r: number };
 
-export type Leaf = Vec & { memory: Memory };
+/** A memory's place: where its middle hangs, and the point of the wood its stem grows from. */
+export type Leaf = Vec & { from: Vec; memory: Memory };
 
 export type Branch = {
   /** 1..12 */
@@ -113,6 +116,13 @@ function bezier(a: Vec, b: Vec, c: Vec, t: number): Vec {
     z: u * u * a.z + 2 * u * t * b.z + t * t * c.z,
   };
 }
+
+/** Straight down from the wood: a leaf hangs, it is never laid across its branch. */
+const hang = (from: Vec, drop: number, aside = { x: 0, z: 0 }): Vec => ({
+  x: from.x + aside.x,
+  y: from.y - drop,
+  z: from.z + aside.z,
+});
 
 /** A bent branch as a chain of limbs, thinner towards its end. */
 function wood(a: Vec, b: Vec, c: Vec, from: number, to: number, parts: number): Limb[] {
@@ -250,12 +260,9 @@ export function buildTree(
       const along = 0.34 + (day / 31) * 0.66 - Math.floor(nth / 3) * 0.07;
       const on = bezier(from, bend, tip, Math.max(0.2, along));
       const side = (nth % 3) - 1;
-      const leaf = add(on, {
-        x: -out.z * side * 0.2 * scale,
-        y: 0,
-        z: out.x * side * 0.2 * scale,
-      });
-      leaves.push({ ...leaf, memory });
+      const drop = (0.34 + (side === 0 ? 0.24 : 0) + Math.floor(nth / 3) * 0.3) * scale;
+      const aside = { x: -out.z * side * 0.3 * scale, z: out.x * side * 0.3 * scale };
+      leaves.push({ ...hang(on, drop, aside), from: on, memory });
     }
     branches.push({
       month,
@@ -340,7 +347,7 @@ export function buildBough(
     }
   };
 
-  let y = 1.8;
+  let y = 2.4;
   [...byDay.keys()]
     .sort((a, b) => a - b)
     .forEach((day, index) => {
@@ -353,8 +360,11 @@ export function buildBough(
       const tip = { x: side * 2.3, y, z: rnd(-0.35, 0.35) };
       limbs.push(...wood(from, bend, tip, 0.13, 0.04, 6));
       own.forEach((memory, nth) => {
-        const on = bezier(from, bend, tip, 1 - (nth % 3) * 0.27);
-        leaves.push({ x: on.x, y: on.y + Math.floor(nth / 3) * 0.4, z: on.z, memory });
+        const row = Math.floor(nth / 3);
+        const on = bezier(from, bend, tip, 1 - (nth % 3) * 0.29 - (row % 3) * 0.08);
+        // Neighbours hang at two lengths, so they overlap less.
+        const drop = 0.68 + (nth % 3 === 1 ? 0.45 : 0) + row * 0.65;
+        leaves.push({ ...hang(on, drop), from: on, memory });
       });
       // Behind the twig, so it never hides what hangs there.
       clump({ x: side * 2, y: y + 0.45, z: 1.1 }, 0.95, 16);

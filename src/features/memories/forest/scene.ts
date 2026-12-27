@@ -1,7 +1,7 @@
 /** MA3-322 (V6-2): what is in front of the camera in each of the three views, and where it looks. */
 import { clamp, type Rig, type Walk } from './camera';
 import type { Scene } from './frame';
-import { cellOf, type Bough, type Leaf, type Tree } from './model';
+import { cellOf, type Bough, type Leaf, type Tree, type Vec } from './model';
 import { SPRITE } from './sheet';
 
 /** How many photos hang in a month; the rest are in the strip below. */
@@ -18,14 +18,14 @@ function memorySprites(
   fresh: ReadonlySet<string>,
 ): Scene['sprites'] {
   const sprites: Scene['sprites'] = [];
-  for (const { x, y, z, memory } of leaves) {
+  for (const { x, y, z, from, memory } of leaves) {
     const cell = cellOf(memory, today);
     if (cell === SPRITE.today)
       sprites.push({ x, y, z, cell: SPRITE.glow, size: size * 2.6, turn: 0 });
     if (fresh.has(memory.id)) {
       sprites.push({ x, y, z, cell: SPRITE.glow, size, turn: 0, fresh: 2 });
-      sprites.push({ x, y, z, cell, size: size * 1.35, turn: 0, fresh: 1 });
-    } else sprites.push({ x, y, z, cell, size, turn: 0 });
+      sprites.push({ x, y, z, cell, size: size * 1.35, turn: 0, fresh: 1, from });
+    } else sprites.push({ x, y, z, cell, size, turn: 0, from });
   }
   return sprites;
 }
@@ -50,14 +50,22 @@ export function photoLeaves(bough: Bough): Leaf[] {
 }
 
 export function boughScene(bough: Bough, today: string, fresh = NONE): Scene {
+  const photos = photoLeaves(bough);
+  const carded: ReadonlySet<Vec> = new Set(photos.map((leaf) => leaf.from));
   return {
     limbs: bough.limbs,
-    sprites: bough.sprites.concat(memorySprites(bough.leaves, today, 0.48, fresh)),
+    sprites: bough.sprites.concat(
+      // A photo leaf is the memory's leaf, so no painted one hides behind it.
+      memorySprites(bough.leaves, today, 0.48, fresh).filter(
+        (s) => !s.from || s.fresh || !carded.has(s.from),
+      ),
+    ),
     // The photo is a leaf of its own, on the twig where the memory sits.
-    cards: photoLeaves(bough).map((leaf, image) => ({
+    cards: photos.map((leaf, image) => ({
       x: leaf.x,
       y: leaf.y,
       z: leaf.z,
+      from: leaf.from,
       image,
       size: 0.48,
     })),
