@@ -50,7 +50,6 @@ export function RoomSettings({ spaceId }: { spaceId: string }) {
         ) : null}
       </View>
       <LockSettings spaceId={spaceId} />
-      {partnerId ? <SafetyCode partnerId={partnerId} /> : null}
       {userId && partnerId ? (
         <NicknameSettings
           spaceId={spaceId}
@@ -59,6 +58,7 @@ export function RoomSettings({ spaceId }: { spaceId: string }) {
           saved={partnerNickname}
         />
       ) : null}
+      {partnerId ? <SafetyCode partnerId={partnerId} /> : null}
       <SoundRows roomOnly />
       <View style={styles.section}>
         <LeaveRoom spaceId={spaceId} alone={alone} row />
