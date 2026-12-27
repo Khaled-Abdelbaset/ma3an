@@ -133,4 +133,10 @@ export const sitDownAr = {
   'sit.close.endAsk': 'نقفل القعدة؟',
   'sit.close.endHint': 'الحاجات اللي خاصة ومتورتش هتفضل خاصة',
   'sit.summary.faces': 'أيامنا',
+  'sit.walk.theDay': 'يوم القعدة',
+  'sit.walk.play': 'شغّل الفيلم',
+  'sit.walk.pause': 'وقّف',
+  'sit.walk.gone': 'الشهر ده مش موجود',
+  'sit.past.empty': 'أول ما نقعد أول قعدة، هتلاقيها هنا',
+  'sit.year.title': 'فيلم سنتنا',
 } as const;

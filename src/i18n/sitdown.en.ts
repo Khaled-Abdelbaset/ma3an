@@ -126,4 +126,10 @@ export const sitDownEn = {
   'sit.close.endAsk': 'Close the sit-down?',
   'sit.close.endHint': 'What was private and never shown stays private',
   'sit.summary.faces': 'Our days',
+  'sit.walk.theDay': 'The sit-down',
+  'sit.walk.play': 'Play the film',
+  'sit.walk.pause': 'Pause',
+  'sit.walk.gone': 'That month isn’t here',
+  'sit.past.empty': 'After our first sit-down, you’ll find it here',
+  'sit.year.title': 'The film of our year',
 } as const;
