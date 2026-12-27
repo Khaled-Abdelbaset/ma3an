@@ -6,6 +6,7 @@ import type { Database } from '@/types/database';
 
 import { trackedFetch } from './query/connectivity';
 import { wakeRealtime } from './realtime-wake';
+import { droppableFetch } from './stale-requests';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
@@ -15,6 +16,7 @@ if (!url || !anonKey) {
 }
 
 const REQUEST_TIMEOUT_MS = 20_000;
+const requests = droppableFetch();
 
 /**
  * The one Supabase client. The session is stored in AsyncStorage, so the user stays signed in
@@ -26,7 +28,7 @@ export const supabase = createClient<Database>(url, anonKey, {
   // reached the server: sends repeat safely by their id, and a failed tap reloads.
   db: { timeout: REQUEST_TIMEOUT_MS },
   // Reports whether requests reach the server, which is how the app knows it is offline.
-  global: { fetch: trackedFetch() },
+  global: { fetch: trackedFetch(requests.fetch) },
   auth: {
     storage: AsyncStorage,
     autoRefreshToken: true,
@@ -40,7 +42,9 @@ export const supabase = createClient<Database>(url, anonKey, {
 let cancelWake: (() => void) | undefined;
 AppState.addEventListener('change', (state) => {
   cancelWake?.();
+  if (state === 'background') requests.sleep();
   if (state === 'active') {
+    requests.wake();
     supabase.auth.startAutoRefresh();
     cancelWake = wakeRealtime(supabase.realtime);
   } else {
