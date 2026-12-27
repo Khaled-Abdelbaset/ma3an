@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
   Dimensions,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Pressable,
@@ -12,7 +13,6 @@ import {
 import {
   GestureDetector,
   GestureHandlerRootView,
-  useNativeGesture,
   usePanGesture,
 } from 'react-native-gesture-handler';
 
@@ -21,7 +21,7 @@ import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 
-import { NO_DRAG, closesOnRelease, dragOffset, trackDrag } from './sheet-drag';
+import { dragPosition, halfOffset, settle, type Stop } from './sheet-drag';
 
 export type BottomSheetProps = {
   visible: boolean;
@@ -44,19 +44,28 @@ export type BottomSheetProps = {
 };
 
 const HANDLE_AREA = 28;
-/** Finger travel before the drag counts, so a tap with a shaky finger stays a tap. */
-const DRAG_SLOP = 8;
+/**
+ * Finger travel before the drag counts, so a tap with a shaky finger stays a tap. It has to stay
+ * under Android's own 8dp scroll slop: the pan must claim the finger before the list does.
+ */
+const DRAG_SLOP = 5;
 
 /**
  * A sheet that rises from the bottom: soft round top, grab handle, 16dp padding, on `surface`.
  * Used for habit details, the member sheet, the missed-days list and small pickers. Content
  * scrolls if it is taller than 85% of the screen. It lifts above the keyboard, so a field inside
- * stays visible. It can be swiped down from anywhere once the content is at its top. Under
- * reduced motion it fades instead of sliding (it still follows a finger).
+ * stays visible. It can be swiped down from anywhere once the content is at its top. A tall sheet
+ * also rests half way: there the list holds still and a drag up opens it again. Under reduced
+ * motion it fades instead of sliding (it still follows a finger).
  *
  * The drag uses react-native-gesture-handler rather than PanResponder: on Android the native
- * ScrollView takes a vertical drag away from JavaScript, so the two have to be told on the
- * native side to run together. A Modal is its own window and needs its own gesture root.
+ * ScrollView takes a vertical drag away from JavaScript. A Modal is its own window and needs its
+ * own gesture root.
+ *
+ * The list and the sheet never move for the same finger. The list reads touches relative to
+ * itself, so if it scrolled while the sheet moved under the finger, each would undo the other and
+ * the sheet would shake. So the pan over the content is only on while the list is at its top (or
+ * held still at half), and it cancels the list's touch when it starts.
  */
 export function BottomSheet({
   visible,
@@ -72,19 +81,37 @@ export function BottomSheet({
   const [mounted, setMounted] = useState(visible);
   const [travel] = useState(() => new Animated.Value(Dimensions.get('window').height));
   const [fade] = useState(() => new Animated.Value(0));
-  if (visible && !mounted) setMounted(true);
+  const [stop, setStop] = useState<Stop>('full');
+  const [atTop, setAtTop] = useState(true);
+  if (visible && !mounted) {
+    // A new opening starts fully open, with its list at the top.
+    setMounted(true);
+    setStop('full');
+    setAtTop(true);
+  }
 
-  const scrollOffset = useRef(0);
   const sheetHeight = useRef(0);
-  const drag = useRef(NO_DRAG);
-  const fromHandle = useRef(false);
+  const position = useRef(0);
   /** Closed by a swipe: carry on downwards from where the finger left it. */
   const swiped = useRef(false);
+
+  /** The half stop, if this sheet has one now. With the keyboard up it would hide the field. */
+  function half() {
+    if (keepOnSwipe || Keyboard.isVisible()) return null;
+    return halfOffset(sheetHeight.current, Dimensions.get('window').height);
+  }
+  const offsetOf = (at: Stop) => (at === 'half' ? (half() ?? 0) : 0);
+
+  function goTo(next: Stop) {
+    setStop(next);
+    const toValue = offsetOf(next);
+    if (reduced) travel.setValue(toValue);
+    else Animated.spring(travel, { toValue, bounciness: 0, useNativeDriver: true }).start();
+  }
 
   useEffect(() => {
     if (visible) {
       swiped.current = false;
-      scrollOffset.current = 0;
       travel.setValue(reduced ? 0 : Dimensions.get('window').height * 0.4);
       Animated.parallel([
         Animated.timing(travel, { toValue: 0, duration: Motion.slow, useNativeDriver: true }),
@@ -96,8 +123,9 @@ export function BottomSheet({
         duration: Motion.base,
         useNativeDriver: true,
       });
+      const height = Dimensions.get('window').height;
       const slide = Animated.timing(travel, {
-        toValue: Dimensions.get('window').height * (swiped.current ? 1 : 0.4),
+        toValue: swiped.current ? height : offsetOf(stop) + height * 0.4,
         duration: Motion.base,
         useNativeDriver: true,
       });
@@ -106,60 +134,63 @@ export function BottomSheet({
         ({ finished }) => finished && setMounted(false),
       );
     }
-    // `mounted` is read, not a trigger.
+    // `mounted` and `stop` are read, not triggers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, reduced]);
 
-  function release(velocityY: number, canceled: boolean) {
-    const { distance } = drag.current;
-    drag.current = NO_DRAG;
-    if (distance <= 0) return;
-    const close =
-      !canceled &&
-      closesOnRelease({
-        distance,
-        velocityY,
-        sheetHeight: sheetHeight.current,
-        held: keepOnSwipe,
-      });
-    if (close) {
-      swiped.current = true;
-      onDismiss();
-    } else if (reduced) {
-      travel.setValue(0);
-    } else {
-      Animated.spring(travel, { toValue: 0, bounciness: 4, useNativeDriver: true }).start();
-    }
-  }
+  // A field focused in a half-open sheet has to come back into view.
+  useEffect(() => {
+    if (stop !== 'half') return;
+    const shown = Keyboard.addListener('keyboardDidShow', () => goTo('full'));
+    return () => shown.remove();
+    // `goTo` changes only with `stop` and `reduced`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stop, reduced]);
 
-  const scrolling = useNativeGesture({});
-  const pan = usePanGesture({
-    enabled: visible,
-    hitSlop: dragFromHandle || fixed ? { top: 0, height: HANDLE_AREA } : undefined,
+  const drag = {
     // The callbacks drive an Animated value and call React state, so they stay on the JS thread.
     runOnJS: true,
     disableReanimated: true,
-    simultaneousWith: scrolling,
-    // Downwards only; an upward or sideways start belongs to the content.
-    activeOffsetY: DRAG_SLOP,
-    failOffsetY: -DRAG_SLOP,
-    failOffsetX: [-DRAG_SLOP * 2, DRAG_SLOP * 2],
-    onBegin: (e) => {
-      drag.current = NO_DRAG;
-      fromHandle.current = e.y <= HANDLE_AREA;
+    failOffsetX: [-DRAG_SLOP * 3, DRAG_SLOP * 3] as [number, number],
+    onActivate: () => {
+      position.current = offsetOf(stop);
     },
-    onUpdate: (e) => {
-      const before = drag.current.distance;
-      drag.current = trackDrag(
-        drag.current,
-        e.translationY,
-        scrollOffset.current,
-        fromHandle.current,
-      );
-      const { distance } = drag.current;
-      if (distance > 0 || before > 0) travel.setValue(dragOffset(distance, keepOnSwipe));
+    onUpdate: (e: { translationY: number }) => {
+      position.current = dragPosition(offsetOf(stop), e.translationY, keepOnSwipe);
+      travel.setValue(position.current);
     },
-    onDeactivate: (e) => release(e.velocityY, e.canceled),
+    onDeactivate: (e: { velocityY: number; canceled: boolean }) => {
+      const next = e.canceled
+        ? stop
+        : settle({
+            position: position.current,
+            velocityY: e.velocityY,
+            from: stop,
+            half: half(),
+            sheetHeight: sheetHeight.current,
+            held: keepOnSwipe,
+          });
+      if (next === 'close') {
+        swiped.current = true;
+        onDismiss();
+      } else {
+        goTo(next);
+      }
+    },
+  };
+
+  // The handle has no list under it, so it drags both ways at any scroll position.
+  const handlePan = usePanGesture({
+    ...drag,
+    enabled: visible,
+    activeOffsetY: [-DRAG_SLOP, DRAG_SLOP],
+  });
+  // Over the content at full height, only a downward pull from the top is the sheet's.
+  const contentPan = usePanGesture({
+    ...drag,
+    enabled: visible && !dragFromHandle && !fixed && (stop === 'half' || atTop),
+    activeOffsetY: stop === 'half' ? [-DRAG_SLOP, DRAG_SLOP] : DRAG_SLOP,
+    failOffsetY: stop === 'half' ? undefined : -DRAG_SLOP,
   });
 
   return (
@@ -182,19 +213,21 @@ export function BottomSheet({
               accessibilityLabel={t('ui.sheet.close')}
             />
           </Animated.View>
-          <GestureDetector gesture={pan}>
-            <Animated.View
-              accessibilityViewIsModal
-              accessibilityLabel={accessibilityLabel}
-              onAccessibilityEscape={onDismiss}
-              onLayout={(e) => {
-                sheetHeight.current = e.nativeEvent.layout.height;
-              }}
-              style={[
-                styles.sheet,
-                { backgroundColor: theme.surface, transform: [{ translateY: travel }] },
-              ]}
-            >
+          <Animated.View
+            accessibilityViewIsModal
+            accessibilityLabel={accessibilityLabel}
+            onAccessibilityEscape={onDismiss}
+            onLayout={(e) => {
+              sheetHeight.current = e.nativeEvent.layout.height;
+              // The content changed height under a half-open sheet.
+              if (stop === 'half') goTo(half() === null ? 'full' : 'half');
+            }}
+            style={[
+              styles.sheet,
+              { backgroundColor: theme.surface, transform: [{ translateY: travel }] },
+            ]}
+          >
+            <GestureDetector gesture={handlePan}>
               <View
                 accessible
                 accessibilityRole="button"
@@ -205,26 +238,25 @@ export function BottomSheet({
               >
                 <View style={[styles.handle, { backgroundColor: theme.border }]} />
               </View>
-              {fixed ? (
-                <View style={styles.content}>{children}</View>
-              ) : (
-                <GestureDetector gesture={scrolling}>
-                  <ScrollView
-                    contentContainerStyle={styles.content}
-                    keyboardShouldPersistTaps="handled"
-                    bounces={false}
-                    overScrollMode="never"
-                    scrollEventThrottle={16}
-                    onScroll={(e) => {
-                      scrollOffset.current = e.nativeEvent.contentOffset.y;
-                    }}
-                  >
-                    {children}
-                  </ScrollView>
-                </GestureDetector>
-              )}
-            </Animated.View>
-          </GestureDetector>
+            </GestureDetector>
+            {fixed ? (
+              <View style={styles.content}>{children}</View>
+            ) : (
+              <GestureDetector gesture={contentPan}>
+                <ScrollView
+                  contentContainerStyle={styles.content}
+                  keyboardShouldPersistTaps="handled"
+                  bounces={false}
+                  overScrollMode="never"
+                  scrollEnabled={stop === 'full'}
+                  scrollEventThrottle={16}
+                  onScroll={(e) => setAtTop(e.nativeEvent.contentOffset.y <= 0.5)}
+                >
+                  {children}
+                </ScrollView>
+              </GestureDetector>
+            )}
+          </Animated.View>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </Modal>

@@ -1,73 +1,93 @@
-import { NO_DRAG, closesOnRelease, dragOffset, trackDrag } from './sheet-drag';
+import { dragPosition, halfOffset, settle } from './sheet-drag';
 
-describe('trackDrag', () => {
-  it('follows the finger from the first step when the list is at the top', () => {
-    const first = trackDrag(NO_DRAG, 8, 0, false);
-    expect(first.distance).toBe(0);
-    expect(trackDrag(first, 58, 0, false).distance).toBe(50);
+describe('halfOffset', () => {
+  it('gives a tall sheet a stop that covers half the window', () => {
+    expect(halfOffset(680, 800)).toBe(280);
   });
 
-  it('leaves the sheet alone while the list is scrolled', () => {
-    expect(trackDrag(NO_DRAG, 200, 120, false)).toEqual(NO_DRAG);
-  });
-
-  it('starts from where the list reached its top, not from where the finger landed', () => {
-    const scrolling = trackDrag(NO_DRAG, 100, 40, false);
-    const arrived = trackDrag(scrolling, 140, 0, false);
-    expect(arrived.distance).toBe(0);
-    expect(trackDrag(arrived, 170, 0, false).distance).toBe(30);
-  });
-
-  it('never pushes the sheet above its place', () => {
-    const first = trackDrag(NO_DRAG, 40, 0, false);
-    expect(trackDrag(first, 10, 0, false).distance).toBe(0);
-  });
-
-  it('moves from the handle even when the list is scrolled', () => {
-    const first = trackDrag(NO_DRAG, 8, 300, true);
-    expect(trackDrag(first, 68, 300, true).distance).toBe(60);
+  it('gives none to a short sheet, or one barely over half', () => {
+    expect(halfOffset(300, 800)).toBeNull();
+    expect(halfOffset(500, 800)).toBeNull();
   });
 });
 
-describe('dragOffset', () => {
+describe('dragPosition', () => {
+  it('moves exactly as far as the finger, from full or from half', () => {
+    expect(dragPosition(0, 100, false)).toBe(100);
+    expect(dragPosition(280, -100, false)).toBe(180);
+  });
+
+  it('never goes above full height', () => {
+    expect(dragPosition(0, -50, false)).toBe(0);
+    expect(dragPosition(280, -500, false)).toBe(0);
+  });
+
   it('gives only a little when the sheet must stay open', () => {
-    expect(dragOffset(100, false)).toBe(100);
-    expect(dragOffset(100, true)).toBe(20);
+    expect(dragPosition(0, 100, true)).toBe(20);
   });
 });
 
-describe('closesOnRelease', () => {
-  const base = { velocityY: 0, sheetHeight: 600, held: false };
+describe('settle, short sheet', () => {
+  const base = { velocityY: 0, from: 'full', half: null, sheetHeight: 400, held: false } as const;
 
   it('springs back when let go early', () => {
-    expect(closesOnRelease({ ...base, distance: 60 })).toBe(false);
+    expect(settle({ ...base, position: 60 })).toBe('full');
   });
 
   it('closes after a long enough pull', () => {
-    expect(closesOnRelease({ ...base, distance: 130 })).toBe(true);
+    expect(settle({ ...base, position: 130 })).toBe('close');
   });
 
-  it('asks for less of a short sheet', () => {
-    expect(closesOnRelease({ ...base, distance: 70, sheetHeight: 200 })).toBe(true);
+  it('asks for less of a shorter sheet', () => {
+    expect(settle({ ...base, position: 70, sheetHeight: 200 })).toBe('close');
   });
 
-  it('closes on a fast flick', () => {
-    expect(closesOnRelease({ ...base, distance: 30, velocityY: 1500 })).toBe(true);
-  });
-
-  it('ignores a tiny quick twitch', () => {
-    expect(closesOnRelease({ ...base, distance: 5, velocityY: 2000 })).toBe(false);
-  });
-
-  it('ignores a flick that only scrolled the list', () => {
-    expect(closesOnRelease({ ...base, distance: 0, velocityY: 3000 })).toBe(false);
+  it('closes on a fast flick, but not on a tiny twitch', () => {
+    expect(settle({ ...base, position: 30, velocityY: 1500 })).toBe('close');
+    expect(settle({ ...base, position: 5, velocityY: 2000 })).toBe('full');
   });
 
   it('stays when the finger is on its way back up', () => {
-    expect(closesOnRelease({ ...base, distance: 200, velocityY: -600 })).toBe(false);
+    expect(settle({ ...base, position: 200, velocityY: -600 })).toBe('full');
   });
 
   it('never closes a sheet that must stay open', () => {
-    expect(closesOnRelease({ ...base, distance: 500, velocityY: 3000, held: true })).toBe(false);
+    expect(settle({ ...base, position: 500, velocityY: 3000, held: true })).toBe('full');
+  });
+});
+
+describe('settle, tall sheet', () => {
+  const full = { velocityY: 0, from: 'full', half: 280, sheetHeight: 680, held: false } as const;
+  const half = { ...full, from: 'half' } as const;
+
+  it('rests half way when let go around the middle of the screen', () => {
+    expect(settle({ ...full, position: 180 })).toBe('half');
+    expect(settle({ ...full, position: 340 })).toBe('half');
+  });
+
+  it('goes back to full when barely pulled', () => {
+    expect(settle({ ...full, position: 100 })).toBe('full');
+  });
+
+  it('closes when pulled well below half', () => {
+    expect(settle({ ...full, position: 410 })).toBe('close');
+    expect(settle({ ...half, position: 410 })).toBe('close');
+  });
+
+  it('flicks down one stop at a time', () => {
+    expect(settle({ ...full, position: 60, velocityY: 1500 })).toBe('half');
+    expect(settle({ ...half, position: 320, velocityY: 1500 })).toBe('close');
+  });
+
+  it('opens fully on a flick up from half', () => {
+    expect(settle({ ...half, position: 250, velocityY: -900 })).toBe('full');
+  });
+
+  it('returns to half when a pull below it turns back up', () => {
+    expect(settle({ ...half, position: 420, velocityY: -500 })).toBe('half');
+  });
+
+  it('opens fully when dragged slowly from half past the middle of the step', () => {
+    expect(settle({ ...half, position: 120 })).toBe('full');
   });
 });
