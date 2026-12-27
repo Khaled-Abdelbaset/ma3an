@@ -4,6 +4,7 @@ import { currentUserId } from '@/features/room/sealed/sealing';
 import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
+import { isSingleEmoji } from './emoji';
 import type { Reaction, Target } from './logic';
 
 /** The AAD row of a reaction: one per person and target. */
@@ -39,7 +40,8 @@ export async function loadReactions(spaceId: string): Promise<Result<Reaction[]>
         if (!row.sealed) return row;
         const id = reactionRowId(row.target_type, row.target_id, row.user_id);
         const value = await openRoomRow<{ emoji: string }>(spaceId, 'reactions', id, row);
-        return value ? { ...row, emoji: value.emoji } : null;
+        // The database could not check this one.
+        return isSingleEmoji(value?.emoji) ? { ...row, emoji: value.emoji } : null;
       }),
     );
     return { data: open.filter((row) => row !== null), error: null };

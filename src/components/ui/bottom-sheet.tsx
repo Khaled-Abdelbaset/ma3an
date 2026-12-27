@@ -39,6 +39,8 @@ export type BottomSheetProps = {
   keepOnSwipe?: boolean;
   /** The content takes drags of its own (wheels, a swiped month): only the handle pulls down. */
   dragFromHandle?: boolean;
+  /** The content has its own list: the sheet does not scroll, and only the handle pulls down. */
+  fixed?: boolean;
 };
 
 const HANDLE_AREA = 28;
@@ -63,6 +65,7 @@ export function BottomSheet({
   children,
   keepOnSwipe = false,
   dragFromHandle = false,
+  fixed = false,
 }: BottomSheetProps) {
   const theme = useTheme();
   const reduced = useReducedMotion();
@@ -132,7 +135,7 @@ export function BottomSheet({
   const scrolling = useNativeGesture({});
   const pan = usePanGesture({
     enabled: visible,
-    hitSlop: dragFromHandle ? { top: 0, height: HANDLE_AREA } : undefined,
+    hitSlop: dragFromHandle || fixed ? { top: 0, height: HANDLE_AREA } : undefined,
     // The callbacks drive an Animated value and call React state, so they stay on the JS thread.
     runOnJS: true,
     disableReanimated: true,
@@ -202,20 +205,24 @@ export function BottomSheet({
               >
                 <View style={[styles.handle, { backgroundColor: theme.border }]} />
               </View>
-              <GestureDetector gesture={scrolling}>
-                <ScrollView
-                  contentContainerStyle={styles.content}
-                  keyboardShouldPersistTaps="handled"
-                  bounces={false}
-                  overScrollMode="never"
-                  scrollEventThrottle={16}
-                  onScroll={(e) => {
-                    scrollOffset.current = e.nativeEvent.contentOffset.y;
-                  }}
-                >
-                  {children}
-                </ScrollView>
-              </GestureDetector>
+              {fixed ? (
+                <View style={styles.content}>{children}</View>
+              ) : (
+                <GestureDetector gesture={scrolling}>
+                  <ScrollView
+                    contentContainerStyle={styles.content}
+                    keyboardShouldPersistTaps="handled"
+                    bounces={false}
+                    overScrollMode="never"
+                    scrollEventThrottle={16}
+                    onScroll={(e) => {
+                      scrollOffset.current = e.nativeEvent.contentOffset.y;
+                    }}
+                  >
+                    {children}
+                  </ScrollView>
+                </GestureDetector>
+              )}
             </Animated.View>
           </GestureDetector>
         </KeyboardAvoidingView>

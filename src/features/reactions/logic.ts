@@ -42,6 +42,15 @@ export function toggled(mine: string | null, picked: string): string | null {
   return mine === picked ? null : picked;
 }
 
+/** One floating animation: `id` counts them, so each pick starts its own. */
+export type Burst = { id: number; emoji: string };
+
+/** What floats up after `picked`: that emoji. Taking a reaction back starts nothing new. */
+export function nextBurst(burst: Burst | null, mine: string | null, picked: string): Burst | null {
+  const emoji = toggled(mine, picked);
+  return emoji === null ? burst : { id: (burst?.id ?? 0) + 1, emoji };
+}
+
 /** The cache with my reaction set, before the server answers. */
 export function withMine(
   rows: Reaction[],
