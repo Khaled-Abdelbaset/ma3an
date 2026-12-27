@@ -91,3 +91,16 @@ export function placeReactions({
   if (below + bar <= area) return below;
   return 0;
 }
+
+/** A point of the chat's area: `start` is from its right edge in right-to-left. */
+export type Origin = { start: number; top: number };
+
+/** The middle of the reaction chips, inside the chat's area. Both are measured in the window. */
+export function burstOrigin(
+  chip: { x: number; y: number; width: number; height: number },
+  area: { x: number; y: number; width: number },
+  rtl: boolean,
+): Origin {
+  const left = chip.x + chip.width / 2 - area.x;
+  return { start: rtl ? area.width - left : left, top: chip.y + chip.height / 2 - area.y };
+}

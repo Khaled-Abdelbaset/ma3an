@@ -9,6 +9,7 @@ import {
   StyleSheet,
   View,
   type FlatListProps,
+  type ViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -59,7 +60,7 @@ import {
 } from '@/features/room/selection/components/action-bar';
 import { DeleteDialog } from '@/features/room/selection/components/delete-dialog';
 import { EditComposer } from '@/features/room/selection/components/edit-composer';
-import { HeartBurst } from '@/features/room/selection/components/heart-burst';
+import { MessageBurst } from '@/features/room/selection/components/message-burst';
 import { FloatingReactions } from '@/features/room/selection/components/floating-reactions';
 import { MessageInfo } from '@/features/room/selection/components/message-info';
 import { SelectableRow } from '@/features/room/selection/components/selectable-row';
@@ -151,9 +152,11 @@ function RoomChat({ id }: { id: string }) {
   }, []);
   const [stickersOpen, setStickersOpen] = useState(false);
   const [sheet, setSheet] = useState<ComposerSheet | null>(null);
-  /** The emoji floating up after a reaction is picked. */
-  const [burst, setBurst] = useState<Burst | null>(null);
+  /** The emoji floating up after a reaction is picked, and the message it was picked for. */
+  const [burst, setBurst] = useState<(Burst & { messageId: string }) | null>(null);
   const endBurst = useCallback(() => setBurst(null), [setBurst]);
+  /** The reaction chips of that message: the burst starts there. */
+  const chipRef = useRef<ViewInstance>(null);
   const toNewest = () => list.current?.scrollToOffset({ offset: 0, animated: false });
   const closeStickers = useCallback(() => setStickersOpen(false), []);
   /** Tapping the words closed the panel: it keeps its place until the keyboard is there. */
@@ -231,7 +234,11 @@ function RoomChat({ id }: { id: string }) {
     const target = { type: 'message', id: messageId } as const;
     const { mine } = reactions.of(target);
     reactions.toggle(target, emoji);
-    setBurst((current) => nextBurst(current, mine, emoji));
+    setBurst((current) => {
+      const next = nextBurst(current, mine, emoji);
+      // Taking a reaction back keeps the burst there was, on the message it was for.
+      return next === current || !next ? current : { ...next, messageId };
+    });
   }
 
   const problemText = {
@@ -276,7 +283,11 @@ function RoomChat({ id }: { id: string }) {
               onLongPress={selection.select}
             />
             {item.id ? (
-              <View style={item.mine ? styles.end : styles.start}>
+              <View
+                ref={burst?.messageId === item.id ? chipRef : undefined}
+                collapsable={false}
+                style={item.mine ? styles.end : styles.start}
+              >
                 <ReactionChips
                   reactions={reactions.of({ type: 'message', id: item.id })}
                   partnerName={partnerName}
@@ -453,7 +464,15 @@ function RoomChat({ id }: { id: string }) {
                   }}
                 />
               ) : null}
-              {burst ? <HeartBurst key={burst.id} emoji={burst.emoji} onDone={endBurst} /> : null}
+              {burst ? (
+                <MessageBurst
+                  key={burst.id}
+                  burst={burst}
+                  chipRef={chipRef}
+                  areaRef={areaRef}
+                  onDone={endBurst}
+                />
+              ) : null}
               {jump.busy ? (
                 <ActivityIndicator
                   color={theme.primary}

@@ -2,6 +2,7 @@ import type { Message } from '../types';
 import {
   EDIT_WINDOW_MS,
   actionsFor,
+  burstOrigin,
   canDeleteForEveryone,
   canEdit,
   canReact,
@@ -122,5 +123,18 @@ describe('placeReactions', () => {
     expect(place(-200, 80)).toBeNull();
     expect(place(600, 80)).toBeNull();
     expect(place(100, 80, 0)).toBeNull();
+  });
+});
+
+describe('where a reaction bursts from', () => {
+  const chip = { x: 300, y: 500, width: 40, height: 30 };
+  const area = { x: 10, y: 100, width: 400 };
+
+  it('is the middle of the chip, inside the chat', () => {
+    expect(burstOrigin(chip, area, false)).toEqual({ start: 310, top: 415 });
+  });
+
+  it('is counted from the right in right-to-left', () => {
+    expect(burstOrigin(chip, area, true)).toEqual({ start: 90, top: 415 });
   });
 });

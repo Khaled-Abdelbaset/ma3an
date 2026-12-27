@@ -5,6 +5,11 @@ import { AppText, Icon } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
 import { useMotion } from '@/lib/motion';
 
+import type { Origin } from '../logic';
+
+/** Wide enough for one piece, which is centred on the point the burst starts at. */
+const ROOM = 40;
+
 /** Where each piece flies to, from the point they start at. */
 const WAYS = [
   [-60, -70],
@@ -18,7 +23,16 @@ const WAYS = [
  * A small burst after a reaction is picked: the emoji picked, or hearts when none is given (an
  * opened letter). Nothing with reduced motion.
  */
-export function HeartBurst({ emoji, onDone }: { emoji?: string; onDone: () => void }) {
+export function HeartBurst({
+  emoji,
+  at,
+  onDone,
+}: {
+  emoji?: string;
+  /** Where they fly from; without it, the bottom middle of the parent. */
+  at?: Origin;
+  onDone: () => void;
+}) {
   const theme = useTheme();
   const { policy } = useMotion();
   const [fly] = useState(() => new Animated.Value(0));
@@ -40,7 +54,7 @@ export function HeartBurst({ emoji, onDone }: { emoji?: string; onDone: () => vo
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={styles.burst}
+      style={at ? [styles.from, { top: at.top, start: at.start - ROOM / 2 }] : styles.burst}
     >
       {WAYS.map(([x, y]) => (
         <Animated.View
@@ -72,6 +86,7 @@ export function HeartBurst({ emoji, onDone }: { emoji?: string; onDone: () => vo
 
 const styles = StyleSheet.create({
   burst: { position: 'absolute', bottom: 24, start: 0, end: 0, alignItems: 'center' },
+  from: { position: 'absolute', width: ROOM, height: 0, alignItems: 'center' },
   piece: { position: 'absolute', bottom: 0 },
   emoji: { fontSize: 18, lineHeight: 24 },
 });
