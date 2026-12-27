@@ -1,5 +1,5 @@
--- MA3-322 (V7-9) tests: "played" on a voice note. Only the partner's first play sets it, only
--- while their read receipts are on, and nobody writes it directly. Same rules as room.sql: one
+-- MA3-322 (V7-9) tests: "played" on a voice note. Only the partner's first play sets it, whether
+-- or not their read receipts are on, and nobody writes it directly. Same rules as room.sql: one
 -- transaction that ends in ROLLBACK; every row of the final SELECT must be ok = true.
 begin;
 
@@ -50,20 +50,11 @@ begin
   perform pg_temp.upload(k || '/voice/' || v1 || '.m4a', 1000);
   perform public.send_media_message(k, v1, 'voice', 9000);
 
-  perform pg_temp.act(b);
-  perform public.mark_voice_played(v1);
-  perform pg_temp.check_('played: nothing while read receipts are off',
-    (select played_at is null from public.room_media where id = v1));
-
-  perform public.set_consent('read_receipts', true);
-  perform pg_temp.act(a);
-  perform public.set_consent('read_receipts', true);
   perform public.mark_voice_played(v1);
   perform pg_temp.check_('played: the sender''s own playback sets nothing',
     (select played_at is null from public.room_media where id = v1));
 
   perform pg_temp.act(c);
-  perform public.set_consent('read_receipts', true);
   perform public.mark_voice_played(v1);
   reset role;
   perform pg_temp.check_('played: an outsider sets nothing',
@@ -73,9 +64,10 @@ begin
   perform pg_temp.check_('played: no direct write', pg_temp.throws(
     format('update public.room_media set played_at = now() where id = %L', v1),
     'permission denied'));
+  -- b never switched read receipts on.
   perform public.mark_voice_played(v1);
   select played_at into first_play from public.room_media where id = v1;
-  perform pg_temp.check_('played: the partner''s play sets it', first_play is not null);
+  perform pg_temp.check_('played: the partner''s play sets it, read receipts off', first_play is not null);
   perform public.mark_voice_played(v1);
   perform pg_temp.check_('played: only the first play counts',
     (select played_at = first_play from public.room_media where id = v1));
@@ -84,9 +76,10 @@ begin
     (select played_at = first_play from public.room_media where id = v1));
 
   perform pg_temp.act(b);
+  perform public.set_consent('read_receipts', true);
   perform public.set_consent('read_receipts', false);
-  perform pg_temp.check_('played: taken back when receipts are switched off',
-    (select played_at is null from public.room_media where id = v1));
+  perform pg_temp.check_('played: kept when receipts are switched off',
+    (select played_at = first_play from public.room_media where id = v1));
 end $$;
 
 reset role;

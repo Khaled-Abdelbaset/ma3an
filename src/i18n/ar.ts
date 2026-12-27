@@ -733,7 +733,8 @@ export const ar = {
   'privacy.flag.presence_visible': 'ظهور حضورك وكتابتك',
   'privacy.flag.presence_visible.hint': 'يرى شريكك أنك متصل أو تكتب الآن',
   'privacy.flag.read_receipts': 'علامة القراءة',
-  'privacy.flag.read_receipts.hint': 'يرى الطرف الآخر متى قرأت رسالته',
+  'privacy.flag.read_receipts.hint':
+    'يرى الطرف الآخر متى قرأت رسالته. أما الرسالة الصوتية فيظهر دائماً متى سُمعت.',
   'privacy.flag.push_previews': 'المزاج في الإشعار',
   'privacy.flag.push_previews.hint':
     'يذكر إشعار مزاج شريكك ما هو المزاج بدل نص عام. ولا تعرض إشعارات الرسائل نص الرسالة أبدًا.',
@@ -915,7 +916,7 @@ export const ar = {
   'room.info.notSeenHint': 'إما أن {name} لم يرها بعد، أو أن علامات القراءة متوقفة عنده.',
   'room.info.played': 'سُمعت',
   'room.info.notPlayed': 'لا توجد علامة استماع',
-  'room.info.notPlayedHint': 'إما أن {name} لم يسمعها بعد، أو أن علامات القراءة متوقفة عنده.',
+  'room.info.notPlayedHint': 'إما أن {name} لم يسمعها بعد، أو أن نسخة التطبيق عنده قديمة.',
   'room.more': 'المزيد',
   'room.copied': 'تم النسخ',
   'room.selected': 'تم تحديد الرسالة. الإجراءات أعلى الشاشة.',
@@ -1432,7 +1433,8 @@ export const ar = {
   'setup.notifications.body': 'تنبيه لطيف عند وصول رسالة أو نكزة أو موعد تذكير.',
   'setup.read_receipts.name': 'تأكيد القراءة',
   'setup.read_receipts.title': 'طمّن شريكك أنك رأيت رسالته',
-  'setup.read_receipts.body': 'تظهر علامتان باللون الأزرق على رسالته بعد أن تقرأها.',
+  'setup.read_receipts.body':
+    'تظهر علامتان باللون الأزرق على رسالته بعد أن تقرأها. أما الرسالة الصوتية فيظهر متى سُمعت، سواء فعّلت هذا أم لا.',
   'setup.mood_sharing.name': 'مشاركة المزاج',
   'setup.mood_sharing.title': 'أخبر شريكك كيف حالك',
   'setup.mood_sharing.body': 'يرى شريكك المزاج الذي تختاره، وفقط عندما تختاره.',

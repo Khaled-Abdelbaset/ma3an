@@ -707,7 +707,8 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'privacy.flag.presence_visible': 'Show when you are online or typing',
   'privacy.flag.presence_visible.hint': 'Your partner sees that you are here or typing now',
   'privacy.flag.read_receipts': 'Read receipts',
-  'privacy.flag.read_receipts.hint': 'The other person sees when you read their message',
+  'privacy.flag.read_receipts.hint':
+    'The other person sees when you read their message. A voice message always shows when it was played.',
   'privacy.flag.push_previews': 'Mood in notifications',
   'privacy.flag.push_previews.hint':
     "A notification about your partner's mood says what it is instead of a generic line. Message notifications never show the message.",
@@ -885,7 +886,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'room.info.notSeenHint': '{name} has not seen it yet, or has read receipts turned off.',
   'room.info.played': 'Played',
   'room.info.notPlayed': 'No played mark',
-  'room.info.notPlayedHint': '{name} has not played it yet, or has read receipts turned off.',
+  'room.info.notPlayedHint': '{name} has not played it yet, or has an older version of the app.',
   'room.more': 'More',
   'room.copied': 'Copied',
   'room.selected': 'Message selected. Actions are at the top of the screen.',
@@ -1351,7 +1352,8 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'setup.notifications.body': 'Get a gentle heads-up for new messages, nudges and your reminders.',
   'setup.read_receipts.name': 'Read receipts',
   'setup.read_receipts.title': 'Let your partner know you saw it',
-  'setup.read_receipts.body': 'Two blue ticks appear on their message once you have read it.',
+  'setup.read_receipts.body':
+    'Two blue ticks appear on their message once you have read it. A voice message shows when it was played, with this on or off.',
   'setup.mood_sharing.name': 'Share your mood',
   'setup.mood_sharing.title': 'Tell your partner how you feel',
   'setup.mood_sharing.body': 'Your partner sees the mood you choose, and only when you choose one.',
