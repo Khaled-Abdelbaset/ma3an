@@ -28,6 +28,7 @@ import type { Scene } from '../frame';
 import { paintAir, paintWorld, type Look } from '../paint';
 import type { Season } from '../model';
 import type { Place } from '../scene';
+import type { Sky } from '../sky';
 
 const SHEET = require('../../../../../assets/memories/forest-sprites.webp');
 const BARK = require('../../../../../assets/memories/forest-bark.webp');
@@ -58,7 +59,7 @@ export function ForestCanvas({
   limits,
   scene,
   photos,
-  dark,
+  sky,
   still,
   grow,
   season,
@@ -71,7 +72,8 @@ export function ForestCanvas({
   limits: Limits;
   scene: Scene;
   photos: readonly (SkImage | null)[];
-  dark: boolean;
+  /** By the phone's clock. */
+  sky: Sky;
   /** Reduced motion, or the screen is not the one in front. */
   still: boolean;
   /** 0..1 while a new memory comes into leaf, otherwise 1. */
@@ -83,7 +85,7 @@ export function ForestCanvas({
   const sheet = useImage(SHEET);
   const bark = useImage(BARK);
   const ground = useImage(GROUND);
-  const look = useMemo<Look>(() => ({ dark, stars: stars() }), [dark]);
+  const look = useMemo<Look>(() => ({ sky, stars: stars() }), [sky]);
   const time = useSharedValue(0);
   const clock = useFrameCallback((info) => {
     time.set(info.timeSinceFirstFrame);

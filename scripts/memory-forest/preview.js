@@ -108,8 +108,9 @@ async function main() {
   const RATIO = 2;
   let seed = 5;
   const next = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const { skyAt } = require(path.join(FOREST, 'sky.ts'));
   const look = {
-    dark: true,
+    sky: skyAt(22 * 60),
     stars: Array.from({ length: 70 }, () => ({ x: next(), y: next(), r: 0.5 + next() })),
   };
 
@@ -136,6 +137,28 @@ async function main() {
   const tree = model.buildTree(2026, year, TODAY);
   const angle = tree.branches[11].angle;
   shot('tree', scenes.treeRig(tree, angle), scenes.sceneOf([tree], TODAY), [], 'spring');
+
+  // The December view through the day.
+  const hours = [6.5, 12.25, 18, 22];
+  hours.forEach((hour) => {
+    look.sky = skyAt(Math.round(hour * 60));
+    shot(`at-${hour}`, scenes.boughRig(bough), scenes.boughScene(bough, TODAY), photos, 'winter');
+  });
+  const strip = Skia.Surface.MakeOffscreen(
+    (SIZE.width * RATIO + 24) * hours.length - 24,
+    SIZE.height * RATIO,
+  );
+  strip.getCanvas().drawColor(Skia.Color('#ffffff'));
+  hours.forEach((hour, i) => {
+    const data = Skia.Data.fromBytes(fs.readFileSync(path.join(out, `at-${hour}.png`)));
+    const picture = Skia.Image.MakeImageFromEncoded(data);
+    strip.getCanvas().drawImage(picture, i * (SIZE.width * RATIO + 24), 0);
+  });
+  strip.flush();
+  fs.writeFileSync(
+    path.join(out, 'sky.png'),
+    Buffer.from(strip.makeImageSnapshot().encodeToBytes()),
+  );
 
   // Both in one picture: the month on the left, the year's tree on the right.
   const gap = 24;

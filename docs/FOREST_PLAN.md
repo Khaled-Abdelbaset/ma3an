@@ -38,6 +38,13 @@ painted pieces.
   pictures of about 210 KB together. `node scripts/memory-forest/preview.js <folder>` draws the forest
   with the app's painter without a phone.
 
+## The sky keeps the phone's time (V10-16)
+
+Not the light or dark theme: sunrise, a morning sky, the sun high at midday, sunset, then the moon.
+Sunrise is taken as 6:00 and sunset as 18:30 all year, since the app does not know where the phone
+is. The title, the top buttons and the status bar turn light or dark with the sky, and the night or
+day sound follows it too.
+
 ## Added after (V6-14)
 
 - **Seasons:** each branch and bough wears its month's season, so going round the year tree walks

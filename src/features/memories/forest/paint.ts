@@ -24,8 +24,9 @@ import { horizonY, project, type View } from './camera';
 import { frame, type Scene } from './frame';
 import type { Foot, Season } from './model';
 import { CELL, COLUMNS, SPRITE } from './sheet';
+import type { Sky } from './sky';
 
-export type Look = { dark: boolean; stars: { x: number; y: number; r: number }[] };
+export type Look = { sky: Sky; stars: { x: number; y: number; r: number }[] };
 
 /** The painted pictures: the sheet of sprites, the bark and the meadow ground. */
 export type Art = { sheet: SkImage; bark: SkImage; ground: SkImage };
@@ -62,49 +63,86 @@ function fill(canvas: SkCanvas, width: number, top: number, bottom: number, colo
   canvas.drawRect(Skia.XYWHRect(0, top, width, Math.max(bottom - top, 0)), paint);
 }
 
-function sky(canvas: SkCanvas, view: View, angle: number, look: Look) {
+/** A soft bank of cloud: a few pale round puffs. */
+function cloud(canvas: SkCanvas, x: number, y: number, size: number, color: string) {
+  'worklet';
+  const puffs = [
+    [-1.1, 0.15, 0.7],
+    [-0.35, -0.2, 0.95],
+    [0.45, -0.05, 0.85],
+    [1.2, 0.2, 0.6],
+  ];
+  for (let i = 0; i < puffs.length; i++) {
+    const [dx, dy, r] = puffs[i];
+    const paint = Skia.Paint();
+    const centre = { x: x + dx * size, y: y + dy * size };
+    const tint = Skia.Color(color);
+    const clear = Skia.Color(color);
+    tint[3] = 0.42;
+    clear[3] = 0;
+    paint.setShader(
+      Skia.Shader.MakeRadialGradient(centre, r * size, [tint, clear], null, TileMode.Clamp),
+    );
+    canvas.drawCircle(centre.x, centre.y, r * size, paint);
+  }
+}
+
+function heavens(canvas: SkCanvas, view: View, angle: number, look: Look) {
   'worklet';
   const width = view.cx * 2;
   const height = view.cy / 0.46;
   const horizon = Math.max(0, Math.min(height, horizonY(view)));
-  fill(canvas, width, 0, horizon, look.dark ? ['#140c1f', '#4a2246'] : ['#cfe0f5', '#fbe3e0']);
+  const { sky } = look;
+  fill(canvas, width, 0, horizon, [sky.top, sky.bottom]);
   const paint = Skia.Paint();
   paint.setAntiAlias(true);
-  // Stars and the moon slide as the eye turns, which is what says it is turning.
+  // Stars and clouds slide as the eye turns, which is what says it is turning.
   const wrap = (x: number) => (((x - angle * 220) % (width * 2)) + width * 2) % (width * 2);
-  if (look.dark) {
-    paint.setColor(Skia.Color('rgba(255,240,225,0.75)'));
+  if (sky.stars > 0) {
+    paint.setColor(Skia.Color('#fff0e1'));
+    paint.setAlphaf(0.75 * sky.stars);
     for (let i = 0; i < look.stars.length; i++) {
       const star = look.stars[i];
       canvas.drawCircle(wrap(star.x * width * 2), star.y * horizon, star.r, paint);
     }
   }
-  const moonX = wrap(width * 0.8);
-  const moonY = horizon * 0.3;
+  // The sun or the moon keeps its place for the hour, only leaning a little as the eye turns, so
+  // it is never turned out of sight.
+  const { body } = sky;
+  const bodyX = width * (body.across - 0.07 * Math.sin(angle));
+  const bodyY = horizon * (0.94 - 0.58 * body.height);
+  const reach = body.sun ? 130 : 90;
+  const inner = Skia.Color(body.glow);
+  const outer = Skia.Color(body.glow);
+  inner[3] = body.sun ? 0.75 : 0.35;
+  outer[3] = 0;
   const halo = Skia.Paint();
   halo.setShader(
     Skia.Shader.MakeRadialGradient(
-      { x: moonX, y: moonY },
-      90,
-      [
-        Skia.Color(look.dark ? 'rgba(255,230,200,0.35)' : 'rgba(255,240,200,0.8)'),
-        Skia.Color('rgba(255,230,200,0)'),
-      ],
+      { x: bodyX, y: bodyY },
+      reach,
+      [inner, outer],
       null,
       TileMode.Clamp,
     ),
   );
-  canvas.drawCircle(moonX, moonY, 90, halo);
-  paint.setColor(Skia.Color(look.dark ? '#fdeecb' : '#fff6d8'));
-  canvas.drawCircle(moonX, moonY, 21, paint);
-  if (look.dark) {
+  canvas.drawCircle(bodyX, bodyY, reach, halo);
+  paint.setColor(Skia.Color(body.color));
+  canvas.drawCircle(bodyX, bodyY, body.sun ? 25 : 21, paint);
+  if (!body.sun) {
     paint.setColor(Skia.Color('rgba(190,160,150,0.28)'));
-    canvas.drawCircle(moonX - 6, moonY - 4, 6, paint);
-    canvas.drawCircle(moonX + 7, moonY + 6, 4, paint);
-    canvas.drawCircle(moonX + 2, moonY - 10, 2.5, paint);
+    canvas.drawCircle(bodyX - 6, bodyY - 4, 6, paint);
+    canvas.drawCircle(bodyX + 7, bodyY + 6, 4, paint);
+    canvas.drawCircle(bodyX + 2, bodyY - 10, 2.5, paint);
+  }
+  // By night the clouds are only a faint veil.
+  if (sky.stars < 0.5) {
+    cloud(canvas, wrap(width * 0.25), horizon * 0.52, 34, sky.clouds);
+    cloud(canvas, wrap(width * 0.95), horizon * 0.34, 27, sky.clouds);
+    cloud(canvas, wrap(width * 1.6), horizon * 0.62, 40, sky.clouds);
   }
   // Two lines of far woods, the nearer one darker.
-  const far = look.dark ? ['#2b1a38', '#1d1a28'] : ['#c9b8c6', '#9fae8c'];
+  const far = sky.woods;
   for (let line = 0; line < 2; line++) {
     const step = 26 + line * 8;
     const span = width * 2;
@@ -127,17 +165,11 @@ function sky(canvas: SkCanvas, view: View, angle: number, look: Look) {
       paint,
     );
   }
-  fill(
-    canvas,
-    width,
-    horizon,
-    height,
-    look.dark ? ['#1d1a28', '#1f2a1a', '#0f170c'] : ['#9fae8c', '#86a060', '#5f7a42'],
-  );
+  fill(canvas, width, horizon, height, sky.land);
 }
 
 /** The meadow, laid flat and seen in perspective, fading out with distance. */
-function ground(canvas: SkCanvas, view: View, image: SkImage, dark: boolean) {
+function ground(canvas: SkCanvas, view: View, image: SkImage, meadow: string) {
   'worklet';
   // Centred ahead of the eye, and snapped so that the pattern stays still on the ground.
   const midX = Math.round((view.x + view.sin * 16) / TILE) * TILE;
@@ -160,10 +192,7 @@ function ground(canvas: SkCanvas, view: View, image: SkImage, dark: boolean) {
   const texture: SkPoint[] = [];
   const colors: ReturnType<typeof Skia.Color>[] = [];
   const shades: ReturnType<typeof Skia.Color>[] = [];
-  const shade = (alpha: number) =>
-    (shades[alpha * 8] ??= Skia.Color(
-      dark ? `rgba(105,110,140,${alpha})` : `rgba(235,240,220,${alpha})`,
-    ));
+  const shade = (alpha: number) => (shades[alpha * 8] ??= Skia.Color(`rgba(${meadow},${alpha})`));
   const corners = [0, 1, TILES + 2, 0, TILES + 2, TILES + 1];
   for (let row = 0; row < TILES; row++) {
     for (let col = 0; col < TILES; col++) {
@@ -255,8 +284,8 @@ export function paintWorld(
 ) {
   'worklet';
   const { sheet } = art;
-  sky(canvas, view, angle, look);
-  ground(canvas, view, art.ground, look.dark);
+  heavens(canvas, view, angle, look);
+  ground(canvas, view, art.ground, look.sky.meadow);
   for (let i = 0; i < scene.feet.length; i++) shadeUnder(canvas, view, scene.feet[i]);
 
   const smooth = Skia.Paint();
@@ -439,7 +468,7 @@ export function paintAir(
     canvas.restore();
   }
   // No fireflies in the cold.
-  if (!look.dark || season === 'winter') return;
+  if (!look.sky.night || season === 'winter') return;
   paint.setColor(Skia.Color('#ffe9a8'));
   for (let i = 0; i < 16; i++) {
     paint.setAlphaf(0.35 + 0.5 * Math.abs(Math.sin(time / 700 + i)));

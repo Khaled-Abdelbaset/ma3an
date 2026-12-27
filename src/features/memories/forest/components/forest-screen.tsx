@@ -1,4 +1,5 @@
 import { useIsFocused, useRouter, type Href } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -6,10 +7,10 @@ import { Easing, useSharedValue, withDelay, withTiming } from 'react-native-rean
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Banner, Button, Chip, IconButton, OfflineBanner } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
+import { Colors, Spacing } from '@/constants/theme';
 import { useLocalDay } from '@/features/dates/use-dates';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { ThemeTintContext } from '@/hooks/theme-context';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
@@ -34,6 +35,7 @@ import {
 } from '../scene';
 import { useForestSound } from '../use-forest-sound';
 import { usePhotos } from '../use-photos';
+import { useSky } from '../use-sky';
 import { Anchor } from './anchor';
 import { ForestCanvas } from './forest-canvas';
 import { MemoryStrip } from './memory-strip';
@@ -68,7 +70,10 @@ function nearest<T>(
 export function ForestScreen({ spaceId }: { spaceId: string }) {
   const router = useRouter();
   const theme = useTheme();
-  const dark = useColorScheme() === 'dark';
+  const sky = useSky();
+  // What is written straight on the picture follows the sky, not the phone's theme.
+  const onSky = sky.lightText ? Colors.dark : Colors.light;
+  const skyInk = useMemo(() => ({ text: onSky.text, textSecondary: onSky.text }), [onSky.text]);
   const insets = useSafeAreaInsets();
   const { t, formatNumber } = useTranslation();
   const today = useLocalDay();
@@ -87,7 +92,7 @@ export function ForestScreen({ spaceId }: { spaceId: string }) {
   const grow = useSharedValue(1);
   const [fresh, setFresh] = useState(NONE);
   const known = useRef<ReadonlySet<string> | null>(null);
-  const sound = useForestSound({ dark, active: focused });
+  const sound = useForestSound({ night: sky.night, active: focused });
 
   const forest = useMemo(() => buildForest(memories, today), [memories, today]);
   // A removed memory can take its year's tree with it.
@@ -249,7 +254,7 @@ export function ForestScreen({ spaceId }: { spaceId: string }) {
             limits={limits}
             scene={scene}
             photos={photos}
-            dark={dark}
+            sky={sky}
             still={reduced || !focused}
             grow={grow}
             season={seasonOf(where.place === 'month' ? where.month : Number(today.slice(5, 7)))}
@@ -300,33 +305,39 @@ export function ForestScreen({ spaceId }: { spaceId: string }) {
         </>
       ) : null}
 
-      <View pointerEvents="box-none" style={[styles.top, { paddingTop: insets.top + Spacing.two }]}>
-        <IconButton
-          icon="arrow-left"
-          size={24}
-          accessibilityLabel={t('common.back')}
-          onPress={() => (home ? openYear(year) : router.back())}
-        />
-        <View pointerEvents="none" style={styles.titles}>
-          <AppText variant="heading" accessibilityRole="header">
-            {title}
-          </AppText>
-          <AppText variant="caption" color="textSecondary">
-            {subtitle}
-          </AppText>
-          <AppText variant="caption" color="textSecondary">
-            {hint}
-          </AppText>
+      {focused ? <StatusBar style={sky.lightText ? 'light' : 'dark'} /> : null}
+      <ThemeTintContext.Provider value={skyInk}>
+        <View
+          pointerEvents="box-none"
+          style={[styles.top, { paddingTop: insets.top + Spacing.two }]}
+        >
+          <IconButton
+            icon="arrow-left"
+            size={24}
+            accessibilityLabel={t('common.back')}
+            onPress={() => (home ? openYear(year) : router.back())}
+          />
+          <View pointerEvents="none" style={styles.titles}>
+            <AppText variant="heading" accessibilityRole="header">
+              {title}
+            </AppText>
+            <AppText variant="caption" color="textSecondary">
+              {subtitle}
+            </AppText>
+            <AppText variant="caption" color="textSecondary">
+              {hint}
+            </AppText>
+          </View>
+          <IconButton
+            icon={sound.muted ? 'volume-off' : 'volume-high'}
+            size={24}
+            accessibilityLabel={t(
+              sound.muted ? 'memories.forest.soundOn' : 'memories.forest.soundOff',
+            )}
+            onPress={sound.toggle}
+          />
         </View>
-        <IconButton
-          icon={sound.muted ? 'volume-off' : 'volume-high'}
-          size={24}
-          accessibilityLabel={t(
-            sound.muted ? 'memories.forest.soundOn' : 'memories.forest.soundOff',
-          )}
-          onPress={sound.toggle}
-        />
-      </View>
+      </ThemeTintContext.Provider>
 
       <View
         pointerEvents="box-none"
@@ -343,7 +354,7 @@ export function ForestScreen({ spaceId }: { spaceId: string }) {
           {loading && memories.length === 0 ? <ActivityIndicator color={theme.couple} /> : null}
           {where.place === 'tree' ? <OnThisDayCard spaceId={spaceId} memories={memories} /> : null}
           {alone ? (
-            <AppText color="textSecondary" style={styles.centred}>
+            <AppText style={[styles.centred, styles.onLand]}>
               {t('memories.tree.needPartner')}
             </AppText>
           ) : null}
@@ -352,7 +363,7 @@ export function ForestScreen({ spaceId }: { spaceId: string }) {
           inMonth.length ? (
             <MemoryStrip memories={inMonth} onOpen={openMemory} />
           ) : (
-            <AppText color="textSecondary" style={styles.centred}>
+            <AppText style={[styles.centred, styles.onLand]}>
               {t('memories.forest.emptyMonth')}
             </AppText>
           )
@@ -436,5 +447,11 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   grow: { flex: 1 },
   centred: { textAlign: 'center' },
+  // The land is darker than the sky at every hour: light words with a shadow read on it.
+  onLand: {
+    color: Colors.dark.text,
+    textShadowColor: 'rgba(0,0,0,0.7)',
+    textShadowRadius: 4,
+  },
   day: { paddingHorizontal: Spacing.two, borderRadius: 999 },
 });
