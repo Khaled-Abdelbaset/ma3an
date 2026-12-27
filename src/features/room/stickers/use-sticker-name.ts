@@ -1,6 +1,7 @@
 import { useTranslation } from '@/i18n';
 
 import { builtinSticker } from './catalog';
+import { onlineSticker } from './online/registry';
 import { photoStickerId } from './photo';
 import { statusSticker } from './status-catalog';
 import { useStickerPacks } from './use-sticker-packs';
@@ -8,7 +9,8 @@ import { useStickerPacks } from './use-sticker-packs';
 /** What a screen reader says for a sticker: "Sticker" and its emoji, name or pack label. */
 export function useStickerName(id: string): string {
   const { t, language } = useTranslation();
-  const emoji = builtinSticker(id)?.emoji;
+  const online = onlineSticker(id);
+  const emoji = builtinSticker(id)?.emoji ?? online?.provider.emoji(online.name);
   const drawn = statusSticker(id);
   const { byId } = useStickerPacks(!emoji && !drawn && photoStickerId(id) === null);
   const sticker = byId.get(id);

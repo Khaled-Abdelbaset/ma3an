@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText, ScreenHeader } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { LICENCE_TEXTS } from '@/features/licences/texts';
+import { PROVIDERS } from '@/features/room/stickers/online/registry';
 import { useStickerPacks } from '@/features/room/stickers/use-sticker-packs';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n/use-translation';
@@ -27,6 +28,9 @@ export default function LicencesScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <ScreenHeader title={t('licences.title')} onBack={() => router.back()} />
         <AppText>{t('licences.noto')}</AppText>
+        {PROVIDERS.map((provider) => (
+          <AppText key={provider.prefix}>{provider.credit}</AppText>
+        ))}
         {[...credits].map(([credit, titles]) => (
           <AppText
             key={credit}

@@ -1,4 +1,5 @@
 /** Pure rules of photo sticker ids and paths. A message stores `u/<sticker id>`. */
+import { onlineSticker } from './online/registry';
 import { statusSticker } from './status-catalog';
 
 export const STICKER_BUCKET = 'space-stickers';
@@ -28,7 +29,7 @@ export function pickable(
   packs: ReadonlySet<string>,
 ): string[] {
   return ids.filter((id) => {
-    if (id.startsWith('noto/') || statusSticker(id)) return true;
+    if (id.startsWith('noto/') || statusSticker(id) || onlineSticker(id)) return true;
     return photoStickerId(id) === null ? packs.has(id) : (photos?.has(id) ?? false);
   });
 }
