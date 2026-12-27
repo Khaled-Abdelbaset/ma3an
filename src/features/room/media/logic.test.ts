@@ -8,11 +8,22 @@ import {
   nextSpeed,
   photoPath,
   resizeFor,
+  stampInBox,
   storageLevel,
   toBars,
   voicePath,
 } from './logic';
 import { clampPan, clampZoom } from './zoom';
+
+describe('the time and ticks', () => {
+  it('are inside the box of everything but a picture', () => {
+    expect(stampInBox('voice', false)).toBe(true);
+    expect(stampInBox('sound', false)).toBe(true);
+    expect(stampInBox('voice', true)).toBe(true);
+    expect(stampInBox('photo', false)).toBe(false);
+    expect(stampInBox('photo', true)).toBe(true);
+  });
+});
 
 describe('media paths', () => {
   it('are <space>/<kind>/<id>, as the storage policy expects', () => {
