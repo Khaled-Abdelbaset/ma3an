@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Node modules, no @types/node in this app */
-import { EMOJIS, byTarget, toggled, withMine, type Reaction } from './logic';
+import { EMOJIS, byTarget, nextBurst, toggled, withMine, type Reaction } from './logic';
 
 const nodeFs = require('fs') as { readFileSync(path: string, encoding: string): string };
 
@@ -37,6 +37,15 @@ describe('reactions', () => {
     expect(toggled(null, '❤️')).toBe('❤️');
     expect(toggled('👍', '❤️')).toBe('❤️');
     expect(toggled('❤️', '❤️')).toBeNull();
+  });
+
+  it('floats the emoji that was picked, and nothing when one is taken back', () => {
+    const first = nextBurst(null, null, '😂');
+    expect(first).toEqual({ id: 1, emoji: '😂' });
+    const second = nextBurst(first, '😂', '😢');
+    expect(second).toEqual({ id: 2, emoji: '😢' });
+    expect(nextBurst(second, '😢', '😢')).toBe(second);
+    expect(nextBurst(null, '❤️', '❤️')).toBeNull();
   });
 
   it('writes my choice into the cache and leaves the others', () => {

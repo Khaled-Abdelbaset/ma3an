@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
-import { Icon } from '@/components/ui';
+import { AppText, Icon } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
 import { useMotion } from '@/lib/motion';
 
-/** Where each heart flies to, from the point they start at. */
+/** Where each piece flies to, from the point they start at. */
 const WAYS = [
   [-60, -70],
   [-28, -105],
@@ -14,8 +14,11 @@ const WAYS = [
   [62, -66],
 ] as const;
 
-/** A small burst of hearts after a reaction is picked. Nothing with reduced motion. */
-export function HeartBurst({ onDone }: { onDone: () => void }) {
+/**
+ * A small burst after a reaction is picked: the emoji picked, or hearts when none is given (an
+ * opened letter). Nothing with reduced motion.
+ */
+export function HeartBurst({ emoji, onDone }: { emoji?: string; onDone: () => void }) {
   const theme = useTheme();
   const { policy } = useMotion();
   const [fly] = useState(() => new Animated.Value(0));
@@ -43,7 +46,7 @@ export function HeartBurst({ onDone }: { onDone: () => void }) {
         <Animated.View
           key={x}
           style={[
-            styles.heart,
+            styles.piece,
             {
               opacity: fly.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 0] }),
               transform: [
@@ -53,7 +56,14 @@ export function HeartBurst({ onDone }: { onDone: () => void }) {
             },
           ]}
         >
-          <Icon name="heart" size={18} color={theme.couple} />
+          {emoji ? (
+            // The same size as the heart, whatever the phone's font size.
+            <AppText allowFontScaling={false} style={styles.emoji}>
+              {emoji}
+            </AppText>
+          ) : (
+            <Icon name="heart" size={18} color={theme.couple} />
+          )}
         </Animated.View>
       ))}
     </View>
@@ -62,5 +72,6 @@ export function HeartBurst({ onDone }: { onDone: () => void }) {
 
 const styles = StyleSheet.create({
   burst: { position: 'absolute', bottom: 24, start: 0, end: 0, alignItems: 'center' },
-  heart: { position: 'absolute', bottom: 0 },
+  piece: { position: 'absolute', bottom: 0 },
+  emoji: { fontSize: 18, lineHeight: 24 },
 });

@@ -27,6 +27,7 @@ import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { KeyNotices } from '@/features/crypto/components/key-notices';
 import { MoreReactionsSheet } from '@/features/reactions/components/more-reactions-sheet';
 import { ReactionChips } from '@/features/reactions/components/reaction-chips';
+import { nextBurst, type Burst } from '@/features/reactions/logic';
 import { useReactions } from '@/features/reactions/use-reactions';
 import { setOpenRoom } from '@/features/room/active-room';
 import { ChatMore } from '@/features/room/components/chat-more';
@@ -162,9 +163,9 @@ function RoomChat({ id }: { id: string }) {
   }, []);
   const [stickersOpen, setStickersOpen] = useState(false);
   const [sheet, setSheet] = useState<ComposerSheet | null>(null);
-  /** Counts reactions picked, so each gets its own burst of hearts. */
-  const [burst, setBurst] = useState(0);
-  const endBurst = useCallback(() => setBurst(0), [setBurst]);
+  /** The emoji floating up after a reaction is picked. */
+  const [burst, setBurst] = useState<Burst | null>(null);
+  const endBurst = useCallback(() => setBurst(null), [setBurst]);
   const toNewest = () => list.current?.scrollToOffset({ offset: 0, animated: false });
   const closeStickers = useCallback(() => setStickersOpen(false), []);
   /** Tapping the words closed the panel: it keeps its place until the keyboard is there. */
@@ -236,6 +237,13 @@ function RoomChat({ id }: { id: string }) {
   function toggleStickers() {
     if (!stickersOpen) Keyboard.dismiss();
     setStickersOpen(!stickersOpen);
+  }
+
+  function react(messageId: string, emoji: string) {
+    const target = { type: 'message', id: messageId } as const;
+    const { mine } = reactions.of(target);
+    reactions.toggle(target, emoji);
+    setBurst((current) => nextBurst(current, mine, emoji));
   }
 
   const problemText = {
@@ -449,8 +457,7 @@ function RoomChat({ id }: { id: string }) {
                   mine={reactions.of({ type: 'message', id: selected.id }).mine}
                   onPick={(emoji) => {
                     selection.clear();
-                    reactions.toggle({ type: 'message', id: selected.id }, emoji);
-                    setBurst((n) => n + 1);
+                    react(selected.id, emoji);
                   }}
                   onMore={() => {
                     setReactingTo(selected.id);
@@ -458,7 +465,7 @@ function RoomChat({ id }: { id: string }) {
                   }}
                 />
               ) : null}
-              {burst > 0 ? <HeartBurst key={burst} onDone={endBurst} /> : null}
+              {burst ? <HeartBurst key={burst.id} emoji={burst.emoji} onDone={endBurst} /> : null}
               {jump.busy ? (
                 <ActivityIndicator
                   color={theme.primary}
@@ -547,8 +554,7 @@ function RoomChat({ id }: { id: string }) {
           userId={userId ?? ''}
           mine={reactingTo ? reactions.of({ type: 'message', id: reactingTo }).mine : null}
           onPick={(emoji) => {
-            if (reactingTo) reactions.toggle({ type: 'message', id: reactingTo }, emoji);
-            setBurst((n) => n + 1);
+            if (reactingTo) react(reactingTo, emoji);
             setReactingTo(null);
           }}
           onClose={() => setReactingTo(null)}
