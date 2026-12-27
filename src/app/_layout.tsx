@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { AppThemeProvider } from '@/components/theme-provider';
 import { SessionProvider, useSession } from '@/features/auth/session-provider';
 import { defineBackupTask } from '@/features/backup/background';
+import { checkWhatsNew } from '@/features/whats-new/storage';
 import { useBrandFonts } from '@/hooks/use-brand-fonts';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { setActiveLanguage } from '@/i18n';
@@ -15,6 +16,8 @@ import { applyDirection } from '@/lib/rtl';
 SplashScreen.preventAutoHideAsync();
 // Android may start the app just for this task, so it is defined as the code loads.
 defineBackupTask();
+// Before anything is stored, so a fresh install is not taken for an update.
+void checkWhatsNew();
 
 function RootStack() {
   const { session, loading } = useSession();

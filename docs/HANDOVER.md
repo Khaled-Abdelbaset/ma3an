@@ -45,6 +45,9 @@ remain and Khaled chose to leave them.
 
 ## Release steps
 
+0. Add this release's entry to `src/i18n/whats-new.ts` (the pop-up shown once after an update;
+   the highest number there is what the build calls itself). For version 11, set
+   `MONTHLY_MOMENT_READY` to `false` if قعدتنا is left out.
 1. Merge with `--no-ff` (`ALLOW_MAIN_COMMIT=1`), then `npm install`, typecheck, lint, test,
    prettier, `npm run check:assets`; push with `ALLOW_MAIN_PUSH=1`.
 2. `npx supabase db push --linked --yes`; run every file in `supabase/tests` with

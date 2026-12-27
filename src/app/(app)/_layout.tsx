@@ -11,6 +11,7 @@ import { useRoomDelivery } from '@/features/room/use-room-delivery';
 import { useRoomFreshness } from '@/features/room/use-room-freshness';
 import { useRealtimeBridge } from '@/features/sync/use-realtime-bridge';
 import { RemindersGate } from '@/features/reminders/components/reminders-gate';
+import { WhatsNewGate } from '@/features/whats-new/components/whats-new-gate';
 
 // Without a layout file Expo Router flattens this group's routes into the root stack,
 // so the root Stack.Protected guards never match. Screens set their own headers.
@@ -35,6 +36,8 @@ export default function GroupLayout() {
       <KeyGate />
       {/* PB7: the automatic backup. */}
       <BackupGate />
+      {/* What is new, once after an update. */}
+      <WhatsNewGate />
     </>
   );
 }
