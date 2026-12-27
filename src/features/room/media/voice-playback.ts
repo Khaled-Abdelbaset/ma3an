@@ -11,6 +11,16 @@ export type VoicePort = {
   seekTo: (seconds: number) => Promise<void>;
 };
 
+/**
+ * How far into a note a tap on its bars points, 0 to 1. `x` is from the left edge; the bars start
+ * at the right in right-to-left. Never the very end, which would only finish the note.
+ */
+export function seekShare(x: number, width: number, rtl: boolean): number {
+  if (width <= 0) return 0;
+  const share = (rtl ? width - x : x) / width;
+  return Math.min(0.98, Math.max(0, share));
+}
+
 /** Pauses the voice that last asked to play; null when none is left. */
 let pauseCurrent: (() => void) | null = null;
 
@@ -28,6 +38,12 @@ export function createVoiceControl(player: VoicePort) {
       player.play();
     },
     pause,
+    /** To the point that was tapped, and on from there. */
+    jump(seconds: number) {
+      claim();
+      void player.seekTo(seconds);
+      player.play();
+    },
     finished() {
       // Android still means to play when a note ends, so rewinding alone would start it over.
       pause();

@@ -1,4 +1,4 @@
-import { createVoiceControl } from './voice-playback';
+import { createVoiceControl, seekShare } from './voice-playback';
 
 /**
  * Behaves as Android's player does: after the last sample it is silent but still means to play,
@@ -70,6 +70,24 @@ describe('voice playback', () => {
     const pause = jest.spyOn(gone, 'pause');
     createVoiceControl(fakePlayer()).play(10);
     expect(pause).not.toHaveBeenCalled();
+  });
+
+  it('jumps to the tapped point and plays from there, stopping any other', () => {
+    const other = fakePlayer();
+    const player = fakePlayer();
+    createVoiceControl(other).play(10);
+    createVoiceControl(player).jump(5);
+    expect(player.currentTime).toBe(5);
+    expect(player.playing).toBe(true);
+    expect(other.playing).toBe(false);
+  });
+
+  it('reads a tap on the bars in both directions', () => {
+    expect(seekShare(30, 120, false)).toBe(0.25);
+    expect(seekShare(30, 120, true)).toBe(0.75);
+    expect(seekShare(-5, 120, false)).toBe(0);
+    expect(seekShare(120, 120, false)).toBe(0.98);
+    expect(seekShare(10, 0, false)).toBe(0);
   });
 
   it('starts over a note left at its very end', () => {

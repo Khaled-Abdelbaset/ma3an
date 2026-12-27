@@ -4,8 +4,8 @@ import {
   useAudioPlayerStatus,
   type AudioPlayer,
 } from 'expo-audio';
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Icon } from '@/components/ui';
 import { MinTarget, Radius, Spacing, hitSlopFor } from '@/constants/theme';
@@ -15,7 +15,7 @@ import { formatNumber } from '@/lib/format';
 
 import { clockText } from '../clock-text';
 import { nextSpeed } from '../logic';
-import { useVoiceControl } from '../voice-playback';
+import { seekShare, useVoiceControl } from '../voice-playback';
 
 type Props = {
   /** The signed link or local file; null until it is known. */
@@ -27,11 +27,15 @@ type Props = {
 
 type TrackProps = { waveform: number[]; played: number };
 
+/** One tap, kept as an object so that the same tap twice is heard twice. */
+type Request = { to: 'play' | 'pause' } | { to: 'jump'; share: number };
+
 function Bars({ waveform, played }: TrackProps) {
   const theme = useTheme();
   const bars = waveform.length > 0 ? waveform : Array.from({ length: 24 }, () => 20);
   return (
-    <View style={styles.bars} accessibilityElementsHidden>
+    // The taps go to the row around the bars, so their place is measured from its edge.
+    <View style={styles.bars} accessibilityElementsHidden pointerEvents="none">
       {bars.map((level, index) => (
         <View
           key={index}
@@ -54,24 +58,49 @@ function applySpeed(player: AudioPlayer, speed: number) {
   player.setPlaybackRate(speed);
 }
 
+/** A tap on the bars jumps to that point; holding them is holding the message. */
+function SeekArea({
+  onSeek,
+  onHold,
+  children,
+}: {
+  onSeek: (share: number) => void;
+  onHold?: () => void;
+  children: React.ReactNode;
+}) {
+  const width = useRef(0);
+  return (
+    <Pressable
+      // Play and pause is the control a screen reader gets.
+      accessible={false}
+      onLayout={(e) => {
+        width.current = e.nativeEvent.layout.width;
+      }}
+      onPress={(e) => onSeek(seekShare(e.nativeEvent.locationX, width.current, I18nManager.isRTL))}
+      onLongPress={onHold}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
 /** Mounted on the first tap only, so a long chat does not hold a player per voice note. */
 function Playing({
   uri,
   durationMs,
   waveform,
   speed,
-  toggled,
+  request,
   onState,
 }: {
   uri: string;
   durationMs: number;
   waveform: number[];
   speed: number;
-  /** Counts the taps on play and pause. */
-  toggled: number;
+  request: Request;
   onState: (playing: boolean) => void;
 }) {
-  const player = useAudioPlayer(uri);
+  const player = useAudioPlayer(uri, { updateInterval: 100 });
   const status = useAudioPlayerStatus(player);
   const control = useVoiceControl(player);
   const total = durationMs / 1000;
@@ -83,10 +112,10 @@ function Playing({
     applySpeed(player, speed);
   }, [player, speed]);
   useEffect(() => {
-    // Odd taps play, even taps pause; a finished note starts over.
-    if (toggled % 2 === 1) control.play(total);
+    if (request.to === 'jump') control.jump(request.share * total);
+    else if (request.to === 'play') control.play(total);
     else control.pause();
-  }, [control, toggled, total]);
+  }, [control, request, total]);
   useEffect(() => {
     onState(status.playing);
   }, [onState, status.playing]);
@@ -101,10 +130,9 @@ function Playing({
 export function VoicePlayer({ uri, durationMs, waveform, onHold }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [toggled, setToggled] = useState(0);
+  const [request, setRequest] = useState<Request | null>(null);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const started = toggled > 0 && uri !== null;
 
   return (
     <View style={styles.row}>
@@ -112,25 +140,32 @@ export function VoicePlayer({ uri, durationMs, waveform, onHold }: Props) {
         accessibilityRole="button"
         accessibilityLabel={t(playing ? 'media.pause' : 'media.play')}
         disabled={uri === null}
-        onPress={() => setToggled((n) => (playing === (n % 2 === 1) ? n + 1 : n + 2))}
+        onPress={() => setRequest({ to: playing ? 'pause' : 'play' })}
         onLongPress={onHold}
         style={[styles.play, { backgroundColor: theme.couple }]}
       >
         <Icon name={playing ? 'pause' : 'play'} size={24} color={theme.onPrimary} />
       </Pressable>
       <View style={styles.track}>
-        {started ? (
-          <Playing
-            uri={uri}
-            durationMs={durationMs}
-            waveform={waveform}
-            speed={speed}
-            toggled={toggled}
-            onState={setPlaying}
-          />
-        ) : (
-          <Bars waveform={waveform} played={0} />
-        )}
+        <SeekArea
+          onSeek={(share) => {
+            if (uri !== null) setRequest({ to: 'jump', share });
+          }}
+          onHold={onHold}
+        >
+          {request && uri !== null ? (
+            <Playing
+              uri={uri}
+              durationMs={durationMs}
+              waveform={waveform}
+              speed={speed}
+              request={request}
+              onState={setPlaying}
+            />
+          ) : (
+            <Bars waveform={waveform} played={0} />
+          )}
+        </SeekArea>
         <AppText variant="caption" color="textSecondary">
           {clockText(durationMs)}
         </AppText>
