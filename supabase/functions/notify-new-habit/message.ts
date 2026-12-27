@@ -62,7 +62,7 @@ export function displayName(
   profileName: string | null | undefined,
   lang: Lang,
 ): string {
-  return nickname?.trim() || profileName?.trim() || (lang === 'ar' ? 'شخص من مساحتك' : 'Someone in your space');
+  return nickname?.trim() || profileName?.trim() || (lang === 'ar' ? 'حد من مساحتك' : 'Someone in your space');
 }
 
 export type MessageInput = {
@@ -77,7 +77,7 @@ export type MessageInput = {
 /** The push text: the space as title, "<name> added a new habit: <habit> <goal>" as body. */
 export function buildMessage(input: MessageInput): { title: string; body: string } {
   const goal = input.kind === 'counter' ? ` ${formatCount(input.target, input.lang)}` : '';
-  const verb = input.lang === 'ar' ? 'أضاف عادة جديدة' : 'added a new habit';
+  const verb = input.lang === 'ar' ? 'ضاف عادة جديدة' : 'added a new habit';
   return {
     title: input.spaceTitle,
     body: `${input.adderName} ${verb}: ${input.habitTitle}${goal}`,

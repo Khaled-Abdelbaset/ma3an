@@ -96,11 +96,11 @@ describe('membersDone', () => {
 
 describe('checkinErrorMessage', () => {
   it('maps known errors and falls back to a generic message', () => {
-    expect(checkinErrorMessage({ message: 'not_member' })).toContain('ليست من مساحاتك');
+    expect(checkinErrorMessage({ message: 'not_member' })).toContain('مش من مساحاتك');
     expect(checkinErrorMessage({ message: 'TypeError: Network request failed' })).toContain(
-      'الإنترنت',
+      'مفيش نت',
     );
-    expect(checkinErrorMessage(null)).toContain('لم نستطع حفظ');
+    expect(checkinErrorMessage(null)).toContain('معرفناش نحفظ');
   });
 });
 

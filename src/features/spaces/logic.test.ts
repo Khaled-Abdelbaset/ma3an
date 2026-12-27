@@ -125,11 +125,11 @@ describe('spaceErrorMessage', () => {
     expect(new Set(messages).size).toBe(3);
   });
   it('falls back to a generic message', () => {
-    expect(spaceErrorMessage({ message: 'boom' })).toContain('غير متوقع');
-    expect(spaceErrorMessage(null)).toContain('غير متوقع');
+    expect(spaceErrorMessage({ message: 'boom' })).toContain('حصلت حاجة غريبة');
+    expect(spaceErrorMessage(null)).toContain('حصلت حاجة غريبة');
   });
   it('detects network failures', () => {
-    expect(spaceErrorMessage({ message: 'Network request failed' })).toContain('الإنترنت');
+    expect(spaceErrorMessage({ message: 'Network request failed' })).toContain('مفيش نت');
   });
 });
 

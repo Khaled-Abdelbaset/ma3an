@@ -2,13 +2,13 @@ import { googleErrorMessage } from './errors';
 
 describe('googleErrorMessage', () => {
   it('explains a cancelled sign-in', () => {
-    expect(googleErrorMessage({ code: 'SIGN_IN_CANCELLED' })).toContain('إلغاء');
-    expect(googleErrorMessage({ code: 12501 })).toContain('إلغاء');
+    expect(googleErrorMessage({ code: 'SIGN_IN_CANCELLED' })).toContain('اتلغى');
+    expect(googleErrorMessage({ code: 12501 })).toContain('اتلغى');
   });
 
   it('explains missing Play Services and a sign-in already in progress', () => {
     expect(googleErrorMessage({ code: 'PLAY_SERVICES_NOT_AVAILABLE' })).toContain('Google Play');
-    expect(googleErrorMessage({ code: 'IN_PROGRESS' })).toContain('جارٍ');
+    expect(googleErrorMessage({ code: 'IN_PROGRESS' })).toContain('بندخّلك');
   });
 
   it('has a message for a missing client id or ID token', () => {
@@ -17,7 +17,7 @@ describe('googleErrorMessage', () => {
   });
 
   it('falls back to the Supabase auth messages', () => {
-    expect(googleErrorMessage({ message: 'Failed to fetch' })).toContain('الإنترنت');
-    expect(googleErrorMessage({ message: 'boom' })).toContain('غير متوقع');
+    expect(googleErrorMessage({ message: 'Failed to fetch' })).toContain('مفيش نت');
+    expect(googleErrorMessage({ message: 'boom' })).toContain('حصلت حاجة غريبة');
   });
 });

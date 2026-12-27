@@ -23,7 +23,7 @@ describe('reminderText', () => {
     setActiveLanguage('ar');
     expect(reminderText('الاستغفار', 'البيت')).toEqual({
       title: 'الاستغفار',
-      body: 'تذكير لطيف من «البيت»',
+      body: 'تذكير خفيف من «البيت»',
     });
   });
   it('follows the app language', () => {

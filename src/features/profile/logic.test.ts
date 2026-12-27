@@ -52,7 +52,7 @@ describe('profileErrorMessage', () => {
   });
   it('does not blame the user for a plain permission-denied error (QA #29)', () => {
     expect(profileErrorMessage({ message: 'permission denied for table nicknames' })).toBe(
-      'حدث خطأ ما، حاول مرة أخرى بعد قليل',
+      'حصلت مشكلة، جرّب تاني كمان شوية',
     );
   });
   it('maps check-constraint failures to "too long"', () => {
@@ -66,7 +66,7 @@ describe('profileErrorMessage', () => {
     );
   });
   it('has a generic fallback', () => {
-    expect(profileErrorMessage(null)).toBe('حدث خطأ ما، حاول مرة أخرى بعد قليل');
+    expect(profileErrorMessage(null)).toBe('حصلت مشكلة، جرّب تاني كمان شوية');
   });
 });
 

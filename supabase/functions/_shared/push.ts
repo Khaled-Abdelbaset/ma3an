@@ -16,7 +16,7 @@ export type ExpoPush = {
 };
 
 const GENERIC: Record<PushLang, { title: string; body: string }> = {
-  ar: { title: 'معًا', body: 'لديك إشعار جديد' },
+  ar: { title: 'معًا', body: 'عندك إشعار جديد' },
   en: { title: 'Ma3an', body: 'You have a new notification' },
 };
 

@@ -35,7 +35,7 @@ describe('notify-status helpers', () => {
   it('says the new status under the receiver’s nickname for the sender', () => {
     expect(
       buildStatusPush({ ...base, lang: 'ar', presetId: 'happy', nickname: 'حبيبي' }),
-    ).toEqual({ title: 'حبيبي', body: 'حالة جديدة: 😊 سعيد' });
+    ).toEqual({ title: 'حبيبي', body: 'حالة جديدة: 😊 مبسوط' });
     expect(buildStatusPush({ ...base, lang: 'en', emoji: '☕', label: 'coffee' })).toEqual({
       title: 'Ali',
       body: 'New status: ☕ coffee',
