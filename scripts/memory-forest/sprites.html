@@ -4,9 +4,10 @@
 <!--
   The painted pieces of the memory forest, from our own code only: the sprite sheet (in the order
   of src/features/memories/forest/sheet.ts), the bark and the meadow ground.
-  `node scripts/render-memory-forest.js` saves them.
+  `node scripts/render-art.js` saves them.
 -->
 <pre id="out"></pre>
+<script src="../envelope/painter.js"></script>
 <script>
   const CELL = 128;
   const COLUMNS = 8;
@@ -257,45 +258,6 @@
     g.bezierCurveTo(s * 0.8, -s * 1.2, s * 1.5, -s * 0.1, 0, s * 0.9);
   }
 
-  function envelope(open) {
-    g.scale(2, 2);
-    shadow(5);
-    g.fillStyle = '#f8efe4';
-    g.beginPath();
-    g.roundRect(-26, -17, 52, 36, 3);
-    g.fill();
-    noShadow();
-    if (open) {
-      g.fillStyle = '#fffaf4';
-      g.fillRect(-19, -27, 38, 28);
-      g.strokeStyle = '#c9a98e';
-      g.lineWidth = 1.4;
-      for (let y = -21; y < -4; y += 6) {
-        g.beginPath();
-        g.moveTo(-13, y);
-        g.lineTo(13, y);
-        g.stroke();
-      }
-    }
-    g.strokeStyle = '#c9a98e';
-    g.lineWidth = 1.6;
-    g.beginPath();
-    g.moveTo(-26, -16);
-    g.lineTo(0, 4);
-    g.lineTo(26, -16);
-    g.stroke();
-    if (!open) {
-      g.fillStyle = '#c8456b';
-      g.beginPath();
-      g.arc(0, 4, 8, 0, TAU);
-      g.fill();
-      g.fillStyle = '#fff';
-      g.translate(0, 4);
-      heartPath(4);
-      g.fill();
-    }
-  }
-
   /** A memory's own leaf, hanging from its stalk with the tip down. */
   function hanging(deep, pale) {
     g.translate(0, -58);
@@ -347,8 +309,8 @@
     heartPath(44);
     g.fill();
   });
-  paint(() => envelope(false));
-  paint(() => envelope(true));
+  paint(() => envelopePainter.envelope(g, -58, -37, 116));
+  paint(() => envelopePainter.envelope(g, -50, -15, 100, { lift: 1, rise: 0.72 }));
   paint(() => {
     for (let i = 0; i < 46; i++) {
       const x = R(-40, 40) * R(0.4, 1);
