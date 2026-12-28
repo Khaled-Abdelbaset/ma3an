@@ -3,7 +3,15 @@ import { useCallback } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Button, EmptyState, OfflineBanner, ScreenHeader } from '@/components/ui';
+import {
+  AppText,
+  EmptyState,
+  OfflineBanner,
+  Entrance,
+  WarmButton,
+  WarmScreen,
+  WarmTitle,
+} from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useTheme } from '@/hooks/use-theme';
@@ -32,9 +40,9 @@ export function DatesScreen({ spaceId }: { spaceId: string }) {
     router.push(`/spaces/${spaceId}/room-date${dateId ? `?dateId=${dateId}` : ''}` as Href);
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
+    <WarmScreen style={{ paddingTop: insets.top }}>
       <View style={styles.header}>
-        <ScreenHeader title={t('dates.title')} onBack={() => router.back()} />
+        <WarmTitle title={t('dates.title')} onBack={() => router.back()} />
       </View>
       <ScrollView contentContainerStyle={styles.list}>
         <OfflineBanner />
@@ -57,26 +65,21 @@ export function DatesScreen({ spaceId }: { spaceId: string }) {
             message={t('dates.emptyMessage')}
           />
         ) : (
-          <DateList dates={data} today={today} onEdit={edit} />
+          <Entrance>
+            <DateList dates={data} today={today} onEdit={edit} />
+          </Entrance>
         )}
       </ScrollView>
       {partnerId ? (
         <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.three }]}>
-          <Button
-            title={t('ourDates.new')}
-            icon="plus"
-            size="lg"
-            fullWidth
-            onPress={() => edit()}
-          />
+          <WarmButton title={t('ourDates.new')} icon="plus" onPress={() => edit()} />
         </View>
       ) : null}
-    </View>
+    </WarmScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
   header: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   list: {
     width: '100%',

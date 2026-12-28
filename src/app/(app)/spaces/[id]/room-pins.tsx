@@ -8,11 +8,13 @@ import {
   AppText,
   Dialog,
   EmptyState,
-  IconButton,
   OfflineBanner,
   type DialogAction,
+  useWarm,
+  WarmScreen,
+  WarmTitle,
 } from '@/components/ui';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { dayLabel } from '@/features/room/day-label';
 import { useQuoteText } from '@/features/room/reply/components/quote-preview';
@@ -21,7 +23,6 @@ import { setPendingJump } from '@/features/room/reply/pending-jump';
 import { setPin } from '@/features/room/reply/pin';
 import { usePins } from '@/features/room/reply/use-reply-data';
 import type { Message } from '@/features/room/types';
-import { ChatTint } from '@/features/room/theme/chat-tint';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -42,6 +43,7 @@ function PinRow({
 }) {
   const { t } = useTranslation();
   const [menu, setMenu] = useState(false);
+  const warm = useWarm();
   const text = useQuoteText(quoteOf(message));
   const day = dayLabel(toLocalDateString(new Date(message.created_at)));
   const body = message.body;
@@ -72,7 +74,11 @@ function PinRow({
         }
         onPress={onOpen}
         onLongPress={() => setMenu(true)}
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.row,
+          { backgroundColor: warm.card },
+          pressed && styles.pressed,
+        ]}
       >
         <AppText variant="caption" color="textSecondary">
           {`${author} · ${day} · ${formatClockTime(message.created_at)}`}
@@ -91,16 +97,6 @@ function PinRow({
   );
 }
 
-export default function RoomPinsScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return (
-    <ChatTint spaceId={id}>
-      <Pins id={id} />
-    </ChatTint>
-  );
-}
-
-/** MA3-11 (SM5): the pinned messages of the Room, newest pin first. Behind the Room's lock. */
 function Pins({ id }: { id: string }) {
   const router = useRouter();
   const theme = useTheme();
@@ -123,17 +119,9 @@ function Pins({ id }: { id: string }) {
   }
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+    <WarmScreen>
       <View style={[styles.header, { paddingTop: insets.top + Spacing.two }]}>
-        <IconButton
-          icon="arrow-left"
-          size={24}
-          accessibilityLabel={t('common.back')}
-          onPress={() => router.back()}
-        />
-        <AppText variant="heading" accessibilityRole="header" style={styles.flex}>
-          {t('reply.pinnedTitle')}
-        </AppText>
+        <WarmTitle title={t('reply.pinnedTitle')} onBack={() => router.back()} />
       </View>
       <View style={styles.body}>
         <OfflineBanner />
@@ -183,22 +171,20 @@ function Pins({ id }: { id: string }) {
         actions={[{ label: t('room.ok'), onPress: () => setFailed(null) }]}
         onDismiss={() => setFailed(null)}
       />
-    </View>
+    </WarmScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  screen: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.two,
-    paddingBottom: Spacing.two,
-  },
+  header: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.two },
   body: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   list: { padding: Spacing.three, gap: Spacing.two },
-  row: { paddingVertical: Spacing.two, gap: Spacing.one },
+  row: { borderRadius: Radius.xl, padding: Spacing.three, gap: Spacing.one },
   pressed: { opacity: 0.6 },
 });
+
+/** MA3-11 (SM5): the pinned messages of the Room, newest pin first. Behind the Room's lock. */
+export default function RoomPinsScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return <Pins id={id} />;
+}

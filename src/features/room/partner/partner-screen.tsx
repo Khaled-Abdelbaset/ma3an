@@ -3,15 +3,23 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Avatar, Icon, ScreenHeader, type IconName } from '@/components/ui';
-import { MaxContentWidth, MinTarget, Radius, Spacing } from '@/constants/theme';
+import {
+  AppText,
+  Avatar,
+  type IconName,
+  Entrance,
+  OptionRow,
+  WarmCard,
+  WarmScreen,
+  WarmTitle,
+} from '@/components/ui';
+import { MaxContentWidth, MinTarget, Spacing } from '@/constants/theme';
 import { useLocalDay, useSpecialDates } from '@/features/dates/use-dates';
 import { ReactionPicker } from '@/features/reactions/components/reaction-picker';
 import { useReactions } from '@/features/reactions/use-reactions';
 import { describeStatus } from '@/features/status/describe';
 import { currentOf } from '@/features/status/logic';
 import { useStatuses } from '@/features/status/use-statuses';
-import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
 
 import { daysOfUs } from '../days-of-us';
@@ -30,31 +38,12 @@ const SHORTCUTS: { place: string; icon: IconName; label: MessageKey }[] = [
   { place: 'date-lock', icon: 'cog-outline', label: 'partner.settings' },
 ];
 
-/** A soft rounded row, no border. */
-function Row({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-    >
-      <Icon name={icon} size={22} color="coupleText" />
-      <AppText variant="bodyStrong" style={styles.flex}>
-        {label}
-      </AppText>
-      <Icon name="chevron-right" size={20} color="textSecondary" />
-    </Pressable>
-  );
-}
-
 /**
  * MA3-322: my partner's page, opened from the chat header: who they are to me, how they are,
  * our days, and the ways into what we keep. The name is my nickname for them, private to me.
  */
 export function PartnerScreen({ spaceId }: { spaceId: string }) {
   const router = useRouter();
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { partnerId, partnerName, partnerAvatar, partnerRealName } = useCoupleRoom(spaceId);
@@ -71,78 +60,77 @@ export function PartnerScreen({ spaceId }: { spaceId: string }) {
   const go = (place: string) => router.push(`/spaces/${spaceId}/${place}` as Href);
 
   return (
-    <ScrollView
-      style={{ backgroundColor: theme.background }}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
-      ]}
-    >
-      <ScreenHeader
-        title={t('partner.title', { name: partnerName })}
-        onBack={() => router.back()}
-      />
-      <View style={styles.who}>
-        <Avatar name={partnerName} uri={partnerAvatar} size={PICTURE} />
-        <AppText variant="title" accessibilityRole="header" style={styles.center}>
-          {partnerName}
-        </AppText>
-        {partnerRealName && partnerRealName !== partnerName ? (
-          <AppText variant="caption" color="textSecondary">
-            {t('partner.realName', { name: partnerRealName })}
+    <WarmScreen>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
+        ]}
+      >
+        <WarmTitle title={t('partner.title', { name: partnerName })} onBack={() => router.back()} />
+        <Entrance style={styles.who}>
+          <Avatar name={partnerName} uri={partnerAvatar} size={PICTURE} />
+          <AppText variant="title" accessibilityRole="header" style={styles.center}>
+            {partnerName}
           </AppText>
-        ) : null}
-      </View>
-
-      <View style={[styles.status, { backgroundColor: theme.blush }]}>
-        <Pressable
-          accessibilityRole={current ? 'button' : 'text'}
-          accessibilityLabel={t('mood.a11yTheirs', {
-            name: partnerName,
-            status: status?.label ?? t('mood.none'),
-          })}
-          accessibilityHint={current ? t('reaction.hintStatus') : undefined}
-          disabled={!current}
-          onPress={() => setReacting((open) => !open)}
-          style={styles.statusLine}
-        >
-          {status ? (
-            <AppText allowFontScaling={false} style={styles.emoji}>
-              {status.emoji}
+          {partnerRealName && partnerRealName !== partnerName ? (
+            <AppText variant="caption" color="textSecondary">
+              {t('partner.realName', { name: partnerRealName })}
             </AppText>
           ) : null}
-          <AppText variant="bodyStrong" color="onBlush" style={styles.center}>
-            {status?.label ?? t('partner.noStatus')}
-          </AppText>
-          {mine ? <AppText>{mine}</AppText> : null}
-        </Pressable>
-        {reacting && current ? (
-          <ReactionPicker
-            mine={mine}
-            onPick={(emoji) => {
-              setReacting(false);
-              reactions.toggle({ type: 'status', id: current.id }, emoji);
-            }}
-          />
-        ) : null}
-      </View>
+        </Entrance>
 
-      <Row
-        icon="calendar-heart-outline"
-        label={together ?? t('dates.title')}
-        onPress={() => go('room-dates')}
-      />
-      <View style={styles.list}>
-        {SHORTCUTS.map(({ place, icon, label }) => (
-          <Row key={place} icon={icon} label={t(label)} onPress={() => go(place)} />
-        ))}
-      </View>
-    </ScrollView>
+        <Entrance index={1}>
+          <WarmCard tint style={styles.status}>
+            <Pressable
+              accessibilityRole={current ? 'button' : 'text'}
+              accessibilityLabel={t('mood.a11yTheirs', {
+                name: partnerName,
+                status: status?.label ?? t('mood.none'),
+              })}
+              accessibilityHint={current ? t('reaction.hintStatus') : undefined}
+              disabled={!current}
+              onPress={() => setReacting((open) => !open)}
+              style={styles.statusLine}
+            >
+              {status ? (
+                <AppText allowFontScaling={false} style={styles.emoji}>
+                  {status.emoji}
+                </AppText>
+              ) : null}
+              <AppText variant="bodyStrong" color="onBlush" style={styles.center}>
+                {status?.label ?? t('partner.noStatus')}
+              </AppText>
+              {mine ? <AppText>{mine}</AppText> : null}
+            </Pressable>
+            {reacting && current ? (
+              <ReactionPicker
+                mine={mine}
+                onPick={(emoji) => {
+                  setReacting(false);
+                  reactions.toggle({ type: 'status', id: current.id }, emoji);
+                }}
+              />
+            ) : null}
+          </WarmCard>
+        </Entrance>
+
+        <OptionRow
+          icon="calendar-heart-outline"
+          title={together ?? t('dates.title')}
+          onPress={() => go('room-dates')}
+        />
+        <View style={styles.list}>
+          {SHORTCUTS.map(({ place, icon, label }) => (
+            <OptionRow key={place} icon={icon} title={t(label)} onPress={() => go(place)} />
+          ))}
+        </View>
+      </ScrollView>
+    </WarmScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   content: {
     width: '100%',
     maxWidth: MaxContentWidth,
@@ -152,7 +140,7 @@ const styles = StyleSheet.create({
   },
   who: { alignItems: 'center', gap: Spacing.one },
   center: { textAlign: 'center' },
-  status: { borderRadius: Radius.xl, padding: Spacing.snug, gap: Spacing.two },
+  status: { gap: Spacing.two },
   statusLine: {
     minHeight: MinTarget,
     flexDirection: 'row',
@@ -162,12 +150,4 @@ const styles = StyleSheet.create({
   },
   emoji: { fontSize: 28, lineHeight: 36 },
   list: { gap: Spacing.two },
-  row: {
-    minHeight: MinTarget + Spacing.two,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingHorizontal: Spacing.one,
-  },
-  pressed: { opacity: 0.85 },
 });

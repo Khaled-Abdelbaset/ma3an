@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Icon } from '@/components/ui';
+import { AppText, Icon, useWarm } from '@/components/ui';
 import { Radius, Sizes, Spacing, hitSlopFor } from '@/constants/theme';
 import { Envelope } from '@/features/secret/components/envelope';
 import { useTheme } from '@/hooks/use-theme';
@@ -37,10 +37,10 @@ type Props = {
 
 /** A scheduled message as a little letter. A tap opens it; its actions stay outside that tap. */
 export function LetterCard({ body, status, read, onOpen, children, actions }: Props) {
-  const theme = useTheme();
+  const warm = useWarm();
   const { t } = useTranslation();
   return (
-    <View style={[styles.card, { backgroundColor: theme.coupleSoft }]}>
+    <View style={[styles.card, { backgroundColor: warm.card }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityHint={t('later.letter.open')}

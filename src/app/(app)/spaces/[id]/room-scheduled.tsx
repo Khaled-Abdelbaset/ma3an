@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useNavigation, useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -8,13 +8,14 @@ import {
   Banner,
   Dialog,
   EmptyState,
-  Icon,
-  ScreenHeader,
   SegmentedControl,
   Skeleton,
+  Entrance,
+  WarmButton,
+  WarmScreen,
+  WarmTitle,
 } from '@/components/ui';
-import { MaxContentWidth, Radius, Sizes, Spacing, elevation } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { deleteScheduled, setScheduledPaused, type Scheduled } from '@/features/room/scheduled/api';
 import {
   DeliveredList,
@@ -31,7 +32,6 @@ import {
 import { useDelivered } from '@/features/room/scheduled/use-delivered';
 import { useScheduled } from '@/features/room/scheduled/use-scheduled';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
-import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
 /**
@@ -45,8 +45,6 @@ export default function ScheduledMessagesScreen() {
   const { id, open } = params;
   const navigation = useNavigation();
   const router = useRouter();
-  const theme = useTheme();
-  const dark = useColorScheme() === 'dark';
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { partnerName } = useCoupleRoom(id);
@@ -130,7 +128,7 @@ export default function ScheduledMessagesScreen() {
   });
 
   return (
-    <View style={[styles.flex, { backgroundColor: theme.background }]}>
+    <WarmScreen>
       <ScrollView
         // Hidden from screen readers while a message covers it.
         importantForAccessibility={letter ? 'no-hide-descendants' : 'auto'}
@@ -143,7 +141,7 @@ export default function ScheduledMessagesScreen() {
           },
         ]}
       >
-        <ScreenHeader title={t('later.title')} onBack={() => router.back()} />
+        <WarmTitle title={t('later.title')} onBack={() => router.back()} />
         <SegmentedControl
           options={[
             { value: 'pending', label: t('later.tab.pending') },
@@ -190,32 +188,38 @@ export default function ScheduledMessagesScreen() {
             <AppText variant="caption" color="textSecondary">
               {countLabel(list.length)}
             </AppText>
-            {list.map((row) => (
-              <LetterCard
-                key={row.id}
-                body={row.body}
-                status={row.status === 'active' ? 'waiting' : 'paused'}
-                read={false}
-                onOpen={() => setTapped(scheduledLetter(row))}
-                actions={
-                  <>
-                    <CardAction label={t('common.edit')} onPress={() => edit(row)} />
-                    <CardAction
-                      label={t(row.status === 'active' ? 'later.pause' : 'later.resume')}
-                      busy={busy === row.id}
-                      onPress={() =>
-                        void run(row.id, () => setScheduledPaused(row.id, row.status === 'active'))
-                      }
-                    />
-                    <CardAction label={t('common.delete')} onPress={() => setCancelling(row.id)} />
-                  </>
-                }
-              >
-                {when(row) ? <AppText variant="label">{when(row)}</AppText> : null}
-                <AppText variant="caption" color="textSecondary">
-                  {describeRepeat(row.repeat, row.weekdays, row.until_date)}
-                </AppText>
-              </LetterCard>
+            {list.map((row, index) => (
+              <Entrance key={row.id} index={index}>
+                <LetterCard
+                  body={row.body}
+                  status={row.status === 'active' ? 'waiting' : 'paused'}
+                  read={false}
+                  onOpen={() => setTapped(scheduledLetter(row))}
+                  actions={
+                    <>
+                      <CardAction label={t('common.edit')} onPress={() => edit(row)} />
+                      <CardAction
+                        label={t(row.status === 'active' ? 'later.pause' : 'later.resume')}
+                        busy={busy === row.id}
+                        onPress={() =>
+                          void run(row.id, () =>
+                            setScheduledPaused(row.id, row.status === 'active'),
+                          )
+                        }
+                      />
+                      <CardAction
+                        label={t('common.delete')}
+                        onPress={() => setCancelling(row.id)}
+                      />
+                    </>
+                  }
+                >
+                  {when(row) ? <AppText variant="label">{when(row)}</AppText> : null}
+                  <AppText variant="caption" color="textSecondary">
+                    {describeRepeat(row.repeat, row.weekdays, row.until_date)}
+                  </AppText>
+                </LetterCard>
+              </Entrance>
             ))}
           </>
         )}
@@ -225,22 +229,7 @@ export default function ScheduledMessagesScreen() {
           pointerEvents="box-none"
           style={[styles.floating, { bottom: insets.bottom + Spacing.three }]}
         >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('later.new')}
-            onPress={write}
-            style={({ pressed }) => [
-              styles.write,
-              { backgroundColor: theme.couple },
-              elevation('mid', dark),
-              pressed && styles.pressed,
-            ]}
-          >
-            <Icon name="clock-plus-outline" size={22} color={theme.onPrimary} />
-            <AppText variant="bodyStrong" style={{ color: theme.onPrimary }}>
-              {t('later.new')}
-            </AppText>
-          </Pressable>
+          <WarmButton title={t('later.new')} icon="clock-plus-outline" onPress={write} />
         </View>
       ) : null}
       {letter ? <LetterPopup key={letter.id} letter={letter} onClose={closeLetter} /> : null}
@@ -262,7 +251,7 @@ export default function ScheduledMessagesScreen() {
           { label: t('later.keep'), variant: 'ghost', onPress: () => setCancelling(null) },
         ]}
       />
-    </View>
+    </WarmScreen>
   );
 }
 
@@ -276,13 +265,4 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
   floating: { position: 'absolute', start: 0, end: 0, alignItems: 'center' },
-  write: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    minHeight: Sizes.buttonPrimary + Spacing.two,
-    paddingHorizontal: Spacing.four,
-    borderRadius: Radius.pill,
-  },
-  pressed: { opacity: 0.85 },
 });

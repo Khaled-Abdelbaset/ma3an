@@ -11,8 +11,11 @@ import {
   Dialog,
   Icon,
   ProgressRing,
-  ScreenHeader,
   type IconName,
+  Entrance,
+  WarmCard,
+  WarmScreen,
+  WarmTitle,
 } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
@@ -77,93 +80,98 @@ export function StorageScreen({ spaceId }: { spaceId: string }) {
   }
 
   return (
-    <ScrollView
-      style={{ backgroundColor: theme.background }}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
-      ]}
-    >
-      <ScreenHeader title={t('media.storage.title')} onBack={() => router.back()} />
-      {usage.error ? <Banner tone="error" message={usage.error.message} /> : null}
-      {!data ? (
-        usage.isPending ? (
-          <ActivityIndicator color={theme.primary} accessibilityLabel={t('polish.loading')} />
-        ) : (
-          <Button title={t('common.retry')} onPress={() => void usage.refetch()} />
-        )
-      ) : (
-        <>
-          <View style={styles.ring}>
-            <ProgressRing
-              progress={Math.min(1, data.percent / 100)}
-              size={160}
-              color={level === 'ok' ? theme.couple : theme.error}
-              accessibilityLabel={t('media.storage.used', {
-                percent: formatNumber(Math.min(data.percent, 100)),
-              })}
-            />
-            <AppText style={styles.center}>
-              {t('media.storage.used', { percent: formatNumber(Math.min(data.percent, 100)) })}
-            </AppText>
-          </View>
-          {level !== 'ok' ? (
-            <Banner
-              tone={level === 'full' ? 'error' : 'warning'}
-              message={t(level === 'full' ? 'media.storage.full' : 'media.storage.warn', {
-                percent: formatNumber(Math.min(data.percent, 100)),
-              })}
-            />
-          ) : null}
-          <View style={styles.lines}>
-            <Line icon="image-outline" label={t('media.storage.photos')} bytes={data.photo_bytes} />
-            <Line
-              icon="microphone-outline"
-              label={t('media.storage.voice')}
-              bytes={data.voice_bytes}
-            />
-            <Line
-              icon="sticker-emoji"
-              label={t('media.storage.stickers')}
-              bytes={data.sticker_bytes}
-            />
-            <Line
-              icon="music-note-outline"
-              label={t('media.storage.sounds')}
-              bytes={data.sound_bytes}
-            />
-          </View>
-          {onPhone.data ? (
-            <Line icon="cellphone" label={t('media.storage.phone')} bytes={onPhone.data} />
-          ) : null}
-          <AppText variant="caption" color="textSecondary">
-            {t('media.storage.budget', {
-              size: formatNumber(megabytes(data.budget_bytes)),
-            })}
-          </AppText>
-          {result ? <Banner tone={result.tone} message={result.text} /> : null}
-          {data.old_voice_bytes > 0 ? (
-            <Button
-              title={t('media.storage.clean')}
-              icon="broom"
-              variant="secondary"
-              loading={busy}
-              onPress={() => setAsking(true)}
-            />
-          ) : null}
-        </>
-      )}
-      <Dialog
-        visible={asking}
-        title={t('media.storage.clean')}
-        message={t('media.storage.cleanHint')}
-        actions={[
-          { label: t('media.storage.cleanConfirm'), variant: 'danger', onPress: clean },
-          { label: t('common.cancel'), variant: 'ghost', onPress: () => setAsking(false) },
+    <WarmScreen>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
         ]}
-        onDismiss={() => setAsking(false)}
-      />
-    </ScrollView>
+      >
+        <WarmTitle title={t('media.storage.title')} onBack={() => router.back()} />
+        {usage.error ? <Banner tone="error" message={usage.error.message} /> : null}
+        {!data ? (
+          usage.isPending ? (
+            <ActivityIndicator color={theme.primary} accessibilityLabel={t('polish.loading')} />
+          ) : (
+            <Button title={t('common.retry')} onPress={() => void usage.refetch()} />
+          )
+        ) : (
+          <>
+            <Entrance style={styles.ring}>
+              <ProgressRing
+                progress={Math.min(1, data.percent / 100)}
+                size={160}
+                color={level === 'ok' ? theme.couple : theme.error}
+                accessibilityLabel={t('media.storage.used', {
+                  percent: formatNumber(Math.min(data.percent, 100)),
+                })}
+              />
+              <AppText style={styles.center}>
+                {t('media.storage.used', { percent: formatNumber(Math.min(data.percent, 100)) })}
+              </AppText>
+            </Entrance>
+            {level !== 'ok' ? (
+              <Banner
+                tone={level === 'full' ? 'error' : 'warning'}
+                message={t(level === 'full' ? 'media.storage.full' : 'media.storage.warn', {
+                  percent: formatNumber(Math.min(data.percent, 100)),
+                })}
+              />
+            ) : null}
+            <WarmCard style={styles.lines}>
+              <Line
+                icon="image-outline"
+                label={t('media.storage.photos')}
+                bytes={data.photo_bytes}
+              />
+              <Line
+                icon="microphone-outline"
+                label={t('media.storage.voice')}
+                bytes={data.voice_bytes}
+              />
+              <Line
+                icon="sticker-emoji"
+                label={t('media.storage.stickers')}
+                bytes={data.sticker_bytes}
+              />
+              <Line
+                icon="music-note-outline"
+                label={t('media.storage.sounds')}
+                bytes={data.sound_bytes}
+              />
+            </WarmCard>
+            {onPhone.data ? (
+              <Line icon="cellphone" label={t('media.storage.phone')} bytes={onPhone.data} />
+            ) : null}
+            <AppText variant="caption" color="textSecondary">
+              {t('media.storage.budget', {
+                size: formatNumber(megabytes(data.budget_bytes)),
+              })}
+            </AppText>
+            {result ? <Banner tone={result.tone} message={result.text} /> : null}
+            {data.old_voice_bytes > 0 ? (
+              <Button
+                title={t('media.storage.clean')}
+                icon="broom"
+                variant="secondary"
+                loading={busy}
+                onPress={() => setAsking(true)}
+              />
+            ) : null}
+          </>
+        )}
+        <Dialog
+          visible={asking}
+          title={t('media.storage.clean')}
+          message={t('media.storage.cleanHint')}
+          actions={[
+            { label: t('media.storage.cleanConfirm'), variant: 'danger', onPress: clean },
+            { label: t('common.cancel'), variant: 'ghost', onPress: () => setAsking(false) },
+          ]}
+          onDismiss={() => setAsking(false)}
+        />
+      </ScrollView>
+    </WarmScreen>
   );
 }
 

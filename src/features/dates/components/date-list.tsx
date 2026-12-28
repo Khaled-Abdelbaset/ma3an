@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Icon } from '@/components/ui';
+import { AppText, Icon, useWarm } from '@/components/ui';
 import { Radius, Spacing, type ThemeColors } from '@/constants/theme';
 import { formatReminderTime, parseRemindAt } from '@/features/reminders/time';
 import { useTheme } from '@/hooks/use-theme';
@@ -53,6 +53,7 @@ export function IconCircle({ icon, size }: { icon: DateIcon; size: number }) {
 /** A date that is today: a large card of its own. */
 function TodayCard({ view, now, onPress }: { view: DateView; now: Date; onPress: () => void }) {
   const theme = useTheme();
+  const warm = useWarm();
   const { t } = useTranslation();
   const timeText = useTimeText();
   const { title, time, icon } = view.date;
@@ -78,7 +79,7 @@ function TodayCard({ view, now, onPress }: { view: DateView; now: Date; onPress:
       onPress={onPress}
       style={({ pressed }) => [
         styles.today,
-        { backgroundColor: theme.blush },
+        { backgroundColor: warm.cardSelected },
         pressed && styles.pressed,
       ]}
     >
@@ -111,6 +112,7 @@ function TodayCard({ view, now, onPress }: { view: DateView; now: Date; onPress:
 /** A ticket: its day on the stub, then what it is and how far off. */
 function Ticket({ view, today, onPress }: { view: DateView; today: string; onPress: () => void }) {
   const theme = useTheme();
+  const warm = useWarm();
   const { t, formatNumber } = useTranslation();
   const timeText = useTimeText();
   const { title, time, icon, kind, date } = view.date;
@@ -135,7 +137,7 @@ function Ticket({ view, today, onPress }: { view: DateView; today: string; onPre
       onPress={onPress}
       style={({ pressed }) => [
         styles.ticket,
-        { backgroundColor: theme.surfaceSoft },
+        { backgroundColor: warm.card },
         passed && styles.passed,
         pressed && styles.pressed,
       ]}
