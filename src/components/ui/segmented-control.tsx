@@ -16,6 +16,8 @@ export type SegmentedControlProps<T extends string> = {
   /** Spoken name of the whole group, e.g. "Type". */
   accessibilityLabel?: string;
   disabled?: boolean;
+  /** Shows each option's icon alone; its label is still spoken. */
+  iconOnly?: boolean;
 };
 
 /** Two to four mutually exclusive options in one pill-shaped track. The chosen one is raised. */
@@ -25,6 +27,7 @@ export function SegmentedControl<T extends string>({
   onChange,
   accessibilityLabel,
   disabled = false,
+  iconOnly = false,
 }: SegmentedControlProps<T>) {
   const theme = useTheme();
   const tone = useSoftTone();
@@ -60,10 +63,12 @@ export function SegmentedControl<T extends string>({
               disabled && styles.disabled,
             ]}
           >
-            {option.icon ? <Icon name={option.icon} size={16} color={fg} /> : null}
-            <AppText variant="label" style={{ color: fg }}>
-              {option.label}
-            </AppText>
+            {option.icon ? <Icon name={option.icon} size={iconOnly ? 22 : 16} color={fg} /> : null}
+            {iconOnly && option.icon ? null : (
+              <AppText variant="label" style={{ color: fg }}>
+                {option.label}
+              </AppText>
+            )}
           </Pressable>
         );
       })}

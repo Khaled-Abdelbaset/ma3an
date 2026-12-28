@@ -56,10 +56,11 @@ export function ChatPanel({
             accessibilityLabel={t('panel.tabs')}
             value={tab}
             onChange={setTab}
+            iconOnly
             options={[
-              { value: 'emoji', label: t('panel.emoji') },
-              { value: 'stickers', label: t('panel.stickers') },
-              { value: 'sounds', label: t('panel.sounds') },
+              { value: 'emoji', label: t('panel.emoji'), icon: 'emoticon-happy-outline' },
+              { value: 'stickers', label: t('panel.stickers'), icon: 'sticker-emoji' },
+              { value: 'sounds', label: t('panel.sounds'), icon: 'music-note' },
             ]}
           />
         </View>
