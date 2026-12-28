@@ -7,27 +7,29 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import {
-  Animated,
-  StyleSheet,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from 'react-native';
+import { StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import {
   GestureDetector,
   GestureHandlerRootView,
   usePanGesture,
 } from 'react-native-gesture-handler';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { useScreenReader } from '@/hooks/use-screen-reader';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
-import { easingFor, motion, useMotion } from '@/lib/motion';
+import { easing, motion, useMotion } from '@/lib/motion';
 
 import { panelMove, panelSlides } from './drawer-motion';
-import { dragPosition, settle, type Stop } from './sheet-drag';
+import { settle, type Stop } from './sheet-drag';
 
 type Props = {
   open: boolean;
@@ -117,16 +119,16 @@ export function Drawer({
   const theme = useTheme();
   const { policy } = useMotion();
   const screenReader = useScreenReader();
-  const [height] = useState(() => new Animated.Value(rest));
+  // Sized on the UI thread: the finger and the panel move in the same frame.
+  const height = useSharedValue(rest);
+  const sized = useAnimatedStyle(() => ({ height: height.get() }));
   const [drawn, setDrawn] = useState(open);
   const [wasOpen, setWasOpen] = useState(open);
   const [stop, setStop] = useState<Stop>('half');
   const [atTop, setAtTop] = useState(true);
   const [typing, setTyping] = useState(false);
-  /** From the first drag until it rests: the content keeps its full height, only clipped. */
-  const [held, setHeld] = useState(false);
   /** The finger has it: nothing else may move it. */
-  const dragging = useRef(false);
+  const dragging = useSharedValue(false);
   /** Goes up to send a drawer let go of back to where it rests. */
   const [settled, setSettled] = useState(0);
   if (open !== wasOpen) {
@@ -148,36 +150,34 @@ export function Drawer({
   const move = panelMove({ open, keyboardOpen, keyboardComing, typing });
   /** The keyboard was up for the words when the drawer was asked for. */
   const fromKeyboard = useRef(false);
-  const now = useRef(rest);
-  useEffect(() => {
-    const id = height.addListener(({ value }) => (now.current = value));
-    return () => height.removeListener(id);
-  }, [height]);
-
   useEffect(() => {
     if (open && keyboardOpen && !typing) fromKeyboard.current = true;
-    if (dragging.current) return;
+    if (dragging.get()) return;
     if (move === 'keep') {
       // Giving way to the keyboard: a tall drawer first comes down to its low height.
-      if (!open && now.current > lowest + inset) height.setValue(lowest + inset);
+      if (!open && height.get() > lowest + inset) height.set(lowest + inset);
       return;
     }
     const slide = policy.transforms && panelSlides(keyboardOpen, fromKeyboard.current);
     fromKeyboard.current = false;
-    const animation = Animated.timing(height, {
-      toValue: move === 'panel' ? current : rest,
-      duration: slide && (move === 'panel' || drawn) ? motion.base : 0,
-      easing: easingFor('standard'),
-      useNativeDriver: false,
-    });
-    animation.start(({ finished }) => {
-      if (finished) setHeld(false);
-      if (finished && move === 'rest' && drawn) {
-        setDrawn(false);
-        onClosed?.();
-      }
-    });
-    return () => animation.stop();
+    const shut = move === 'rest' && drawn;
+    const done = () => {
+      setDrawn(false);
+      onClosed?.();
+    };
+    const to = move === 'panel' ? current : rest;
+    const duration = slide && (move === 'panel' || drawn) ? motion.base : 0;
+    if (duration === 0) {
+      height.set(to);
+      if (shut) done();
+      return;
+    }
+    height.set(
+      withTiming(to, { duration, easing: Easing.bezier(...easing.standard) }, (finished) => {
+        if (finished && shut) scheduleOnRN(done);
+      }),
+    );
+    return () => cancelAnimation(height);
     // `onClosed` is called, not a trigger.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [move, open, keyboardOpen, typing, current, rest, drawn, height, settled, policy.transforms]);
@@ -202,7 +202,7 @@ export function Drawer({
   const context = useMemo(() => ({ ...actions, scrollable }), [actions, scrollable]);
 
   /** Where the finger has it, as dp below `high`. */
-  const position = useRef(0);
+  const position = useSharedValue(0);
   const from: Stop = growth !== null && stop === 'full' ? 'full' : 'half';
   const top = growth === null ? lowest : high;
   const restOf = (at: Stop) => (growth !== null && at === 'half' ? growth : 0);
@@ -210,23 +210,13 @@ export function Drawer({
   // Both pans share these. Each is named in the pan's own object: the Worklets Babel plugin
   // cannot build a release bundle from a spread one.
   const failOffsetX: [number, number] = [-DRAG_SLOP * 3, DRAG_SLOP * 3];
-  const onActivate = () => {
-    dragging.current = true;
-    setHeld(true);
-    height.stopAnimation();
-    position.current = restOf(from);
-  };
-  const onUpdate = (e: { translationY: number }) => {
-    position.current = dragPosition(restOf(from), e.translationY, false);
-    height.setValue(Math.max(0, top - position.current) + inset);
-  };
-  const onDeactivate = (e: { velocityY: number; canceled: boolean }) => {
-    dragging.current = false;
-    const next = e.canceled
+  const start = restOf(from);
+  const release = (at: number, velocityY: number, canceled: boolean) => {
+    const next = canceled
       ? from
       : settle({
-          position: position.current,
-          velocityY: e.velocityY,
+          position: at,
+          velocityY,
           // With one stop it is both the top and the lowest.
           from: growth === null ? 'full' : from,
           half: growth,
@@ -242,10 +232,25 @@ export function Drawer({
     }
   };
 
+  const onActivate = () => {
+    'worklet';
+    dragging.set(true);
+    cancelAnimation(height);
+    position.set(start);
+  };
+  const onUpdate = (e: { translationY: number }) => {
+    'worklet';
+    // The same as `dragPosition`: with the finger, never above full height.
+    position.set(Math.max(0, start + e.translationY));
+    height.set(Math.max(0, top - position.get()) + inset);
+  };
+  const onDeactivate = (e: { velocityY: number; canceled: boolean }) => {
+    'worklet';
+    dragging.set(false);
+    scheduleOnRN(release, position.get(), e.velocityY, e.canceled);
+  };
+
   const handlePan = usePanGesture({
-    // The callbacks drive an Animated value and call React state, so they stay on the JS thread.
-    runOnJS: true,
-    disableReanimated: true,
     failOffsetX,
     onActivate,
     onUpdate,
@@ -255,9 +260,6 @@ export function Drawer({
   });
   // Over a list that scrolls, only a downward pull from its top is the drawer's.
   const contentPan = usePanGesture({
-    // The callbacks drive an Animated value and call React state, so they stay on the JS thread.
-    runOnJS: true,
-    disableReanimated: true,
     failOffsetX,
     onActivate,
     onUpdate,
@@ -270,17 +272,10 @@ export function Drawer({
   return (
     <GestureHandlerRootView style={styles.gestureRoot}>
       <Animated.View
-        style={[styles.drawer, { height }, drawn && color ? { backgroundColor: color } : null]}
+        style={[styles.drawer, sized, drawn && color ? { backgroundColor: color } : null]}
       >
         {drawn ? (
-          <View
-            style={[
-              styles.content,
-              { minHeight: lowest + inset, paddingBottom: inset },
-              // Resizing the stickers on every frame of a drag is what made it shake.
-              held && { flex: 0, height: top + inset },
-            ]}
-          >
+          <View style={[styles.content, { minHeight: lowest + inset, paddingBottom: inset }]}>
             <GestureDetector gesture={handlePan}>
               <View
                 accessible
