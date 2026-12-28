@@ -183,6 +183,17 @@ function Form({
                 <Image source={{ uri: photo.uri }} style={styles.photo} contentFit="cover" />
               ) : null}
               {voice ? <VoicePlay uri={voice.uri} /> : null}
+              {photo || voice ? (
+                <Button
+                  title={t(photo ? 'sit.add.removePhoto' : 'sit.add.removeVoice')}
+                  icon="trash-can-outline"
+                  variant="dangerText"
+                  onPress={() => {
+                    setPhoto(null);
+                    setVoice(null);
+                  }}
+                />
+              ) : null}
             </>
           )}
           <SwitchRow
