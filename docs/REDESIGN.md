@@ -32,7 +32,6 @@ First user: the secret note flow, `src/features/secret/components/secret-flow.ts
 Adding forms (done: special date, memory and memory letter, monthly moment add and setup, scheduled message, sound, new space, join by code, new and join Room):
 
 - New habit and edit habit (`app/(app)/habit`, `features/habits`)
-- Later letter (`features/room/later-letter`)
 - The Our dates list (`our-dates`)
 
 Screens:
