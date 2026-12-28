@@ -69,6 +69,8 @@ declare
   photo_file constant uuid := '30000000-0000-0000-0000-000000000001';
   photo_file2 constant uuid := '30000000-0000-0000-0000-000000000002';
   big_file constant uuid := '30000000-0000-0000-0000-000000000003';
+  a_top constant uuid := '20000000-0000-0000-0000-00000000000a';
+  top_file constant uuid := '30000000-0000-0000-0000-000000000004';
   y constant integer := 2026;
   r uuid; code text; w record; answer jsonb;
 begin
@@ -154,6 +156,18 @@ begin
   perform pg_temp.check_('a crown moves to the new photo',
     (select crown is null from public.yearend_items where id = a_photo)
     and (select crown = 1 from public.yearend_items where id = a_photo2));
+  insert into storage.objects (bucket_id, name, owner_id, metadata) values
+    ('room-yearend', r || '/' || top_file || '.bin', a::text, '{"size": 1000}');
+  perform pg_temp.check_('there is no fourth top photo', pg_temp.throws(
+    format('select public.save_yearend_item(%L, %s, %L, %L, 4, %L, 1, null, %L)',
+      r, y, a_top, 'top', 'x', top_file), 'invalid_input'));
+  perform public.save_yearend_item(r, y, a_top, 'top', 1, 'top', 1, null, top_file);
+  perform pg_temp.check_('a separate top photo takes the crowns off',
+    (select count(*) = 0 from public.yearend_items where crown is not null));
+  perform pg_temp.check_('no crowning beside a separate top three', pg_temp.throws(
+    format('select public.set_yearend_crown(%L, 2)', a_photo), 'has_top'));
+  perform public.delete_yearend_item(a_top);
+  perform public.set_yearend_crown(a_photo2, 1);
   perform public.save_yearend_item(r, y, a_wish, 'wish', 0, 'a-wish', 1);
   perform public.save_yearend_item(r, y, a_capsule, 'capsule', 0, 'a-capsule', 1);
   perform public.save_yearend_item(r, y, a_question, 'question', 1, 'a-question', 1);
@@ -189,6 +203,10 @@ begin
     (select count(*) = 0 from public.yearend_items) and (select count(*) = 0 from public.yearend_years)
     and not pg_temp.sees_file(r, photo_file));
 
+  perform pg_temp.act(a);
+  perform pg_temp.check_('who sealed a capsule is not told before the reveal',
+    public.open_yearend(r, 'Africa/Cairo') -> 'years' -> 0 -> 'capsules' = '[]'::jsonb);
+
   -- 11 PM has passed.
   perform pg_temp.admin();
   perform pg_temp.move(r, '-2 days', '-1 minute', '59 minutes');
@@ -196,6 +214,8 @@ begin
   perform pg_temp.check_('at the reveal the partner reads the rest',
     pg_temp.sees(a_letter) and pg_temp.sees(a_photo) and pg_temp.sees(a_photo2));
   perform pg_temp.check_('and its files', pg_temp.sees_file(r, photo_file));
+  perform pg_temp.check_('and that a capsule was sealed, not what it says',
+    public.open_yearend(r, 'Africa/Cairo') -> 'years' -> 0 -> 'capsules' = jsonb_build_array(a));
   perform pg_temp.check_('but no unsaved file', not pg_temp.sees_file(r, big_file));
   perform pg_temp.check_('the wish waits for midnight', not pg_temp.sees(a_wish));
   perform pg_temp.check_('the capsule waits for next year', not pg_temp.sees(a_capsule));
@@ -244,9 +264,9 @@ begin
     (select count(*) = 0 from public.stale_yearend_files()));
   update storage.objects set created_at = now() - interval '2 days' where bucket_id = 'room-yearend';
   perform pg_temp.check_('an old unsaved file is stale',
-    (select count(*) = 1 from public.stale_yearend_files()
-     where name = r || '/' || big_file || '.bin')
-    and (select count(*) = 1 from public.stale_yearend_files()));
+    (select count(*) = 2 from public.stale_yearend_files()
+     where name in (r || '/' || big_file || '.bin', r || '/' || top_file || '.bin'))
+    and (select count(*) = 2 from public.stale_yearend_files()));
 end $$;
 
 select name, ok from results;

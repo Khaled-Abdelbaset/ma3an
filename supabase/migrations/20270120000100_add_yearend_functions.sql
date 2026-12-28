@@ -2,7 +2,7 @@
 -- the server's clock against the year's own instants, so nothing is added or changed after 11 PM.
 --
 -- Errors: not_authenticated, invalid_input, not_couple, no_partner, not_switched, stale_epoch,
--- not_open, closed, taken, answered, not_found, no_file, too_large, storage_full, rate_limited.
+-- not_open, closed, taken, answered, not_found, no_file, too_large, storage_full, rate_limited, has_top.
 
 -- Makes this year's year-end once its window has begun, with the caller's time zone if nobody
 -- opened it before, and returns every year of the Room with the server's time.
@@ -36,7 +36,16 @@ begin
   return jsonb_build_object(
     'now', clock_timestamp(),
     'years', coalesce((
-      select jsonb_agg(to_jsonb(y) - 'space_id' - 'created_at' order by y.year desc)
+      select jsonb_agg(
+        (to_jsonb(y) - 'space_id' - 'created_at') || jsonb_build_object(
+          -- Who sealed a capsule that year, told only from the reveal: the capsule itself waits.
+          'capsules', coalesce((
+            select jsonb_agg(i.author_id) from public.yearend_items i
+            where i.space_id = p_space and i.year = y.year and i.kind = 'capsule'
+              and y.reveal_at <= clock_timestamp()
+              and i.created_at >= private.board_since(p_space)
+          ), '[]'::jsonb))
+        order by y.year desc)
       from public.yearend_years y where y.space_id = p_space
     ), '[]'::jsonb)
   );
@@ -75,6 +84,7 @@ set search_path = ''
 as $$
   select case p_kind
     when 'photo' then 225280 + 33
+    when 'top' then 225280 + 33
     when 'chat' then 409600 + 33
     when 'voice' then 409600 + 33
     when 'song' then 4194304 + 33
@@ -187,12 +197,17 @@ begin
     when unique_violation then raise exception 'taken';
     when check_violation then raise exception 'invalid_input';
   end;
+  -- A top three is one of two things: photos of its own, or crowns on the months.
+  if p_kind = 'top' then
+    update public.yearend_items set crown = null
+    where space_id = p_space and year = p_year and author_id = me and crown is not null;
+  end if;
   return result;
 end;
 $$;
 
 -- Puts one of my photos in my top three (1 to 3), taking the place from the one that had it; null
--- takes it out.
+-- takes it out. Refused (has_top) while the caller has a separate top three.
 create function public.set_yearend_crown(p_id uuid, p_crown integer)
 returns void
 language plpgsql
@@ -208,6 +223,12 @@ begin
   select * into item from public.yearend_items where id = p_id and author_id = me and kind = 'photo';
   if not found then raise exception 'not_found'; end if;
   perform private.lock_yearend(item.space_id, item.year);
+  if p_crown is not null and exists (
+    select 1 from public.yearend_items
+    where space_id = item.space_id and year = item.year and author_id = me and kind = 'top'
+  ) then
+    raise exception 'has_top';
+  end if;
   update public.yearend_items set crown = null
   where space_id = item.space_id and year = item.year and author_id = me and crown = p_crown
     and id <> p_id;

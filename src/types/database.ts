@@ -1296,11 +1296,65 @@ export type Database = {
           },
         ];
       };
+      yearend_items: {
+        Row: {
+          author_id: string;
+          created_at: string;
+          crown: number | null;
+          epoch: number;
+          file_bytes: number | null;
+          file_id: string | null;
+          id: string;
+          kind: string;
+          ref_id: string | null;
+          sealed: string;
+          slot: number;
+          space_id: string;
+          updated_at: string;
+          year: number;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      yearend_years: {
+        Row: {
+          created_at: string;
+          midnight_at: string;
+          opens_at: string;
+          reveal_at: string;
+          space_id: string;
+          time_zone: string;
+          year: number;
+        };
+        ComputedFields: never;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      delete_yearend_item: { Args: { p_id: string }; Returns: undefined };
+      open_yearend: { Args: { p_space: string; p_time_zone: string }; Returns: Json };
+      save_yearend_item: {
+        Args: {
+          p_space: string;
+          p_year: number;
+          p_id: string;
+          p_kind: string;
+          p_slot: number;
+          p_sealed: string;
+          p_epoch: number;
+          p_ref?: string;
+          p_file_id?: string;
+        };
+        Returns: Database['public']['Tables']['yearend_items']['Row'];
+      };
+      set_yearend_crown: { Args: { p_id: string; p_crown: number }; Returns: undefined };
       save_sit_settings: {
         Args: {
           p_space: string;

@@ -31,9 +31,10 @@ create table public.yearend_items (
   year       integer not null,
   author_id  uuid not null references auth.users (id) on delete cascade,
   kind       text not null constraint yearend_items_kind check (kind in (
-               'photo', 'letter', 'chat', 'prediction', 'voice', 'video', 'song', 'word',
+               'photo', 'top', 'letter', 'chat', 'prediction', 'voice', 'video', 'song', 'word',
                'question', 'answer', 'capsule', 'card', 'goal', 'wish')),
-  -- The month of a photo, the number of a question (and of its answer), else 0.
+  -- The month of a photo, the place of a separate top-three photo, the number of a question
+  -- (and of its answer), else 0.
   slot       smallint not null default 0,
   -- The place of a photo in its author's top three.
   crown      smallint check (crown between 1 and 3),
@@ -48,13 +49,13 @@ create table public.yearend_items (
   foreign key (space_id, year) references public.yearend_years (space_id, year) on delete cascade,
   constraint yearend_items_slot check (case
     when kind = 'photo' then slot between 1 and 12
-    when kind in ('question', 'answer') then slot between 1 and 3
+    when kind in ('top', 'question', 'answer') then slot between 1 and 3
     else slot = 0 end),
   constraint yearend_items_crown check (crown is null or kind = 'photo'),
   constraint yearend_items_ref check ((kind = 'answer') = (ref_id is not null)),
   constraint yearend_items_file check (
     (file_id is null) = (file_bytes is null)
-    and (file_id is not null) = (kind in ('photo', 'chat', 'voice', 'video', 'song'))
+    and (file_id is not null) = (kind in ('photo', 'top', 'chat', 'voice', 'video', 'song'))
   ),
   constraint yearend_items_one_slot unique (space_id, year, author_id, kind, slot),
   -- Deferred so two photos can swap places in one function.

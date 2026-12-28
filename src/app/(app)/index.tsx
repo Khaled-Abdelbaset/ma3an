@@ -22,6 +22,7 @@ import { useSession } from '@/features/auth/session-provider';
 import { greetingName } from '@/features/profile/logic';
 import { RoomCard } from '@/features/room/components/room-card';
 import { SitHomeCard } from '@/features/sitdown/components/home-card';
+import { YearHomeCard } from '@/features/yearend/components/home-card';
 import { useMyAvatarUrl, useMyProfileName } from '@/features/profile/use-my-profile';
 import { HomeSpaceRow } from '@/features/spaces/components/home-space-row';
 import {
@@ -137,6 +138,7 @@ export default function SpacesScreen() {
         {/* MA3-322: the Room, apart from the Tasks spaces below. */}
         <RoomCard />
         <SitHomeCard />
+        <YearHomeCard />
 
         {state === 'skeleton' && !loaded ? (
           <View

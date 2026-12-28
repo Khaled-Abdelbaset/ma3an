@@ -11,6 +11,7 @@ import { memoriesFlowAr } from './memories-flow.ar';
 import { ourDatesAr } from './our-dates.ar';
 import { pickerAr } from './picker.ar';
 import { sitDownAr } from './sitdown.ar';
+import { yearAr } from './yearend.ar';
 
 /**
  * Arabic is the source language: `en.ts` must have exactly the same keys (the compiler and
@@ -30,6 +31,7 @@ export const ar = {
   ...ourDatesAr,
   ...pickerAr,
   ...sitDownAr,
+  ...yearAr,
   // What's new after an update; the notes are in whats-new.ts.
   'whatsNew.title': 'في حاجات جديدة لينا',
   'whatsNew.subtitle': 'ظبّطنا ركننا شوية، بصّوا:',

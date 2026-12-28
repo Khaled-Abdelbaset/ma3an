@@ -26,6 +26,8 @@ export async function uploadMedia(
   contentType: 'image/jpeg' | `audio/${string}` | 'application/octet-stream',
   onProgress: (share: number) => void,
   bucket = MEDIA_BUCKET,
+  /** Longer for a large file on a slow line. */
+  timeoutMs = 60_000,
 ): Promise<string | null> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -39,7 +41,7 @@ export async function uploadMedia(
     xhr.setRequestHeader('Content-Type', contentType);
     // The path is new for every file and files never change.
     xhr.setRequestHeader('Cache-Control', 'max-age=31536000');
-    xhr.timeout = 60_000;
+    xhr.timeout = timeoutMs;
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total);
     };
