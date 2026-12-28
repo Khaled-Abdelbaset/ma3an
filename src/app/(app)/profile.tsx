@@ -258,6 +258,14 @@ export default function ProfileScreen() {
           />
 
           <OptionRow
+            icon="history"
+            title={t('updates.title')}
+            detail={t('updates.profileRowHint')}
+            accessibilityLabel={t('updates.title')}
+            onPress={() => router.push('/updates' as Href)}
+          />
+
+          <OptionRow
             icon="file-document-outline"
             title={t('licences.profileRow')}
             detail={t('licences.profileRowHint')}

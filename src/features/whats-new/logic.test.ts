@@ -1,6 +1,6 @@
 import { GROUPS, RELEASES, type Release, type ReleaseNote } from '@/i18n/whats-new';
 
-import { currentRelease, decide, isExistingInstall, SEEN_KEY } from './logic';
+import { currentRelease, decide, history, isExistingInstall, SEEN_KEY } from './logic';
 
 const note = (text: string): ReleaseNote => ({ icon: 'heart', ar: text, en: text });
 const release = (parts: Partial<Release>): Release => ({
@@ -56,18 +56,51 @@ describe('decide', () => {
   });
 });
 
+describe('history', () => {
+  it('lists every release newest first, with its date and only its filled groups', () => {
+    const dated = { ...releases, 2: release({ date: '2026-12-24' }) };
+    expect(history(dated)).toEqual([
+      { version: 12, sections: [{ group: 'fixes', notes: [note('twelve fix')] }] },
+      {
+        version: 11,
+        sections: [
+          { group: 'features', notes: [note('eleven new')] },
+          { group: 'fixes', notes: [note('eleven fix')] },
+        ],
+      },
+      { version: 2, date: '2026-12-24', sections: [] },
+    ]);
+  });
+});
+
 describe('the release notes', () => {
-  it('start after version 10 and have both languages in every line', () => {
-    for (const [number, groups] of Object.entries(RELEASES)) {
-      expect(Number(number)).toBeGreaterThan(10);
-      const notes = GROUPS.flatMap((group) => groups[group]);
-      expect(notes.length).toBeGreaterThan(0);
-      for (const { ar, en } of notes) {
-        expect(ar).toMatch(/[؀-ۿ]/);
+  it('have both languages in every line', () => {
+    for (const groups of Object.values(RELEASES)) {
+      for (const { ar, en } of GROUPS.flatMap((group) => groups[group])) {
+        expect(ar).toMatch(/[\u0600-\u06FF]/);
         expect(en.trim()).not.toBe('');
-        expect(en).not.toMatch(/[؀-ۿ]/);
+        expect(en).not.toMatch(/[\u0600-\u06FF]/);
       }
     }
+  });
+
+  it('say something for every release that has a pop-up', () => {
+    for (const [number, groups] of Object.entries(RELEASES)) {
+      if (Number(number) <= 10) continue;
+      expect(GROUPS.flatMap((group) => groups[group]).length).toBeGreaterThan(0);
+    }
     expect(currentRelease(RELEASES)).toBeGreaterThanOrEqual(11);
+  });
+
+  it('have real dates that never go back as the number grows', () => {
+    const dates = history(RELEASES).flatMap((entry) => (entry.date ? [entry.date] : []));
+    for (const date of dates) {
+      expect(new Date(date).toISOString().slice(0, 10)).toBe(date);
+    }
+    expect(dates).toEqual([...dates].sort().reverse());
+  });
+
+  it('keep the releases before the pop-up out of it', () => {
+    expect(decide(RELEASES, [SEEN_KEY], '1')).toEqual(decide(RELEASES, [SEEN_KEY], '10'));
   });
 });

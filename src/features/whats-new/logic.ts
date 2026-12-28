@@ -37,17 +37,36 @@ export function decide(
   const known = seen !== null && Number.isInteger(stored);
   if (!known && !isExistingInstall(keys)) return { kind: 'remember' };
 
-  const after = known ? stored : LAST_UNTRACKED;
+  // Never older than the pop-up itself: the releases before it are for the updates page.
+  const after = known ? Math.max(stored, LAST_UNTRACKED) : LAST_UNTRACKED;
   const unseen = Object.keys(releases)
     .map(Number)
     .filter((release) => release > after && release <= current)
     .sort((a, b) => b - a);
-  // The groups in their order, each newest first; an empty one is left out.
-  const sections = GROUPS.map((group) => ({
-    group,
-    notes: unseen.flatMap((release) => releases[release][group]),
-  })).filter((section) => section.notes.length > 0);
+  const sections = sectionsOf(unseen.map((release) => releases[release]));
   return sections.length > 0 ? { kind: 'show', sections } : { kind: 'nothing' };
+}
+
+/** The groups in their order, each newest first; an empty one is left out. */
+function sectionsOf(newestFirst: readonly Release[]): Section[] {
+  return GROUPS.map((group) => ({
+    group,
+    notes: newestFirst.flatMap((release) => release[group]),
+  })).filter((section) => section.notes.length > 0);
+}
+
+export type HistoryEntry = { version: number; date?: string; sections: Section[] };
+
+/** Every release, newest first, for the updates page. */
+export function history(releases: Record<number, Release>): HistoryEntry[] {
+  return Object.keys(releases)
+    .map(Number)
+    .sort((a, b) => b - a)
+    .map((version) => ({
+      version,
+      date: releases[version].date,
+      sections: sectionsOf([releases[version]]),
+    }));
 }
 
 export function currentRelease(releases: Record<number, unknown>): number {
