@@ -23,4 +23,6 @@ export const secretsEn: Record<keyof typeof secretsAr, MessageValue> = {
   'secret.voice.play': 'Play',
   'secret.voice.pause': 'Pause',
   'secret.voice.tap': 'Tap the button to hear it',
+  // The warm look: the seal sends.
+  'secret.holdToSend': 'Press and hold the seal to send it',
 };
