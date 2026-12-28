@@ -18,6 +18,12 @@ Read `CLAUDE.md`, `docs/GIT_WORKFLOW.md` and `docs/ROOM_PLAN.md` too.
 
 ## Where things stand
 
+- Current build: **APK version 12** (`ma3an-v12-2026-12-28.apk`): version 11 plus one drawer top bar
+  with a shared search, icon tabs, a thin secret history, 20 second secret voice notes (migration
+  `20270114000000` applied), delete and discard in Our Monthly Moment, pause on lifting from the
+  ear, and a drawer drag fix. 2394 app tests passed. **Nothing has been tried on a phone.** A full
+  redesign (all but the chat) is being discussed, not agreed or built. The older notes below describe
+  earlier versions.
 - Current build: **APK version 11** (`ma3an-v11-2026-12-28.apk`, 76.0 MB): the version 10 QA fixes
   (V10-1 to V10-20), "Our Monthly Moment" (قعدتنا, `docs/SIT_DOWN_PLAN.md`) and the "what's new"
   pop-up (add an entry in `src/i18n/whats-new.ts` for each APK). Migrations `20270113*` are applied;
