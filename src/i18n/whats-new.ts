@@ -24,6 +24,44 @@ export type Release = Record<ReleaseGroup, readonly ReleaseNote[]>;
 const MONTHLY_MOMENT_READY = true;
 
 export const RELEASES: Record<number, Release> = {
+  12: {
+    features: [
+      {
+        icon: 'sticker-emoji',
+        ar: 'درج الستيكرز بقى بشريط صغير، وبحث واحد يلاقي الإيموجي والستيكرز',
+        en: 'A neat bar on the sticker drawer, with one search for emojis and stickers',
+      },
+    ],
+    improvements: [
+      {
+        icon: 'email-outline',
+        ar: 'سجل أسرارنا بقى سطور خفيفة وكلام أبسط',
+        en: 'Our secrets history is now light lines in simpler words',
+      },
+      {
+        icon: 'microphone-outline',
+        ar: 'الرسالة السرية الصوتية بقت لحد عشرين ثانية',
+        en: 'A secret voice note can now be twenty seconds',
+      },
+      {
+        icon: 'delete-outline',
+        ar: 'تقدروا تمسحوا اللي ضفتوه في قعدتنا، أو الصورة قبل ما تحفظوها',
+        en: 'Delete what you added to our Monthly Moment, or a photo before saving',
+      },
+    ],
+    fixes: [
+      {
+        icon: 'volume-off',
+        ar: 'الفويس بيقف لما تبعدوا الموبايل عن ودنكم',
+        en: 'A voice note stops when you take the phone from your ear',
+      },
+      {
+        icon: 'gesture-swipe-vertical',
+        ar: 'درج الستيكرز بقى أنعم وإنتوا بتسحبوه',
+        en: 'The sticker drawer drags more smoothly',
+      },
+    ],
+  },
   11: {
     features: MONTHLY_MOMENT_READY
       ? [
