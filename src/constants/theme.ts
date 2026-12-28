@@ -146,6 +146,53 @@ export const Colors = {
   },
 } as const satisfies { light: ThemeColors; dark: ThemeColors };
 
+/**
+ * The warm evening look (docs/REDESIGN.md): a deep plum with candle-gold and rose glows, or warm
+ * cream in the light theme. Used by the components in `components/ui` that draw it, never by the
+ * chat. Text on the background and the cards is the theme's `text` / `textSecondary`.
+ */
+export const WarmColors = {
+  light: {
+    backgroundTop: '#F8EEDF',
+    backgroundBottom: '#F3E1D3',
+    goldGlow: '#F2B441',
+    roseGlow: '#E0718C',
+    glowOpacity: 0.3,
+    card: 'rgba(255, 248, 235, 0.72)',
+    cardSelected: 'rgba(224, 113, 140, 0.24)',
+    /** `card` as it looks over the background, for contrast checks. */
+    cardSolid: '#FCF5E8',
+    iconDisc: 'rgba(224, 113, 140, 0.18)',
+    accent: '#8C2F40',
+    buttonTop: '#B8455F',
+    buttonBottom: '#9E3350',
+    onButton: '#FFF3E8',
+    paper: '#FFF6E2',
+    ink: '#3A2418',
+    inkMuted: '#7A604C',
+    heart: '#C9526E',
+  },
+  dark: {
+    backgroundTop: '#2B1536',
+    backgroundBottom: '#180B22',
+    goldGlow: '#F5BE5C',
+    roseGlow: '#E8628A',
+    glowOpacity: 0.26,
+    card: 'rgba(255, 224, 236, 0.08)',
+    cardSelected: 'rgba(240, 130, 160, 0.24)',
+    cardSolid: '#3A2545',
+    iconDisc: 'rgba(245, 190, 92, 0.16)',
+    accent: '#F7B4C4',
+    buttonTop: '#F59BB0',
+    buttonBottom: '#E8728F',
+    onButton: '#3A0F1E',
+    paper: '#F1E2C6',
+    ink: '#3A2418',
+    inkMuted: '#6E5543',
+    heart: '#F28FB0',
+  },
+} as const;
+
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 /**
