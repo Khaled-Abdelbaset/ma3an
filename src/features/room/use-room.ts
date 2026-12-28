@@ -29,6 +29,7 @@ import { sendAgain } from './send-again';
 import { refreshDerived } from './refresh-derived';
 import type { Cursor, History, Message, Outgoing } from './types';
 import { useHiddenIds } from './use-delete-message';
+import { keepChatMark, useUnreadLine } from './use-unread-line';
 
 const NO_OUTGOING: Outgoing[] = [];
 
@@ -140,21 +141,6 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     );
   }, [messages, outgoing.data, media.pending, userId, partnerReceipt, t]);
 
-  const lastRead = useRef<string | null>(null);
-  const unreadId = newestFromPartner(messages, userId)?.id;
-  useEffect(() => {
-    if (!active) {
-      // Marked again on the next visit: read receipts may have been switched on meanwhile.
-      lastRead.current = null;
-      return;
-    }
-    if (!unreadId || lastRead.current === unreadId) return;
-    lastRead.current = unreadId;
-    void markRoomRead(spaceId, unreadId).then((ok) => {
-      if (!ok) lastRead.current = null;
-    });
-  }, [active, unreadId, spaceId]);
-
   const room = useMemo(() => ({ client, userId, spaceId }), [client, userId, spaceId]);
   const send = useCallback(
     (text: string, replyTo?: string) => void outbox.send(room, text, replyTo),
@@ -196,6 +182,36 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
     if (hasNextPage && !isFetching) void fetchNextPage();
   }, [hasNextPage, isFetching, fetchNextPage]);
 
+  const { isFetchedAfterMount, isFetchNextPageError } = history;
+  const { ready, place } = useUnreadLine({
+    userId,
+    spaceId,
+    messages,
+    fresh: isFetchedAfterMount && !isFetching && history.data !== undefined,
+    hasOlder: hasNextPage,
+    olderFailed: isFetchNextPageError,
+    pages: history.data?.pages.length ?? 0,
+    loadOlder,
+  });
+  const shown = useMemo(() => place(thread), [place, thread]);
+
+  // Not before the unread line has read where I was: marking moves that place.
+  const lastRead = useRef<string | null>(null);
+  const newest = newestFromPartner(messages, userId);
+  useEffect(() => {
+    if (!active) {
+      // Marked again on the next visit: read receipts may have been switched on meanwhile.
+      lastRead.current = null;
+      return;
+    }
+    if (!ready || !newest || lastRead.current === newest.id) return;
+    lastRead.current = newest.id;
+    keepChatMark(userId, spaceId, newest.created_at);
+    void markRoomRead(spaceId, newest.id).then((ok) => {
+      if (!ok) lastRead.current = null;
+    });
+  }, [active, ready, newest, userId, spaceId]);
+
   /**
    * Makes sure a quoted message is loaded, fetching older pages as needed (MA3-322). The list
    * keeps its place meanwhile, so the screen scrolls only once it is there.
@@ -220,7 +236,7 @@ export function useRoom(spaceId: string, partnerId: string | undefined, active: 
   );
 
   return {
-    thread,
+    thread: shown,
     reach,
     messages,
     /** No history yet and no answer: draw skeletons. */

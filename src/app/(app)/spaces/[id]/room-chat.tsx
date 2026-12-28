@@ -119,6 +119,9 @@ function RoomSkeleton() {
 
 type Viewable = Parameters<NonNullable<FlatListProps<ThreadItem>['onViewableItemsChanged']>>[0];
 
+/** Time for the list to draw the unread line before asking whether it is on screen. */
+const LINE_DRAW_MS = 150;
+
 /** A row counts as in sight as soon as any of it is. Must keep its identity for the list. */
 const VIEWABILITY = { itemVisiblePercentThreshold: 1 };
 
@@ -154,8 +157,11 @@ function RoomChat({ id }: { id: string }) {
   const presence = usePresence(id, theirNewest ?? null);
   const list = useRef<FlatList<ThreadItem>>(null);
   const floatingDay = useRef<FloatingDayHandle>(null);
+  /** The keys of the rows on screen. */
+  const inSight = useRef(new Set<string>());
   // The list refuses a new one of these while it is on screen.
   const seeDay = useCallback(({ viewableItems }: Viewable) => {
+    inSight.current = new Set(viewableItems.map((row) => row.key));
     floatingDay.current?.see(dayOfTop(viewableItems));
   }, []);
   const [stickersOpen, setStickersOpen] = useState(false);
@@ -178,7 +184,22 @@ function RoomChat({ id }: { id: string }) {
   if (keyboardComing && keyboardOpen) setKeyboardComing(false);
   const quotes = useQuotes(id, room.messages);
   const jump = useJump({ list, thread: room.thread, reach: room.reach });
-  const { jumpTo } = jump;
+  const { jumpTo, openAt } = jump;
+  // With many unread messages the chat opens at the line. Not once I have scrolled myself.
+  const scrolled = useRef(false);
+  const lineAt = room.thread.findIndex((item) => item.type === 'unread');
+  const hasLine = lineAt >= 0;
+  const lineIndex = useRef(lineAt);
+  useEffect(() => {
+    lineIndex.current = lineAt;
+  }, [lineAt]);
+  useEffect(() => {
+    if (!hasLine) return;
+    const timer = setTimeout(() => {
+      if (!scrolled.current && !inSight.current.has('unread')) openAt(lineIndex.current);
+    }, LINE_DRAW_MS);
+    return () => clearTimeout(timer);
+  }, [hasLine, openAt]);
   // Back from the pinned list with one chosen.
   useFocusEffect(
     useCallback(() => {
@@ -275,6 +296,12 @@ function RoomChat({ id }: { id: string }) {
       <AppText variant="caption" color="textSecondary" style={styles.day}>
         {dayLabel(item.day)}
       </AppText>
+    ) : item.type === 'unread' ? (
+      <View style={[styles.unread, { backgroundColor: theme.surface }]}>
+        <AppText variant="caption" color="textSecondary">
+          {t('room.unreadLine', { count: item.count })}
+        </AppText>
+      </View>
     ) : (
       <View style={item.replyTo ? styles.replyGroup : null}>
         <SelectableRow
@@ -430,6 +457,7 @@ function RoomChat({ id }: { id: string }) {
                   keyboardShouldPersistTaps="handled"
                   // The reactions follow the selected message: away while it moves.
                   onScrollBeginDrag={() => {
+                    scrolled.current = true;
                     selection.hide();
                     floatingDay.current?.scrolling();
                   }}
@@ -681,6 +709,13 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center' },
   list: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   day: { alignSelf: 'center', paddingVertical: Spacing.two },
+  // Across the chat, past the list's side padding.
+  unread: {
+    alignItems: 'center',
+    marginHorizontal: -Spacing.three,
+    marginVertical: Spacing.two,
+    paddingVertical: Spacing.one,
+  },
   composer: {
     width: '100%',
     maxWidth: MaxContentWidth,

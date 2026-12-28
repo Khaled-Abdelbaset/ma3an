@@ -133,6 +133,27 @@ export async function loadReceipts(spaceId: string): Promise<Result<Receipt[]>> 
   }
 }
 
+/**
+ * The time of the newest message of my partner I have read, kept whatever my read receipts are.
+ * Null when there is none; undefined when the server could not be asked.
+ */
+export async function loadChatMark(
+  spaceId: string,
+  userId: string,
+): Promise<string | null | undefined> {
+  try {
+    const { data, error } = await supabase
+      .from('room_opened')
+      .select('chat_at')
+      .eq('space_id', spaceId)
+      .eq('user_id', userId)
+      .maybeSingle();
+    return error ? undefined : (data?.chat_at ?? null);
+  } catch {
+    return undefined;
+  }
+}
+
 /** "I have read up to this message of my partner." A failure is retried by the next call. */
 export async function markRoomRead(spaceId: string, messageId: string): Promise<boolean> {
   try {

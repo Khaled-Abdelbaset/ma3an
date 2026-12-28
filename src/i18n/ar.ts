@@ -873,6 +873,13 @@ export const ar = {
   'nicknames.couplePlaceholder': 'ضيف لقب',
   // MA3-179: the couple Room
   'room.title': 'الغرفة',
+  'room.unreadLine': {
+    one: 'رسالة جديدة',
+    two: 'رسالتين جداد',
+    few: '{count} رسايل جديدة',
+    many: '{count} رسالة جديدة',
+    other: '{count} رسالة جديدة',
+  },
   'room.emptyTitle': 'ابدأوا بكلمة',
   'room.emptyMessage': 'دي غرفتكم. محدش في التطبيق بيقرا رسايلها غيركم.',
   'room.noPartnerTitle': 'الغرفة مستنية شريكك',

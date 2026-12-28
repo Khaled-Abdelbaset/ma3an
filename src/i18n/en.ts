@@ -843,6 +843,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'nicknames.couplePlaceholder': 'Add a nickname',
   // MA3-179: the couple Room
   'room.title': 'Room',
+  'room.unreadLine': { one: '{count} new message', other: '{count} new messages' },
   'room.emptyTitle': 'Say the first word',
   'room.emptyMessage': 'This is your room. In the app, only the two of you can read it.',
   'room.noPartnerTitle': 'The room is waiting for your partner',

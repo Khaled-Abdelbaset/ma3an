@@ -111,6 +111,8 @@ export function newestFromPartner(messages: Message[], myId: string): Message | 
 
 export type ThreadItem =
   | { type: 'day'; key: string; day: string }
+  /** "3 new messages", above the first of them (`unread.ts`). */
+  | { type: 'unread'; key: 'unread'; count: number; createdAt: string }
   | {
       type: 'message';
       key: string;
@@ -142,6 +144,8 @@ export type ThreadItem =
       expired?: boolean;
     };
 
+type MessageRow = Extract<ThreadItem, { type: 'message' }>;
+
 /**
  * The rows of the chat for an inverted list, so newest first: my unconfirmed messages, then the
  * history, with a day label after the oldest message of each day (which the inverted list draws
@@ -153,12 +157,12 @@ export function buildThread(
   outbox: Outgoing[],
   myId: string,
   partner: Receipt | undefined,
-): ThreadItem[] {
+): Exclude<ThreadItem, { type: 'unread' }>[] {
   const arrived = new Set(messages.filter((m) => m.sender_id === myId).map((m) => m.client_id));
   // The key is the client id, so a bubble stays the same row when the server confirms it.
-  const pending: ThreadItem[] = outbox
+  const pending: MessageRow[] = outbox
     .filter((o) => !arrived.has(o.clientId))
-    .map((o): ThreadItem => ({
+    .map((o): MessageRow => ({
       type: 'message',
       key: `mine-${o.clientId}`,
       mine: true,
@@ -175,7 +179,7 @@ export function buildThread(
     }))
     .reverse();
   const chat = messages.filter((m) => isChatKind(m.kind));
-  const sent = chat.map((m): ThreadItem => {
+  const sent = chat.map((m): MessageRow => {
     const mine = m.sender_id === myId;
     return {
       type: 'message',
@@ -209,14 +213,12 @@ export function buildThread(
   });
 
   const rows = [...pending, ...sent];
-  const thread: ThreadItem[] = [];
+  const thread: Exclude<ThreadItem, { type: 'unread' }>[] = [];
   rows.forEach((row, index) => {
     thread.push(row);
-    if (row.type !== 'message') return;
     const day = toLocalDateString(new Date(row.createdAt));
     const older = rows[index + 1];
-    const olderDay =
-      older?.type === 'message' ? toLocalDateString(new Date(older.createdAt)) : null;
+    const olderDay = older ? toLocalDateString(new Date(older.createdAt)) : null;
     if (day !== olderDay) thread.push({ type: 'day', key: `day-${day}-${row.key}`, day });
   });
   return thread;
