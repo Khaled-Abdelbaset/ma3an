@@ -1,17 +1,20 @@
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   AppText,
   Banner,
-  Button,
   Dialog,
   EmptyState,
-  ScreenHeader,
   SegmentedControl,
   Skeleton,
+  Entrance,
+  WarmButton,
+  WarmCard,
+  WarmScreen,
+  WarmTitle,
 } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { showSecretsOf } from '@/features/room/active-room';
@@ -25,7 +28,6 @@ import { historyRows, type HistoryRow, type HistoryTab } from '@/features/secret
 import { canOpen, isSealed, opensLeft, splitSecrets, type Secret } from '@/features/secret/logic';
 import { isUnshown } from '@/features/secret/open-requests';
 import { useSecrets } from '@/features/secret/use-secrets';
-import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 
@@ -36,7 +38,6 @@ import { formatNumber } from '@/lib/format';
 export default function SecretsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { partnerId, partnerName, alone } = useCoupleRoom(id);
@@ -138,7 +139,7 @@ export default function SecretsScreen() {
   // Everything above the history's rows.
   const top = (
     <View style={styles.top}>
-      <ScreenHeader title={t('secret.title')} onBack={() => router.back()} />
+      <WarmTitle title={t('secret.title')} onBack={() => router.back()} />
       {failed ? <Banner tone="error" message={failed} /> : null}
       {alone ? <Banner tone="warning" message={t('room.err.noPartner')} /> : null}
 
@@ -162,32 +163,31 @@ export default function SecretsScreen() {
               {t('secret.forYou')}
             </AppText>
           ) : null}
-          {forMe.map((secret) => (
-            <Pressable
-              key={secret.id}
-              accessibilityRole="button"
-              accessibilityLabel={`${t('secret.fromName', { name: nameOf(secret) })}. ${kindName(secret) ? `${kindName(secret)}. ` : ''}${moment(secret.sent_at)}. ${t('secret.tapToOpen')}`}
-              onPress={() => setOpening(secret.id)}
-              style={({ pressed }) => [
-                styles.sealed,
-                { backgroundColor: theme.coupleSoft },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Envelope width={72} />
-              <View style={styles.flex}>
-                <AppText variant="bodyStrong">
-                  {t('secret.fromName', { name: nameOf(secret) })}
-                </AppText>
-                {kindName(secret) ? <AppText variant="caption">{kindName(secret)}</AppText> : null}
-                <AppText variant="caption" color="textSecondary">
-                  {moment(secret.sent_at)}
-                </AppText>
-                <AppText variant="label" color="coupleText">
-                  {t('secret.tapToOpen')}
-                </AppText>
-              </View>
-            </Pressable>
+          {forMe.map((secret, index) => (
+            <Entrance key={secret.id} index={index}>
+              <WarmCard
+                tint
+                accessibilityLabel={`${t('secret.fromName', { name: nameOf(secret) })}. ${kindName(secret) ? `${kindName(secret)}. ` : ''}${moment(secret.sent_at)}. ${t('secret.tapToOpen')}`}
+                onPress={() => setOpening(secret.id)}
+                style={styles.sealed}
+              >
+                <Envelope width={72} />
+                <View style={styles.flex}>
+                  <AppText variant="bodyStrong">
+                    {t('secret.fromName', { name: nameOf(secret) })}
+                  </AppText>
+                  {kindName(secret) ? (
+                    <AppText variant="caption">{kindName(secret)}</AppText>
+                  ) : null}
+                  <AppText variant="caption" color="textSecondary">
+                    {moment(secret.sent_at)}
+                  </AppText>
+                  <AppText variant="label" color="coupleText">
+                    {t('secret.tapToOpen')}
+                  </AppText>
+                </View>
+              </WarmCard>
+            </Entrance>
           ))}
 
           {forMe.length === 0 && history.length === 0 ? (
@@ -202,13 +202,7 @@ export default function SecretsScreen() {
             </View>
           ) : null}
           {alone ? null : (
-            <Button
-              title={t('secret.write')}
-              icon="email-seal-outline"
-              size="lg"
-              fullWidth
-              onPress={write}
-            />
+            <WarmButton title={t('secret.write')} icon="email-seal-outline" onPress={write} />
           )}
 
           {history.length > 0 ? (
@@ -239,7 +233,7 @@ export default function SecretsScreen() {
   );
 
   return (
-    <View style={[styles.flex, { backgroundColor: theme.background }]}>
+    <WarmScreen>
       <View
         style={styles.flex}
         // Hidden from screen readers while a secret covers it.
@@ -285,7 +279,7 @@ export default function SecretsScreen() {
           },
         ]}
       />
-    </View>
+    </WarmScreen>
   );
 }
 
@@ -303,10 +297,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: Radius.xl + Spacing.two,
   },
-  pressed: { opacity: 0.7 },
   empty: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.four },
   text: { textAlign: 'center' },
 });

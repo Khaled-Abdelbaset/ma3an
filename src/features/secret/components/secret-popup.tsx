@@ -5,10 +5,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Button } from '@/components/ui';
+import { AppText, Button, WarmBackground, WarmButton } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
-import { NightSky } from '@/features/room/board/components/night-sky';
 import { StickerSpace } from '@/features/room/stickers/space-context';
 import { useCoupleRoom } from '@/features/room/use-couple-room';
 import { ThemeTintContext } from '@/hooks/theme-context';
@@ -104,7 +103,7 @@ export function SecretPopup({ spaceId, secretId, onClose }: Props) {
         ]}
       >
         <StatusBar style="light" />
-        <NightSky />
+        <WarmBackground night />
         <View style={styles.column}>
           {state.at === 'ready' ? (
             // A photo sticker's file is in this Room's folder.
@@ -130,10 +129,8 @@ export function SecretPopup({ spaceId, secretId, onClose }: Props) {
                 </AppText>
               </View>
               {state.at === 'failed' ? (
-                <Button
+                <WarmButton
                   title={t('common.retry')}
-                  size="lg"
-                  fullWidth
                   onPress={() => {
                     setState({ at: 'loading' });
                     setAttempt(attempt + 1);
