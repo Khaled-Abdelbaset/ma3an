@@ -49,8 +49,8 @@ export function MonthHeader({
 }
 
 /**
- * One secret of the history. Like the chat, mine sits at the end in teal and my partner's at the
- * start in rose, so who sent it shows before a word is read.
+ * One secret of the history, as one thin line: the words are never here, so it is not a card.
+ * A small envelope in teal is mine, in rose my partner's.
  */
 export function HistoryCard({
   mine,
@@ -70,54 +70,46 @@ export function HistoryCard({
   waiting: boolean;
   opened: boolean;
   takeBack?: { label: string; busy: boolean; onPress: () => void };
-  /** It has opens left: the whole card opens it. */
+  /** It has opens left: the whole line opens it. */
   openAgain?: { label: string; onPress: () => void };
 }) {
   const theme = useTheme();
+  const name = kind ? `${title} · ${kind}` : title;
   return (
     <Pressable
       disabled={!openAgain}
       accessible={!!openAgain}
       accessibilityRole={openAgain ? 'button' : undefined}
-      accessibilityLabel={
-        openAgain ? `${title}. ${kind ? `${kind}. ` : ''}${status}. ${openAgain.label}` : undefined
-      }
+      accessibilityLabel={openAgain ? `${name}. ${status}. ${openAgain.label}` : undefined}
       onPress={openAgain?.onPress}
       style={({ pressed }) => [
-        styles.card,
-        mine
-          ? [styles.mine, { backgroundColor: theme.primarySoft }]
-          : [styles.theirs, { backgroundColor: theme.coupleSoft }],
+        styles.line,
+        { borderBottomColor: theme.border },
         pressed && styles.pressed,
       ]}
     >
-      <View style={styles.row}>
-        <Envelope width={44} open={opened} />
-        <View style={styles.flex}>
-          <AppText variant="bodyStrong">{title}</AppText>
-          {kind ? <AppText variant="caption">{kind}</AppText> : null}
-          <AppText
-            variant="caption"
-            color={waiting ? (mine ? 'primaryText' : 'coupleText') : 'textSecondary'}
-          >
-            {status}
+      <Envelope width={28} open={opened} />
+      <View style={styles.flex}>
+        <AppText variant="bodyStrong" color={mine ? 'primaryText' : 'coupleText'}>
+          {name}
+        </AppText>
+        <AppText variant="caption" color={waiting ? 'text' : 'textSecondary'}>
+          {status}
+        </AppText>
+        {openAgain ? (
+          <AppText variant="label" color="coupleText">
+            {openAgain.label}
           </AppText>
-          {openAgain ? (
-            <AppText variant="label" color="coupleText">
-              {openAgain.label}
-            </AppText>
-          ) : null}
-        </View>
+        ) : null}
       </View>
       {takeBack ? (
-        <View style={styles.action}>
-          <Button
-            title={takeBack.label}
-            variant="ghost"
-            loading={takeBack.busy}
-            onPress={takeBack.onPress}
-          />
-        </View>
+        <Button
+          title={takeBack.label}
+          variant="ghost"
+          size="md"
+          loading={takeBack.busy}
+          onPress={takeBack.onPress}
+        />
       ) : null}
     </Pressable>
   );
@@ -139,15 +131,13 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   pressed: { opacity: 0.7 },
-  card: {
-    width: '88%',
-    paddingHorizontal: Spacing.snug,
+  line: {
+    minHeight: MinTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.snug,
     paddingVertical: Spacing.two,
-    borderRadius: Radius.xl,
+    paddingHorizontal: Spacing.one,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  // `flex-end` mirrors with the language, the same sides as the chat bubbles.
-  mine: { alignSelf: 'flex-end', borderBottomEndRadius: Radius.sm },
-  theirs: { alignSelf: 'flex-start', borderBottomStartRadius: Radius.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
-  action: { alignItems: 'flex-end' },
 });
