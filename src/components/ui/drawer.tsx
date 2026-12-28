@@ -126,6 +126,10 @@ export function Drawer({
   const [stop, setStop] = useState<Stop>('half');
   const [atTop, setAtTop] = useState(true);
   const [typing, setTyping] = useState(false);
+  /** From the first drag until it rests: the content keeps its full height, only clipped. */
+  const [held, setHeld] = useState(false);
+  /** The finger has it: nothing else may move it. */
+  const dragging = useRef(false);
   /** Goes up to send a drawer let go of back to where it rests. */
   const [settled, setSettled] = useState(0);
   if (open !== wasOpen) {
@@ -155,6 +159,7 @@ export function Drawer({
 
   useEffect(() => {
     if (open && keyboardOpen && !typing) fromKeyboard.current = true;
+    if (dragging.current) return;
     if (move === 'keep') {
       // Giving way to the keyboard: a tall drawer first comes down to its low height.
       if (!open && now.current > lowest + inset) height.setValue(lowest + inset);
@@ -169,6 +174,7 @@ export function Drawer({
       useNativeDriver: false,
     });
     animation.start(({ finished }) => {
+      if (finished) setHeld(false);
       if (finished && move === 'rest' && drawn) {
         setDrawn(false);
         onClosed?.();
@@ -212,6 +218,8 @@ export function Drawer({
   // cannot build a release bundle from a spread one.
   const failOffsetX: [number, number] = [-DRAG_SLOP * 3, DRAG_SLOP * 3];
   const onActivate = () => {
+    dragging.current = true;
+    setHeld(true);
     height.stopAnimation();
     position.current = restOf(from);
   };
@@ -220,6 +228,7 @@ export function Drawer({
     height.setValue(Math.max(0, top - position.current) + inset);
   };
   const onDeactivate = (e: { velocityY: number; canceled: boolean }) => {
+    dragging.current = false;
     const next = e.canceled
       ? from
       : settle({
@@ -233,6 +242,7 @@ export function Drawer({
         });
     if (next === 'close') {
       onClose();
+      setSettled((n) => n + 1);
     } else {
       setStop(next);
       setSettled((n) => n + 1);
@@ -270,7 +280,14 @@ export function Drawer({
         style={[styles.drawer, { height }, drawn && color ? { backgroundColor: color } : null]}
       >
         {drawn ? (
-          <View style={[styles.content, { minHeight: lowest + inset, paddingBottom: inset }]}>
+          <View
+            style={[
+              styles.content,
+              { minHeight: lowest + inset, paddingBottom: inset },
+              // Resizing the stickers on every frame of a drag is what made it shake.
+              held && { flex: 0, height: top + inset },
+            ]}
+          >
             <GestureDetector gesture={handlePan}>
               <View
                 accessible
