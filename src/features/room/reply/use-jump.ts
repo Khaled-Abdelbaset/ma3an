@@ -36,6 +36,8 @@ export function useJump({
   const retry = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** The jump already scrolled to, so a new message does not pull the list back. */
   const done = useRef(0);
+  /** Where on the screen the row being scrolled to goes: 0.5 is the middle, 1 the top. */
+  const position = useRef(0.5);
 
   const jumpTo = useCallback(
     async (id: string, target: Message | undefined) => {
@@ -59,8 +61,19 @@ export function useJump({
     if (index < 0) return;
     done.current = wanted.at;
     tries.current = TRIES;
+    position.current = 0.5;
     list.current?.scrollToIndex({ index, viewPosition: 0.5, animated: true });
   }, [wanted, thread, list]);
+
+  /** Puts a row already loaded at the top of the screen, at once (the unread line). */
+  const openAt = useCallback(
+    (index: number) => {
+      tries.current = TRIES;
+      position.current = 1;
+      list.current?.scrollToIndex({ index, viewPosition: 1, animated: false });
+    },
+    [list],
+  );
 
   useEffect(() => {
     if (!flashed) return;
@@ -84,7 +97,12 @@ export function useJump({
       list.current?.scrollToOffset({ offset: index * averageItemLength, animated: false });
       clearTimeout(retry.current);
       retry.current = setTimeout(
-        () => list.current?.scrollToIndex({ index, viewPosition: 0.5, animated: false }),
+        () =>
+          list.current?.scrollToIndex({
+            index,
+            viewPosition: position.current,
+            animated: false,
+          }),
         RETRY_MS,
       );
     },
@@ -92,5 +110,5 @@ export function useJump({
   );
 
   const clearProblem = useCallback(() => setProblem(null), []);
-  return { jumpTo, flashed, busy, problem, clearProblem, onScrollToIndexFailed };
+  return { jumpTo, openAt, flashed, busy, problem, clearProblem, onScrollToIndexFailed };
 }
