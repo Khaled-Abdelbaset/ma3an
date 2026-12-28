@@ -53,8 +53,6 @@ type Props = {
 type DrawerContextValue = {
   /** Whether lists inside scroll: at full height, or when there is nowhere to grow. */
   scrollable: boolean;
-  /** The keyboard is up for a field inside: room is short, so extra rows step aside. */
-  searching: boolean;
   setAtTop: (atTop: boolean) => void;
   /** A text field inside has, or lost, the keyboard. */
   setTyping: (typing: boolean) => void;
@@ -64,7 +62,6 @@ type DrawerContextValue = {
 /** Outside a drawer everything just scrolls. */
 const DrawerContext = createContext<DrawerContextValue>({
   scrollable: true,
-  searching: false,
   setAtTop: () => {},
   setTyping: () => {},
   expand: () => {},
@@ -202,11 +199,7 @@ export function Drawer({
     expand: () => setStop('full'),
   }));
   const scrollable = expanded || screenReader;
-  const searching = typing && keyboardOpen;
-  const context = useMemo(
-    () => ({ ...actions, scrollable, searching }),
-    [actions, scrollable, searching],
-  );
+  const context = useMemo(() => ({ ...actions, scrollable }), [actions, scrollable]);
 
   /** Where the finger has it, as dp below `high`. */
   const position = useRef(0);

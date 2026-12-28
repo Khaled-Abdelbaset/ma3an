@@ -88,7 +88,7 @@ export function MoreReactionsSheet({
                 onClosed={() => setMounted(false)}
                 color={theme.surface}
               >
-                <EmojiBrowser userId={userId} selected={mine} onPick={onPick} />
+                <EmojiBrowser searchable userId={userId} selected={mine} onPick={onPick} />
               </Drawer>
             </View>
           </View>

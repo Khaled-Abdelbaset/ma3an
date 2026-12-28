@@ -11,11 +11,13 @@ export function SearchField({
   value,
   onChangeText,
   placeholder,
+  autoFocus,
 }: {
   value: string;
   onChangeText: (text: string) => void;
   /** Also its spoken name. */
   placeholder: string;
+  autoFocus?: boolean;
 }) {
   const theme = useTheme();
   const { setTyping } = useDrawer();
@@ -30,6 +32,7 @@ export function SearchField({
   return (
     <TextInput
       value={value}
+      autoFocus={autoFocus}
       onChangeText={onChangeText}
       onFocus={() => {
         focused.current = true;
