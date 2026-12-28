@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Radius, Sizes, Spacing } from '@/constants/theme';
@@ -6,8 +6,9 @@ import { useTheme } from '@/hooks/use-theme';
 import type { SpaceType } from '@/features/spaces/types';
 import { spaceAccent } from '@/lib/space-accent';
 
-import { SOFT_RADIUS, useSoftTone } from './soft';
+import { SOFT_RADIUS, WarmContext, useSoftTone } from './soft';
 import { AppText } from './text';
+import { useWarm } from './warm';
 
 export type ListRowProps = {
   /** Start edge: a check circle, an avatar stack... */
@@ -48,7 +49,16 @@ export function ListRow({
   const tone = useSoftTone();
   // Outside the Room a row is open (no box); only a tinted one is filled.
   const plain = tone === 'teal' ? 'transparent' : theme.surface;
-  const tint = accent ? spaceAccent(accent, theme).soft : plain;
+  const inWarm = useContext(WarmContext);
+  const warm = useWarm();
+  // On a warm screen a row is a see-through card; a couple's is the rose one.
+  const tint = inWarm
+    ? accent
+      ? warm.cardSelected
+      : warm.card
+    : accent
+      ? spaceAccent(accent, theme).soft
+      : plain;
   const body = (
     <>
       {leading}

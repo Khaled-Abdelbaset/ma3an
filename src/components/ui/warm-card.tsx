@@ -34,6 +34,8 @@ export function GlowIcon({ icon }: { icon: IconName }) {
 export type WarmCardProps = {
   children: ReactNode;
   selected?: boolean;
+  /** The rose fill without being a choice. */
+  tint?: boolean;
   /** Makes the whole card tappable. Then give it a label for screen readers. */
   onPress?: () => void;
   accessibilityLabel?: string;
@@ -45,13 +47,14 @@ export type WarmCardProps = {
 export function WarmCard({
   children,
   selected,
+  tint,
   onPress,
   accessibilityLabel,
   accessibilityRole = 'button',
   style,
 }: WarmCardProps) {
   const warm = useWarm();
-  const look = [styles.card, { backgroundColor: selected ? warm.cardSelected : warm.card }];
+  const look = [styles.card, { backgroundColor: selected || tint ? warm.cardSelected : warm.card }];
 
   if (!onPress) return <View style={[look, style]}>{children}</View>;
   return (
@@ -74,17 +77,26 @@ export type OptionRowProps = {
   /** Given for one answer among several (a radio); left out for a row that only opens something. */
   selected?: boolean;
   onPress: () => void;
+  /** Overrides the spoken label; defaults to the title and its line. */
+  accessibilityLabel?: string;
 };
 
 /** One big answer: the glowing icon, what it is, and a line about it. */
-export function OptionRow({ icon, title, detail, selected, onPress }: OptionRowProps) {
+export function OptionRow({
+  icon,
+  title,
+  detail,
+  selected,
+  onPress,
+  accessibilityLabel,
+}: OptionRowProps) {
   const warm = useWarm();
   return (
     <WarmCard
       selected={selected}
       onPress={onPress}
       accessibilityRole={selected === undefined ? 'button' : 'radio'}
-      accessibilityLabel={detail ? `${title}، ${detail}` : title}
+      accessibilityLabel={accessibilityLabel ?? (detail ? `${title}، ${detail}` : title)}
       style={styles.row}
     >
       <GlowIcon icon={icon} />

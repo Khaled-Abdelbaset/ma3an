@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 
 import { elevation, Radius, Spacing } from '@/constants/theme';
 import { spaceAccent } from '@/lib/space-accent';
@@ -7,7 +7,8 @@ import type { SpaceType } from '@/features/spaces/types';
 import { useTheme } from '@/hooks/use-theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
-import { SOFT_RADIUS, useSoftTone } from './soft';
+import { SOFT_RADIUS, WarmContext, useSoftTone } from './soft';
+import { useWarm } from './warm';
 
 export type CardProps = {
   children: ReactNode;
@@ -31,6 +32,8 @@ export function Card({
 }: CardProps) {
   const theme = useTheme();
   const tone = useSoftTone();
+  const inWarm = useContext(WarmContext);
+  const warm = useWarm();
   const dark = useColorScheme() === 'dark';
 
   const base: ViewStyle = {
@@ -45,6 +48,7 @@ export function Card({
     ...(variant === 'elevated' ? elevation('low', dark) : null),
     ...(tone ? { borderWidth: 0, borderRadius: SOFT_RADIUS, padding: Spacing.three } : null),
     ...(tone === 'teal' ? { elevation: 0, shadowOpacity: 0 } : null),
+    ...(inWarm && !accent ? { backgroundColor: warm.card, elevation: 0, shadowOpacity: 0 } : null),
   };
 
   if (onPress) {
