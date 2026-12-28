@@ -2,8 +2,8 @@
 //
 // Called by the nightly job private.cleanup_media_files. Deployed with verify_jwt = false, like
 // the other functions the database calls. The request body is ignored: WHICH files to remove is
-// decided by the database (public.stale_media_files, stale_sound_files, stale_memory_files and
-// stale_sit_files, service role only), so a stranger calling this can only run the cleanup early.
+// decided by the database (public.stale_media_files, stale_sound_files, stale_memory_files,
+// stale_sit_files and stale_yearend_files, service role only), so a stranger calling this can only run the cleanup early.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 // Photos and voice notes first: a failure with the couple's own sounds must not hold them up.
@@ -12,6 +12,7 @@ const SOURCES = [
   { bucket: 'room-sounds', lookup: 'stale_sound_files' },
   { bucket: 'room-memories', lookup: 'stale_memory_files' },
   { bucket: 'room-sitdown', lookup: 'stale_sit_files' },
+  { bucket: 'room-yearend', lookup: 'stale_yearend_files' },
 ];
 const BATCH = 100;
 const MAX_BATCHES = 10;
