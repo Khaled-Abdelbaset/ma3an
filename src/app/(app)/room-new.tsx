@@ -4,7 +4,14 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Banner, Button, KeyboardScreen, ScreenHeader } from '@/components/ui';
+import {
+  Banner,
+  KeyboardScreen,
+  WarmButton,
+  WarmCard,
+  WarmScreen,
+  WarmTitle,
+} from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { NewLockFields, useNewLock } from '@/features/room-lock/components/new-lock-fields';
@@ -39,25 +46,35 @@ export default function NewRoomScreen() {
   }
 
   return (
-    <KeyboardScreen
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
-      ]}
-    >
-      <ScreenHeader title={t('room.newTitle')} onBack={() => router.back()} />
-      <AppText color="textSecondary">{t('room.newIntro')}</AppText>
-      <NewLockFields
-        lock={lock}
-        questionLabel="roomLock.settings.question"
-        answerLabel="roomLock.settings.answer"
-      />
-      {error ? <Banner tone="error" message={error} /> : null}
-      <Button title={t('room.create')} fullWidth size="lg" loading={busy} onPress={create} />
-    </KeyboardScreen>
+    <WarmScreen>
+      <KeyboardScreen
+        style={styles.clear}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
+        ]}
+      >
+        <WarmTitle
+          title={t('room.newTitle')}
+          subtitle={t('room.newIntro')}
+          onBack={() => router.back()}
+        />
+        <WarmCard style={styles.card}>
+          <NewLockFields
+            lock={lock}
+            questionLabel="roomLock.settings.question"
+            answerLabel="roomLock.settings.answer"
+          />
+        </WarmCard>
+        {error ? <Banner tone="error" message={error} /> : null}
+        <WarmButton title={t('room.create')} loading={busy} onPress={create} />
+      </KeyboardScreen>
+    </WarmScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  card: { gap: Spacing.three },
+  clear: { backgroundColor: 'transparent' },
   content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
 });
