@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 import { useSession } from '@/features/auth/session-provider';
@@ -11,6 +11,9 @@ import { unwrap } from '@/lib/query/unwrap';
 import { loadYearEnd, loadYearItems, type Result } from './api';
 import { currentYear, nextChange, phaseOf } from './logic';
 
+/** A moment after the server's instant, so it has certainly passed there too. */
+const LATE_MS = 1000;
+
 /**
  * The server's time as this phone tells it, moving again at each change of phase and at least
  * every minute, for the countdown.
@@ -18,11 +21,11 @@ import { currentYear, nextChange, phaseOf } from './logic';
 function useServerNow(offset: number, until: number | null): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const wait = until === null ? 60_000 : Math.min(60_000, until - offset - Date.now());
+    const wait = until === null ? 60_000 : Math.min(60_000, until + LATE_MS - offset - Date.now());
     const timer = setTimeout(() => setNow(Date.now()), Math.max(500, wait));
     return () => clearTimeout(timer);
   }, [now, offset, until]);
-  return now + offset;
+  return now + offset - LATE_MS;
 }
 
 /**
@@ -60,12 +63,15 @@ export function useYearEnd(spaceId: string, year?: number) {
     ...cacheOptions('room'),
     meta: PRIVATE_META,
     refetchOnMount: 'always',
+    // At 11 PM and at midnight the screen keeps what it had while the rest arrives.
+    placeholderData: keepPreviousData,
   });
 
   const { refetch } = base;
   useEffect(() => {
     if (userId && spaceId) void refetch();
-  }, [today, userId, spaceId, refetch]);
+    // The phase too: from the reveal the server says who sealed a capsule.
+  }, [today, phase, userId, spaceId, refetch]);
 
   /** Runs one change, then reads again. False when it did not happen. */
   async function run<T>(action: () => Promise<Result<T>>): Promise<boolean> {
@@ -87,6 +93,7 @@ export function useYearEnd(spaceId: string, year?: number) {
     items: items.data ?? [],
     /** False until both reads have answered: a form must not start empty over what exists. */
     ready: !!base.data && (!window || !!items.data),
+    clockOffset: offset,
     busy,
     error: failed ?? base.error?.message ?? items.error?.message ?? null,
     run,

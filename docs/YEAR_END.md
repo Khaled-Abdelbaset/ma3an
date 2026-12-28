@@ -64,4 +64,5 @@ the Room's "reminders" switch. A phone that has not opened the app since 18 Dece
 Home card (two weeks, first week of January; afterwards a quiet row once a past year exists).
 Routes `room-yearend`, `-add`, `-photos`, `-questions`, all behind the date lock.
 The report's routes (`room-year-report`, `-midnight`, `-shelf`) get their data from
-`report-data.ts`: `report/source.ts` must re-export `useYearReport` and `useShelf` from it.
+`report-data.ts` through `report/source.ts`. The hub links to all three; the midnight
+notification opens the midnight scene, which counts to midnight of the Room's zone.

@@ -1,10 +1,10 @@
 /**
  * What the report screens show (`report/`), from the year's rows: opened on this phone, files and
- * all. The shapes match `report/types.ts` field for field, so `report/source.ts` only has to
- * re-export these two hooks. The server decides what is there: before 11 PM the partner's side is
+ * all, for `report/source.ts`. The shapes match `report/types.ts` field for field.
+ * The server decides what is there: before 11 PM the partner's side is
  * empty, and wishes come at midnight.
  */
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { useSession } from '@/features/auth/session-provider';
 import { useSpecialDates } from '@/features/dates/use-dates';
@@ -27,6 +27,10 @@ export type Report = {
   openedCapsules?: { from: 'me' | 'partner'; text: string }[];
   /** False while the year is still being read and its files opened. */
   ready: boolean;
+  error: string | null;
+  reload: () => void;
+  /** Midnight of the Room's zone, told by this phone's clock. */
+  midnightAt?: number;
 };
 
 /** The files of these items on the phone, by item id. */
@@ -48,6 +52,7 @@ function useFiles(spaceId: string, items: readonly YearItem[]) {
     ...cacheOptions('room'),
     meta: PRIVATE_META,
     refetchOnMount: 'always',
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -85,6 +90,9 @@ export function useYearReport(spaceId: string, year: number): Report {
       .filter((item) => item.year === year - 1 && item.kind === 'capsule' && item.value?.text)
       .map((item) => ({ from: item.mine ? 'me' : 'partner', text: item.value!.text! })),
     ready: end.ready && (!files.isLoading || files.data !== undefined),
+    error: end.error,
+    reload: end.reload,
+    midnightAt: end.window ? Date.parse(end.window.midnightAt) - end.clockOffset : undefined,
   };
 }
 

@@ -12,6 +12,7 @@ import { memoriesFlowEn } from './memories-flow.en';
 import { ourDatesEn } from './our-dates.en';
 import { sitDownEn } from './sitdown.en';
 import { yearEn } from './yearend.en';
+import { yearReportEn } from './yearend-report.en';
 import { pickerEn } from './picker.en';
 
 /** English. Must have exactly the keys of `ar.ts` (a missing or extra key is a compile error). */
@@ -28,6 +29,7 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   ...ourDatesEn,
   ...sitDownEn,
   ...yearEn,
+  ...yearReportEn,
   ...pickerEn,
   // What's new after an update; the notes are in whats-new.ts.
   'whatsNew.title': 'Something new for us',

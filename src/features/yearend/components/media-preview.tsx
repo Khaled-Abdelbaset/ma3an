@@ -1,7 +1,7 @@
 /** Seeing or hearing what was picked, or what is saved. */
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Image } from 'expo-image';
-import type { ComponentType } from 'react';
+import { useEffect, type ComponentType } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { Button } from '@/components/ui';
@@ -30,13 +30,16 @@ function Sound({ uri }: { uri: string }) {
 }
 
 /** Native, so a build made before expo-video was added shows the words only. */
-function videoPlayer(): ComponentType<{ uri: string }> | null {
+function videoPlayer(): ComponentType<{ uri: string; autoPlay?: boolean }> | null {
   try {
     /* eslint-disable @typescript-eslint/no-require-imports -- optional native module */
     const { VideoView, useVideoPlayer } = require('expo-video') as typeof import('expo-video');
     /* eslint-enable @typescript-eslint/no-require-imports */
-    function Video({ uri }: { uri: string }) {
+    function Video({ uri, autoPlay }: { uri: string; autoPlay?: boolean }) {
       const player = useVideoPlayer(uri);
+      useEffect(() => {
+        if (autoPlay) player.play();
+      }, [player, autoPlay]);
       return <VideoView player={player} style={styles.video} nativeControls />;
     }
     return Video;
@@ -44,7 +47,8 @@ function videoPlayer(): ComponentType<{ uri: string }> | null {
     return null;
   }
 }
-const VideoClip = videoPlayer();
+/** Null in a build made before expo-video was added. */
+export const VideoClip = videoPlayer();
 
 export function MediaPreview({ uri, kind }: { uri: string; kind: FileKind }) {
   if (kind === 'audio') return <Sound key={uri} uri={uri} />;
