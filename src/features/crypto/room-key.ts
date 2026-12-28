@@ -25,7 +25,8 @@ export type RoomTable =
   | 'memory_bodies'
   | 'sit_settings'
   | 'sit_items'
-  | 'sit_promises';
+  | 'sit_promises'
+  | 'yearend_items';
 
 /** Which row a value belongs to. A nickname's row is its writer; the name and lock, the Room. */
 export type RoomContext = { table: RoomTable; spaceId: string; rowId: string; epoch: number };

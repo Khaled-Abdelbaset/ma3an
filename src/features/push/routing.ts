@@ -14,11 +14,11 @@ export function spaceIdFromNotificationData(data: unknown): string | null {
 
 /**
  * The screen of that space a tapped push opens (MA3-322): a message opens the Room chat, a ping
- * or a secret message the Room home (the board), a special-date reminder the dates, anything about the monthly sit-down the sit-down, an arrived
+ * or a secret message the Room home (the board), a special-date reminder the dates, anything about the monthly sit-down the sit-down, about the year-end the year-end, an arrived
  * scheduled message its Received tab (never the chat), anything else the space.
  */
 export function notificationPath(data: unknown) {
-  const { room, ping, date, scheduled, secret, sitdown } = (
+  const { room, ping, date, scheduled, secret, sitdown, yearend, midnight } = (
     typeof data === 'object' && data !== null ? data : {}
   ) as {
     room?: unknown;
@@ -27,10 +27,16 @@ export function notificationPath(data: unknown) {
     scheduled?: unknown;
     secret?: unknown;
     sitdown?: unknown;
+    yearend?: unknown;
+    midnight?: unknown;
   };
   if (room !== '1') return '/spaces/[id]' as const;
   if (date === '1') return '/spaces/[id]/room-dates' as const;
   if (sitdown === '1') return '/spaces/[id]/room-sitdown' as const;
+  if (yearend === '1')
+    return midnight === '1'
+      ? ('/spaces/[id]/room-year-midnight' as const)
+      : ('/spaces/[id]/room-yearend' as const);
   if (scheduled === '1') return '/spaces/[id]/room-scheduled' as const;
   return ping === '1' || secret !== undefined
     ? ('/spaces/[id]/room' as const)
@@ -43,6 +49,12 @@ export function notificationPath(data: unknown) {
  */
 export function notificationParams(data: unknown, spaceId: string) {
   const path = notificationPath(data);
+  if (path === '/spaces/[id]/room-year-midnight') {
+    const year = (data as { year?: unknown }).year;
+    return typeof year === 'string' && /^\d{4}$/.test(year)
+      ? { id: spaceId, year }
+      : { id: spaceId };
+  }
   if (path === '/spaces/[id]/room-scheduled')
     return { id: spaceId, tab: 'received', open: idFrom(data, 'arrival') ?? 'new' };
   const secret = path === '/spaces/[id]/room' ? idFrom(data, 'secret') : null;

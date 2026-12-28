@@ -3,6 +3,8 @@ import { buildDateReminders } from '@/features/dates/reminders';
 import { loadPreferences } from '@/features/notifications/api';
 import { loadSitReminderSources } from '@/features/sitdown/api';
 import { buildSitReminders } from '@/features/sitdown/reminders';
+import { loadYearReminderSources } from '@/features/yearend/api';
+import { buildYearReminders } from '@/features/yearend/reminders';
 import { isCategoryEnabled } from '@/features/notifications/channels';
 import { remindableHabits } from '@/features/notifications/logic';
 import { toLocalDateString } from '@/lib/date';
@@ -63,6 +65,8 @@ async function runOnce(userId: string): Promise<SyncOutcome | null> {
   if (dates.error !== null) return null;
   const sits = await loadSitReminderSources();
   if (sits.error !== null) return null;
+  const years = await loadYearReminderSources();
+  if (years.error !== null) return null;
 
   const permission = await getPermissionState();
   // MA3-38: a space whose reminders are switched off keeps its habits but stays silent here.
@@ -78,6 +82,10 @@ async function runOnce(userId: string): Promise<SyncOutcome | null> {
     prefs.error === null
       ? sits.data.filter((s) => isCategoryEnabled(prefs.data, 'reminders', s.spaceId))
       : sits.data;
+  const yearly =
+    prefs.error === null
+      ? years.data.filter((y) => isCategoryEnabled(prefs.data, 'reminders', y.spaceId))
+      : years.data;
   const plan =
     permission === 'granted'
       ? [
@@ -89,6 +97,7 @@ async function runOnce(userId: string): Promise<SyncOutcome | null> {
           }),
           ...buildDateReminders(remindable, toLocalDateString(now), now),
           ...sitting.flatMap((source) => buildSitReminders({ ...source, now })),
+          ...yearly.flatMap((source) => buildYearReminders({ ...source, now })),
         ]
       : [];
   try {

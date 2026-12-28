@@ -54,6 +54,7 @@
       ],
       "./modules/sticker-maker/app.plugin.js",
       "react-native-quick-crypto",
+      "react-native-compressor",
       "expo-secure-store",
       "expo-background-task"
     ],
