@@ -31,6 +31,40 @@ export type Release = Record<ReleaseGroup, readonly ReleaseNote[]> & {
 const MONTHLY_MOMENT_READY = true;
 
 export const RELEASES: Record<number, Release> = {
+  13: {
+    date: '2026-12-28',
+    features: [
+      {
+        icon: 'star-outline',
+        ar: 'حكاية سنتنا: ضيفوا صور وجوابات وفيديو، وتتفتح ٣١ ديسمبر الساعة ١١ بالليل، ومفاجأة صغيرة نص الليل',
+        en: 'Our year story: add photos, letters and video; it opens on 31 December at 11 PM, with a small midnight surprise',
+      },
+      {
+        icon: 'message-outline',
+        ar: 'خط في الشات بيقولك الرسايل الجديدة بتبدأ منين',
+        en: 'A line in the chat shows where the new messages start',
+      },
+      {
+        icon: 'clock-outline',
+        ar: 'صفحة بكل التحديثات ومواعيدها من حسابي',
+        en: 'A page with every update and its date, from your profile',
+      },
+    ],
+    improvements: [
+      {
+        icon: 'heart-outline',
+        ar: 'شكل جديد أدفى للعناوين والكروت والزراير والإضافة، وورقة السر بشمعة وختم',
+        en: 'A warmer look for titles, cards, buttons and adding, with a candle and wax seal for secrets',
+      },
+    ],
+    fixes: [
+      {
+        icon: 'sticker-emoji',
+        ar: 'درج الستيكرز مابقاش يترعش وانتوا بتسحبوه',
+        en: 'The sticker drawer no longer shakes when you drag it',
+      },
+    ],
+  },
   12: {
     date: '2026-12-28',
     features: [
