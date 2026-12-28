@@ -41,6 +41,9 @@ export const ar = {
   'whatsNew.group.features': 'جديد عندنا',
   'whatsNew.group.improvements': 'بقت أحلى',
   'whatsNew.group.fixes': 'ظبّطناها',
+  'updates.title': 'تحديثاتنا',
+  'updates.profileRowHint': 'إيه اللي اتغير في كل نسخة',
+  'updates.version': 'النسخة {version}',
   // Common
   'common.appName': 'معًا',
   'common.cancel': 'إلغاء',

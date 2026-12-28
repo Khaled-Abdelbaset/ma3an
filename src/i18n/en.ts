@@ -38,6 +38,9 @@ export const en: Record<keyof typeof ar, MessageValue> = {
   'whatsNew.group.features': 'Brand new',
   'whatsNew.group.improvements': 'Even nicer',
   'whatsNew.group.fixes': 'Fixed up',
+  'updates.title': 'Our updates',
+  'updates.profileRowHint': 'What changed in every version',
+  'updates.version': 'Version {version}',
   // Common
   'common.appName': 'Ma3an',
   'common.cancel': 'Cancel',
