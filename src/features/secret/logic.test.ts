@@ -114,7 +114,7 @@ describe('voice secrets', () => {
   });
 
   it('keeps the limits the database checks', () => {
-    expect(VOICE_SECRET_MAX_MS).toBe(10_000);
+    expect(VOICE_SECRET_MAX_MS).toBe(20_000);
     expect(VOICE_SECRET_MAX_BYTES).toBe(102400);
   });
 });

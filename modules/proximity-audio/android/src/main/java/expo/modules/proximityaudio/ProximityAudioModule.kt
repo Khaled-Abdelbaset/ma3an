@@ -59,7 +59,10 @@ class ProximityAudioModule : Module() {
 
   private val sensorListener = object : SensorEventListener {
     override fun onSensorChanged(event: SensorEvent) {
-      near = event.values[0] < min(event.sensor.maximumRange, NEAR_CM)
+      val close = event.values[0] < min(event.sensor.maximumRange, NEAR_CM)
+      // Lifted from the ear: stop, so it does not carry on aloud on the loudspeaker.
+      if (near && !close && atEar) player?.pause()
+      near = close
       update()
     }
 
