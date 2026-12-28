@@ -18,7 +18,7 @@ import {
   Chip,
   Dialog,
   Icon,
-  SegmentedControl,
+  IconBar,
   useDrawer,
   useDrawerScroll,
 } from '@/components/ui';
@@ -66,6 +66,13 @@ const MOOD_OFFSETS = MOOD_ROWS.reduce<number[]>(
 
 type Tab = 'recent' | 'favorite' | 'emoji' | 'photos';
 
+const TABS = [
+  { id: 'recent', icon: 'clock-outline', label: 'sticker.tab.recent' },
+  { id: 'favorite', icon: 'star-outline', label: 'sticker.tab.favorite' },
+  { id: 'emoji', icon: 'view-grid-outline', label: 'sticker.tab.packs' },
+  { id: 'photos', icon: 'image-outline', label: 'sticker.tab.photos' },
+] as const;
+
 /** The first tile of "our photos" when this build can make stickers. */
 const MAKE = 'make';
 
@@ -110,8 +117,8 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
   // Packs opens on the online search.
   const [packId, setPackId] = useState<string | null>(LIBRARY);
   const library = tab === 'emoji' && packId === LIBRARY;
-  const { expand, searching } = useDrawer();
-  // The library needs the room for its search and categories.
+  const { expand } = useDrawer();
+  // The library needs the room for its categories.
   useEffect(() => {
     if (library) expand();
   }, [library, expand]);
@@ -163,22 +170,7 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
 
   return (
     <View style={styles.tray}>
-      {searching ? null : (
-        <View style={styles.tabs}>
-          <SegmentedControl<Tab>
-            accessibilityLabel={t('sticker.tabs')}
-            value={tab}
-            onChange={setChosen}
-            options={[
-              { value: 'recent', label: t('sticker.tab.recent') },
-              { value: 'favorite', label: t('sticker.tab.favorite') },
-              { value: 'emoji', label: t('sticker.tab.packs') },
-              { value: 'photos', label: t('sticker.tab.photos') },
-            ]}
-          />
-        </View>
-      )}
-      {tab === 'emoji' && !searching ? (
+      {tab === 'emoji' ? (
         <ScrollView
           horizontal
           style={styles.packs}
@@ -210,6 +202,7 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
       <Appear key={`${loaded}-${tab}-${packId ?? ''}`} style={styles.list}>
         {!loaded ? null : library ? (
           <StickerLibrary
+            searchable={picking}
             packs={shown}
             favorites={history.favorites}
             onPick={pick}
@@ -313,6 +306,11 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
       {tab === 'photos' && photos.error ? (
         <Button title={t('common.retry')} variant="ghost" size="md" onPress={photos.reload} />
       ) : null}
+      <IconBar<Tab>
+        items={TABS.map((item) => ({ ...item, label: t(item.label) }))}
+        value={tab}
+        onChange={setChosen}
+      />
       <Dialog
         visible={held !== null}
         title={t('sticker.options')}
@@ -345,7 +343,6 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
   },
-  tabs: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   list: { flex: 1 },
   cell: { height: CELL, alignItems: 'center', justifyContent: 'center' },
   make: {

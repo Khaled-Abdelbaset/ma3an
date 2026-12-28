@@ -33,26 +33,9 @@ const CATEGORIES: Record<string, MessageKey> = {
   Flags: 'sticker.category.flags',
 };
 
-type Props = {
-  /** Our own server packs, searched and listed beside the online library. */
-  packs: Pack[];
-  favorites: string[];
-  onPick: (id: string) => void;
-  onToggleFavorite: (id: string) => void;
-};
-
-/**
- * Every sticker we can fetch, with search and categories, inside the sticker panel. Searching
- * never leaves the phone.
- */
-export function StickerLibrary({ packs, favorites, onPick, onToggleFavorite }: Props) {
-  const theme = useTheme();
-  const { t, language } = useTranslation();
-  const { width } = useWindowDimensions();
+/** Our packs and the online library as one list to search. */
+export function useSearchableStickers(packs: Pack[]) {
   const online = useStickerLibrary();
-  const [typed, setTyped] = useState('');
-  const [category, setCategory] = useState<string | null>(null);
-
   const all = useMemo(
     () => [
       ...packs.flatMap((pack) =>
@@ -66,6 +49,31 @@ export function StickerLibrary({ packs, favorites, onPick, onToggleFavorite }: P
     ],
     [packs, online.data],
   );
+  return { online, all };
+}
+
+type Props = {
+  /** Its own search field, where nothing above it searches. */
+  searchable: boolean;
+  /** Our own server packs, searched and listed beside the online library. */
+  packs: Pack[];
+  favorites: string[];
+  onPick: (id: string) => void;
+  onToggleFavorite: (id: string) => void;
+};
+
+/**
+ * Every sticker we can fetch, by category, inside the sticker panel. Searching
+ * never leaves the phone.
+ */
+export function StickerLibrary({ searchable, packs, favorites, onPick, onToggleFavorite }: Props) {
+  const theme = useTheme();
+  const { t, language } = useTranslation();
+  const { width } = useWindowDimensions();
+  const { online, all } = useSearchableStickers(packs);
+  const [typed, setTyped] = useState('');
+  const [category, setCategory] = useState<string | null>(null);
+
   const chips = useMemo(() => {
     const titles = new Map(
       packs.map((p) => [`pack:${p.id}`, language === 'ar' ? p.titleAr : p.titleEn]),
@@ -81,13 +89,15 @@ export function StickerLibrary({ packs, favorites, onPick, onToggleFavorite }: P
 
   return (
     <View style={styles.screen}>
-      <View style={styles.head}>
-        <SearchField
-          value={typed}
-          onChangeText={setTyped}
-          placeholder={t('sticker.library.search')}
-        />
-      </View>
+      {searchable ? (
+        <View style={styles.head}>
+          <SearchField
+            value={typed}
+            onChangeText={setTyped}
+            placeholder={t('sticker.library.search')}
+          />
+        </View>
+      ) : null}
       <ScrollView
         horizontal
         style={styles.chips}

@@ -1,7 +1,7 @@
-import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { AppText, Icon, SearchField, useDrawerScroll, type IconName } from '@/components/ui';
+import { AppText, IconBar, SearchField, useDrawerScroll, type IconName } from '@/components/ui';
 import { MaxContentWidth, MinTarget, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
@@ -37,7 +37,7 @@ type CellsProps = {
   onPick: (emoji: string) => void;
 };
 
-const Cells = memo(function Cells({ emojis, columns, selected, onPick }: CellsProps) {
+export const Cells = memo(function Cells({ emojis, columns, selected, onPick }: CellsProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   return (
@@ -71,22 +71,21 @@ const Cells = memo(function Cells({ emojis, columns, selected, onPick }: CellsPr
 
 /**
  * Every emoji in one long list, the last used first, each group under its title, with the groups
- * as tabs along the bottom; or those found by name. Used to react and to type.
+ * as tabs along the bottom; with `searchable`, also those found by name. Used to react and to type.
  */
 export function EmojiBrowser({
   userId,
   selected,
   onPick,
-  trailing,
+  searchable = false,
 }: {
   userId: string;
   /** The reaction already given, marked. Left out when typing. */
   selected?: string | null;
   onPick: (emoji: string) => void;
-  /** Beside the search field. */
-  trailing?: ReactNode;
+  /** With its own search field, where nothing above it searches. */
+  searchable?: boolean;
 }) {
-  const theme = useTheme();
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const { recent, loaded, used } = useRecentReactions(userId);
@@ -123,12 +122,11 @@ export function EmojiBrowser({
 
   return (
     <View style={styles.fill}>
-      <View style={styles.top}>
-        <View style={styles.fill}>
+      {searchable ? (
+        <View style={styles.top}>
           <SearchField value={query} onChangeText={setQuery} placeholder={t('reaction.search')} />
         </View>
-        {trailing}
-      </View>
+      ) : null}
       <FlatList
         {...scroll}
         onScroll={(e) => {
@@ -173,29 +171,15 @@ export function EmojiBrowser({
         }
       />
       {searching ? null : (
-        <View accessibilityRole="tablist" style={[styles.tabs, { borderTopColor: theme.border }]}>
-          {grid.starts.map(({ id, offset }) => (
-            <Pressable
-              key={id}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: id === current }}
-              accessibilityLabel={t(titleKey(id))}
-              onPress={() => {
-                setAt(id);
-                list.current?.scrollToOffset({ offset, animated: false });
-              }}
-              style={styles.tab}
-            >
-              <View style={[styles.mark, id === current && { backgroundColor: theme.pill }]}>
-                <Icon
-                  name={ICONS[id]}
-                  size={22}
-                  color={id === current ? 'text' : 'textSecondary'}
-                />
-              </View>
-            </Pressable>
-          ))}
-        </View>
+        <IconBar<SectionId>
+          items={grid.starts.map(({ id }) => ({ id, icon: ICONS[id], label: t(titleKey(id)) }))}
+          value={current}
+          onChange={(id) => {
+            setAt(id);
+            const offset = grid.starts.find((start) => start.id === id)?.offset ?? 0;
+            list.current?.scrollToOffset({ offset, animated: false });
+          }}
+        />
       )}
     </View>
   );
@@ -203,13 +187,7 @@ export function EmojiBrowser({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  top: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingBottom: Spacing.one,
-  },
+  top: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.one },
   content: {
     paddingHorizontal: Spacing.two,
     width: '100%',
@@ -227,13 +205,4 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.6 },
   emoji: { fontSize: 26, lineHeight: 36 },
-  tabs: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
-  tab: { flex: 1, height: MinTarget, alignItems: 'center', justifyContent: 'center' },
-  mark: {
-    width: 32,
-    height: 32,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

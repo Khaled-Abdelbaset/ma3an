@@ -1,18 +1,17 @@
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { BackHandler, Keyboard, ScrollView, StyleSheet, View } from 'react-native';
 
-import { IconButton, SegmentedControl, useDrawer, useDrawerScroll } from '@/components/ui';
+import { useDrawer, useDrawerScroll } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { EmojiBrowser } from '@/features/reactions/components/emoji-browser';
-import { useTranslation } from '@/i18n';
 
 import type { SoundItem } from '../media/logic';
 import { SoundPicker } from '../sounds/components/sound-picker';
+import { PanelSearch } from './panel-search';
+import { PanelTopBar, type PanelTab } from './panel-top-bar';
 import { Appear } from './smooth';
 import { StickerTray } from './sticker-tray';
-
-type Tab = 'emoji' | 'stickers' | 'sounds';
 
 /** In the drawer under the message bar: emojis to type, stickers and our little sounds. */
 export function ChatPanel({
@@ -32,53 +31,57 @@ export function ChatPanel({
   onSound: (sound: SoundItem) => void;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>('stickers');
-  const { searching } = useDrawer();
+  const [tab, setTab] = useState<PanelTab>('stickers');
+  /** What is searched for; null when not searching. */
+  const [query, setQuery] = useState<string | null>(null);
+  const searching = query !== null;
+  const { expand } = useDrawer();
 
-  // The sticker tray handles back itself; this covers the other two.
+  function search(next: string | null) {
+    if (next === null) Keyboard.dismiss();
+    else expand();
+    setQuery(next);
+  }
+
+  // Back leaves the search first. The sticker tray handles back itself; this covers the rest.
   useFocusEffect(
     useCallback(() => {
-      if (tab === 'stickers') return;
+      if (!searching && tab === 'stickers') return;
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        onClose();
+        if (searching) {
+          Keyboard.dismiss();
+          setQuery(null);
+        } else onClose();
         return true;
       });
       return () => sub.remove();
-    }, [tab, onClose]),
+    }, [searching, tab, onClose]),
   );
 
   return (
     <View style={styles.panel}>
-      {searching ? null : (
-        <View style={styles.tabs}>
-          <SegmentedControl<Tab>
-            accessibilityLabel={t('panel.tabs')}
-            value={tab}
-            onChange={setTab}
-            iconOnly
-            options={[
-              { value: 'emoji', label: t('panel.emoji'), icon: 'emoticon-happy-outline' },
-              { value: 'stickers', label: t('panel.stickers'), icon: 'sticker-emoji' },
-              { value: 'sounds', label: t('panel.sounds'), icon: 'music-note' },
-            ]}
-          />
-        </View>
-      )}
-      <Appear key={tab} style={styles.fill}>
-        {tab === 'emoji' ? (
-          <EmojiBrowser
+      <PanelTopBar
+        tab={tab}
+        onTab={setTab}
+        query={query}
+        onQuery={search}
+        onBackspace={onBackspace}
+      />
+      <Appear key={searching ? 'search' : tab} style={styles.fill}>
+        {query !== null ? (
+          <PanelSearch
+            spaceId={spaceId}
             userId={userId}
-            onPick={onEmoji}
-            trailing={
-              <IconButton
-                icon="backspace-outline"
-                size={22}
-                accessibilityLabel={t('panel.backspace')}
-                onPress={onBackspace}
-              />
-            }
+            query={query}
+            onEmoji={onEmoji}
+            onSticker={(id) => {
+              // The keyboard hides the chat, so leave the search to show what was sent.
+              search(null);
+              onSticker(id);
+            }}
           />
+        ) : tab === 'emoji' ? (
+          <EmojiBrowser userId={userId} onPick={onEmoji} />
         ) : tab === 'stickers' ? (
           <StickerTray userId={userId} onSend={onSticker} onClose={onClose} />
         ) : (
@@ -111,6 +114,5 @@ function Sounds({ spaceId, onSound }: { spaceId: string; onSound: (sound: SoundI
 const styles = StyleSheet.create({
   panel: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   fill: { flex: 1 },
-  tabs: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.two },
   content: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.three },
 });

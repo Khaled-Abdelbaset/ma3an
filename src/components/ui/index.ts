@@ -13,6 +13,7 @@ export * from './text';
 export * from './text-field';
 export * from './dialog';
 export * from './form-section';
+export * from './icon-bar';
 export * from './icon-button';
 export * from './segmented-control';
 export * from './stepper';
