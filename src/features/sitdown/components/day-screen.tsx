@@ -14,7 +14,16 @@ import { deleteSitItem } from '../api';
 import { useSitDown } from '../use-sit-down';
 import { ItemCard } from './item-card';
 
-export function SitDayScreen({ spaceId, day }: { spaceId: string; day?: string }) {
+/** One day of the month, or with `all` everything I added to it. */
+export function SitDayScreen({
+  spaceId,
+  day,
+  all = false,
+}: {
+  spaceId: string;
+  day?: string;
+  all?: boolean;
+}) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -23,7 +32,8 @@ export function SitDayScreen({ spaceId, day }: { spaceId: string; day?: string }
   const [removing, setRemoving] = useState<string | null>(null);
   const shownDay = day ?? sit.today;
   const items = (sit.data?.items ?? []).filter(
-    (item) => item.day === shownDay && (item.slot === 'note' || item.slot === 'face'),
+    (item) =>
+      (all ? item.mine : item.day === shownDay) && (item.slot === 'note' || item.slot === 'face'),
   );
   const open = (path: string) => router.push(`/spaces/${spaceId}/${path}` as Href);
 
@@ -34,7 +44,10 @@ export function SitDayScreen({ spaceId, day }: { spaceId: string; day?: string }
         { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
       ]}
     >
-      <ScreenHeader title={longDay(shownDay)} onBack={() => router.back()} />
+      <ScreenHeader
+        title={all ? t('sit.mine.title') : longDay(shownDay)}
+        onBack={() => router.back()}
+      />
       {sit.error ? <Banner tone="error" message={sit.error} /> : null}
       {!sit.loading && items.length === 0 ? (
         <AppText color="textSecondary" style={styles.center}>
@@ -46,9 +59,9 @@ export function SitDayScreen({ spaceId, day }: { spaceId: string; day?: string }
           key={item.id}
           spaceId={spaceId}
           item={item}
-          who={item.mine ? undefined : partnerName}
+          who={all ? longDay(item.day) : item.mine ? undefined : partnerName}
         >
-          {item.mine && item.slot === 'note' ? (
+          {item.mine ? (
             <>
               <AppText variant="caption" color="textSecondary">
                 {t(
@@ -61,11 +74,13 @@ export function SitDayScreen({ spaceId, day }: { spaceId: string; day?: string }
               </AppText>
               {item.shownAt ? null : (
                 <View style={styles.row}>
-                  <Button
-                    title={t('common.edit')}
-                    variant="secondary"
-                    onPress={() => open(`room-sitdown-add?itemId=${item.id}`)}
-                  />
+                  {item.slot === 'note' ? (
+                    <Button
+                      title={t('common.edit')}
+                      variant="secondary"
+                      onPress={() => open(`room-sitdown-add?itemId=${item.id}`)}
+                    />
+                  ) : null}
                   <Button
                     title={t('common.delete')}
                     variant="dangerText"

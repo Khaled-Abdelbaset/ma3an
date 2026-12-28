@@ -249,6 +249,11 @@ export function SitScreen({ spaceId }: { spaceId: string }) {
           />
         ) : null}
         <RoundButton
+          icon="format-list-bulleted"
+          label={t('sit.mine.title')}
+          onPress={() => go('room-sitdown-day?day=all')}
+        />
+        <RoundButton
           icon="tune-variant"
           label={t('sit.main.settings')}
           onPress={() => go('room-sitdown-setup')}
