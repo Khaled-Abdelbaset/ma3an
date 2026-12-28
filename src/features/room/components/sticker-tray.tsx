@@ -107,7 +107,8 @@ export function StickerTray({ userId, onSend, onClose, picking = false }: Props)
   // Server packs: with an empty catalog the tab is just the bundled emoji.
   const { packs } = useStickerPacks();
   const shown = useMemo(() => packs.filter((p) => !p.hidden), [packs]);
-  const [packId, setPackId] = useState<string | null>(null);
+  // Packs opens on the online search.
+  const [packId, setPackId] = useState<string | null>(LIBRARY);
   const library = tab === 'emoji' && packId === LIBRARY;
   const { expand, searching } = useDrawer();
   // The library needs the room for its search and categories.

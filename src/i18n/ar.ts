@@ -1262,7 +1262,7 @@ export const ar = {
   'sticker.tab.favorite': 'المفضلة',
   'sticker.tab.emoji': 'الإيموجي',
   'sticker.tab.moods': 'حالاتنا',
-  'sticker.library.open': 'دوّر على أكتر',
+  'sticker.library.open': 'اكتشفوا',
   'sticker.library.search': 'دوّر في الملصقات',
   'sticker.library.all': 'الكل',
   'sticker.library.none': 'مفيش ملصق كده.',
