@@ -32,7 +32,7 @@ const MONTHLY_MOMENT_READY = true;
 
 export const RELEASES: Record<number, Release> = {
   13: {
-    date: '2026-12-28',
+    date: '2026-12-29',
     features: [
       {
         icon: 'star-outline',
