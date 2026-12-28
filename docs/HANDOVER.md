@@ -18,7 +18,14 @@ Read `CLAUDE.md`, `docs/GIT_WORKFLOW.md` and `docs/ROOM_PLAN.md` too.
 
 ## Where things stand
 
-- Current build: **APK version 12** (`ma3an-v12-2026-12-28.apk`): version 11 plus one drawer top bar
+- Current build: **APK version 13** (`ma3an-v13-2026-12-29.apk`, 77.8 MB): warm redesign (`docs/REDESIGN.md`),
+  the year-end feature (`src/features/yearend`; migrations `20270120*` applied, `cleanup-room-media`
+  deployed), new-messages line, updates page, sticker drawer on the UI thread. 2429 app tests passed;
+  three older live SQL checks fail on real data (two in `reactions.sql`, one in
+  `scheduled_messages.sql`). **Nothing has been tried on a phone.** Not done: photo crowns and captions
+  in the report, shelf covers. Jira: sprints 57 (v12) and 58 (v13), MA3-413 to MA3-428, In Review.
+  Native change: `plugins/with-no-backup.js`. Both phones need it before 31 December 11 PM.
+- Earlier: **APK version 12** (`ma3an-v12-2026-12-28.apk`): version 11 plus one drawer top bar
   with a shared search, icon tabs, a thin secret history, 20 second secret voice notes (migration
   `20270114000000` applied), delete and discard in Our Monthly Moment, pause on lifting from the
   ear, and a drawer drag fix. 2394 app tests passed. **Nothing has been tried on a phone.** A full
