@@ -1,8 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 
-import { EmptyState } from '@/components/ui';
+import { EmptyState, WarmScreen } from '@/components/ui';
 import { ScheduleFlow } from '@/features/room/scheduled/components/schedule-flow';
 import { draftFromRow, EMPTY_DRAFT } from '@/features/room/scheduled/logic';
 import { useScheduled } from '@/features/room/scheduled/use-scheduled';
@@ -26,7 +26,7 @@ export default function ScheduleMessageScreen() {
 
   if (edit && !row) {
     return (
-      <View style={[styles.center, { backgroundColor: theme.background }]}>
+      <WarmScreen style={styles.center}>
         {loading ? (
           <ActivityIndicator color={theme.primary} accessibilityLabel={t('polish.loading')} />
         ) : (
@@ -37,7 +37,7 @@ export default function ScheduleMessageScreen() {
             onAction={() => router.back()}
           />
         )}
-      </View>
+      </WarmScreen>
     );
   }
 

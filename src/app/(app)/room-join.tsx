@@ -4,7 +4,14 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Banner, Button, KeyboardScreen, ScreenHeader, TextField } from '@/components/ui';
+import {
+  Banner,
+  KeyboardScreen,
+  TextField,
+  WarmButton,
+  WarmScreen,
+  WarmTitle,
+} from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { joinRoom } from '@/features/room/room-api';
@@ -38,31 +45,39 @@ export default function JoinRoomScreen() {
   }
 
   return (
-    <KeyboardScreen
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
-      ]}
-    >
-      <ScreenHeader title={t('room.joinTitle')} onBack={() => router.back()} />
-      <AppText color="textSecondary">{t('room.joinIntro')}</AppText>
-      <TextField
-        label={t('space.join.code')}
-        helper={t('homeR4.joinHelper', { length: CODE_LENGTH })}
-        value={code}
-        onChangeText={(text) => setCode(text.toUpperCase())}
-        onSubmitEditing={join}
-        autoCapitalize="characters"
-        autoCorrect={false}
-        maxLength={12}
-        returnKeyType="go"
-      />
-      {error ? <Banner tone="error" message={error} /> : null}
-      <Button title={t('room.join')} fullWidth size="lg" loading={busy} onPress={join} />
-    </KeyboardScreen>
+    <WarmScreen>
+      <KeyboardScreen
+        style={styles.clear}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
+        ]}
+      >
+        <WarmTitle
+          title={t('room.joinTitle')}
+          subtitle={t('room.joinIntro')}
+          onBack={() => router.back()}
+        />
+        <TextField
+          soft
+          label={t('space.join.code')}
+          helper={t('homeR4.joinHelper', { length: CODE_LENGTH })}
+          value={code}
+          onChangeText={(text) => setCode(text.toUpperCase())}
+          onSubmitEditing={join}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          maxLength={12}
+          returnKeyType="go"
+        />
+        {error ? <Banner tone="error" message={error} /> : null}
+        <WarmButton title={t('room.join')} loading={busy} onPress={join} />
+      </KeyboardScreen>
+    </WarmScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  clear: { backgroundColor: 'transparent' },
   content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
 });

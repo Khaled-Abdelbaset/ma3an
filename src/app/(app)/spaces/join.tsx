@@ -4,7 +4,15 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Banner, Button, KeyboardScreen, ScreenHeader } from '@/components/ui';
+import {
+  AppText,
+  Banner,
+  KeyboardScreen,
+  useWarm,
+  WarmButton,
+  WarmScreen,
+  WarmTitle,
+} from '@/components/ui';
 import { SOFT_RADIUS } from '@/components/ui/soft';
 import { FontFamily, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
@@ -20,6 +28,7 @@ export default function JoinSpaceScreen() {
   const queryClient = useQueryClient();
   const myId = useSession().session?.user.id;
   const theme = useTheme();
+  const warm = useWarm();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const [code, setCode] = useState('');
@@ -47,77 +56,76 @@ export default function JoinSpaceScreen() {
     router.back();
   }
 
-  const borderColor = codeError ? theme.error : focused ? theme.primary : 'transparent';
+  const borderColor = codeError ? theme.error : focused ? warm.accent : 'transparent';
 
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <KeyboardScreen
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
-        ]}
-      >
-        <ScreenHeader
-          title={t('homeR4.joinTitle')}
-          subtitle={t('homeR4.joinSubtitle')}
-          onBack={() => router.back()}
-        />
-
-        <View style={styles.field}>
-          <AppText variant="label" color="textSecondary">
-            {t('space.join.code')}
-          </AppText>
-          <TextInput
-            value={code}
-            onChangeText={(text) => setCode(text.toUpperCase())}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            onSubmitEditing={submit}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            autoFocus
-            maxLength={12}
-            returnKeyType="go"
-            placeholder={t('homeR4.joinPlaceholder')}
-            placeholderTextColor={theme.textSecondary}
-            maxFontSizeMultiplier={1.3}
-            selectionColor={theme.primary}
-            accessibilityLabel={t('space.join.code')}
-            style={[
-              styles.input,
-              {
-                color: theme.text,
-                backgroundColor: theme.surfaceSoft,
-                borderColor,
-                borderWidth: 2,
-              },
-            ]}
+      <WarmScreen>
+        <KeyboardScreen
+          style={styles.clear}
+          contentContainerStyle={[
+            styles.content,
+            { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
+          ]}
+        >
+          <WarmTitle
+            title={t('homeR4.joinTitle')}
+            subtitle={t('homeR4.joinSubtitle')}
+            onBack={() => router.back()}
           />
-          <AppText
-            variant="caption"
-            color={codeError ? 'error' : 'textSecondary'}
-            accessibilityLiveRegion={codeError ? 'polite' : 'none'}
-          >
-            {codeError ?? t('homeR4.joinHelper', { length: CODE_LENGTH })}
-          </AppText>
-        </View>
 
-        {formError ? <Banner tone="error" message={formError} /> : null}
-        <Button
-          title={t('space.join.submit')}
-          size="lg"
-          fullWidth
-          loading={loading}
-          onPress={submit}
-        />
-      </KeyboardScreen>
+          <View style={styles.field}>
+            <AppText variant="label" color="textSecondary" style={styles.center}>
+              {t('space.join.code')}
+            </AppText>
+            <TextInput
+              value={code}
+              onChangeText={(text) => setCode(text.toUpperCase())}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onSubmitEditing={submit}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              autoFocus
+              maxLength={12}
+              returnKeyType="go"
+              placeholder={t('homeR4.joinPlaceholder')}
+              placeholderTextColor={theme.textSecondary}
+              maxFontSizeMultiplier={1.3}
+              selectionColor={warm.accent}
+              accessibilityLabel={t('space.join.code')}
+              style={[
+                styles.input,
+                {
+                  color: theme.text,
+                  backgroundColor: warm.card,
+                  borderColor,
+                  borderWidth: 2,
+                },
+              ]}
+            />
+            <AppText
+              style={styles.center}
+              variant="caption"
+              color={codeError ? 'error' : 'textSecondary'}
+              accessibilityLiveRegion={codeError ? 'polite' : 'none'}
+            >
+              {codeError ?? t('homeR4.joinHelper', { length: CODE_LENGTH })}
+            </AppText>
+          </View>
+
+          {formError ? <Banner tone="error" message={formError} /> : null}
+          <WarmButton title={t('space.join.submit')} loading={loading} onPress={submit} />
+        </KeyboardScreen>
+      </WarmScreen>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
+  clear: { backgroundColor: 'transparent' },
+  center: { textAlign: 'center' },
   content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
   field: { gap: Spacing.one },
   // The code is Latin letters and digits: keep it left-to-right, big and widely spaced.

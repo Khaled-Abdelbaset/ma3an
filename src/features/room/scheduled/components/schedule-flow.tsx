@@ -8,13 +8,17 @@ import {
   Banner,
   Button,
   Chip,
+  Entrance,
   KeyboardScreen,
-  ScreenHeader,
-  TextField,
+  OptionRow,
+  PaperField,
+  useWarm,
+  WarmButton,
+  WarmScreen,
+  WarmTitle,
 } from '@/components/ui';
 import { DateTimeSheet } from '@/components/ui/date-time-sheet';
 import { Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { formatClockTime, toLocalDateString } from '@/lib/date';
 
@@ -33,7 +37,6 @@ import {
   toTime,
   type Draft,
 } from '../logic';
-import { Choice } from './choice';
 
 type Props = {
   spaceId: string;
@@ -66,7 +69,7 @@ export function ScheduleFlow({
   onClose,
   onSaved,
 }: Props) {
-  const theme = useTheme();
+  const warm = useWarm();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const [draft, setDraft] = useState(initial);
@@ -120,189 +123,202 @@ export function ScheduleFlow({
     !custom && draft.date === date && draft.time === time;
 
   return (
-    <KeyboardScreen
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + Spacing.two, paddingBottom: Spacing.four },
-      ]}
-      footer={
-        <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.two }]}>
-          {error ? <Banner tone="error" message={error} /> : null}
-          <Button
-            title={t(
-              step !== 'review'
-                ? 'later.continue'
-                : editing
-                  ? 'later.review.saveEdit'
-                  : 'later.review.save',
-            )}
-            size="lg"
-            fullWidth
-            loading={busy}
-            onPress={() => void next()}
-          />
-        </View>
-      }
-    >
-      <ScreenHeader
-        title={t('later.title')}
-        subtitle={t('later.stepOf', { step: index + 1, total: STEPS.length })}
-        onBack={back}
-      />
-
-      {step === 'write' ? (
-        <>
-          <AppText variant="title">{t('later.write.title', { name: partnerName })}</AppText>
-          <TextField
-            label={t('later.write.label')}
-            placeholder={t('later.write.placeholder')}
-            value={draft.body}
-            onChangeText={(body) => change({ body })}
-            multiline
-            autoFocus={!initial.body}
-            maxLength={MESSAGE_MAX}
-          />
-          <View style={styles.chips}>
-            {IDEAS.map((key) => (
-              <Chip key={key} label={t(key)} onPress={() => change({ body: t(key) })} />
-            ))}
+    <WarmScreen>
+      <KeyboardScreen
+        style={styles.clear}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + Spacing.two, paddingBottom: Spacing.four },
+        ]}
+        footer={
+          <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.two }]}>
+            {error ? <Banner tone="error" message={error} /> : null}
+            <WarmButton
+              title={t(
+                step !== 'review'
+                  ? 'later.continue'
+                  : editing
+                    ? 'later.review.saveEdit'
+                    : 'later.review.save',
+              )}
+              loading={busy}
+              onPress={() => void next()}
+            />
           </View>
-        </>
-      ) : null}
+        }
+      >
+        <WarmTitle
+          title={t('later.title')}
+          subtitle={t('later.stepOf', { step: index + 1, total: STEPS.length })}
+          onBack={back}
+        />
 
-      {step === 'when' ? (
-        <>
-          <AppText variant="title">{t('later.when.title')}</AppText>
-          {quick.map((choice) => (
-            <Choice
-              key={choice.id}
-              icon={choice.id === 'tonight' ? 'weather-night' : 'weather-sunset-up'}
-              title={t(`later.when.${choice.id}`)}
-              detail={formatClockTime(toInstant(choice.date, choice.time))}
-              selected={isQuick(choice.date, choice.time)}
-              onPress={() => {
-                setCustom(false);
-                change({ date: choice.date, time: choice.time });
-              }}
-            />
-          ))}
-          <Choice
-            icon="calendar-heart"
-            title={t('later.when.pick')}
-            selected={custom}
-            onPress={() => setCustom(true)}
-          />
-          {custom ? (
-            <View style={styles.chips}>
-              <Button
-                title={draft.date ? dayLabel(draft.date) : t('later.when.chooseDate')}
-                variant="outline"
-                icon="calendar"
-                onPress={() => pick('date')}
+        {step === 'write' ? (
+          <>
+            <AppText variant="title" style={styles.center}>
+              {t('later.write.title', { name: partnerName })}
+            </AppText>
+            <Entrance>
+              <PaperField
+                label={t('later.write.label')}
+                placeholder={t('later.write.placeholder')}
+                value={draft.body}
+                onChangeText={(body) => change({ body })}
+                multiline
+                autoFocus={!initial.body}
+                maxLength={MESSAGE_MAX}
               />
-              <Button
-                title={
-                  draft.time
-                    ? formatClockTime(toInstant(toLocalDateString(), draft.time))
-                    : t('later.when.chooseTime')
-                }
-                variant="outline"
-                icon="clock-outline"
-                onPress={() => pick('time')}
-              />
-            </View>
-          ) : null}
-        </>
-      ) : null}
-
-      {step === 'repeat' ? (
-        <>
-          <AppText variant="title">{t('later.repeat.title')}</AppText>
-          {(['none', 'daily', 'weekly'] as const).map((repeat) => (
-            <Choice
-              key={repeat}
-              icon={
-                repeat === 'none'
-                  ? 'email-outline'
-                  : repeat === 'daily'
-                    ? 'repeat'
-                    : 'calendar-week'
-              }
-              title={t(`later.repeat.${repeat === 'none' ? 'once' : repeat}`)}
-              selected={draft.repeat === repeat}
-              onPress={() =>
-                change({ repeat, ...(repeat === 'none' ? { until: null, weekdays: [] } : {}) })
-              }
-            />
-          ))}
-          {draft.repeat === 'weekly' ? (
+            </Entrance>
             <View style={styles.chips}>
-              {WEEK.map((day) => (
-                <Chip
-                  key={day}
-                  label={t(`todayUi.day.long.${day}` as MessageKey)}
-                  selected={draft.weekdays.includes(day)}
-                  onPress={() => change({ weekdays: toggleDay(draft.weekdays, day) })}
-                />
+              {IDEAS.map((key) => (
+                <Chip key={key} label={t(key)} onPress={() => change({ body: t(key) })} />
               ))}
             </View>
-          ) : null}
-          {draft.repeat !== 'none' ? (
-            <View style={styles.chips}>
-              <Chip
-                label={t('later.repeat.forever')}
-                selected={draft.until === null}
-                onPress={() => change({ until: null })}
-              />
-              <Chip
-                label={draft.until ? dayLabel(draft.until) : t('later.repeat.endOn')}
-                selected={draft.until !== null}
-                onPress={() => pick('until')}
-              />
-            </View>
-          ) : null}
-        </>
-      ) : null}
+          </>
+        ) : null}
 
-      {step === 'review' ? (
-        <>
-          <AppText variant="title">{t('later.review.title')}</AppText>
-          <View style={[styles.bubble, { backgroundColor: theme.coupleSoft }]}>
-            <AppText>{draft.body.trim()}</AppText>
-          </View>
-          <AppText variant="bodyStrong">{t('later.review.to', { name: partnerName })}</AppText>
-          {first ? (
-            <AppText color="coupleText">
-              {t('later.next', { moment: describeMoment(first) })}
+        {step === 'when' ? (
+          <>
+            <AppText variant="title" style={styles.center}>
+              {t('later.when.title')}
             </AppText>
-          ) : null}
-          <AppText color="textSecondary">
-            {describeRepeat(draft.repeat, draft.weekdays, draft.until)}
-          </AppText>
-        </>
-      ) : null}
+            {quick.map((choice) => (
+              <OptionRow
+                key={choice.id}
+                icon={choice.id === 'tonight' ? 'weather-night' : 'weather-sunset-up'}
+                title={t(`later.when.${choice.id}`)}
+                detail={formatClockTime(toInstant(choice.date, choice.time))}
+                selected={isQuick(choice.date, choice.time)}
+                onPress={() => {
+                  setCustom(false);
+                  change({ date: choice.date, time: choice.time });
+                }}
+              />
+            ))}
+            <OptionRow
+              icon="calendar-heart"
+              title={t('later.when.pick')}
+              selected={custom}
+              onPress={() => setCustom(true)}
+            />
+            {custom ? (
+              <View style={styles.chips}>
+                <Button
+                  title={draft.date ? dayLabel(draft.date) : t('later.when.chooseDate')}
+                  variant="outline"
+                  icon="calendar"
+                  onPress={() => pick('date')}
+                />
+                <Button
+                  title={
+                    draft.time
+                      ? formatClockTime(toInstant(toLocalDateString(), draft.time))
+                      : t('later.when.chooseTime')
+                  }
+                  variant="outline"
+                  icon="clock-outline"
+                  onPress={() => pick('time')}
+                />
+              </View>
+            ) : null}
+          </>
+        ) : null}
 
-      <DateTimeSheet
-        visible={pickerOpen}
-        mode={picking === 'time' ? 'time' : 'date'}
-        date={picking === 'until' ? (draft.until ?? draft.date) : draft.date}
-        time={draft.time}
-        min={toLocalDateString()}
-        fallbackTime={toTime(new Date())}
-        onDone={({ date, time }) => {
-          if (picking === 'time') change({ time });
-          else if (picking === 'until') change({ until: date });
-          else change({ date });
-        }}
-        onDismiss={() => setPickerOpen(false)}
-      />
-    </KeyboardScreen>
+        {step === 'repeat' ? (
+          <>
+            <AppText variant="title" style={styles.center}>
+              {t('later.repeat.title')}
+            </AppText>
+            {(['none', 'daily', 'weekly'] as const).map((repeat) => (
+              <OptionRow
+                key={repeat}
+                icon={
+                  repeat === 'none'
+                    ? 'email-outline'
+                    : repeat === 'daily'
+                      ? 'repeat'
+                      : 'calendar-week'
+                }
+                title={t(`later.repeat.${repeat === 'none' ? 'once' : repeat}`)}
+                selected={draft.repeat === repeat}
+                onPress={() =>
+                  change({ repeat, ...(repeat === 'none' ? { until: null, weekdays: [] } : {}) })
+                }
+              />
+            ))}
+            {draft.repeat === 'weekly' ? (
+              <View style={styles.chips}>
+                {WEEK.map((day) => (
+                  <Chip
+                    key={day}
+                    label={t(`todayUi.day.long.${day}` as MessageKey)}
+                    selected={draft.weekdays.includes(day)}
+                    onPress={() => change({ weekdays: toggleDay(draft.weekdays, day) })}
+                  />
+                ))}
+              </View>
+            ) : null}
+            {draft.repeat !== 'none' ? (
+              <View style={styles.chips}>
+                <Chip
+                  label={t('later.repeat.forever')}
+                  selected={draft.until === null}
+                  onPress={() => change({ until: null })}
+                />
+                <Chip
+                  label={draft.until ? dayLabel(draft.until) : t('later.repeat.endOn')}
+                  selected={draft.until !== null}
+                  onPress={() => pick('until')}
+                />
+              </View>
+            ) : null}
+          </>
+        ) : null}
+
+        {step === 'review' ? (
+          <>
+            <AppText variant="title" style={styles.center}>
+              {t('later.review.title')}
+            </AppText>
+            <View style={[styles.bubble, { backgroundColor: warm.cardSelected }]}>
+              <AppText>{draft.body.trim()}</AppText>
+            </View>
+            <AppText variant="bodyStrong">{t('later.review.to', { name: partnerName })}</AppText>
+            {first ? (
+              <AppText style={{ color: warm.accent }}>
+                {t('later.next', { moment: describeMoment(first) })}
+              </AppText>
+            ) : null}
+            <AppText color="textSecondary">
+              {describeRepeat(draft.repeat, draft.weekdays, draft.until)}
+            </AppText>
+          </>
+        ) : null}
+
+        <DateTimeSheet
+          visible={pickerOpen}
+          mode={picking === 'time' ? 'time' : 'date'}
+          date={picking === 'until' ? (draft.until ?? draft.date) : draft.date}
+          time={draft.time}
+          min={toLocalDateString()}
+          fallbackTime={toTime(new Date())}
+          onDone={({ date, time }) => {
+            if (picking === 'time') change({ time });
+            else if (picking === 'until') change({ until: date });
+            else change({ date });
+          }}
+          onDismiss={() => setPickerOpen(false)}
+        />
+      </KeyboardScreen>
+    </WarmScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  clear: { backgroundColor: 'transparent' },
   content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
   footer: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, gap: Spacing.two },
+  center: { textAlign: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   bubble: { alignSelf: 'flex-end', padding: Spacing.three, borderRadius: Radius.lg },
 });

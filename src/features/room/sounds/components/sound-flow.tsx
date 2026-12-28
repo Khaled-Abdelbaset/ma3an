@@ -9,15 +9,19 @@ import {
   Banner,
   Button,
   Chip,
+  GlowIcon,
   Icon,
   KeyboardScreen,
-  ScreenHeader,
+  OptionRow,
   TextField,
+  useWarm,
+  WarmButton,
+  WarmScreen,
+  WarmTitle,
   type IconName,
 } from '@/components/ui';
 import { MinTarget, Radius, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
-import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { queryKeys } from '@/lib/query/keys';
 
@@ -26,7 +30,6 @@ import { MicrophoneOff, RecordingNow } from '../../media/components/recording-vi
 import { VoicePlayer } from '../../media/components/voice-player';
 import { sendSound } from '../../media/outbox';
 import { useRecording } from '../../media/use-recording';
-import { Choice } from '../../scheduled/components/choice';
 import { saveRoomSound } from '../api';
 import { problemMessage } from '../errors';
 import {
@@ -66,11 +69,9 @@ function RecordStep({ onDone }: { onDone: (take: SoundTake) => void }) {
       {mic.recording ? (
         <RecordingNow level={mic.level} elapsedMs={mic.elapsedMs} limit={t('media.sound.limit')} />
       ) : null}
-      <Button
+      <WarmButton
         title={t(mic.recording ? 'media.voice.stop' : 'media.voice.start')}
         icon={mic.recording ? 'stop' : 'microphone'}
-        size="lg"
-        fullWidth
         loading={mic.busy}
         onPress={() => void (mic.recording ? mic.stop() : mic.start())}
       />
@@ -89,7 +90,7 @@ const HERO: Record<SoundStep, IconName> = {
 
 /** R3-6: a sound of our own, one small step at a time: make it, hear it, name it, dress it. */
 export function SoundFlow({ spaceId, onClose }: { spaceId: string; onClose: () => void }) {
-  const theme = useTheme();
+  const warm = useWarm();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const client = useQueryClient();
@@ -159,152 +160,138 @@ export function SoundFlow({ spaceId, onClose }: { spaceId: string; onClose: () =
   }
 
   return (
-    <KeyboardScreen
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
-      ]}
-    >
-      <ScreenHeader title={t('media.sound.make')} onBack={back} />
-      <View style={styles.hero}>
-        <Icon
-          name={step === 'done' ? SOUND_ICONS[icon] : HERO[step]}
-          size={48}
-          color="coupleText"
-        />
-        <AppText variant="heading" accessibilityRole="header" style={styles.center}>
-          {step === 'done'
-            ? t('media.sound.done.title', { name: cleanName(name) })
-            : t(`media.sound.${step}.title`)}
-        </AppText>
-        <AppText color="textSecondary" style={styles.center}>
-          {t(`media.sound.${step}.hint`)}
-        </AppText>
-      </View>
-      {error ? <Banner tone="error" message={error} /> : null}
+    <WarmScreen>
+      <KeyboardScreen
+        style={styles.clear}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
+        ]}
+      >
+        <WarmTitle title={t('media.sound.make')} onBack={back} />
+        <View style={styles.hero}>
+          <GlowIcon icon={step === 'done' ? SOUND_ICONS[icon] : HERO[step]} />
+          <AppText variant="heading" accessibilityRole="header" style={styles.center}>
+            {step === 'done'
+              ? t('media.sound.done.title', { name: cleanName(name) })
+              : t(`media.sound.${step}.title`)}
+          </AppText>
+          <AppText color="textSecondary" style={styles.center}>
+            {t(`media.sound.${step}.hint`)}
+          </AppText>
+        </View>
+        {error ? <Banner tone="error" message={error} /> : null}
 
-      {step === 'start' ? (
-        <>
-          <Choice
-            icon="microphone"
-            title={t('media.sound.start.record')}
-            selected={false}
-            onPress={() => {
-              if (!busy) go('record');
-            }}
-          />
-          <Choice
-            icon="folder-music-outline"
-            title={t('media.sound.start.file')}
-            selected={false}
-            onPress={() => {
-              if (!busy) void choose();
-            }}
-          />
-        </>
-      ) : null}
-
-      {step === 'record' ? <RecordStep onDone={keep} /> : null}
-
-      {step === 'listen' && take ? (
-        <>
-          <View style={styles.player}>
-            <VoicePlayer
-              key={take.id}
-              uri={take.uri}
-              durationMs={take.durationMs}
-              waveform={take.waveform}
+        {step === 'start' ? (
+          <>
+            <OptionRow
+              icon="microphone"
+              title={t('media.sound.start.record')}
+              selected={false}
+              onPress={() => {
+                if (!busy) go('record');
+              }}
             />
-          </View>
-          <Button
-            title={t('media.sound.listen.keep')}
-            size="lg"
-            fullWidth
-            onPress={() => go('name')}
-          />
-          <Button
-            title={t('media.sound.listen.again')}
-            variant="ghost"
-            onPress={() => go('start')}
-          />
-        </>
-      ) : null}
+            <OptionRow
+              icon="folder-music-outline"
+              title={t('media.sound.start.file')}
+              selected={false}
+              onPress={() => {
+                if (!busy) void choose();
+              }}
+            />
+          </>
+        ) : null}
 
-      {step === 'name' ? (
-        <>
-          <TextField
-            label={t('media.sound.name.label')}
-            value={name}
-            onChangeText={setName}
-            maxLength={SOUND_NAME_MAX}
-            autoFocus
-          />
-          <View style={styles.chips}>
-            {IDEAS.map((key) => (
-              <Chip key={key} label={t(key)} onPress={() => setName(t(key))} />
-            ))}
-          </View>
-          <Button
-            title={t('later.continue')}
-            size="lg"
-            fullWidth
-            disabled={cleanName(name) === ''}
-            onPress={() => go('icon')}
-          />
-        </>
-      ) : null}
+        {step === 'record' ? <RecordStep onDone={keep} /> : null}
 
-      {step === 'icon' ? (
-        <>
-          <View style={styles.icons} accessibilityRole="radiogroup">
-            {SOUND_ICON_IDS.map((id) => (
-              <Pressable
-                key={id}
-                accessibilityRole="radio"
-                accessibilityLabel={t(`media.sound.icon.${id}`)}
-                accessibilityState={{ selected: id === icon }}
-                onPress={() => setIcon(id)}
-                style={[
-                  styles.icon,
-                  {
-                    backgroundColor: id === icon ? theme.blush : theme.pill,
-                  },
-                ]}
-              >
-                <Icon name={SOUND_ICONS[id]} size={30} color="coupleText" />
-              </Pressable>
-            ))}
-          </View>
-          <Button
-            title={t('media.sound.icon.save')}
-            icon="heart"
-            size="lg"
-            fullWidth
-            loading={busy}
-            onPress={() => void save()}
-          />
-        </>
-      ) : null}
+        {step === 'listen' && take ? (
+          <>
+            <View style={styles.player}>
+              <VoicePlayer
+                key={take.id}
+                uri={take.uri}
+                durationMs={take.durationMs}
+                waveform={take.waveform}
+              />
+            </View>
+            <WarmButton title={t('media.sound.listen.keep')} onPress={() => go('name')} />
+            <Button
+              title={t('media.sound.listen.again')}
+              variant="ghost"
+              onPress={() => go('start')}
+            />
+          </>
+        ) : null}
 
-      {step === 'done' ? (
-        <>
-          <Button
-            title={t('media.sound.done.send')}
-            icon="send"
-            size="lg"
-            fullWidth
-            onPress={sendNow}
-          />
-          <Button title={t('media.sound.done.later')} variant="ghost" onPress={onClose} />
-        </>
-      ) : null}
-    </KeyboardScreen>
+        {step === 'name' ? (
+          <>
+            <TextField
+              soft
+              label={t('media.sound.name.label')}
+              value={name}
+              onChangeText={setName}
+              maxLength={SOUND_NAME_MAX}
+              autoFocus
+            />
+            <View style={styles.chips}>
+              {IDEAS.map((key) => (
+                <Chip key={key} label={t(key)} onPress={() => setName(t(key))} />
+              ))}
+            </View>
+            <WarmButton
+              title={t('later.continue')}
+              disabled={cleanName(name) === ''}
+              onPress={() => go('icon')}
+            />
+          </>
+        ) : null}
+
+        {step === 'icon' ? (
+          <>
+            <View style={styles.icons} accessibilityRole="radiogroup">
+              {SOUND_ICON_IDS.map((id) => (
+                <Pressable
+                  key={id}
+                  accessibilityRole="radio"
+                  accessibilityLabel={t(`media.sound.icon.${id}`)}
+                  accessibilityState={{ selected: id === icon }}
+                  onPress={() => setIcon(id)}
+                  style={[
+                    styles.icon,
+                    {
+                      backgroundColor: id === icon ? warm.cardSelected : warm.card,
+                    },
+                  ]}
+                >
+                  <Icon name={SOUND_ICONS[id]} size={30} color={warm.accent} />
+                </Pressable>
+              ))}
+            </View>
+            <WarmButton
+              title={t('media.sound.icon.save')}
+              icon="heart"
+              loading={busy}
+              onPress={() => void save()}
+            />
+          </>
+        ) : null}
+
+        {step === 'done' ? (
+          <>
+            <WarmButton title={t('media.sound.done.send')} icon="send" onPress={sendNow} />
+            <Button title={t('media.sound.done.later')} variant="ghost" onPress={onClose} />
+          </>
+        ) : null}
+      </KeyboardScreen>
+    </WarmScreen>
   );
 }
 
 const ICON_SIDE = MinTarget + Spacing.three;
 
 const styles = StyleSheet.create({
+  clear: { backgroundColor: 'transparent' },
   content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
   hero: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.four },
   center: { textAlign: 'center' },

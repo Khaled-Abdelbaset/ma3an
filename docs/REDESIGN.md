@@ -29,14 +29,10 @@ First user: the secret note flow, `src/features/secret/components/secret-flow.ts
 
 ## Still to convert
 
-Adding forms:
+Adding forms (done: special date, memory and memory letter, monthly moment add and setup, scheduled message, sound, new space, join by code, new and join Room):
 
 - New habit and edit habit (`app/(app)/habit`, `features/habits`)
-- New space, new Room and join a Room (`spaces`, `room-new.tsx`, `room-join.tsx`)
-- Scheduled message and later letter (`features/room/scheduled`, `later-letter`)
-- Our dates and special days (`features/dates`, `our-dates`)
-- Adding a memory (form only)
-- Monthly sit-down additions (`features/sitdown`)
+- The Our dates list (`our-dates`)
 
 Screens:
 

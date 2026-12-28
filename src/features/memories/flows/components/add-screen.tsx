@@ -9,9 +9,12 @@ import {
   Button,
   Chip,
   Dialog,
+  Entrance,
   Icon,
   KeyboardScreen,
-  ScreenHeader,
+  WarmButton,
+  WarmScreen,
+  WarmTitle,
 } from '@/components/ui';
 import { DateTimeSheet } from '@/components/ui/date-time-sheet';
 import { Radius, Spacing, hitSlopFor } from '@/constants/theme';
@@ -212,155 +215,156 @@ function Editor({
   );
 
   return (
-    <KeyboardScreen
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
-      ]}
-    >
-      <ScreenHeader
-        title={t(existing ? 'memories.flow.editTitle' : 'memories.flow.addTitle')}
-        onBack={back}
-      />
+    <WarmScreen>
+      <KeyboardScreen
+        style={styles.clear}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
+        ]}
+      >
+        <WarmTitle
+          title={t(existing ? 'memories.flow.editTitle' : 'memories.flow.addTitle')}
+          onBack={back}
+        />
 
-      <View>
-        <Rope />
-        <Paper style={styles.card}>
-          {letter ? (
-            <>
-              {kindRow}
-              <View style={styles.envelope}>
-                <Envelope width={120} />
-              </View>
-              {titleInput}
-              <PaperInput
-                multiline
-                value={draft.note}
-                onChangeText={(note) => change({ note })}
-                maxLength={LETTER_MAX}
-                placeholder={t('memories.flow.letter.placeholder')}
-                accessibilityLabel={t('memories.flow.letter.label')}
-                style={[styles.stretch, styles.letterInput]}
-              />
-              {dayLine}
-              <View style={styles.shortcuts}>
-                {shortcuts.map((shortcut) => (
-                  <Chip
-                    key={shortcut.day}
-                    label={shortcut.label}
-                    selected={draft.day === shortcut.day}
-                    onPress={() => change({ day: shortcut.day })}
-                  />
-                ))}
-              </View>
-              <AppText variant="caption" style={[styles.soft, styles.center]}>
-                {t('memories.flow.day.letterHint')}
-              </AppText>
-            </>
-          ) : (
-            <>
-              {photoUri ? (
-                <View style={styles.stretch}>
-                  <Photo uri={photoUri} label={t('memories.flow.photo.label')} />
+        <Entrance>
+          <Rope />
+          <Paper style={styles.card}>
+            {letter ? (
+              <>
+                {kindRow}
+                <View style={styles.envelope}>
+                  <Envelope width={120} />
                 </View>
-              ) : (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('memories.flow.photo.gallery')}
-                  onPress={() => void choosePhoto(pickPhoto)}
-                  style={styles.blank}
-                >
-                  <Icon name="image-plus" size={44} color={INK.rose} />
-                  <AppText style={styles.soft}>{t('memories.flow.photo.hint')}</AppText>
-                </Pressable>
-              )}
-              <View style={styles.sources}>
-                <Button
-                  title={t('memories.flow.photo.gallery')}
-                  icon="image-outline"
-                  variant="secondary"
-                  loading={picking}
-                  onPress={() => void choosePhoto(pickPhoto)}
+                {titleInput}
+                <PaperInput
+                  multiline
+                  value={draft.note}
+                  onChangeText={(note) => change({ note })}
+                  maxLength={LETTER_MAX}
+                  placeholder={t('memories.flow.letter.placeholder')}
+                  accessibilityLabel={t('memories.flow.letter.label')}
+                  style={[styles.stretch, styles.letterInput]}
                 />
-                <Button
-                  title={t('memories.flow.photo.camera')}
-                  icon="camera-outline"
-                  variant="secondary"
-                  disabled={picking}
-                  onPress={() => void choosePhoto(takePhoto)}
-                />
+                {dayLine}
+                <View style={styles.shortcuts}>
+                  {shortcuts.map((shortcut) => (
+                    <Chip
+                      key={shortcut.day}
+                      label={shortcut.label}
+                      selected={draft.day === shortcut.day}
+                      onPress={() => change({ day: shortcut.day })}
+                    />
+                  ))}
+                </View>
+                <AppText variant="caption" style={[styles.soft, styles.center]}>
+                  {t('memories.flow.day.letterHint')}
+                </AppText>
+              </>
+            ) : (
+              <>
                 {photoUri ? (
+                  <View style={styles.stretch}>
+                    <Photo uri={photoUri} label={t('memories.flow.photo.label')} />
+                  </View>
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('memories.flow.photo.gallery')}
+                    onPress={() => void choosePhoto(pickPhoto)}
+                    style={styles.blank}
+                  >
+                    <Icon name="image-plus" size={44} color={INK.rose} />
+                    <AppText style={styles.soft}>{t('memories.flow.photo.hint')}</AppText>
+                  </Pressable>
+                )}
+                <View style={styles.sources}>
                   <Button
-                    title={t('memories.flow.photo.remove')}
+                    title={t('memories.flow.photo.gallery')}
+                    icon="image-outline"
+                    variant="secondary"
+                    loading={picking}
+                    onPress={() => void choosePhoto(pickPhoto)}
+                  />
+                  <Button
+                    title={t('memories.flow.photo.camera')}
+                    icon="camera-outline"
                     variant="secondary"
                     disabled={picking}
-                    onPress={() => change({ photo: null, removePhoto: !!existing?.photoUri })}
+                    onPress={() => void choosePhoto(takePhoto)}
                   />
+                  {photoUri ? (
+                    <Button
+                      title={t('memories.flow.photo.remove')}
+                      variant="secondary"
+                      disabled={picking}
+                      onPress={() => change({ photo: null, removePhoto: !!existing?.photoUri })}
+                    />
+                  ) : null}
+                </View>
+                {kindRow}
+                {titleInput}
+                {dayLine}
+                {draft.day && draft.day > today ? (
+                  <AppText variant="label" style={styles.rose}>
+                    {t('memories.flow.plan', { count: daysUntil(draft.day, today) })}
+                  </AppText>
                 ) : null}
-              </View>
-              {kindRow}
-              {titleInput}
-              {dayLine}
-              {draft.day && draft.day > today ? (
-                <AppText variant="label" style={styles.rose}>
-                  {t('memories.flow.plan', { count: daysUntil(draft.day, today) })}
-                </AppText>
-              ) : null}
-              <PaperInput
-                multiline
-                value={draft.note}
-                onChangeText={(note) => change({ note })}
-                maxLength={NOTE_MAX}
-                placeholder={t('memories.flow.note.placeholder')}
-                accessibilityLabel={t('memories.flow.note.label')}
-                style={styles.stretch}
-              />
-            </>
-          )}
-        </Paper>
-      </View>
+                <PaperInput
+                  multiline
+                  value={draft.note}
+                  onChangeText={(note) => change({ note })}
+                  maxLength={NOTE_MAX}
+                  placeholder={t('memories.flow.note.placeholder')}
+                  accessibilityLabel={t('memories.flow.note.label')}
+                  style={styles.stretch}
+                />
+              </>
+            )}
+          </Paper>
+        </Entrance>
 
-      {message ? <Banner tone="error" message={message} /> : null}
+        {message ? <Banner tone="error" message={message} /> : null}
 
-      <Button
-        title={t(existing ? 'common.save' : letter ? 'memories.flow.seal' : 'memories.flow.hang')}
-        size="lg"
-        fullWidth
-        loading={busy}
-        disabled={picking}
-        onPress={() => void save()}
-      />
+        <WarmButton
+          title={t(existing ? 'common.save' : letter ? 'memories.flow.seal' : 'memories.flow.hang')}
+          loading={busy}
+          disabled={picking}
+          onPress={() => void save()}
+        />
 
-      <DateTimeSheet
-        visible={dating}
-        mode={letter ? 'date' : 'datetime'}
-        timeOptional
-        time={draft.time}
-        date={draft.day ?? opening}
-        min={letter ? opening : FIRST_DAY}
-        max={LAST_DAY}
-        onDone={({ date, time }) => {
-          if (!date) return;
-          change(letter ? { day: date } : { day: date, time });
-        }}
-        onDismiss={() => setDating(false)}
-      />
+        <DateTimeSheet
+          visible={dating}
+          mode={letter ? 'date' : 'datetime'}
+          timeOptional
+          time={draft.time}
+          date={draft.day ?? opening}
+          min={letter ? opening : FIRST_DAY}
+          max={LAST_DAY}
+          onDone={({ date, time }) => {
+            if (!date) return;
+            change(letter ? { day: date } : { day: date, time });
+          }}
+          onDismiss={() => setDating(false)}
+        />
 
-      <Dialog
-        visible={leaving}
-        title={t('memories.flow.discard.title')}
-        message={t('memories.flow.discard.message')}
-        onDismiss={() => setLeaving(false)}
-        actions={[
-          { label: t('memories.flow.discard.leave'), variant: 'danger', onPress: router.back },
-          {
-            label: t('memories.flow.discard.stay'),
-            variant: 'ghost',
-            onPress: () => setLeaving(false),
-          },
-        ]}
-      />
-    </KeyboardScreen>
+        <Dialog
+          visible={leaving}
+          title={t('memories.flow.discard.title')}
+          message={t('memories.flow.discard.message')}
+          onDismiss={() => setLeaving(false)}
+          actions={[
+            { label: t('memories.flow.discard.leave'), variant: 'danger', onPress: router.back },
+            {
+              label: t('memories.flow.discard.stay'),
+              variant: 'ghost',
+              onPress: () => setLeaving(false),
+            },
+          ]}
+        />
+      </KeyboardScreen>
+    </WarmScreen>
   );
 }
 
@@ -387,6 +391,7 @@ export function MemoryAddScreen({
 }
 
 const styles = StyleSheet.create({
+  clear: { backgroundColor: 'transparent' },
   content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
   card: { alignItems: 'center', gap: Spacing.snug },
   stretch: { alignSelf: 'stretch' },

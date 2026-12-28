@@ -1,7 +1,7 @@
 /** Adding to the month: what it is, then words, a picture or a voice, then private or shared. */
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 
@@ -9,12 +9,14 @@ import {
   AppText,
   Banner,
   Button,
-  Card,
-  Icon,
+  Entrance,
   KeyboardScreen,
-  ScreenHeader,
+  OptionRow,
+  PaperField,
   SwitchRow,
-  TextField,
+  WarmButton,
+  WarmScreen,
+  WarmTitle,
 } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useRecording, type Recorded } from '@/features/room/media/use-recording';
@@ -110,108 +112,106 @@ function Form({
   }
 
   return (
-    <KeyboardScreen
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
-      ]}
-    >
-      <ScreenHeader
-        title={t(editing ? 'sit.add.editTitle' : 'sit.add.title')}
-        onBack={() => (category && !editing && !start ? setCategory(null) : router.back())}
-      />
-      {sit.error ? <Banner tone="error" message={sit.error} /> : null}
-      {mediaError || mic.error ? (
-        <Banner tone="error" message={(mediaError ?? mic.error) as string} />
-      ) : null}
-      {!category ? (
-        <>
-          <AppText variant="title" accessibilityRole="header" style={styles.center}>
-            {t('sit.add.ask')}
-          </AppText>
-          {CATEGORIES.map((value) => (
-            <Pressable
-              key={value}
-              accessibilityRole="button"
-              accessibilityLabel={t(categoryLabel(value))}
-              onPress={() => pick(value)}
-            >
-              <Card style={styles.kind}>
-                <Icon name={CATEGORY_ICON[value]} size={30} color="coupleText" />
-                <AppText variant="bodyStrong">{t(categoryLabel(value))}</AppText>
-              </Card>
-            </Pressable>
-          ))}
-        </>
-      ) : (
-        <>
-          <AppText variant="title" accessibilityRole="header" style={styles.center}>
-            {t(`sit.add.prompt.${category}`)}
-          </AppText>
-          <TextField
-            label={t('sit.add.words')}
-            value={text}
-            onChangeText={setText}
-            multiline
-            maxLength={TEXT_MAX}
-          />
-          {editing ? null : (
-            <>
-              <View style={styles.row}>
-                <Button
-                  title={t('sit.add.camera')}
-                  icon="camera-outline"
-                  variant="secondary"
-                  onPress={() => void choose(takePhoto)}
+    <WarmScreen>
+      <KeyboardScreen
+        style={styles.clear}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
+        ]}
+      >
+        <WarmTitle
+          title={t(editing ? 'sit.add.editTitle' : 'sit.add.title')}
+          onBack={() => (category && !editing && !start ? setCategory(null) : router.back())}
+        />
+        {sit.error ? <Banner tone="error" message={sit.error} /> : null}
+        {mediaError || mic.error ? (
+          <Banner tone="error" message={(mediaError ?? mic.error) as string} />
+        ) : null}
+        {!category ? (
+          <>
+            <AppText variant="title" accessibilityRole="header" style={styles.center}>
+              {t('sit.add.ask')}
+            </AppText>
+            {CATEGORIES.map((value, index) => (
+              <Entrance key={value} index={index}>
+                <OptionRow
+                  icon={CATEGORY_ICON[value]}
+                  title={t(categoryLabel(value))}
+                  onPress={() => pick(value)}
                 />
-                <Button
-                  title={t('sit.add.gallery')}
-                  icon="image-outline"
-                  variant="secondary"
-                  onPress={() => void choose(pickPhoto)}
-                />
-                <Button
-                  title={t(mic.recording ? 'sit.voice.stop' : 'sit.voice.record')}
-                  icon={mic.recording ? 'stop' : 'microphone-outline'}
-                  variant="secondary"
-                  loading={mic.busy}
-                  onPress={() => void (mic.recording ? mic.stop() : mic.start())}
-                />
-              </View>
-              {mic.denied ? <AppText color="error">{t('sit.voice.denied')}</AppText> : null}
-              {photo ? (
-                <Image source={{ uri: photo.uri }} style={styles.photo} contentFit="cover" />
-              ) : null}
-              {voice ? <VoicePlay uri={voice.uri} /> : null}
-              {photo || voice ? (
-                <Button
-                  title={t(photo ? 'sit.add.removePhoto' : 'sit.add.removeVoice')}
-                  icon="trash-can-outline"
-                  variant="dangerText"
-                  onPress={() => {
-                    setPhoto(null);
-                    setVoice(null);
-                  }}
-                />
-              ) : null}
-            </>
-          )}
-          <SwitchRow
-            title={t('sit.add.shared')}
-            subtitle={t(shared ? 'sit.add.sharedHint' : 'sit.add.privateHint')}
-            value={shared}
-            onValueChange={setShared}
-          />
-          <Button
-            title={t('sit.add.save')}
-            size="lg"
-            loading={sit.busy}
-            disabled={empty || mic.recording}
-            onPress={() => void save()}
-          />
-        </>
-      )}
-    </KeyboardScreen>
+              </Entrance>
+            ))}
+          </>
+        ) : (
+          <>
+            <AppText variant="title" accessibilityRole="header" style={styles.center}>
+              {t(`sit.add.prompt.${category}`)}
+            </AppText>
+            <PaperField
+              label={t('sit.add.words')}
+              value={text}
+              onChangeText={setText}
+              multiline
+              maxLength={TEXT_MAX}
+            />
+            {editing ? null : (
+              <>
+                <View style={styles.row}>
+                  <Button
+                    title={t('sit.add.camera')}
+                    icon="camera-outline"
+                    variant="secondary"
+                    onPress={() => void choose(takePhoto)}
+                  />
+                  <Button
+                    title={t('sit.add.gallery')}
+                    icon="image-outline"
+                    variant="secondary"
+                    onPress={() => void choose(pickPhoto)}
+                  />
+                  <Button
+                    title={t(mic.recording ? 'sit.voice.stop' : 'sit.voice.record')}
+                    icon={mic.recording ? 'stop' : 'microphone-outline'}
+                    variant="secondary"
+                    loading={mic.busy}
+                    onPress={() => void (mic.recording ? mic.stop() : mic.start())}
+                  />
+                </View>
+                {mic.denied ? <AppText color="error">{t('sit.voice.denied')}</AppText> : null}
+                {photo ? (
+                  <Image source={{ uri: photo.uri }} style={styles.photo} contentFit="cover" />
+                ) : null}
+                {voice ? <VoicePlay uri={voice.uri} /> : null}
+                {photo || voice ? (
+                  <Button
+                    title={t(photo ? 'sit.add.removePhoto' : 'sit.add.removeVoice')}
+                    icon="trash-can-outline"
+                    variant="dangerText"
+                    onPress={() => {
+                      setPhoto(null);
+                      setVoice(null);
+                    }}
+                  />
+                ) : null}
+              </>
+            )}
+            <SwitchRow
+              title={t('sit.add.shared')}
+              subtitle={t(shared ? 'sit.add.sharedHint' : 'sit.add.privateHint')}
+              value={shared}
+              onValueChange={setShared}
+            />
+            <WarmButton
+              title={t('sit.add.save')}
+              loading={sit.busy}
+              disabled={empty || mic.recording}
+              onPress={() => void save()}
+            />
+          </>
+        )}
+      </KeyboardScreen>
+    </WarmScreen>
   );
 }
 
@@ -234,9 +234,9 @@ export function SitAddScreen({
 }
 
 const styles = StyleSheet.create({
+  clear: { backgroundColor: 'transparent' },
   content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
   center: { textAlign: 'center' },
-  kind: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   photo: { width: '100%', aspectRatio: 1, borderRadius: 16 },
 });

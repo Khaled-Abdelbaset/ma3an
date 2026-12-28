@@ -11,10 +11,15 @@ import {
   Chip,
   Dialog,
   EmptyState,
+  Entrance,
   Icon,
   KeyboardScreen,
-  ScreenHeader,
   SwitchRow,
+  useWarm,
+  WarmButton,
+  WarmCard,
+  WarmScreen,
+  WarmTitle,
 } from '@/components/ui';
 import { DateTimeSheet } from '@/components/ui/date-time-sheet';
 import { FontFamily, Radius, Sizes, Spacing, Typography } from '@/constants/theme';
@@ -46,6 +51,7 @@ import { IconCircle } from './date-list';
 function DateCard({ spaceId, existing }: { spaceId: string; existing?: SpecialDate }) {
   const router = useRouter();
   const theme = useTheme();
+  const warm = useWarm();
   const insets = useSafeAreaInsets();
   const client = useQueryClient();
   const { t } = useTranslation();
@@ -138,158 +144,164 @@ function DateCard({ spaceId, existing }: { spaceId: string; existing?: SpecialDa
   }
 
   return (
-    <KeyboardScreen
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
-      ]}
-    >
-      <ScreenHeader
-        title={t(existing ? 'ourDates.editTitle' : 'ourDates.new')}
-        onBack={() => router.back()}
-      />
-
-      <View style={[styles.card, { backgroundColor: theme.blush }]}>
-        <View style={styles.icons}>
-          {DATE_ICONS.map((option) => (
-            <Pressable
-              key={option}
-              accessibilityRole="button"
-              accessibilityLabel={t(`dates.icon.${option}`)}
-              accessibilityState={{ selected: icon === option }}
-              onPress={() => setIcon(option)}
-              style={[
-                styles.iconRing,
-                { backgroundColor: theme.surface },
-                { borderColor: icon === option ? theme.couple : theme.surface },
-                icon !== option && styles.unpicked,
-              ]}
-            >
-              <IconCircle icon={option} size={icon === option ? 48 : 40} />
-            </Pressable>
-          ))}
-        </View>
-
-        <TextInput
-          accessibilityLabel={t('dates.name')}
-          value={title}
-          onChangeText={(next) => setTitle(next.replace(/\n/g, ' '))}
-          placeholder={t('ourDates.namePlaceholder')}
-          placeholderTextColor={theme.textSecondary}
-          maxLength={TITLE_MAX}
-          multiline
-          submitBehavior="blurAndSubmit"
-          returnKeyType="done"
-          selectionColor={theme.couple}
-          style={[styles.name, { color: theme.text }]}
+    <WarmScreen>
+      <KeyboardScreen
+        style={styles.clear}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.four },
+        ]}
+      >
+        <WarmTitle
+          title={t(existing ? 'ourDates.editTitle' : 'ourDates.new')}
+          onBack={() => router.back()}
         />
+
+        <Entrance>
+          <WarmCard style={styles.card}>
+            <View style={styles.icons}>
+              {DATE_ICONS.map((option) => (
+                <Pressable
+                  key={option}
+                  accessibilityRole="button"
+                  accessibilityLabel={t(`dates.icon.${option}`)}
+                  accessibilityState={{ selected: icon === option }}
+                  onPress={() => setIcon(option)}
+                  style={[
+                    styles.iconRing,
+                    { backgroundColor: warm.iconDisc },
+                    { borderColor: icon === option ? warm.accent : 'transparent' },
+                    icon !== option && styles.unpicked,
+                  ]}
+                >
+                  <IconCircle icon={option} size={icon === option ? 48 : 40} />
+                </Pressable>
+              ))}
+            </View>
+
+            <TextInput
+              accessibilityLabel={t('dates.name')}
+              value={title}
+              onChangeText={(next) => setTitle(next.replace(/\n/g, ' '))}
+              placeholder={t('ourDates.namePlaceholder')}
+              placeholderTextColor={theme.textSecondary}
+              maxLength={TITLE_MAX}
+              multiline
+              submitBehavior="blurAndSubmit"
+              returnKeyType="done"
+              selectionColor={warm.accent}
+              style={[styles.name, { color: theme.text }]}
+            />
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={dayLabel}
+              onPress={() => setPicking(true)}
+              style={[styles.day, { backgroundColor: warm.cardSelected }]}
+            >
+              <Icon name="calendar-heart" size={24} color={warm.accent} />
+              <AppText variant="bodyStrong" color={day ? 'text' : 'textSecondary'}>
+                {dayLabel}
+              </AppText>
+            </Pressable>
+
+            <AppText
+              variant={day ? 'display' : 'label'}
+              accessibilityLiveRegion="polite"
+              style={[styles.center, { color: warm.accent }]}
+            >
+              {result()}
+            </AppText>
+
+            {day ? (
+              <View style={styles.stretch}>
+                <SwitchRow
+                  title={t(day < today ? 'ourDates.celebrateYearly' : 'ourDates.repeatYearly')}
+                  value={yearly}
+                  onValueChange={setYearly}
+                />
+              </View>
+            ) : null}
+          </WarmCard>
+        </Entrance>
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={dayLabel}
-          onPress={() => setPicking(true)}
-          style={[styles.day, { backgroundColor: theme.pill }]}
+          accessibilityLabel={`${reminderLine} ${t('ourDates.remindChange')}`}
+          accessibilityState={{ expanded: editingReminders }}
+          onPress={() => setEditingReminders(!editingReminders)}
+          style={styles.remind}
         >
-          <Icon name="calendar-heart" size={24} color="coupleText" />
-          <AppText variant="bodyStrong" color={day ? 'text' : 'textSecondary'}>
-            {dayLabel}
+          <AppText variant="caption" color="textSecondary" style={styles.center}>
+            {reminderLine}{' '}
+            <AppText variant="caption" style={{ color: warm.accent }}>
+              {t('ourDates.remindChange')}
+            </AppText>
           </AppText>
         </Pressable>
-
-        <AppText
-          variant={day ? 'display' : 'label'}
-          color="coupleText"
-          accessibilityLiveRegion="polite"
-          style={styles.center}
-        >
-          {result()}
-        </AppText>
-
-        {day ? (
-          <View style={styles.stretch}>
-            <SwitchRow
-              title={t(day < today ? 'ourDates.celebrateYearly' : 'ourDates.repeatYearly')}
-              value={yearly}
-              onValueChange={setYearly}
-            />
+        {editingReminders ? (
+          <View style={styles.wrap}>
+            {REMINDER_OFFSETS.map((offset) => (
+              <Chip
+                key={offset}
+                label={t(`dates.offset.${offset}`)}
+                selected={offsets.includes(offset)}
+                onPress={() => setOffsets(toggleOffset(offsets, offset))}
+              />
+            ))}
           </View>
         ) : null}
-      </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${reminderLine} ${t('ourDates.remindChange')}`}
-        accessibilityState={{ expanded: editingReminders }}
-        onPress={() => setEditingReminders(!editingReminders)}
-        style={styles.remind}
-      >
-        <AppText variant="caption" color="textSecondary" style={styles.center}>
-          {reminderLine}{' '}
-          <AppText variant="caption" color="coupleText">
-            {t('ourDates.remindChange')}
-          </AppText>
-        </AppText>
-      </Pressable>
-      {editingReminders ? (
-        <View style={styles.wrap}>
-          {REMINDER_OFFSETS.map((offset) => (
-            <Chip
-              key={offset}
-              label={t(`dates.offset.${offset}`)}
-              selected={offsets.includes(offset)}
-              onPress={() => setOffsets(toggleOffset(offsets, offset))}
-            />
-          ))}
-        </View>
-      ) : null}
+        <SwitchRow
+          title={t('dates.showOnHome')}
+          subtitle={t('dates.showOnHomeHint')}
+          value={showOnHome}
+          onValueChange={setShowOnHome}
+        />
 
-      <SwitchRow
-        title={t('dates.showOnHome')}
-        subtitle={t('dates.showOnHomeHint')}
-        value={showOnHome}
-        onValueChange={setShowOnHome}
-      />
+        {error ? <Banner tone="error" message={error} /> : null}
 
-      {error ? <Banner tone="error" message={error} /> : null}
+        <WarmButton
+          title={t(existing ? 'ourDates.saveChange' : 'ourDates.add')}
+          loading={busy}
+          onPress={save}
+        />
+        {existing ? (
+          <Button
+            title={t('dates.delete')}
+            variant="ghost"
+            onPress={() => setConfirmDelete(true)}
+          />
+        ) : null}
 
-      <Button
-        title={t(existing ? 'ourDates.saveChange' : 'ourDates.add')}
-        size="lg"
-        fullWidth
-        loading={busy}
-        onPress={save}
-      />
-      {existing ? (
-        <Button title={t('dates.delete')} variant="ghost" onPress={() => setConfirmDelete(true)} />
-      ) : null}
+        <DateTimeSheet
+          visible={picking}
+          mode={kind === 'together' ? 'date' : 'datetime'}
+          timeOptional
+          time={time}
+          date={day ?? today}
+          onDone={(picked) => {
+            if (!picked.date) return;
+            setError(null);
+            setDay(picked.date);
+            // The date-only sheet has no time to give back: keep the one already chosen.
+            if (kind !== 'together') setTime(picked.time);
+          }}
+          onDismiss={() => setPicking(false)}
+        />
 
-      <DateTimeSheet
-        visible={picking}
-        mode={kind === 'together' ? 'date' : 'datetime'}
-        timeOptional
-        time={time}
-        date={day ?? today}
-        onDone={(picked) => {
-          if (!picked.date) return;
-          setError(null);
-          setDay(picked.date);
-          // The date-only sheet has no time to give back: keep the one already chosen.
-          if (kind !== 'together') setTime(picked.time);
-        }}
-        onDismiss={() => setPicking(false)}
-      />
-
-      <Dialog
-        visible={confirmDelete}
-        title={t('dates.deleteTitle', { title: existing?.title ?? '' })}
-        message={t('dates.deleteMessage')}
-        onDismiss={() => setConfirmDelete(false)}
-        actions={[
-          { label: t('dates.delete'), variant: 'danger', onPress: remove },
-          { label: t('common.cancel'), variant: 'ghost', onPress: () => setConfirmDelete(false) },
-        ]}
-      />
-    </KeyboardScreen>
+        <Dialog
+          visible={confirmDelete}
+          title={t('dates.deleteTitle', { title: existing?.title ?? '' })}
+          message={t('dates.deleteMessage')}
+          onDismiss={() => setConfirmDelete(false)}
+          actions={[
+            { label: t('dates.delete'), variant: 'danger', onPress: remove },
+            { label: t('common.cancel'), variant: 'ghost', onPress: () => setConfirmDelete(false) },
+          ]}
+        />
+      </KeyboardScreen>
+    </WarmScreen>
   );
 }
 
@@ -306,7 +318,7 @@ export function DateEditor({ spaceId, dateId }: { spaceId: string; dateId?: stri
   if (existing) return <DateCard key={existing.id} spaceId={spaceId} existing={existing} />;
 
   return (
-    <View style={[styles.missing, { backgroundColor: theme.background }]}>
+    <WarmScreen style={styles.missing}>
       {data || error ? (
         // Deleted by the partner, or not loaded.
         <EmptyState
@@ -318,17 +330,16 @@ export function DateEditor({ spaceId, dateId }: { spaceId: string; dateId?: stri
       ) : (
         <ActivityIndicator color={theme.primary} />
       )}
-    </View>
+    </WarmScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  clear: { backgroundColor: 'transparent' },
   content: { paddingHorizontal: Spacing.three, gap: Spacing.three },
   card: {
     alignItems: 'center',
     gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: Radius.xl + Spacing.two,
   },
   icons: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   iconRing: {
