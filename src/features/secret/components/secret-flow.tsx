@@ -6,20 +6,23 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AppText,
   Banner,
-  Button,
+  Candle,
+  Entrance,
   KeyboardScreen,
-  ScreenHeader,
+  OptionRow,
+  PaperField,
   Stepper,
-  TextField,
+  WarmButton,
+  WarmScreen,
+  WarmTitle,
+  WaxSeal,
 } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { StickerArt } from '@/features/room/components/sticker-art';
 import { StickerTray } from '@/features/room/components/sticker-tray';
 import { newClientId } from '@/features/room/logic';
-import { Choice } from '@/features/room/scheduled/components/choice';
 import { StickerSpace } from '@/features/room/stickers/space-context';
-import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 import { haptic, spring, useMotion } from '@/lib/motion';
@@ -35,6 +38,7 @@ import {
   TIMER_MIN,
 } from '../logic';
 import { Envelope } from './envelope';
+import { ENVELOPE_ART } from './envelope-art';
 import { VoiceRecord, type SecretVoice } from './voice-record';
 
 type Step = 'kind' | 'write' | 'sticker' | 'vanish' | 'record' | 'sent';
@@ -68,7 +72,6 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
   const [text, setText] = useState('');
   const [voice, setVoice] = useState<SecretVoice | null>(null);
   const [sticker, setSticker] = useState<string | null>(null);
-  const theme = useTheme();
   const userId = useSession().session?.user.id ?? '';
   const [mode, setMode] = useState<'once' | 'timer' | 'opens'>('once');
   const [opens, setOpens] = useState(OPENS_MIN);
@@ -134,26 +137,46 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
 
   const footerButton =
     step === 'sent' ? (
-      <Button title={t('secret.done')} size="lg" fullWidth onPress={onClose} />
-    ) : step === 'kind' ? null : (
-      <Button
-        title={t(step === 'vanish' ? 'secret.send' : 'later.continue')}
-        icon={step === 'vanish' ? 'email-seal-outline' : undefined}
-        size="lg"
-        fullWidth
-        loading={sending}
+      <WarmButton title={t('secret.done')} onPress={onClose} />
+    ) : step === 'kind' ? null : step === 'vanish' ? (
+      <View style={styles.seal}>
+        <WaxSeal
+          source={ENVELOPE_ART.seal}
+          label={t('secret.send')}
+          disabled={!hasContent(step, voice !== null, sticker !== null, text)}
+          loading={sending}
+          onDone={() => void next()}
+        />
+        <AppText variant="caption" color="textSecondary" style={styles.text}>
+          {t('secret.holdToSend')}
+        </AppText>
+      </View>
+    ) : (
+      <WarmButton
+        title={t('later.continue')}
         disabled={!hasContent(step, voice !== null, sticker !== null, text)}
         onPress={() => void next()}
       />
     );
 
+  // The question of this step is the title; what it belongs to sits under it.
+  const title =
+    step === 'write'
+      ? t('secret.writeTitle', { name: partnerName })
+      : step === 'sticker'
+        ? t('secret.sticker.title', { name: partnerName })
+        : step === 'record'
+          ? t('secret.voice.title', { name: partnerName })
+          : step === 'vanish'
+            ? t('secret.modeLabel')
+            : t('secret.kind.title', { name: partnerName });
   const header = (
-    <ScreenHeader
-      title={t('secret.title')}
+    <WarmTitle
+      title={title}
       subtitle={
-        step === 'write' || step === 'sticker' || step === 'record' || step === 'vanish'
-          ? t('later.stepOf', { step: step === 'vanish' ? 2 : 1, total: 2 })
-          : undefined
+        step === 'kind'
+          ? t('secret.title')
+          : t('later.stepOf', { step: step === 'vanish' ? 2 : 1, total: 2 })
       }
       onBack={back}
     />
@@ -162,20 +185,13 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
   // The sticker panel scrolls itself, so it cannot sit inside the scrolling screen.
   if (step === 'sticker') {
     return (
-      <View
+      <WarmScreen
         style={[
           styles.picker,
-          {
-            backgroundColor: theme.background,
-            paddingTop: insets.top + Spacing.two,
-            paddingBottom: insets.bottom,
-          },
+          { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom },
         ]}
       >
-        <View style={styles.pickerTop}>
-          {header}
-          <AppText variant="title">{t('secret.sticker.title', { name: partnerName })}</AppText>
-        </View>
+        <View style={styles.pickerTop}>{header}</View>
         <StickerSpace.Provider value={spaceId}>
           <StickerTray
             picking
@@ -187,181 +203,181 @@ export function SecretFlow({ spaceId, partnerName, onClose }: Props) {
             onClose={back}
           />
         </StickerSpace.Provider>
-      </View>
+      </WarmScreen>
     );
   }
 
   return (
-    <KeyboardScreen
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.two }]}
-      footer={
-        <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.two }]}>
-          {error ? <Banner tone="error" message={error} /> : null}
-          {footerButton}
-        </View>
-      }
-    >
-      {step === 'sent' ? (
-        <View style={styles.sent}>
-          <Stamped />
-          <AppText variant="title" accessibilityRole="header" style={styles.text}>
-            {t('secret.sentTitle')}
-          </AppText>
-          <AppText color="textSecondary" style={styles.text}>
-            {mode === 'opens'
-              ? t('secret.sentOpens', { name: partnerName, n: formatNumber(opens) })
-              : t('secret.sentMessage', { name: partnerName })}
-          </AppText>
-        </View>
-      ) : (
-        header
-      )}
+    <WarmScreen>
+      <KeyboardScreen
+        style={styles.clear}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.two }]}
+        footer={
+          <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.two }]}>
+            {error ? <Banner tone="error" message={error} /> : null}
+            {footerButton}
+          </View>
+        }
+      >
+        {step === 'sent' ? (
+          <View style={styles.sent}>
+            <Stamped />
+            <AppText variant="title" accessibilityRole="header" style={styles.text}>
+              {t('secret.sentTitle')}
+            </AppText>
+            <AppText color="textSecondary" style={styles.text}>
+              {mode === 'opens'
+                ? t('secret.sentOpens', { name: partnerName, n: formatNumber(opens) })
+                : t('secret.sentMessage', { name: partnerName })}
+            </AppText>
+          </View>
+        ) : (
+          <>
+            {header}
+            {step === 'vanish' ? null : <Candle />}
+          </>
+        )}
 
-      {step === 'kind' ? (
-        <>
-          <AppText variant="title">{t('secret.kind.title', { name: partnerName })}</AppText>
-          <Choice
-            soft
-            icon="pencil-outline"
-            title={t('secret.kind.text')}
-            detail={t('secret.kind.textHint')}
-            selected={false}
-            onPress={() => {
-              setSticker(null);
-              setVoice(null);
-              change(setStep, 'write');
-            }}
-          />
-          <Choice
-            soft
-            icon="sticker-emoji"
-            title={t('secret.kind.sticker')}
-            detail={t('secret.kind.stickerHint')}
-            selected={false}
-            onPress={() => {
-              setText('');
-              setVoice(null);
-              change(setStep, 'sticker');
-            }}
-          />
-          <Choice
-            soft
-            icon="microphone"
-            title={t('secret.kind.voice')}
-            detail={t('secret.kind.voiceHint')}
-            selected={false}
-            onPress={() => {
-              setSticker(null);
-              change(setStep, 'record');
-            }}
-          />
-        </>
-      ) : null}
+        {step === 'kind' ? (
+          <>
+            <Entrance index={0}>
+              <OptionRow
+                icon="pencil-outline"
+                title={t('secret.kind.text')}
+                detail={t('secret.kind.textHint')}
+                onPress={() => {
+                  setSticker(null);
+                  setVoice(null);
+                  change(setStep, 'write');
+                }}
+              />
+            </Entrance>
+            <Entrance index={1}>
+              <OptionRow
+                icon="sticker-emoji"
+                title={t('secret.kind.sticker')}
+                detail={t('secret.kind.stickerHint')}
+                onPress={() => {
+                  setText('');
+                  setVoice(null);
+                  change(setStep, 'sticker');
+                }}
+              />
+            </Entrance>
+            <Entrance index={2}>
+              <OptionRow
+                icon="microphone"
+                title={t('secret.kind.voice')}
+                detail={t('secret.kind.voiceHint')}
+                onPress={() => {
+                  setSticker(null);
+                  change(setStep, 'record');
+                }}
+              />
+            </Entrance>
+          </>
+        ) : null}
 
-      {step === 'record' ? (
-        <>
-          <AppText variant="title">{t('secret.voice.title', { name: partnerName })}</AppText>
-          <VoiceRecord value={voice} onChange={changeVoice} />
-          <AppText variant="caption" color="textSecondary">
-            {t('secret.voice.honest')}
-          </AppText>
-        </>
-      ) : null}
+        {step === 'record' ? (
+          <>
+            <VoiceRecord value={voice} onChange={changeVoice} />
+            <AppText variant="caption" color="textSecondary" style={styles.text}>
+              {t('secret.voice.honest')}
+            </AppText>
+          </>
+        ) : null}
 
-      {step === 'write' ? (
-        <>
-          <AppText variant="title">{t('secret.writeTitle', { name: partnerName })}</AppText>
-          <TextField
-            soft
-            label={t('secret.inputLabel')}
-            placeholder={t('secret.placeholder')}
-            value={text}
-            onChangeText={(value) => change(setText, value)}
-            multiline
-            autoFocus
-            maxLength={SECRET_MAX}
-            autoComplete="off"
-            importantForAutofill="no"
-          />
-        </>
-      ) : null}
-
-      {step === 'vanish' ? (
-        <>
-          {sticker ? (
-            <View style={styles.preview}>
-              <StickerSpace.Provider value={spaceId}>
-                <StickerArt id={sticker} size={128} />
-              </StickerSpace.Provider>
-              <AppText variant="caption" color="textSecondary" style={styles.text}>
-                {t('secret.sticker.stays')}
-              </AppText>
-            </View>
-          ) : null}
-          <AppText variant="title">{t('secret.modeLabel')}</AppText>
-          <Choice
-            soft
-            icon="eye-outline"
-            title={t('secret.mode.once')}
-            detail={t('secret.mode.onceHint')}
-            selected={mode === 'once'}
-            onPress={() => change(setMode, 'once')}
-          />
-          {voice ? null : (
-            <Choice
-              soft
-              icon="timer-sand"
-              title={t('secret.mode.timer')}
-              detail={t('secret.mode.timerHint')}
-              selected={mode === 'timer'}
-              onPress={() => change(setMode, 'timer')}
+        {step === 'write' ? (
+          <Entrance>
+            <PaperField
+              label={t('secret.inputLabel')}
+              placeholder={t('secret.placeholder')}
+              value={text}
+              onChangeText={(value) => change(setText, value)}
+              multiline
+              autoFocus
+              maxLength={SECRET_MAX}
+              autoComplete="off"
+              importantForAutofill="no"
             />
-          )}
-          <Choice
-            soft
-            icon="repeat"
-            title={t('secret.mode.opens')}
-            detail={t('secret.mode.opensHint')}
-            selected={mode === 'opens'}
-            onPress={() => change(setMode, 'opens')}
-          />
-          {mode === 'opens' ? (
-            <Stepper
-              decrementLabel={t('secret.opensLess')}
-              incrementLabel={t('secret.opensMore')}
-              canDecrement={opens > OPENS_MIN}
-              canIncrement={opens < OPENS_MAX}
-              onDecrement={() => change(setOpens, opens - 1)}
-              onIncrement={() => change(setOpens, opens + 1)}
-            >
-              <AppText variant="heading">{t('secret.opens', { count: opens })}</AppText>
-            </Stepper>
-          ) : null}
-          {mode === 'timer' ? (
-            <Stepper
-              decrementLabel={t('secret.less')}
-              incrementLabel={t('secret.more')}
-              canDecrement={seconds > TIMER_MIN}
-              canIncrement={seconds < TIMER_MAX}
-              onDecrement={() => change(setSeconds, seconds - 1)}
-              onIncrement={() => change(setSeconds, seconds + 1)}
-            >
-              <AppText variant="heading">
-                {t('secret.seconds', { n: formatNumber(seconds) })}
-              </AppText>
-            </Stepper>
-          ) : null}
-          <AppText variant="caption" color="textSecondary">
-            {t('secret.honest')}
-          </AppText>
-        </>
-      ) : null}
-    </KeyboardScreen>
+          </Entrance>
+        ) : null}
+
+        {step === 'vanish' ? (
+          <>
+            {sticker ? (
+              <View style={styles.preview}>
+                <StickerSpace.Provider value={spaceId}>
+                  <StickerArt id={sticker} size={128} />
+                </StickerSpace.Provider>
+                <AppText variant="caption" color="textSecondary" style={styles.text}>
+                  {t('secret.sticker.stays')}
+                </AppText>
+              </View>
+            ) : null}
+            <OptionRow
+              icon="eye-outline"
+              title={t('secret.mode.once')}
+              detail={t('secret.mode.onceHint')}
+              selected={mode === 'once'}
+              onPress={() => change(setMode, 'once')}
+            />
+            {voice ? null : (
+              <OptionRow
+                icon="timer-sand"
+                title={t('secret.mode.timer')}
+                detail={t('secret.mode.timerHint')}
+                selected={mode === 'timer'}
+                onPress={() => change(setMode, 'timer')}
+              />
+            )}
+            <OptionRow
+              icon="repeat"
+              title={t('secret.mode.opens')}
+              detail={t('secret.mode.opensHint')}
+              selected={mode === 'opens'}
+              onPress={() => change(setMode, 'opens')}
+            />
+            {mode === 'opens' ? (
+              <Stepper
+                decrementLabel={t('secret.opensLess')}
+                incrementLabel={t('secret.opensMore')}
+                canDecrement={opens > OPENS_MIN}
+                canIncrement={opens < OPENS_MAX}
+                onDecrement={() => change(setOpens, opens - 1)}
+                onIncrement={() => change(setOpens, opens + 1)}
+              >
+                <AppText variant="heading">{t('secret.opens', { count: opens })}</AppText>
+              </Stepper>
+            ) : null}
+            {mode === 'timer' ? (
+              <Stepper
+                decrementLabel={t('secret.less')}
+                incrementLabel={t('secret.more')}
+                canDecrement={seconds > TIMER_MIN}
+                canIncrement={seconds < TIMER_MAX}
+                onDecrement={() => change(setSeconds, seconds - 1)}
+                onIncrement={() => change(setSeconds, seconds + 1)}
+              >
+                <AppText variant="heading">
+                  {t('secret.seconds', { n: formatNumber(seconds) })}
+                </AppText>
+              </Stepper>
+            ) : null}
+            <AppText variant="caption" color="textSecondary" style={styles.text}>
+              {t('secret.honest')}
+            </AppText>
+          </>
+        ) : null}
+      </KeyboardScreen>
+    </WarmScreen>
   );
 }
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: Spacing.three, gap: Spacing.three },
+  clear: { backgroundColor: 'transparent' },
+  seal: { alignItems: 'center', gap: Spacing.one },
   footer: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, gap: Spacing.two },
   sent: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three },
   text: { textAlign: 'center' },

@@ -20,4 +20,6 @@ export const secretsAr = {
   'secret.voice.play': 'شغّل',
   'secret.voice.pause': 'وقّف',
   'secret.voice.tap': 'دوس على الزرار تسمعه',
+  // The warm look: the seal sends.
+  'secret.holdToSend': 'دوس مطوّل على الختم عشان تبعته',
 };

@@ -9,6 +9,7 @@ import {
   Spacing,
   Typography,
   TypographyLatin,
+  WarmColors,
   hitSlopFor,
   typeStyle,
   type ThemeColor,
@@ -103,6 +104,23 @@ describe('theme tokens', () => {
         expect(contrastRatio(c.border, c.background)).toBeGreaterThanOrEqual(1.2);
       });
     }
+  });
+
+  describe.each(['light', 'dark'] as const)('%s warm evening contrast', (mode) => {
+    const w = WarmColors[mode];
+    const c = Colors[mode];
+    const backgrounds = [w.backgroundTop, w.backgroundBottom, w.cardSolid];
+
+    it('keeps text readable on the background, the cards, the button and the paper', () => {
+      for (const bg of backgrounds) {
+        for (const fg of [c.text, c.textSecondary, w.accent]) {
+          expect(meetsAA(fg, bg)).toBe(true);
+        }
+      }
+      for (const bg of [w.buttonTop, w.buttonBottom]) expect(meetsAA(w.onButton, bg)).toBe(true);
+      expect(meetsAA(w.ink, w.paper)).toBe(true);
+      expect(meetsAA(w.inkMuted, w.paper)).toBe(true);
+    });
   });
 
   it('seen ticks are a visible blue on my bubble and under a sticker', () => {
