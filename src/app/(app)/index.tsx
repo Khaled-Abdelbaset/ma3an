@@ -16,6 +16,8 @@ import {
   OfflineBanner,
   SkeletonList,
   SpaceRowSkeleton,
+  Entrance,
+  WarmScreen,
 } from '@/components/ui';
 import { MinTarget, Radius, Sizes, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
@@ -93,7 +95,7 @@ export default function SpacesScreen() {
     : t(morning ? 'homeR5.greetingMorningAnon' : 'homeR5.greetingEveningAnon');
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: insets.top }]}>
+    <WarmScreen style={{ paddingTop: insets.top }}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <View style={styles.topBar}>
@@ -135,7 +137,9 @@ export default function SpacesScreen() {
         ) : null}
 
         {/* MA3-322: the Room, apart from the Tasks spaces below. */}
-        <RoomCard />
+        <Entrance>
+          <RoomCard />
+        </Entrance>
         <SitHomeCard />
 
         {state === 'skeleton' && !loaded ? (
@@ -168,12 +172,12 @@ export default function SpacesScreen() {
           />
         ) : null}
 
-        {groups.map((group) => {
+        {groups.map((group, index) => {
           const title = t(`homeR5.group.${group.type}`);
           const foldable = isGroupFoldable(group.spaces.length);
           const collapsed = isGroupCollapsed(group.type, group.spaces.length, choices);
           return (
-            <View key={group.type} style={styles.group}>
+            <Entrance key={group.type} index={index + 1} style={styles.group}>
               <View style={styles.groupHeader} accessible accessibilityRole="header">
                 <AppText variant="label" color="textSecondary" style={styles.groupTitle}>
                   {title}
@@ -206,7 +210,7 @@ export default function SpacesScreen() {
                   onPress={() => setCollapsed(group.type, !collapsed)}
                 />
               ) : null}
-            </View>
+            </Entrance>
           );
         })}
       </ScrollView>
@@ -231,12 +235,11 @@ export default function SpacesScreen() {
           leading={<Icon name="key-variant" size={24} color="primaryText" />}
         />
       </BottomSheet>
-    </View>
+    </WarmScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
   topBar: {
     minHeight: Sizes.topBar,
     flexDirection: 'row',

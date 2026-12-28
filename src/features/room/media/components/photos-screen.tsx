@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EmptyState, OfflineBanner, ScreenHeader } from '@/components/ui';
+import { EmptyState, OfflineBanner, Entrance, WarmScreen, WarmTitle } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { dayLabel } from '@/features/room/day-label';
 import { useTheme } from '@/hooks/use-theme';
@@ -62,14 +62,9 @@ export function PhotosScreen({ spaceId }: { spaceId: string }) {
   const full = useMediaFile(viewing ? photoPath(spaceId, viewing) : null);
 
   return (
-    <View
-      style={[
-        styles.screen,
-        { backgroundColor: theme.background, paddingTop: insets.top + Spacing.two },
-      ]}
-    >
+    <WarmScreen style={{ paddingTop: insets.top + Spacing.two }}>
       <View style={styles.top}>
-        <ScreenHeader title={t('photos.title')} onBack={() => router.back()} />
+        <WarmTitle title={t('photos.title')} onBack={() => router.back()} />
         <OfflineBanner />
       </View>
       {loading ? (
@@ -82,33 +77,33 @@ export function PhotosScreen({ spaceId }: { spaceId: string }) {
           onAction={reload}
         />
       ) : (
-        <FlatList
-          style={styles.body}
-          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + Spacing.three }]}
-          data={photos}
-          numColumns={COLUMNS}
-          keyExtractor={(item) => item.id}
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.6}
-          ListEmptyComponent={
-            <EmptyState
-              icon="image-multiple-outline"
-              title={t('photos.emptyTitle')}
-              message={t('photos.emptyMessage')}
-            />
-          }
-          renderItem={({ item }) => (
-            <Thumb spaceId={spaceId} message={item} onOpen={() => setViewing(item.item_id)} />
-          )}
-        />
+        <Entrance style={styles.body}>
+          <FlatList
+            contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + Spacing.three }]}
+            data={photos}
+            numColumns={COLUMNS}
+            keyExtractor={(item) => item.id}
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.6}
+            ListEmptyComponent={
+              <EmptyState
+                icon="image-multiple-outline"
+                title={t('photos.emptyTitle')}
+                message={t('photos.emptyMessage')}
+              />
+            }
+            renderItem={({ item }) => (
+              <Thumb spaceId={spaceId} message={item} onOpen={() => setViewing(item.item_id)} />
+            )}
+          />
+        </Entrance>
       )}
       <PhotoViewer source={viewing ? full : null} onClose={() => setViewing(null)} />
-    </View>
+    </WarmScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
   top: {
     width: '100%',
     maxWidth: MaxContentWidth,

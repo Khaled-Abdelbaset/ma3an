@@ -9,9 +9,11 @@ import {
   EmptyState,
   IconButton,
   OfflineBanner,
-  ScreenHeader,
+  useWarm,
+  WarmScreen,
+  WarmTitle,
 } from '@/components/ui';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { formatClockTime, toLocalDateString } from '@/lib/date';
@@ -37,9 +39,10 @@ function StarRow({
 }) {
   const { t } = useTranslation();
   const text = useQuoteText(quoteOf(message));
+  const warm = useWarm();
   const day = dayLabel(toLocalDateString(new Date(message.created_at)));
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, { backgroundColor: warm.card }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityHint={t('reply.jumpHint')}
@@ -72,14 +75,9 @@ export function StarredScreen({ spaceId }: { spaceId: string }) {
   }
 
   return (
-    <View
-      style={[
-        styles.screen,
-        { backgroundColor: theme.background, paddingTop: insets.top + Spacing.two },
-      ]}
-    >
+    <WarmScreen style={{ paddingTop: insets.top + Spacing.two }}>
       <View style={styles.top}>
-        <ScreenHeader title={t('stars.title')} onBack={() => router.back()} />
+        <WarmTitle title={t('stars.title')} onBack={() => router.back()} />
         <AppText variant="caption" color="textSecondary">
           {t('stars.private')}
         </AppText>
@@ -118,12 +116,11 @@ export function StarredScreen({ spaceId }: { spaceId: string }) {
           )}
         />
       )}
-    </View>
+    </WarmScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
   top: {
     width: '100%',
     maxWidth: MaxContentWidth,
@@ -137,7 +134,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    paddingVertical: Spacing.one,
+    padding: Spacing.three,
+    borderRadius: Radius.xl,
   },
   words: { flex: 1, gap: Spacing.half },
 });

@@ -1,16 +1,19 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { WarmColors } from '@/constants/theme';
 import { GradientFill } from '@/lib/gradient-fill';
 
 import { FloatingHearts } from './floating-hearts';
 import { Glow } from './glow';
-import { SoftContext } from './soft';
+import { SoftContext, WarmContext } from './soft';
 import { useWarm } from './warm';
 
 /** The evening sky behind a screen: the gradient, a gold and a rose glow, a few faint hearts. */
-export function WarmBackground() {
-  const warm = useWarm();
+export function WarmBackground({ night = false }: { night?: boolean }) {
+  const themed = useWarm();
+  // `night` keeps the plum evening in the light theme too.
+  const warm = night ? WarmColors.dark : themed;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.clip]}>
       <GradientFill colors={[warm.backgroundTop, warm.backgroundBottom]} />
@@ -36,10 +39,12 @@ export function WarmScreen({
   const warm = useWarm();
   return (
     <SoftContext.Provider value="rose">
-      <View style={[styles.flex, { backgroundColor: warm.backgroundBottom }]}>
-        <WarmBackground />
-        <View style={[styles.flex, style]}>{children}</View>
-      </View>
+      <WarmContext.Provider value>
+        <View style={[styles.flex, { backgroundColor: warm.backgroundBottom }]}>
+          <WarmBackground />
+          <View style={[styles.flex, style]}>{children}</View>
+        </View>
+      </WarmContext.Provider>
     </SoftContext.Provider>
   );
 }

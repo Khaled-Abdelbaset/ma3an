@@ -17,5 +17,8 @@ export const useSoft = () => useContext(SoftContext) !== null;
 
 export const useSoftTone = () => useContext(SoftContext);
 
+/** Inside a `WarmScreen`: cards and rows take the warm see-through fill. */
+export const WarmContext = createContext(false);
+
 /** The corner of a soft card or panel. */
 export const SOFT_RADIUS = Radius.xl + Spacing.one;

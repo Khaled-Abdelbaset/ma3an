@@ -12,11 +12,14 @@ import {
   Dialog,
   FormSection,
   Icon,
-  ListRow,
   KeyboardScreen,
-  ScreenHeader,
   Skeleton,
   TextField,
+  WarmScreen,
+  WarmTitle,
+  Entrance,
+  OptionRow,
+  WarmButton,
 } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { signOut } from '@/features/auth/api';
@@ -146,194 +149,197 @@ export default function ProfileScreen() {
   const tapPhoto = () => (avatarValue ? setPhotoMenu(true) : void changePhoto());
 
   return (
-    <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
-      <KeyboardScreen contentContainerStyle={styles.content}>
-        <ScreenHeader title={t('profile.title')} onBack={() => router.back()} />
+    <WarmScreen>
+      <SafeAreaView style={styles.flex}>
+        <KeyboardScreen style={styles.clear} contentContainerStyle={styles.content}>
+          <WarmTitle title={t('profile.title')} onBack={() => router.back()} />
 
-        <View style={styles.hero}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={avatarValue ? t('profile.photo.change') : t('profile.photo.add')}
-            accessibilityState={{ disabled: !photoTappable || photoBusy, busy: photoBusy }}
-            disabled={!photoTappable || photoBusy}
-            onPress={tapPhoto}
-          >
-            <Avatar name={shownName || email || t('common.member')} uri={avatarUri} size={88} />
-            {photoTappable ? (
-              <View style={[styles.badge, { backgroundColor: theme.surfaceSoft }]}>
-                {photoBusy ? (
-                  <ActivityIndicator size="small" color={theme.primary} />
-                ) : (
-                  <Icon name="camera-outline" size={18} color="primaryText" />
-                )}
-              </View>
+          <Entrance style={styles.hero}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={avatarValue ? t('profile.photo.change') : t('profile.photo.add')}
+              accessibilityState={{ disabled: !photoTappable || photoBusy, busy: photoBusy }}
+              disabled={!photoTappable || photoBusy}
+              onPress={tapPhoto}
+            >
+              <Avatar name={shownName || email || t('common.member')} uri={avatarUri} size={88} />
+              {photoTappable ? (
+                <View style={[styles.badge, { backgroundColor: theme.surfaceSoft }]}>
+                  {photoBusy ? (
+                    <ActivityIndicator size="small" color={theme.primary} />
+                  ) : (
+                    <Icon name="camera-outline" size={18} color="primaryText" />
+                  )}
+                </View>
+              ) : null}
+            </Pressable>
+            {shownName ? (
+              <AppText variant="title" style={styles.center}>
+                {shownName}
+              </AppText>
+            ) : !loaded ? (
+              <Skeleton width={160} height={28} />
             ) : null}
-          </Pressable>
-          {shownName ? (
-            <AppText variant="title" style={styles.center}>
-              {shownName}
-            </AppText>
-          ) : !loaded ? (
-            <Skeleton width={160} height={28} />
-          ) : null}
-          {email ? (
-            <AppText color="textSecondary" style={styles.ltr}>
-              {email}
-            </AppText>
-          ) : null}
-        </View>
+            {email ? (
+              <AppText color="textSecondary" style={styles.ltr}>
+                {email}
+              </AppText>
+            ) : null}
+          </Entrance>
 
-        {loadError ? (
-          <>
-            <Banner tone="error" message={loadError} />
-            <Button
-              title={t('common.retry')}
-              icon="refresh"
-              variant="secondary"
-              onPress={() => {
-                void profileQuery.refetch();
+          {loadError ? (
+            <>
+              <Banner tone="error" message={loadError} />
+              <Button
+                title={t('common.retry')}
+                icon="refresh"
+                variant="secondary"
+                onPress={() => {
+                  void profileQuery.refetch();
+                }}
+              />
+            </>
+          ) : null}
+
+          <SetupCard />
+
+          <View style={styles.group}>
+            <TextField
+              label={t('profile.yourName')}
+              value={name}
+              onChangeText={(text) => {
+                setDraft(text);
+                setMessage(null);
               }}
+              error={nameError}
+              maxLength={PROFILE_NAME_MAX + 10}
+              onSubmitEditing={saveName}
             />
-          </>
-        ) : null}
+            {formError ? <Banner tone="error" message={formError} /> : null}
+            {message ? <Banner tone="success" message={message} /> : null}
+            {nameChanged || saving ? (
+              <WarmButton title={t('profile.saveName')} loading={saving} onPress={saveName} />
+            ) : null}
+          </View>
 
-        <SetupCard />
+          <FormSection title={t('forms.profile.appearance')}>
+            <ThemeSwitch />
+            <MotionSwitch />
+          </FormSection>
 
-        <View style={styles.group}>
-          <TextField
-            label={t('profile.yourName')}
-            value={name}
-            onChangeText={(text) => {
-              setDraft(text);
-              setMessage(null);
-            }}
-            error={nameError}
-            maxLength={PROFILE_NAME_MAX + 10}
-            onSubmitEditing={saveName}
+          <FormSection title={t('forms.profile.language')}>
+            <LanguageSwitch />
+          </FormSection>
+
+          <OptionRow
+            icon="bell-outline"
+            title={t('notif.profileRow')}
+            detail={t('notif.profileRowHint')}
+            accessibilityLabel={t('notif.profileRow')}
+            onPress={() => router.push('/notifications' as Href)}
           />
-          {formError ? <Banner tone="error" message={formError} /> : null}
-          {message ? <Banner tone="success" message={message} /> : null}
-          {nameChanged || saving ? (
-            <Button title={t('profile.saveName')} loading={saving} onPress={saveName} />
+
+          <SoundRows />
+
+          <OptionRow
+            icon="cloud-upload-outline"
+            title={t('backup.title')}
+            detail={t('backup.profileRowHint')}
+            accessibilityLabel={t('backup.title')}
+            onPress={() => router.push('/backup' as Href)}
+          />
+
+          <OptionRow
+            icon="shield-lock-outline"
+            title={t('privacy.profileRow')}
+            detail={t('privacy.profileRowHint')}
+            accessibilityLabel={t('privacy.profileRow')}
+            onPress={() => router.push('/privacy' as Href)}
+          />
+
+          <OptionRow
+            icon="file-document-outline"
+            title={t('licences.profileRow')}
+            detail={t('licences.profileRowHint')}
+            accessibilityLabel={t('licences.profileRow')}
+            onPress={() => router.push('/licences' as Href)}
+          />
+
+          {signOutError ? (
+            <Banner tone="error" message={`${t('home.signOutFailed')}: ${signOutError}`} />
           ) : null}
-        </View>
-
-        <FormSection title={t('forms.profile.appearance')}>
-          <ThemeSwitch />
-          <MotionSwitch />
-        </FormSection>
-
-        <FormSection title={t('forms.profile.language')}>
-          <LanguageSwitch />
-        </FormSection>
-
-        <ListRow
-          title={t('notif.profileRow')}
-          subtitle={t('notif.profileRowHint')}
-          height={64}
-          trailing={<Icon name="chevron-right" color="textSecondary" />}
-          onPress={() => router.push('/notifications' as Href)}
-        />
-
-        <SoundRows />
-
-        <ListRow
-          title={t('backup.title')}
-          subtitle={t('backup.profileRowHint')}
-          height={64}
-          trailing={<Icon name="chevron-right" color="textSecondary" />}
-          onPress={() => router.push('/backup' as Href)}
-        />
-
-        <ListRow
-          title={t('privacy.profileRow')}
-          subtitle={t('privacy.profileRowHint')}
-          height={64}
-          trailing={<Icon name="chevron-right" color="textSecondary" />}
-          onPress={() => router.push('/privacy' as Href)}
-        />
-
-        <ListRow
-          title={t('licences.profileRow')}
-          subtitle={t('licences.profileRowHint')}
-          height={64}
-          trailing={<Icon name="chevron-right" color="textSecondary" />}
-          onPress={() => router.push('/licences' as Href)}
-        />
-
-        {signOutError ? (
-          <Banner tone="error" message={`${t('home.signOutFailed')}: ${signOutError}`} />
-        ) : null}
-        <Button
-          title={t('home.signOut')}
-          variant="dangerText"
-          onPress={() => {
-            setSignOutError(null);
-            setSignOutOpen(true);
-          }}
-        />
-        <Dialog
-          visible={photoMenu}
-          title={shownName || t('profile.title')}
-          onDismiss={() => setPhotoMenu(false)}
-          actions={[
-            ...(canPickPhoto
-              ? [
-                  {
-                    label: t('profile.photo.change'),
-                    onPress: () => {
-                      setPhotoMenu(false);
-                      void changePhoto();
+          <Button
+            title={t('home.signOut')}
+            variant="dangerText"
+            onPress={() => {
+              setSignOutError(null);
+              setSignOutOpen(true);
+            }}
+          />
+          <Dialog
+            visible={photoMenu}
+            title={shownName || t('profile.title')}
+            onDismiss={() => setPhotoMenu(false)}
+            actions={[
+              ...(canPickPhoto
+                ? [
+                    {
+                      label: t('profile.photo.change'),
+                      onPress: () => {
+                        setPhotoMenu(false);
+                        void changePhoto();
+                      },
                     },
-                  },
-                ]
-              : []),
-            {
-              label: t('profile.photo.remove'),
-              variant: 'secondary',
-              onPress: () => {
-                setPhotoMenu(false);
-                void removePhoto();
+                  ]
+                : []),
+              {
+                label: t('profile.photo.remove'),
+                variant: 'secondary',
+                onPress: () => {
+                  setPhotoMenu(false);
+                  void removePhoto();
+                },
               },
-            },
-            { label: t('common.cancel'), variant: 'ghost', onPress: () => setPhotoMenu(false) },
-          ]}
-        />
-        <Dialog
-          visible={signOutOpen}
-          title={t('homeR5.signOutTitle')}
-          message={t('homeR5.signOutMessage')}
-          onDismiss={() => setSignOutOpen(false)}
-          actions={[
-            {
-              label: t('home.signOut'),
-              variant: 'danger',
-              loading: signingOut,
-              onPress: confirmSignOut,
-            },
-            {
-              // Signing out removes the chat from this phone (PRIVACY_DESIGN.md §6.6).
-              label: t('backup.signOutFirst'),
-              variant: 'secondary',
-              onPress: () => {
-                setSignOutOpen(false);
-                router.push('/backup' as Href);
+              { label: t('common.cancel'), variant: 'ghost', onPress: () => setPhotoMenu(false) },
+            ]}
+          />
+          <Dialog
+            visible={signOutOpen}
+            title={t('homeR5.signOutTitle')}
+            message={t('homeR5.signOutMessage')}
+            onDismiss={() => setSignOutOpen(false)}
+            actions={[
+              {
+                label: t('home.signOut'),
+                variant: 'danger',
+                loading: signingOut,
+                onPress: confirmSignOut,
               },
-            },
-            {
-              label: t('homeR5.signOutStay'),
-              variant: 'secondary',
-              onPress: () => setSignOutOpen(false),
-            },
-          ]}
-        />
-      </KeyboardScreen>
-    </SafeAreaView>
+              {
+                // Signing out removes the chat from this phone (PRIVACY_DESIGN.md §6.6).
+                label: t('backup.signOutFirst'),
+                variant: 'secondary',
+                onPress: () => {
+                  setSignOutOpen(false);
+                  router.push('/backup' as Href);
+                },
+              },
+              {
+                label: t('homeR5.signOutStay'),
+                variant: 'secondary',
+                onPress: () => setSignOutOpen(false),
+              },
+            ]}
+          />
+        </KeyboardScreen>
+      </SafeAreaView>
+    </WarmScreen>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  clear: { backgroundColor: 'transparent' },
   content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
   hero: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.two },
   group: { gap: Spacing.two },

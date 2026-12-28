@@ -25,6 +25,7 @@ First user: the secret note flow, `src/features/secret/components/secret-flow.ts
 - Keep every accessibility label, role and state the old control had.
 - Reduced motion: the components handle it (still hearts and flame, fade only). Endless loops also stop when the app is in the background (`useAmbient()`).
 - Text on the background and cards uses the theme's `text` / `textSecondary`; rose text and icons use `useWarm().accent`. `theme.test.ts` checks contrast.
+- Inside `WarmScreen`, `Card`, `FormSection` and `ListRow` turn see-through by themselves (`WarmContext`).
 - Don't nest `WarmScreen`. In a sheet or dialog use the cards and buttons without it.
 
 ## Still to convert
@@ -36,10 +37,8 @@ Adding forms (done: special date, memory and memory letter, monthly moment add a
 
 Screens:
 
-- Home / Tasks list and space screens
+- Tasks space screens and space settings
 - The Room's home and its cards (not the chat)
-- Secrets list, history and reader (`room-secrets.tsx`, `secret-reader.tsx`)
-- Profile, notifications, backup, privacy, licences
 - Sign in and sign up
 
 Light touches only (keep the design): forest / memory tree, days together, memories, Our Monthly Moment. The chat is not touched.
