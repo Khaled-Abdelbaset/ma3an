@@ -20,7 +20,7 @@ const TIMER_SPARE_SECONDS = 30;
 export const OPENING = { seal: 220, flap: 560, letter: 700, words: 900 } as const;
 
 /** A voice note instead of words: this long at most, and this big (the database checks too). */
-export const VOICE_SECRET_MAX_MS = 10_000;
+export const VOICE_SECRET_MAX_MS = 20_000;
 export const VOICE_SECRET_MIN_MS = 1000;
 export const VOICE_SECRET_MAX_BYTES = 100 * 1024;
 

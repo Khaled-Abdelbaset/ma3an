@@ -75,7 +75,7 @@ begin
     'select public.send_voice_secret(%L, gen_random_uuid(), %L, 8000)', k, '!!!not base64!!!'),
     'invalid_input'));
   perform pg_temp.check_('send: longer than 10 seconds is refused', pg_temp.throws(format(
-    'select public.send_voice_secret(%L, gen_random_uuid(), %L, 11000)', k, sound),
+    'select public.send_voice_secret(%L, gen_random_uuid(), %L, 21000)', k, sound),
     'invalid_input'));
   perform pg_temp.check_('send: shorter than 1 second is refused', pg_temp.throws(format(
     'select public.send_voice_secret(%L, gen_random_uuid(), %L, 500)', k, sound),

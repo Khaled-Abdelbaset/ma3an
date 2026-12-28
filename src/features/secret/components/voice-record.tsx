@@ -20,7 +20,7 @@ import { VOICE_SECRET_MAX_BYTES, VOICE_SECRET_MAX_MS, VOICE_SECRET_MIN_MS } from
 import { discardRecording, takeRecording } from '../voice-file';
 import { VoiceSound } from './voice-sound';
 
-/** The settings of the Room's voice notes: mono AAC at 32 kbps, about 40 KB for ten seconds. */
+/** The settings of the Room's voice notes: mono AAC at 32 kbps, about 80 KB for twenty seconds. */
 const OPTIONS: RecordingOptions = {
   extension: '.m4a',
   sampleRate: 22050,
@@ -40,7 +40,7 @@ type Props = {
 };
 
 /**
- * Record up to ten seconds, listen back, record again. The file the recorder writes is read into
+ * Record up to twenty seconds, listen back, record again. The file the recorder writes is read into
  * memory and deleted as soon as recording stops; leaving the step or the app throws away a
  * recording in progress.
  */
@@ -109,7 +109,7 @@ export function VoiceRecord({ value, onChange }: Props) {
     return () => sub.remove();
   }, [stop]);
 
-  // Ten seconds is the most; it stops by itself.
+  // Twenty seconds is the most; it stops by itself.
   useEffect(() => {
     if (!recording) return;
     const timer = setTimeout(() => void stop(true), VOICE_SECRET_MAX_MS);
