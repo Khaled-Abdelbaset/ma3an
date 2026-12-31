@@ -31,6 +31,28 @@ export type Release = Record<ReleaseGroup, readonly ReleaseNote[]> & {
 const MONTHLY_MOMENT_READY = true;
 
 export const RELEASES: Record<number, Release> = {
+  14: {
+    date: '2026-12-31',
+    features: [],
+    improvements: [
+      {
+        icon: 'party-popper',
+        ar: 'مفاجأة نص الليل بتتفتح لوحدها أول ما تفتحوا التطبيق في السنة الجديدة',
+        en: 'The midnight surprise opens by itself the first time you open the app in the new year',
+      },
+      {
+        icon: 'email-outline',
+        ar: 'اكتبوا براحتكم في حكاية سنتنا، الجوابات والكلام من غير حد',
+        en: 'Write as much as you like in our year story: letters and words have no limit',
+      },
+      {
+        icon: 'image-outline',
+        ar: 'الكلام اللي تحت الصور وأحلى ٣ صور بقوا يبانوا في حكاية السنة',
+        en: 'Photo captions and your top 3 now show in the year report',
+      },
+    ],
+    fixes: [],
+  },
   13: {
     date: '2026-12-29',
     features: [
