@@ -16,6 +16,7 @@ export type ReportSide = {
   thanks?: string;
   goal?: string;
   wish?: string;
+  lastPhoto?: { source: string; caption?: string };
 };
 
 export function partnerYear(
@@ -30,6 +31,7 @@ export function partnerYear(
     return item && uris[item.id] ? { item, source: uris[item.id] } : null;
   };
   const chat = file('chat');
+  const last = file('last');
   const voice = file('voice');
   const video = file('video');
   const song = file('song');
@@ -60,6 +62,7 @@ export function partnerYear(
     thanks: words('card'),
     goal: words('goal'),
     wish: words('wish'),
+    lastPhoto: last ? { source: last.source, caption: last.item.value?.text } : undefined,
   };
 }
 

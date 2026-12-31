@@ -66,3 +66,12 @@ Routes `room-yearend`, `-add`, `-photos`, `-questions`, all behind the date lock
 The report's routes (`room-year-report`, `-midnight`, `-shelf`) get their data from
 `report-data.ts` through `report/source.ts`. The hub links to all three; the midnight
 notification opens the midnight scene, which counts to midnight of the Room's zone.
+
+## The last photo, and words without a limit
+
+- `last` is one photo per person, taken when the report ends (its last scene asks for it). It is the
+  only kind added after the reveal: from 11 PM until a week after midnight, seen by both at once.
+- Words have no length limit in the app. The database only refuses more than a million sealed
+  characters in one item.
+- The first time the app is opened in the week after midnight, the midnight scene opens by itself,
+  once per phone (`components/midnight-gate.tsx`).

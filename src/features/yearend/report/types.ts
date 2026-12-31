@@ -38,6 +38,8 @@ export type PartnerYear = {
   goal?: string;
   /** Sealed until midnight. */
   wish?: string;
+  /** The photo of the two of them, taken when the report ended. */
+  lastPhoto?: { source: Media; caption?: string };
 };
 
 export type YearNumbers = {

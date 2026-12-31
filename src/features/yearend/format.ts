@@ -23,6 +23,7 @@ export const KIND_ICON: Record<YearKind, IconName> = {
   card: 'hand-heart-outline',
   goal: 'flag-outline',
   wish: 'star-shooting-outline',
+  last: 'camera-outline',
 };
 
 export const kindTitle = (kind: YearKind) => `year.kind.${kind}` as MessageKey;

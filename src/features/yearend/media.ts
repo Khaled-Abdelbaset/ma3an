@@ -22,10 +22,12 @@ async function camera(): Promise<void> {
 
 /** A photo (a month's or a top one) or a chat screenshot, at the largest step that fits its limit. */
 export async function pickImage(
-  kind: 'photo' | 'top' | 'chat',
+  kind: 'photo' | 'top' | 'chat' | 'last',
   fromCamera = false,
 ): Promise<PickedFile | null> {
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
+  // The last photo of the year is a selfie of the two of them.
+  if (kind === 'last') options.cameraType = ImagePicker.CameraType.front;
   if (fromCamera) await camera();
   const picked = await (fromCamera
     ? ImagePicker.launchCameraAsync(options)
