@@ -27,9 +27,11 @@ import { Soundtrack } from './soundtrack';
 type Props = {
   report: YearReport;
   renderVideo?: (uri: string | number) => ReactNode;
+  /** Opens the camera screen for the last photo; left out when it is taken or too late. */
+  onLastPhoto?: () => void;
 };
 
-export function ReportScreen({ report, renderVideo }: Props) {
+export function ReportScreen({ report, renderVideo, onLastPhoto }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const warm = useWarm();
@@ -156,7 +158,13 @@ export function ReportScreen({ report, renderVideo }: Props) {
         // A finger on the page takes over: the report waits until it is played again.
         onScrollBeginDrag={() => setAuto(false)}
       >
-        <Scene step={step} report={report} auto={auto} renderVideo={renderVideo} />
+        <Scene
+          step={step}
+          report={report}
+          auto={auto}
+          renderVideo={renderVideo}
+          asksLastPhoto={!!onLastPhoto}
+        />
       </ScrollView>
 
       <View style={styles.actions}>
@@ -175,6 +183,9 @@ export function ReportScreen({ report, renderVideo }: Props) {
           </>
         ) : (
           <>
+            {last && onLastPhoto ? (
+              <WarmButton title={t('yearReport.takeLast')} onPress={onLastPhoto} />
+            ) : null}
             <WarmButton
               title={t(last ? 'yearReport.close' : 'yearReport.next')}
               onPress={last ? router.back : () => go(index + 1)}

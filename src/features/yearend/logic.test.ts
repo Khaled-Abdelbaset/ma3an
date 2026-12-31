@@ -2,6 +2,7 @@ import {
   VIDEO_BYTES,
   currentYear,
   inSeason,
+  lastPhotoOpen,
   midnightYear,
   nextChange,
   phaseOf,
@@ -79,6 +80,16 @@ describe('phases', () => {
     expect(midnightYear([window], at('2027-01-06T10:00:00Z'))).toBe(2026);
     expect(midnightYear([window], at('2027-01-08T10:00:00Z'))).toBeNull();
     expect(midnightYear([], at('2027-01-01T00:00:00Z'))).toBeNull();
+  });
+
+  it('takes the last photo from the reveal, for a week', () => {
+    expect(lastPhotoOpen(window, at('2026-12-31T20:59:00Z'))).toBe(false);
+    expect(lastPhotoOpen(window, at('2026-12-31T21:00:00Z'))).toBe(true);
+    expect(lastPhotoOpen(window, at('2027-01-08T00:00:00Z'))).toBe(false);
+    expect(partnerYear('Sara', [item('last', { id: 'l' })], { l: 'a' }).lastPhoto).toEqual({
+      source: 'a',
+      caption: 'last',
+    });
   });
 
   it('counts down', () => {

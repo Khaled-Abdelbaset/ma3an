@@ -26,6 +26,7 @@ export const TEXT_KINDS: ReadonlySet<YearKind> = new Set([
   'chat',
   'photo',
   'top',
+  'last',
   'question',
   'answer',
   'word',
@@ -34,6 +35,7 @@ export const TEXT_KINDS: ReadonlySet<YearKind> = new Set([
 export const FILE_KIND: Partial<Record<YearKind, FileKind>> = {
   photo: 'image',
   top: 'image',
+  last: 'image',
   chat: 'image',
   voice: 'audio',
   song: 'audio',
@@ -43,6 +45,7 @@ export const FILE_KIND: Partial<Record<YearKind, FileKind>> = {
 export const FILE_BYTES: Partial<Record<YearKind, number>> = {
   photo: PHOTO_BYTES,
   top: PHOTO_BYTES,
+  last: PHOTO_BYTES,
   chat: CHAT_BYTES,
   voice: VOICE_BYTES,
   song: SONG_BYTES,
@@ -95,8 +98,13 @@ export function currentYear(years: readonly YearWindow[], nowMs: number): YearWi
   );
 }
 
-/** How long after midnight the surprise still opens by itself. */
+/** How long after midnight the surprise opens by itself, and the last photo may be added. */
 const MIDNIGHT_DAYS = 7;
+
+/** The last photo is taken when the report ends, so its time starts when all else closes. */
+export const lastPhotoOpen = (window: YearWindow, nowMs: number) =>
+  nowMs >= Date.parse(window.revealAt) &&
+  nowMs < Date.parse(window.midnightAt) + MIDNIGHT_DAYS * 86_400_000;
 
 /** The year whose midnight surprise belongs to an opening of the app at this moment, or null. */
 export function midnightYear(years: readonly YearWindow[], nowMs: number): number | null {

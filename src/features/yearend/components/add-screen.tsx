@@ -33,6 +33,7 @@ import {
   TEXT_KINDS,
   VOICE_BYTES,
   VOICE_MAX_MS,
+  lastPhotoOpen,
   mineOf,
   topMode,
 } from '../logic';
@@ -99,7 +100,8 @@ function Form({
 
   const fileKind = FILE_KIND[kind];
   const takesText = TEXT_KINDS.has(kind);
-  const closed = end.phase !== 'adding';
+  const closed =
+    kind === 'last' ? !end.window || !lastPhotoOpen(end.window, end.now) : end.phase !== 'adding';
   const hasFile = !!picked || !!current?.value?.file;
   const missing = fileKind ? !hasFile : !text.trim();
   const subtitle =
@@ -184,7 +186,7 @@ function Form({
       ) : null}
       {closed ? <Banner tone="error" message={t('year.errClosed')} /> : null}
 
-      {kind === 'photo' || kind === 'top' || kind === 'chat'
+      {kind === 'photo' || kind === 'top' || kind === 'chat' || kind === 'last'
         ? buttons(
             () => pickImage(kind),
             () => pickImage(kind, true),
@@ -257,9 +259,11 @@ function Form({
         </View>
       ) : null}
 
-      <AppText variant="caption" color="textSecondary" style={styles.center}>
-        {t(kind === 'question' ? 'year.questions.seen' : 'year.add.hidden')}
-      </AppText>
+      {kind === 'last' ? null : (
+        <AppText variant="caption" color="textSecondary" style={styles.center}>
+          {t(kind === 'question' ? 'year.questions.seen' : 'year.add.hidden')}
+        </AppText>
+      )}
       {SEALED.includes(kind) ? (
         <View style={styles.seal}>
           <WaxSeal

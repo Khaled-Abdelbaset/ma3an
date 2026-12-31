@@ -1,9 +1,10 @@
 /** MA3-322: one step of the report, drawn. */
+import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import type { ReactNode } from 'react';
 
 import { AppText, Candle, Entrance, GlowIcon, WarmCard, useWarm } from '@/components/ui';
-import { Spacing, FontFamily } from '@/constants/theme';
+import { Radius, Spacing, FontFamily } from '@/constants/theme';
 import { Envelope } from '@/features/secret/components/envelope';
 import { useTranslation } from '@/i18n';
 
@@ -18,9 +19,10 @@ type Props = {
   /** Play-by-itself mode: envelopes open and sounds start on their own. */
   auto: boolean;
   renderVideo?: (uri: string | number) => ReactNode;
+  asksLastPhoto?: boolean;
 };
 
-export function Scene({ step, report, auto, renderVideo }: Props) {
+export function Scene({ step, report, auto, renderVideo, asksLastPhoto }: Props) {
   const { t, formatNumber, language } = useTranslation();
   const warm = useWarm();
   const name = (side: Side) => report[side].name;
@@ -214,6 +216,28 @@ export function Scene({ step, report, auto, renderVideo }: Props) {
         <>
           <Candle size={96} />
           <Heading title={t('yearReport.end')} detail={t('yearReport.endSub')} />
+          {SIDES.filter((side) => report[side].lastPhoto).map((side, i) => (
+            <Entrance key={side} index={i + 1} style={styles.stretch}>
+              <Paper tilt={i ? 1.5 : -1.5}>
+                <Image
+                  source={report[side].lastPhoto!.source}
+                  style={styles.last}
+                  contentFit="cover"
+                  accessibilityLabel={t('yearReport.lastPhoto')}
+                />
+                <Ink muted>{t('yearReport.lastPhoto')}</Ink>
+                {report[side].lastPhoto!.caption?.trim() ? (
+                  <Ink>{report[side].lastPhoto!.caption}</Ink>
+                ) : null}
+              </Paper>
+            </Entrance>
+          ))}
+          {asksLastPhoto ? (
+            <Entrance index={3} style={styles.sealed}>
+              <GlowIcon icon="camera" />
+              <AppText style={styles.center}>{t('yearReport.askLast')}</AppText>
+            </Entrance>
+          ) : null}
         </>
       );
   }
@@ -269,6 +293,7 @@ const styles = StyleSheet.create({
   half: { flex: 1, minWidth: 130 },
   tile: { width: '47%', flexGrow: 1 },
   cell: { flexGrow: 1, alignItems: 'center', gap: Spacing.two },
+  last: { width: '100%', aspectRatio: 1, borderRadius: Radius.sm },
   sealed: { alignItems: 'center', gap: Spacing.three, paddingTop: Spacing.three },
   word: { fontFamily: FontFamily.love, fontSize: 30, lineHeight: 52, textAlign: 'center' },
 });

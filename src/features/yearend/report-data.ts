@@ -15,6 +15,7 @@ import { queryKeys } from '@/lib/query/keys';
 import { cacheOptions, PRIVATE_META } from '@/lib/query/policy';
 
 import { yearFileUri } from './api';
+import { lastPhotoOpen } from './logic';
 import { daysTogether, partnerYear, quizOf, type ReportSide } from './report-logic';
 import type { YearItem } from './types';
 import { useYearEnd } from './use-yearend';
@@ -31,6 +32,8 @@ export type Report = {
   reload: () => void;
   /** Midnight of the Room's zone, told by this phone's clock. */
   midnightAt?: number;
+  /** Now is the time for the last photo, and I have not added mine. */
+  asksLastPhoto: boolean;
 };
 
 /** The files of these items on the phone, by item id. */
@@ -92,6 +95,10 @@ export function useYearReport(spaceId: string, year: number): Report {
     ready: end.ready && (!files.isLoading || files.data !== undefined),
     error: end.error,
     reload: end.reload,
+    asksLastPhoto:
+      !!end.window &&
+      lastPhotoOpen(end.window, end.now) &&
+      !items.some((item) => item.mine && item.kind === 'last'),
     midnightAt: end.window ? Date.parse(end.window.midnightAt) - end.clockOffset : undefined,
   };
 }

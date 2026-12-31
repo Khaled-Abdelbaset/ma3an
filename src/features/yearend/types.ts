@@ -16,6 +16,8 @@ export const KINDS = [
   'card',
   'goal',
   'wish',
+  /** The photo they take together when the report ends. */
+  'last',
 ] as const;
 export type YearKind = (typeof KINDS)[number];
 
