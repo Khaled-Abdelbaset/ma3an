@@ -18,7 +18,11 @@ Read `CLAUDE.md`, `docs/GIT_WORKFLOW.md` and `docs/ROOM_PLAN.md` too.
 
 ## Where things stand
 
-- Current build: **APK version 13** (`ma3an-v13-2026-12-29.apk`, 77.8 MB): warm redesign (`docs/REDESIGN.md`),
+- Current build: **APK version 14** (`ma3an-v14-2026-12-31.apk`): no text limits in the year-end, photo
+  captions and top 3 in the report, a last photo when the report ends, and the midnight surprise opens
+  by itself (migrations `20270121*` applied). 2433 app tests and 56 of 56 live year-end checks passed.
+  **Nothing has been tried on a phone.** Both phones need it before 31 December 11 PM.
+- Earlier: **APK version 13** (`ma3an-v13-2026-12-29.apk`, 77.8 MB): warm redesign (`docs/REDESIGN.md`),
   the year-end feature (`src/features/yearend`; migrations `20270120*` applied, `cleanup-room-media`
   deployed), new-messages line, updates page, sticker drawer on the UI thread. 2429 app tests passed;
   three older live SQL checks fail on real data (two in `reactions.sql`, one in
