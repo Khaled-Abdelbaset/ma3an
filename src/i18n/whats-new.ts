@@ -33,7 +33,13 @@ const MONTHLY_MOMENT_READY = true;
 export const RELEASES: Record<number, Release> = {
   14: {
     date: '2026-12-31',
-    features: [],
+    features: [
+      {
+        icon: 'camera-outline',
+        ar: 'آخر صورة في السنة: لما حكاية سنتنا تخلص، اتصوروا سيلفي سوا وتتحفظ معاها',
+        en: 'The last photo of the year: when our year story ends, take a selfie together and it is kept with it',
+      },
+    ],
     improvements: [
       {
         icon: 'party-popper',
