@@ -15,20 +15,21 @@ export const VIDEO_BYTES = 8 * 1024 * 1024;
 export const QUESTIONS_MAX = 3;
 export const CROWNS = [1, 2, 3] as const;
 
-export const TEXT_MAX: Partial<Record<YearKind, number>> = {
-  letter: 4000,
-  capsule: 4000,
-  card: 600,
-  prediction: 600,
-  goal: 300,
-  wish: 300,
-  chat: 300,
-  photo: 200,
-  top: 200,
-  question: 200,
-  answer: 600,
-  word: 30,
-};
+/** What takes words. They may be as long as the two of them like. */
+export const TEXT_KINDS: ReadonlySet<YearKind> = new Set([
+  'letter',
+  'capsule',
+  'card',
+  'prediction',
+  'goal',
+  'wish',
+  'chat',
+  'photo',
+  'top',
+  'question',
+  'answer',
+  'word',
+]);
 
 export const FILE_KIND: Partial<Record<YearKind, FileKind>> = {
   photo: 'image',
@@ -92,6 +93,18 @@ export function currentYear(years: readonly YearWindow[], nowMs: number): YearWi
     years.find((w) => phaseOf(w, nowMs) !== 'none') ??
     null
   );
+}
+
+/** How long after midnight the surprise still opens by itself. */
+const MIDNIGHT_DAYS = 7;
+
+/** The year whose midnight surprise belongs to an opening of the app at this moment, or null. */
+export function midnightYear(years: readonly YearWindow[], nowMs: number): number | null {
+  const found = years.find((w) => {
+    const since = nowMs - Date.parse(w.midnightAt);
+    return since >= 0 && since < MIDNIGHT_DAYS * 86_400_000;
+  });
+  return found?.year ?? null;
 }
 
 /** Past reports, newest first. */

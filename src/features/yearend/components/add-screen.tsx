@@ -27,7 +27,15 @@ import { formatNumber } from '@/lib/format';
 
 import { deleteYearItem, newAttempt, saveYearItem, setCrown, yearFileUri } from '../api';
 import { kindHint, kindTitle, monthName } from '../format';
-import { CROWNS, FILE_KIND, TEXT_MAX, VOICE_BYTES, VOICE_MAX_MS, mineOf, topMode } from '../logic';
+import {
+  CROWNS,
+  FILE_KIND,
+  TEXT_KINDS,
+  VOICE_BYTES,
+  VOICE_MAX_MS,
+  mineOf,
+  topMode,
+} from '../logic';
 import { pickImage, pickSong, pickVideo } from '../media';
 import type { PickedFile, YearItem, YearKind } from '../types';
 import { useYearEnd } from '../use-yearend';
@@ -90,7 +98,7 @@ function Form({
   );
 
   const fileKind = FILE_KIND[kind];
-  const textMax = TEXT_MAX[kind];
+  const takesText = TEXT_KINDS.has(kind);
   const closed = end.phase !== 'adding';
   const hasFile = !!picked || !!current?.value?.file;
   const missing = fileKind ? !hasFile : !text.trim();
@@ -222,13 +230,12 @@ function Form({
         <MediaPreview uri={(picked?.uri ?? saved) as string} kind={fileKind} />
       ) : null}
 
-      {textMax ? (
+      {takesText ? (
         <PaperField
           label={t(fileKind ? 'year.add.caption' : 'year.add.words')}
           value={text}
           onChangeText={setText}
-          multiline={textMax > 60}
-          maxLength={textMax}
+          multiline={kind !== 'word'}
           editable={!closed}
         />
       ) : null}

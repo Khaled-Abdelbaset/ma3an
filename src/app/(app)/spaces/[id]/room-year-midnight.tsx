@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { ReportGate } from '@/features/yearend/components/report-gate';
 import { MidnightScreen } from '@/features/yearend/report/components/midnight-screen';
+import { markMidnightSeen } from '@/features/yearend/midnight-seen';
 import { useYearReport } from '@/features/yearend/report/source';
 import { useYearEnd } from '@/features/yearend/use-yearend';
 
@@ -20,6 +21,7 @@ export default function RoomYearMidnightRoute() {
         report={report}
         midnightAt={report.midnightAt}
         previewSeconds={Number(preview) || undefined}
+        onCome={preview ? undefined : () => void markMidnightSeen(id, report.year)}
       />
     </ReportGate>
   );
