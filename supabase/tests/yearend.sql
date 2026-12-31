@@ -58,6 +58,8 @@ declare
   b constant uuid := 'bbbbbbbb-0000-0000-0000-000000000002';
   c constant uuid := 'cccccccc-0000-0000-0000-000000000003';
   a_letter constant uuid := '20000000-0000-0000-0000-000000000001';
+  b_last constant uuid := gen_random_uuid();
+  last_file constant uuid := gen_random_uuid();
   a_photo constant uuid := '20000000-0000-0000-0000-000000000002';
   a_photo2 constant uuid := '20000000-0000-0000-0000-000000000003';
   a_wish constant uuid := '20000000-0000-0000-0000-000000000004';
@@ -229,14 +231,21 @@ begin
   perform pg_temp.check_('nothing is added after', pg_temp.throws(
     format('select public.save_yearend_item(%L, %s, %L, %L, 0, %L, 1)', r, y, extra, 'goal', 'x'),
     'closed'));
+  perform pg_temp.check_('the last photo needs a file', pg_temp.throws(
+    format('select public.save_yearend_item(%L, %s, %L, %L, 0, %L, 1)', r, y, extra, 'last', 'x'),
+    'invalid_input'));
+  insert into storage.objects (bucket_id, name, owner_id, metadata) values
+    ('room-yearend', r || '/' || last_file || '.bin', b::text, '{"size": 1000}');
+  perform public.save_yearend_item(r, y, b_last, 'last', 0, 'b-last', 1, null, last_file);
+  perform pg_temp.act(a);
+  perform pg_temp.check_('the last photo is added after 11, and both see it at once',
+    pg_temp.sees(b_last) and pg_temp.sees_file(r, last_file));
+  perform pg_temp.act(b);
   perform pg_temp.check_('nothing is changed after', pg_temp.throws(
     format('select public.save_yearend_item(%L, %s, %L, %L, 0, %L, 1)', r, y, b_word, 'word', 'z'),
     'closed'));
   perform pg_temp.check_('nothing is removed after', pg_temp.throws(
     format('select public.delete_yearend_item(%L)', b_word), 'closed'));
-  perform pg_temp.check_('nothing is uploaded after', pg_temp.throws(
-    format('insert into storage.objects (bucket_id, name, owner_id) values (%L, %L, %L)',
-      'room-yearend', r || '/' || gen_random_uuid() || '.bin', b), 'row-level security'));
   perform pg_temp.act(a);
   perform pg_temp.check_('no crowning after', pg_temp.throws(
     format('select public.set_yearend_crown(%L, 2)', a_photo), 'closed'));
@@ -248,6 +257,16 @@ begin
   perform pg_temp.act(b);
   perform pg_temp.check_('at midnight the wish opens', pg_temp.sees(a_wish));
   perform pg_temp.check_('the capsule still waits', not pg_temp.sees(a_capsule));
+
+  -- A week after.
+  perform pg_temp.admin();
+  perform pg_temp.move(r, '-20 days', '-8 days', '-7 days');
+  perform pg_temp.act(b);
+  perform pg_temp.check_('a week later the last photo stays', pg_temp.throws(
+    format('select public.delete_yearend_item(%L)', b_last), 'closed'));
+  perform pg_temp.check_('and nothing is uploaded', pg_temp.throws(
+    format('insert into storage.objects (bucket_id, name, owner_id) values (%L, %L, %L)',
+      'room-yearend', r || '/' || gen_random_uuid() || '.bin', b), 'row-level security'));
 
   -- A year later. The capsule follows the calendar, so it is tried on an old year.
   perform pg_temp.admin();
@@ -268,12 +287,13 @@ begin
     format('select public.open_yearend(%L, %L)', r, 'Africa/Cairo'), 'permission denied'));
   perform pg_temp.admin();
   perform pg_temp.check_('cleanup lists only unsaved files older than a day',
-    (select count(*) = 0 from public.stale_yearend_files()));
-  update storage.objects set created_at = now() - interval '2 days' where bucket_id = 'room-yearend';
+    (select count(*) = 0 from public.stale_yearend_files(1000) where name like r || '/%'));
+  update storage.objects set created_at = now() - interval '2 days'
+  where bucket_id = 'room-yearend' and name like r || '/%';
   perform pg_temp.check_('an old unsaved file is stale',
     (select count(*) = 2 from public.stale_yearend_files()
      where name in (r || '/' || big_file || '.bin', r || '/' || top_file || '.bin'))
-    and (select count(*) = 2 from public.stale_yearend_files()));
+    and (select count(*) = 2 from public.stale_yearend_files(1000) where name like r || '/%'));
 end $$;
 
 select name, ok from results;
