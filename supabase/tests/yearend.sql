@@ -126,6 +126,13 @@ begin
   perform public.save_yearend_item(r, y, a_letter, 'letter', 0, 'a-letter-2', 1);
   perform pg_temp.check_('saving the same item replaces its words',
     (select count(*) = 1 and max(sealed) = 'a-letter-2' from public.yearend_items where id = a_letter));
+  perform public.save_yearend_item(r, y, a_letter, 'letter', 0, repeat('x', 500000), 1);
+  perform pg_temp.check_('a very long letter is kept whole',
+    (select char_length(sealed) = 500000 from public.yearend_items where id = a_letter));
+  perform pg_temp.check_('one call cannot fill the database', pg_temp.throws(
+    format('select public.save_yearend_item(%L, %s, %L, %L, 0, repeat(%L, 1000001), 1)',
+      r, y, a_letter, 'letter', 'x'), 'invalid_input'));
+  perform public.save_yearend_item(r, y, a_letter, 'letter', 0, 'a-letter-2', 1);
   perform pg_temp.check_('one letter each', pg_temp.throws(
     format('select public.save_yearend_item(%L, %s, %L, %L, 0, %L, 1)', r, y, extra, 'letter', 'x'),
     'taken'));

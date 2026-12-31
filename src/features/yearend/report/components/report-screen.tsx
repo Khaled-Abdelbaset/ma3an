@@ -3,7 +3,7 @@
  * story-style bar. The bar's animation is the clock, so pausing keeps the time left.
  */
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   Animated,
   AppState,
@@ -19,7 +19,7 @@ import { Button, IconButton, WarmButton, WarmScreen, useWarm } from '@/component
 import { Radius, Spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 
-import { buildSteps, stepDuration, underSong } from '../steps';
+import { buildSteps, scrollShare, stepDuration, underSong } from '../steps';
 import type { YearReport } from '../types';
 import { Scene } from './scene';
 import { Soundtrack } from './soundtrack';
@@ -41,6 +41,9 @@ export function ReportScreen({ report, renderVideo }: Props) {
   const [muted, setMuted] = useState(false);
   const [active, setActive] = useState(true);
   const [clock] = useState(() => new Animated.Value(0));
+  /** The page, for words longer than the screen: it moves down as they are read. */
+  const page = useRef<ComponentRef<typeof ScrollView>>(null);
+  const heights = useRef({ page: 0, words: 0 });
   const step = steps[Math.min(index, steps.length - 1)]!;
   const song = underSong(report);
   const last = index >= steps.length - 1;
@@ -78,6 +81,16 @@ export function ReportScreen({ report, renderVideo }: Props) {
       clock.stopAnimation();
     };
   }, [auto, active, last, index, duration, clock]);
+
+  useEffect(() => {
+    if (!auto || !active) return;
+    const id = clock.addListener(({ value }) => {
+      const hidden = heights.current.words - heights.current.page;
+      if (hidden <= 0) return;
+      page.current?.scrollTo({ y: hidden * scrollShare(step, report, value), animated: false });
+    });
+    return () => clock.removeListener(id);
+  }, [auto, active, clock, step, report]);
 
   return (
     <WarmScreen style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
@@ -133,7 +146,16 @@ export function ReportScreen({ report, renderVideo }: Props) {
         />
       </View>
 
-      <ScrollView key={index} style={styles.flex} contentContainerStyle={styles.scene}>
+      <ScrollView
+        key={index}
+        ref={page}
+        style={styles.flex}
+        contentContainerStyle={styles.scene}
+        onLayout={(e) => (heights.current.page = e.nativeEvent.layout.height)}
+        onContentSizeChange={(_width, height) => (heights.current.words = height)}
+        // A finger on the page takes over: the report waits until it is played again.
+        onScrollBeginDrag={() => setAuto(false)}
+      >
         <Scene step={step} report={report} auto={auto} renderVideo={renderVideo} />
       </ScrollView>
 

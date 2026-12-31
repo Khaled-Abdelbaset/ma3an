@@ -1,5 +1,5 @@
 /** MA3-322: which scenes a report has, in order, and how long each stays when it plays itself. */
-import type { PartnerYear, Side, YearReport } from './types';
+import type { PartnerYear, Side, YearPhoto, YearReport } from './types';
 
 export type Step =
   | { kind: 'cover' | 'song' | 'word' | 'quiz' | 'capsule' | 'goal' }
@@ -66,16 +66,45 @@ const BASE_MS = 7000;
 /** Time for the envelope to open before the reading starts. */
 const ENVELOPE_MS = 3600;
 const READ_MS_PER_CHAR = 65;
-const MAX_MS = 60_000;
 
+/** Long enough to read all of it, however long it is. */
 const reading = (...texts: (string | undefined)[]) =>
-  Math.min(MAX_MS, BASE_MS + texts.join('').length * READ_MS_PER_CHAR);
+  BASE_MS + texts.join('').length * READ_MS_PER_CHAR;
+
+/** How long one photo stays: longer when it has words under it. */
+export const photoDuration = (photo: YearPhoto) =>
+  PHOTO_MS + (photo.caption?.trim().length ?? 0) * READ_MS_PER_CHAR;
+
+const photosDuration = (photos: readonly YearPhoto[] = []) =>
+  photos.reduce((sum, photo) => sum + photoDuration(photo), 0);
+
+/** The part of its time that a page waits at the top, and is back at rest at the bottom. */
+const SCROLL_FROM = 0.15;
+const SCROLL_TO = 0.92;
+
+/**
+ * How far down a page too tall for the screen should be, 0 to 1, when `played` (0 to 1) of its
+ * time is over. In the photos each one is a page of its own.
+ */
+export function scrollShare(step: Step, report: YearReport, played: number): number {
+  let share = played;
+  if (step.kind === 'photos') {
+    let left = played * stepDuration(step, report);
+    for (const photo of report[step.from].photos ?? []) {
+      const ms = photoDuration(photo);
+      share = Math.min(1, left / ms);
+      if (left < ms) break;
+      left -= ms;
+    }
+  }
+  return Math.min(1, Math.max(0, (share - SCROLL_FROM) / (SCROLL_TO - SCROLL_FROM)));
+}
 
 /** How long a step stays on screen in play-by-itself mode, in ms. */
 export function stepDuration(step: Step, report: YearReport): number {
   switch (step.kind) {
     case 'photos':
-      return Math.max(BASE_MS, (report[step.from].photos?.length ?? 0) * PHOTO_MS);
+      return Math.max(BASE_MS, photosDuration(report[step.from].photos));
     case 'letter':
       return ENVELOPE_MS + reading(report[step.from].letter);
     case 'screenshot':
@@ -86,6 +115,10 @@ export function stepDuration(step: Step, report: YearReport): number {
       return (report[step.from].video?.durationMs ?? 0) + 3000;
     case 'thanks':
       return reading(report[step.from].thanks);
+    case 'goal':
+      return reading(report.partner.goal, report.me.goal);
+    case 'capsule':
+      return reading(...(report.openedCapsules ?? []).map((capsule) => capsule.text));
     case 'quiz':
       return reading(
         ...SIDES.flatMap((s) => (report[s].quiz ?? []).flatMap((q) => [q.question, q.answer])),

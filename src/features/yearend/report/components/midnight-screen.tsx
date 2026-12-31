@@ -23,11 +23,14 @@ export function MidnightScreen({
   report,
   previewSeconds,
   midnightAt,
+  onCome,
 }: {
   report: YearReport;
   previewSeconds?: number;
   /** The real midnight by this phone's clock; left out, the phone's own new year. */
   midnightAt?: number;
+  /** The new year is on the screen. */
+  onCome?: () => void;
 }) {
   const { t, formatNumber, isRTL } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -44,10 +47,13 @@ export function MidnightScreen({
   useEffect(() => {
     if (come) {
       haptic.heavy();
+      onCome?.();
       return;
     }
     const timer = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(timer);
+    // `onCome` is called, not a trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [come]);
 
   const pad = (n: number, first: boolean) =>

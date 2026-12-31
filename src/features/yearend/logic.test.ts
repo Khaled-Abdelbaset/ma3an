@@ -2,6 +2,7 @@ import {
   VIDEO_BYTES,
   currentYear,
   inSeason,
+  midnightYear,
   nextChange,
   phaseOf,
   progressOf,
@@ -70,6 +71,14 @@ describe('phases', () => {
     expect(inSeason('2026-12-18')).toBe(true);
     expect(showsEntry('2027-01-07')).toBe(true);
     expect(showsEntry('2027-01-08')).toBe(false);
+  });
+
+  it('opens the surprise by itself from midnight, for a week', () => {
+    expect(midnightYear([window], at('2026-12-31T21:59:59Z'))).toBeNull();
+    expect(midnightYear([window], at('2026-12-31T22:00:00Z'))).toBe(2026);
+    expect(midnightYear([window], at('2027-01-06T10:00:00Z'))).toBe(2026);
+    expect(midnightYear([window], at('2027-01-08T10:00:00Z'))).toBeNull();
+    expect(midnightYear([], at('2027-01-01T00:00:00Z'))).toBeNull();
   });
 
   it('counts down', () => {

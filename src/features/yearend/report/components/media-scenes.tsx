@@ -10,21 +10,22 @@ import { ENVELOPE_ART, flapRoom } from '@/features/secret/components/envelope-ar
 import { OpeningEnvelope } from '@/features/secret/components/opening-envelope';
 import { useTranslation } from '@/i18n';
 
-import { PHOTO_MS } from '../steps';
+import { photoDuration } from '../steps';
 import type { PartnerYear } from '../types';
 import { Ink, Paper } from './parts';
 
 /** The best photos, one polaroid at a time; it turns by itself or on a tap. */
 export function Photos({ photos }: { photos: NonNullable<PartnerYear['photos']> }) {
-  const { t, language } = useTranslation();
+  const { t, formatNumber, language } = useTranslation();
+  const warm = useWarm();
   const [index, setIndex] = useState(0);
   const photo = photos[index % photos.length]!;
 
   useEffect(() => {
     if (photos.length < 2) return;
-    const timer = setTimeout(() => setIndex((i) => i + 1), PHOTO_MS);
+    const timer = setTimeout(() => setIndex((i) => i + 1), photoDuration(photo));
     return () => clearTimeout(timer);
-  }, [index, photos.length]);
+  }, [index, photo, photos.length]);
 
   const month = photo.month
     ? new Date(2000, photo.month - 1).toLocaleString(language === 'ar' ? 'ar-EG' : 'en-US', {
@@ -32,18 +33,26 @@ export function Photos({ photos }: { photos: NonNullable<PartnerYear['photos']> 
       })
     : null;
 
+  const crown = photo.crown ? t('yearReport.crown', { place: formatNumber(photo.crown) }) : null;
+  const says = [crown, month, photo.caption, t('yearReport.nextPhoto')].filter(Boolean);
+
   return (
     <Pressable
       onPress={() => setIndex((i) => i + 1)}
       accessibilityRole="imagebutton"
-      accessibilityLabel={
-        month ? `${month}، ${t('yearReport.nextPhoto')}` : t('yearReport.nextPhoto')
-      }
+      accessibilityLabel={says.join('، ')}
       style={styles.stretch}
     >
       <Entrance key={photo.id}>
         <Paper tilt={index % 2 ? 2 : -2}>
           <Image source={photo.source} style={styles.photo} contentFit="cover" transition={250} />
+          {crown ? (
+            <View style={styles.crown}>
+              <Icon name="crown" size={20} color={warm.inkMuted} />
+              <Ink muted>{crown}</Ink>
+            </View>
+          ) : null}
+          {photo.caption?.trim() ? <Ink>{photo.caption}</Ink> : null}
           {month ? <Ink muted>{month}</Ink> : null}
         </Paper>
       </Entrance>
@@ -183,6 +192,7 @@ export function Video({
 
 const styles = StyleSheet.create({
   stretch: { alignSelf: 'stretch' },
+  crown: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.one },
   center: { alignItems: 'center', gap: Spacing.four },
   centered: { textAlign: 'center' },
   photo: { width: '100%', aspectRatio: 1, borderRadius: Radius.sm },

@@ -1,5 +1,5 @@
 import { burst, countdownParts, secondsToMidnight } from './midnight';
-import { buildSteps, stepDuration, underSong } from './steps';
+import { buildSteps, photoDuration, scrollShare, stepDuration, underSong } from './steps';
 import type { YearReport } from './types';
 
 const empty: YearReport = { year: 2026, me: { name: 'A' }, partner: { name: 'B' } };
@@ -35,6 +35,32 @@ describe('buildSteps', () => {
       stepDuration({ kind: 'letter', from: 'partner' }, report),
     );
     expect(stepDuration({ kind: 'voice', from: 'me' }, report)).toBe(63_000);
+  });
+
+  it('leaves time to read all of a very long letter and caption', () => {
+    const caption = 'c'.repeat(300);
+    const photos = [
+      { id: '1', source: 'a', caption },
+      { id: '2', source: 'b' },
+    ];
+    const report = { ...empty, me: { name: 'A', letter: 'a'.repeat(5000), photos } };
+    expect(stepDuration({ kind: 'letter', from: 'me' }, report)).toBeGreaterThan(300_000);
+    expect(photoDuration(photos[0]!)).toBeGreaterThan(photoDuration(photos[1]!) + 15_000);
+    expect(stepDuration({ kind: 'photos', from: 'me' }, report)).toBe(
+      photoDuration(photos[0]!) + photoDuration(photos[1]!),
+    );
+  });
+
+  it('moves a long page from its top to its end, each photo on its own', () => {
+    const letter = { kind: 'letter', from: 'me' } as const;
+    expect(scrollShare(letter, empty, 0.1)).toBe(0);
+    expect(scrollShare(letter, empty, 0.5)).toBeCloseTo(0.45, 1);
+    expect(scrollShare(letter, empty, 0.95)).toBe(1);
+    const photos = [1, 2, 3].map((n) => ({ id: `${n}`, source: 'a' }));
+    const report = { ...empty, me: { name: 'A', photos } };
+    const step = { kind: 'photos', from: 'me' } as const;
+    expect(scrollShare(step, report, 0.32)).toBe(1);
+    expect(scrollShare(step, report, 0.34)).toBe(0);
   });
 
   it('plays my song when the partner added none', () => {
