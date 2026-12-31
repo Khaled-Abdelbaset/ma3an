@@ -15,6 +15,7 @@ export const yearReportAr = {
   'yearReport.fromMe': 'منك لـ {name}',
   'yearReport.you': 'إنت',
   'yearReport.photos': 'أحلى صور السنة',
+  'yearReport.crown': 'المركز {place}',
   'yearReport.nextPhoto': 'الصورة اللي بعدها',
   'yearReport.letter': 'جواب مقفول',
   'yearReport.openSeal': 'اضغط على الختم شوية عشان تفتح الجواب',

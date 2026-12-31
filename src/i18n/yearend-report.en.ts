@@ -17,6 +17,7 @@ export const yearReportEn: Record<keyof typeof yearReportAr, MessageValue> = {
   'yearReport.fromMe': 'From you, for {name}',
   'yearReport.you': 'You',
   'yearReport.photos': 'The best of our year',
+  'yearReport.crown': 'Our number {place}',
   'yearReport.nextPhoto': 'Next photo',
   'yearReport.letter': 'A sealed letter',
   'yearReport.openSeal': 'Press and hold the seal to open the letter',

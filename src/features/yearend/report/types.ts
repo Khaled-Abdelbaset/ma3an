@@ -11,6 +11,9 @@ export type YearPhoto = {
   source: Media;
   /** 1 to 12, when the photo stands for a month. */
   month?: number;
+  /** Its place in the top three, 1 to 3. */
+  crown?: number;
+  caption?: string;
 };
 
 /** One thing the partner answered. The question was written by the other person. */
